@@ -28,7 +28,7 @@ function harness(source){
   // The archived build predates several APIs exposed by the current test harness.
   const start=support.indexOf('  const accessors = '),end=support.indexOf('  const runtimeSource=',start);
   assert.ok(start>=0&&end>start);
-  const oldApi=accessor+`startBossLab,startMiniBossLab,startEpicBossLab,miniBossAttack,
+  const oldApi=accessor+`sectorThreat,startBossLab,startMiniBossLab,startEpicBossLab,miniBossAttack,
     get boss(){return boss},get miniBoss(){return miniBoss},get player(){return player},
     get enemyShots(){return enemyShots},get shots(){return shots},get particles(){return particles},
     setTime(value){t=value}};`;
@@ -45,9 +45,11 @@ function check(name,fn){if(process.env.STARFIGHTER_TACTICS_TEST_FILTER&&!name.in
 function fixture(g,{family,type,phase=1}){
  const a=g.api;a.seedConstant();if(family==='mini')a.startMiniBossLab(type);else if(family==='epic')a.startEpicBossLab(type);else a.startBossLab(type);
  const e=family==='mini'?a.miniBoss:a.boss;Object.assign(e,{x:715,y:263,anchorY:263,targetY:263,clock:.83,phase,intro:0,phaseTransition:0,hidden:false,ritual:null,cool:0,attackCycle:0,attackAngle:0,queuedAttack:null,attackCue:0,weakOpen:true,weakTimer:2,visualAngle:0,lastShotClock:-10,animOffset:0,laser:null});
+ // Compare each original boss at its current sector's pace.
+ if(g===reference&&family==='main')e.threat=a.sectorThreat([0,2,3,4,1,5,6,7,8,9].indexOf(type)+1);
  Object.assign(a.player,{x:145,y:251,inv:1e6,evade:0,bits:0});a.player.pod.owned=false;a.enemyShots.length=0;a.shots.length=0;a.particles.length=0;a.setTime(.83);return e;
 }
-const projectionKeys='x y vx vy r damage warn warnMax piercing pressureLance homing wall gapY gapHalf targetX targetY speed'.split(' ');
+const projectionKeys='x y vx vy r damage warn warnMax piercing pressureLance homing graveRain wall gapY gapHalf targetX targetY speed'.split(' ');
 function projectile(shot){return Object.fromEntries(projectionKeys.filter(key=>Object.hasOwn(shot,key)).map(key=>[key,shot[key]]))}
 function volley(g,e,cycle){
  const a=g.api;e.attackCycle=cycle;e.attackAngle=cycle*.27;e.queuedAttack=null;e.laser=null;e.refractionLance=null;e.cool=0;e.hitFlash=0;e.recoil=0;e.lastShotClock=-10;a.enemyShots.length=0;a.seedConstant();
@@ -59,6 +61,18 @@ function expectedVolley(e,cycle){
  if(e.kind==='boss'&&!e.epic&&e.type===3&&(cycle+1)%(e.phase===1?4:3)===2){
   const recovery=(e.phase===1?.95:.75)*Math.min(1,e.threat.fireScale);
   return {...baseline,shots:[],cool:1.35+1.25+recovery};
+ }
+ if(e.kind==='boss'&&!e.epic&&e.type===7&&(e.phase===2||cycle%3===1)){
+  // Expected drops for a pilot at x=145. Preserve the separate third-volley lance.
+  const form=e.phase===1?-1:cycle%4,lead=form===-1?.9:.76;
+  const [count,speed,period]=[[7,205,2.1],[11,225,1.8],[9,245,2],[13,235,2],[9,245,2]][form+1];
+  const width=960/count,offset=(145-1.5*width)/3,shots=[];
+  for(let i=0;i<count;i++){
+   const x=i===1?145:(i+.5)*width+(i===0||i===2?offset:0);
+   const delay=form===1?i*.06:form===2?(i%2)*.36:form===3?(count-1-i)*.06:0;
+   shots.push({x,y:-12,vx:0,vy:speed,r:6,damage:1,warn:lead+delay,warnMax:lead,graveRain:true});
+  }
+  return {...baseline,shots:[...shots,...baseline.shots.filter(s=>s.pressureLance)],cool:period*Math.min(1,e.threat.fireScale)};
  }
  return baseline;
 }

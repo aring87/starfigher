@@ -862,12 +862,12 @@
     const stage=stageDefs[mission-1],rush=mode==='rush';
     pendingBriefing={mode,mission,origin,profile,introChoice:mode==='story'?null:'skip'};
     $('#briefing-mode').textContent=rush?'BOSS RUSH // TEN APEX ENCOUNTERS':mode==='replay'?'MISSION REPLAY // CLEARED SECTOR':'STORY CAMPAIGN // FIRST DEPLOYMENT';
-    $('#briefing-title').textContent=rush?bossTypes[0].name:stage.name;
+    $('#briefing-title').textContent=rush?bossTypes[bossTypeForWave(1)].name:stage.name;
     $('#briefing-sector').textContent=`${rush?'APEX':'MISSION'} ${String(mission).padStart(2,'0')} // ${stage.sector}`;
     $('#briefing-copy').textContent=rush?'Engage ten apex bosses back to back. Your Force, missiles, Bits and Delta are ready. Build up to three run perks between victories.':stage.briefing;
     $('#briefing-hazard').textContent=rush?'APPROACH BYPASSED':stage.hazardLabel;
     $('#briefing-elite').textContent=rush?'BYPASSED IN RUSH':miniBossDefs[mission-1].name;
-    $('#briefing-apex').textContent=bossTypes[mission-1].name;
+    $('#briefing-apex').textContent=bossTypes[bossTypeForWave(mission)].name;
     $('#briefing-card-label').textContent=`${rush?'APEX':'MISSION'} ${String(mission).padStart(2,'0')} // ${runModeName(mode)}`;
     $('#briefing-art').style.setProperty('--briefing-art',`url("${stage.art}")`);
     $('#briefing-art').setAttribute('aria-label',`${stage.name} environment`);
@@ -956,7 +956,7 @@
     const miniGrid=$('#mini-lab-grid'),levelGrid=$('#level-lab-grid'),grid=$('#boss-lab-grid'),epicGrid=$('#epic-boss-lab-grid');miniGrid.innerHTML='';levelGrid.innerHTML='';grid.innerHTML='';epicGrid.innerHTML='';$('#boss-lab-status').textContent=status;
     stageDefs.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss level-test';button.innerHTML=`<b>LEVEL ${(index+1).toString().padStart(2,'0')} // FULL APPROACH</b><span>${def.name}</span>`;button.onclick=()=>startLevelLab(index);levelGrid.appendChild(button)});
     miniBossDefs.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss';button.innerHTML=`<b>ELITE ${String(index+1).padStart(2,'0')} / ${index===0?120:110+(index+1)*12} HP</b><span>${def.name}</span>`;button.onclick=()=>startMiniBossLab(index);miniGrid.appendChild(button)});
-    bossTypes.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss';button.innerHTML=`<b>TEST ${(index+1).toString().padStart(2,'0')}</b><span>${def.name}</span>`;button.onclick=()=>startBossLab(index,false);grid.appendChild(button)});
+    bossRotation.forEach((type,index)=>{const def=bossTypes[type],button=document.createElement('button');button.className='boss-lab-boss';button.innerHTML=`<b>TEST ${(index+1).toString().padStart(2,'0')}</b><span>${def.name}</span>`;button.onclick=()=>startBossLab(type,false);grid.appendChild(button)});
     epicBossTypes.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss epic-test';button.innerHTML=`<b>EPIC TEST 0${index+1} // FOUR PHASES</b><span>${def.name}</span>`;button.onclick=()=>startEpicBossLab(index,false);epicGrid.appendChild(button)});renderWeaponLabOptions()
   }
   function openBossLab(status){window.StarfighterDestruction?.begin?.(null);stopBeamWeapon();weaponStudy=null;state='bosslab';boss=null;miniBoss=null;victoryDelay=null;mouse.firing=false;sfx.stopCharge();$('#hud').classList.add('hidden');renderBossLab(status);show('boss-lab')}
@@ -1012,7 +1012,7 @@
   }
   function equipBossLabArsenal(){player.skillPoints=1;if(activeLabLoadout)return;player.pod.owned=true;player.pod.mode='docked';player.pod.dockSide='front';player.pod.returnSide='front';player.laserColor='red';player.laserLevel=3;player.missileLevel=2;player.bits=2;player.dose=100}
   function launchBossLabBoss(index){clearEncounterEffects();bossLabLevel=false;bossLabEpic=false;bossLabIndex=clamp(Math.floor(index),0,bossTypes.length-1);wave=bossLabIndex+1;t=0;spawn=999;miniBoss=null;miniBossSpawned=true;enemies.length=0;enemyShots.length=0;shots.length=0;player.hp=player.maxHp;player.shield=activeLabLoadout?.startingShields??Math.max(player.shield,3);player.inv=2;makeBoss();boss.intro=.75;boss.weakTimer=1.25;hud()}
-  function startBossLab(index=0,runAll=false,neutralLoadout=false){resetBossLabLoadout(neutralLoadout);bossLabLevel=false;bossLabEpic=false;bossLabRunAll=runAll;equipBossLabArsenal();player.maxHp=activeLabLoadout?player.maxHp+5:Math.max(player.maxHp,8);player.hp=player.maxHp;state='playing';show('');$('#hud').classList.remove('hidden');sfx.launch();launchBossLabBoss(index)}
+  function startBossLab(type=0,runAll=false,neutralLoadout=false){resetBossLabLoadout(neutralLoadout);bossLabLevel=false;bossLabEpic=false;bossLabRunAll=runAll;equipBossLabArsenal();player.maxHp=activeLabLoadout?player.maxHp+5:Math.max(player.maxHp,8);player.hp=player.maxHp;state='playing';show('');$('#hud').classList.remove('hidden');sfx.launch();launchBossLabBoss(bossRotation.indexOf(type))}
   function startPrecisionBreachLab(){
     if(trainingSession||window.STARFIGHTER_TRAINING_SANDBOX)return false;
     startBossLab(4,false);boss.precisionExposure=true;
@@ -1021,8 +1021,8 @@
   function renderWeaponLabOptions(){
     const select=$('#weapon-lab-target');if(!select)return;const previous=select.value;select.innerHTML='';
     const range=document.createElement('option');range.value='range:0';range.textContent='QUIET RANGE / ONE TARGET / NO RETURN FIRE';select.appendChild(range);
-    for(const[family,defs,label]of[['field',stageDefs,'LEVEL'],['mini',miniBossDefs,'ELITE'],['boss',bossTypes,'APEX'],['epic',epicBossTypes,'EPIC']])for(const[index,def]of defs.entries()){
-      const option=document.createElement('option');option.value=family+':'+index;option.textContent=label+' / '+def.name;select.appendChild(option)
+    for(const[family,defs,label]of[['field',stageDefs,'LEVEL'],['mini',miniBossDefs,'ELITE'],['boss',bossRotation.map(type=>bossTypes[type]),'APEX'],['epic',epicBossTypes,'EPIC']])for(const[index,def]of defs.entries()){
+      const option=document.createElement('option');option.value=family+':'+(family==='boss'?bossRotation[index]:index);option.textContent=label+' / '+def.name;select.appendChild(option)
     }
     select.value=/^(range|field|mini|boss|epic):\d+$/.test(previous||'')?previous:'range:0';
     $('#weapon-lab-note').textContent=`Hold ${inputLabel('fire')} on one target: beam damage climbs from 8 to 24 per second over 1.6 seconds. It overheats after 2.4 seconds and needs 1.6 seconds to cool. The quiet range has one 100-HP target and no return fire. Both weapons use the same neutral kit. This prototype is not in gear drops.`
@@ -1119,7 +1119,8 @@
   function addStageGate(variant,gap=165,speed=105){stageHazards.push({type:'gate',variant,x:W+92,gapY:rand(145,H-145),gap,width:variant==='organic'?68:variant==='vine'?58:52,speed,warn:1.15,life:13,phase:rand(0,7),color:currentStage().accent})}
   const REFRACTION_WARN=1.35,REFRACTION_FIRE_TIME=1.25;
   function addStageBeam(variant='prism'){stageHazards.push({type:'beam',variant,x:W+95,y:rand(155,H-155),angle:rand(-.48,.48),speed:variant==='collapse'?145:112,warn:REFRACTION_WARN,active:REFRACTION_FIRE_TIME,life:4.2,color:currentStage().accent,phase:rand(0,7)})}
-  function spawnStageHazard(){const stage=currentStage(),fieldClock=stagePostEliteClock>=0?STAGE_ELITE_TIME+stagePostEliteClock:t;stageEvent++;switch(stage.hazard){case'wreck':addStageDebris(fieldClock>28?5:3);break;case'piston':addStageGate('metal',fieldClock>28?142:170,118);break;case'current':addStageDebris(fieldClock>28?5:3,true);stageFlash=.35;break;case'prism':addStageBeam('prism');break;case'vine':addStageGate('vine',fieldClock>28?135:158,96);break;case'maw':addStageGate('organic',fieldClock>28?126:150,90);break;case'emp':addStageGate('emp',fieldClock>28?142:176,132);stageFlash=.55;break;case'flare':addStageGate('flare',fieldClock>28?150:188,168);break;case'gravity':stageHazards.push({type:'well',x:W+95,y:rand(130,H-130),r:30,speed:76,life:8.5,phase:rand(0,7),color:stage.accent2});break;default:if(stageEvent%3===1)addStageGate('collapse',138,150);else if(stageEvent%3===2)addStageDebris(6);else addStageBeam('collapse')}}
+  const GRAVITY_PULL_RANGE=290,GRAVITY_ENTRY_OFFSET=95;
+  function spawnStageHazard(){const stage=currentStage(),fieldClock=stagePostEliteClock>=0?STAGE_ELITE_TIME+stagePostEliteClock:t;stageEvent++;switch(stage.hazard){case'wreck':addStageDebris(fieldClock>28?5:3);break;case'piston':addStageGate('metal',fieldClock>28?142:170,118);break;case'current':addStageDebris(fieldClock>28?5:3,true);stageFlash=.35;break;case'prism':addStageBeam('prism');break;case'vine':addStageGate('vine',fieldClock>28?135:158,96);break;case'maw':addStageGate('organic',fieldClock>28?126:150,90);break;case'emp':addStageGate('emp',fieldClock>28?142:176,132);stageFlash=.55;break;case'flare':addStageGate('flare',fieldClock>28?150:188,168);break;case'gravity':stageHazards.push({type:'well',x:W+GRAVITY_ENTRY_OFFSET,y:rand(130,H-130),r:30,speed:76,life:8.5,phase:rand(0,7),color:stage.accent2});break;default:if(stageEvent%3===1)addStageGate('collapse',138,150);else if(stageEvent%3===2)addStageDebris(6);else addStageBeam('collapse')}}
   function stageLineDistance(px,py,h){const dx=Math.cos(h.angle),dy=Math.sin(h.angle);return Math.abs((px-h.x)*dy-(py-h.y)*dx)}
   function strikeStageHazard(h){if(h.hit||player.inv>0||state!=='playing')return;h.hit=true;damage(1,{kind:'hazard',hazardType:h.type,variant:h.variant,mine:!!h.mine});particlesAt(player.x,player.y,h.color,13,170);shake=Math.max(shake,8)}
   function bellBuoyArmed(h){return h.phase+1e-9>=bellArmTime&&h.phase+1e-9<bellArmTime+bellArmedTime}
@@ -1170,7 +1171,7 @@
       else if(h.type==='bell-buoy'){h.r=bellBuoyArmed(h)?16:11}
       else if(h.type==='gate'){h.x-=h.speed*dt;h.warn-=dt;h.gapY=clamp(h.gapY+Math.sin(h.phase*(h.variant==='organic'?2.2:1.35))*8*dt,115,H-115);if(h.warn<=0&&Math.abs(player.x-h.x)<h.width*.55+player.r&&Math.abs(player.y-h.gapY)>h.gap*.5-player.r)strikeStageHazard(h)}
       else if(h.type==='beam'){h.x-=h.speed*dt;if(h.warn>0)h.warn-=dt;else{h.active-=dt;if(h.active>0&&stageLineDistance(player.x,player.y,h)<13+player.r*.35)strikeStageHazard(h);else if(h.active<=0)h.dead=true}}
-      else if(h.type==='well'){h.x-=h.speed*dt;const dx=h.x-player.x,dy=h.y-player.y,d=Math.hypot(dx,dy)||1,pull=clamp(1-d/290,0,1);player.x=clamp(player.x+dx/d*pull*78*dt,35,W-90);player.y=clamp(player.y+dy/d*pull*78*dt,45,H-45);for(const shot of enemyShots){const qx=h.x-shot.x,qy=h.y-shot.y,qd=Math.hypot(qx,qy)||1,q=clamp(1-qd/230,0,1);shot.vx+=qx/qd*q*95*dt;shot.vy+=qy/qd*q*95*dt}if(d<h.r+player.r)strikeStageHazard(h)}
+      else if(h.type==='well'){h.x-=h.speed*dt;const dx=h.x-player.x,dy=h.y-player.y,d=Math.hypot(dx,dy)||1,pull=clamp(1-d/GRAVITY_PULL_RANGE,0,1);player.x=clamp(player.x+dx/d*pull*78*dt,35,W-90);player.y=clamp(player.y+dy/d*pull*78*dt,45,H-45);for(const shot of enemyShots){const qx=h.x-shot.x,qy=h.y-shot.y,qd=Math.hypot(qx,qy)||1,q=clamp(1-qd/230,0,1);shot.vx+=qx/qd*q*95*dt;shot.vy+=qy/qd*q*95*dt}if(d<h.r+player.r)strikeStageHazard(h)}
       if(state!=='playing')return;if(h.dead&&!h.burst){h.burst=true;particlesAt(h.x,h.y,h.color,12,150);score+=15}}
     stageHazards=stageHazards.filter(h=>!h.dead&&h.life>0&&h.x>-160)
   }
@@ -1522,6 +1523,9 @@
     ]
   ];
   const omegaHeartWeakRadii=[[[25,24],[22,15],[18,14]],[[25,24],[23,16],[23,16],[13,12],[13,12]]];
+  // A mission selects a boss. Art, attacks and breakable parts keep their original type IDs.
+  const bossRotation=[0,2,3,4,1,5,6,7,8,9];
+  function bossTypeForWave(level=wave){return bossRotation[(level-1)%bossRotation.length]}
   const bossTypes=[
     {name:'THE BLOODSTAR',hp:360,c1:'#6d1748',c2:'#b62468',arms1:8,arms2:8,sides:10,move:0,weak1:[[-66,-20],[-66,11],[-11,-50],[34,-52],[50,-25],[50,25],[33,51],[-11,50]],weak2:[[-70,-4],[-70,17],[-11,-56],[32,-49],[54,-3],[55,30],[31,61],[-15,73]]},
     {name:'TWIN MAW',hp:330,c1:'#734022',c2:'#d85c2d',arms1:4,arms2:8,sides:6,move:1,weak1:[[-61,-22],[-61,22],[-46,0]],weak2:[[-64,-38],[-64,38],[-54,-12],[-54,12]]},
@@ -1679,7 +1683,8 @@
   const bellPulseStart=bellArmTime+.5, bellPulseTime=.5, bellPulseReach=128;
   const bellTenderArt=loadBossAsset('assets/enemies/bell-tender.png',true),bellBuoyArt=loadBossAsset('assets/enemies/bell-tender-buoy.png',true);
   const irisScarabArt=loadBossAsset('assets/enemies/iris-scarab.png',true);
-  const scarabBraceTime=.7,scarabShotDelay=.8,scarabRecovery=.8;
+  const scarabBraceTime=.7,scarabShotDelay=.5,scarabBurstDelay=.4,scarabLockTime=.1;
+  const scarabRecovery=1.6-scarabShotDelay-scarabBurstDelay;
   const spliceMothArt=loadBossAsset('assets/enemies/splice-moth.png',true);
   const mothTrail=80,mothLane=58,mothReach=180,mothWindup=1.1,mothRecovery=.5;
   function fieldSpecialistsEnabled(){
@@ -1764,7 +1769,7 @@
       roleState:{mode:'approach',time:0,authored,holdX:clamp(player.x+310,W*.52,W-74),exitSide:row<H/2?-1:1}}
   }
   function scarabPetalsOpen(e){
-    return e.roleState.mode==='windup'||e.roleState.mode==='recover'
+    return e.roleState.mode==='windup'||e.roleState.mode==='burst'||e.roleState.mode==='recover'
   }
   function updateIrisScarab(e,dt){
     const role=e.roleState;
@@ -1784,6 +1789,13 @@
       case 'windup':
         role.time+=dt;
         break;
+      case 'burst':
+        role.time+=dt;
+        // Sample the dodge once. The muzzle then shows the fixed return shot for 0.3s.
+        if(role.time>=scarabLockTime-1e-9&&role.followAngle===undefined){
+          role.followAngle=e.x-player.x>=220?Math.atan2(player.y-e.y,player.x-(e.x-22)):null
+        }
+        break;
       case 'recover':
         role.time+=dt;
         if(role.time>=scarabRecovery-1e-9)role.mode='exit';
@@ -1794,8 +1806,12 @@
     }
   }
   function fireIrisScarab(e){
-    fireFrom(e.x-22,e.y,Math.PI,390,4);sfx.enemyShot(false);
-    e.roleState.mode='recover';e.roleState.time=0
+    const role=e.roleState,first=role.mode==='windup';
+    if(first||role.followAngle!=null){
+      fireFrom(e.x-22,e.y,first?Math.PI:role.followAngle,first?720:760,4,{scarabShot:true});
+      sfx.enemyShot(false)
+    }
+    role.mode=first?'burst':'recover';role.time=0
   }
   function chooseMothAlly(slot,woundedOnly=false){
     let best=null,bestWounded=false,bestDistance=Infinity;
@@ -2230,9 +2246,9 @@
     boss={kind:'boss',type:10+epicId,epic:true,epicId,replacedType,def,threat,x:W+150,y:H/2,r:82,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.45*threat.fireScale,clock:0,intro:3,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,weakOpen:false,weakTimer:1,weakNodesByPhase,ritual:null,hidden:false,toxinProtected:true,toxinTick:.7,epicBuffs:0,laser:null};
     stageHazards.length=0;enemies.length=0;enemyShots.length=0;shots.length=0;epicHeavies=[];playEpicBossMusic();shake=22
   }
-  function makeBoss(){const threat=sectorThreat(),type=(wave-1)%bossTypes.length,def=bossTypes[type],cycle=Math.floor((wave-1)/bossTypes.length),cycleScale=Math.pow(1.2,cycle),buildScale=bossLab?1:bossBuildHealthScale(),hp=Math.round(def.hp*cycleScale*buildScale),weakNodes1=makeWeakNodes(def.weak1,hp*.5),weakNodes2=makeWeakNodes(def.weak2,hp*.5);prefetchStageAssets(false);preloadBossAssets(type);if(type===0){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>{node.bloodstarIndex=index;node.tentacleIndex=index>=2?index-2:-1})}else if(type===1){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.twinMawIndex=index)}else if(type===2){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.helixIndex=index)}else if(type===3){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.riftIndex=index)}else if(type===4){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.ironBloomIndex=index)}else if(type===5){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.voidLeviathanIndex=index)}else if(type===6){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.prismWardenIndex=index)}else if(type===7){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.gravebellIndex=index)}else if(type===8){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.solarHydraIndex=index)}else if(type===9){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.omegaHeartIndex=index)}boss={kind:'boss',type,def,threat,x:W+120,y:H/2,r:74,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.5*threat.fireScale,clock:0,intro:2.4,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,chargeWindow:0,voidAnimTimer:rand(3.4,5.6),voidAnimWindow:0,voidAnimDuration:2.8,mawRecoil:0,mawDamageKick:0,mawDamageSide:0,helixRecoil:0,helixDamageKick:0,helixDamageSide:0,riftRecoil:0,riftDamageKick:0,riftDamageSlot:0,riftWarp:0,riftWarpDir:1,ironRecoil:0,ironCycle:0,ironDamageKick:0,ironDamageSlot:0,prismRecoil:0,gravebellRecoil:0,solarHydraRecoil:0,omegaHeartRecoil:0,laser:null,weakOpen:false,weakTimer:1.1,weakNodes1,weakNodes2};enemies.length=0;enemyShots.length=0;shots.length=0;playBossMusic(wave);shake=14}
+  function makeBoss(){const threat=sectorThreat(),type=bossTypeForWave(),def=bossTypes[type],cycle=Math.floor((wave-1)/bossTypes.length),cycleScale=Math.pow(1.2,cycle),buildScale=bossLab?1:bossBuildHealthScale(),hp=Math.round(def.hp*cycleScale*buildScale),weakNodes1=makeWeakNodes(def.weak1,hp*.5),weakNodes2=makeWeakNodes(def.weak2,hp*.5);prefetchStageAssets(false);preloadBossAssets(type);if(type===0){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>{node.bloodstarIndex=index;node.tentacleIndex=index>=2?index-2:-1})}else if(type===1){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.twinMawIndex=index)}else if(type===2){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.helixIndex=index)}else if(type===3){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.riftIndex=index)}else if(type===4){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.ironBloomIndex=index)}else if(type===5){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.voidLeviathanIndex=index)}else if(type===6){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.prismWardenIndex=index)}else if(type===7){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.gravebellIndex=index)}else if(type===8){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.solarHydraIndex=index)}else if(type===9){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.omegaHeartIndex=index)}boss={kind:'boss',type,def,threat,x:W+120,y:H/2,r:74,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.5*threat.fireScale,clock:0,intro:2.4,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,chargeWindow:0,voidAnimTimer:rand(3.4,5.6),voidAnimWindow:0,voidAnimDuration:2.8,mawRecoil:0,mawDamageKick:0,mawDamageSide:0,helixRecoil:0,helixDamageKick:0,helixDamageSide:0,riftRecoil:0,riftDamageKick:0,riftDamageSlot:0,riftWarp:0,riftWarpDir:1,ironRecoil:0,ironCycle:0,ironDamageKick:0,ironDamageSlot:0,prismRecoil:0,gravebellRecoil:0,solarHydraRecoil:0,omegaHeartRecoil:0,laser:null,weakOpen:false,weakTimer:1.1,weakNodes1,weakNodes2};enemies.length=0;enemyShots.length=0;shots.length=0;playBossMusic(wave);shake=14}
   const makeNormalBoss=makeBoss;
-  makeBoss=function(){stageHazards.length=0;if(!bossLab&&runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave){runEpicEncounter.used=true;return makeEpicBoss(runEpicEncounter.id,(wave-1)%bossTypes.length)}return makeNormalBoss()}
+  makeBoss=function(){stageHazards.length=0;if(!bossLab&&runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave){runEpicEncounter.used=true;return makeEpicBoss(runEpicEncounter.id,bossTypeForWave())}return makeNormalBoss()}
   let encounterWeaponContext=null;
   function encounterWeaponState(e){
     const nodes=activeWeakNodes(e),definition=window.StarfighterEncounterTactics.describe({...e,nodeCount:nodes.length});
@@ -2328,6 +2344,31 @@
     }else b.y+=b.vy*dt
   }
   function fireRain(speed=205){let slot=0;const count=Math.ceil((W-30-260)/82);for(let x=260;x<W-30;x+=82,slot++){const px=x+rand(-20,20),angle=Math.PI/2+rand(-.08,.08);if(encounterAllowsShot('rain',slot,count))fireFrom(px,-12,angle,speed,6)}sfx.enemyShot(true)}
+  // Gravebell teaches the drop between pursuit volleys, then alternates a
+  // curtain, a sweep from each side and a two-beat, interleaved downpour.
+  const gravebellRainPatterns=[
+    {lanes:11,speed:225,period:1.8,delay:()=>0},
+    {lanes:9,speed:245,period:2,delay:i=>i*.06},
+    {lanes:13,speed:235,period:2,delay:i=>(i%2)*.36},
+    {lanes:9,speed:245,period:2,delay:(i,n)=>(n-1-i)*.06}
+  ];
+  const gravebellFirstRain={lanes:7,speed:205,period:2.1,delay:()=>0};
+  function fireGravebell(b){
+    b.gravebellRecoil=1;
+    if(b.phase===1&&b.attackCycle%3!==2){fireHoming(b,3);b.cool=1.5;return}
+    const pattern=b.phase===1?gravebellFirstRain:gravebellRainPatterns[(b.attackCycle-1)%gravebellRainPatterns.length];
+    const count=pattern.lanes,step=W/count,aim=clamp(Math.floor(player.x/step),0,count-1);
+    const shift=player.x-(aim+.5)*step,lead=b.phase===1?.9:.76;
+    // Lock one lane to the pilot at the tell. Ease its neighbours over so
+    // even a lock at a lane boundary leaves room for a full-sized fighter.
+    for(let i=0;i<count;i++){
+      // The first form has only the right weight. Never re-space lost lanes.
+      if((b.phase===2||i>Math.floor(count/2))&&!encounterAllowsShot('rain',i,count))continue;
+      const x=i===aim?player.x:(i+.5)*step+(Math.abs(i-aim)===1?shift/3:0);
+      fireFrom(x,-12,Math.PI/2,pattern.speed,6,{graveRain:true,vx:0,warn:lead+pattern.delay(i,count),warnMax:lead});
+    }
+    b.cool=pattern.period;sfx.enemyShot(true)
+  }
   function fireHoming(e,count=3){const base=Math.atan2(player.y-e.y,player.x-e.x);for(let i=0;i<count;i++)if(encounterAllowsShot('homing',i,count))fireFrom(e.x-15,e.y,base+(i-(count-1)/2)*.2,125,8,{homing:1.25});sfx.enemyShot(true)}
   function beginEpicRitual(b){
     diagnostics.finishTarget?.(b,'phase-clear');
@@ -2469,7 +2510,7 @@
       beam.hit=true;damage(1,{kind:'beam'})
     }
   }
-  function bossAttack(b){const p=b.phase;b.attackCycle++;switch(b.type){case 0:if(p===1){fireFan(b,5,.14,205);b.cool=.9}else{fireRing(b,12,185,b.attackAngle);b.attackAngle+=.24;b.cool=.62}break;case 1:b.mawRecoil=1;fireFan(b,p===1?3:5,p===1?.16:.11,p===1?195:225,-38);fireFan(b,p===1?3:5,p===1?.16:.11,p===1?195:225,38);b.cool=p===1?1.15:.72;break;case 2:if(p===1){fireRing(b,8,165,b.attackAngle);b.attackAngle+=.35;b.cool=.95}else{for(let i=0;i<4;i++){const angle=b.attackAngle+i*Math.PI/2;if(encounterAllowsShot('ring',i,4,{angle}))fireFrom(b.x,b.y,angle,215);}sfx.enemyShot(true);b.attackAngle+=.28;b.cool=.24}break;case 3:fireRiftAttack(b);break;case 4:b.ironRecoil=1;b.ironCycle=0;fireRing(b,p===1?12:16,p===1?155:185,b.attackAngle);if(p===2)fireRing(b,8,245,b.attackAngle+Math.PI/8);b.attackAngle+=.2;b.cool=p===1?1.05:.86;break;case 5:if(p===1){fireHoming(b,2);b.cool=1.35}else{fireFan(b,7,.12,265);b.cool=.58}break;case 6:b.prismRecoil=1;if(p===1){fireFan(b,7,.1,215);b.cool=1}else{fireRing(b,8,165,b.attackAngle);fireRing(b,8,235,b.attackAngle+Math.PI/8);b.attackAngle+=.3;b.cool=.92}break;case 7:b.gravebellRecoil=1;if(p===1){fireHoming(b,3);b.cool=1.5}else{fireRain(220);b.cool=1.4}break;case 8:b.solarHydraRecoil=1;if(p===1){fireFan(b,3,.14,210,-48);fireFan(b,3,.14,210,0);fireFan(b,3,.14,210,48);b.cool=1.25}else{if(!b.laser&&!encounterBeamDisabled(b)){b.laser={y:b.y,t:1.65};sfx.laser()}fireFan(b,5,.13,225);b.cool=1.7}break;default:{const pattern=b.attackCycle%5;if(pattern===0)fireWall(player.y,220);else if(pattern===1)fireRing(b,p===1?10:16,200,b.attackAngle);else if(pattern===2)fireHoming(b,p===1?2:4);else if(pattern===3)fireFan(b,p===1?7:11,.1,245);else fireRain(225);b.attackAngle+=.27;b.cool=p===1?1.05:.7;break}}}
+  function bossAttack(b){const p=b.phase;b.attackCycle++;switch(b.type){case 0:if(p===1){fireFan(b,5,.14,205);b.cool=.9}else{fireRing(b,12,185,b.attackAngle);b.attackAngle+=.24;b.cool=.62}break;case 1:b.mawRecoil=1;fireFan(b,p===1?3:5,p===1?.16:.11,p===1?195:225,-38);fireFan(b,p===1?3:5,p===1?.16:.11,p===1?195:225,38);b.cool=p===1?1.15:.72;break;case 2:if(p===1){fireRing(b,8,165,b.attackAngle);b.attackAngle+=.35;b.cool=.95}else{for(let i=0;i<4;i++){const angle=b.attackAngle+i*Math.PI/2;if(encounterAllowsShot('ring',i,4,{angle}))fireFrom(b.x,b.y,angle,215);}sfx.enemyShot(true);b.attackAngle+=.28;b.cool=.24}break;case 3:fireRiftAttack(b);break;case 4:b.ironRecoil=1;b.ironCycle=0;fireRing(b,p===1?12:16,p===1?155:185,b.attackAngle);if(p===2)fireRing(b,8,245,b.attackAngle+Math.PI/8);b.attackAngle+=.2;b.cool=p===1?1.05:.86;break;case 5:if(p===1){fireHoming(b,2);b.cool=1.35}else{fireFan(b,7,.12,265);b.cool=.58}break;case 6:b.prismRecoil=1;if(p===1){fireFan(b,7,.1,215);b.cool=1}else{fireRing(b,8,165,b.attackAngle);fireRing(b,8,235,b.attackAngle+Math.PI/8);b.attackAngle+=.3;b.cool=.92}break;case 7:fireGravebell(b);break;case 8:b.solarHydraRecoil=1;if(p===1){fireFan(b,3,.14,210,-48);fireFan(b,3,.14,210,0);fireFan(b,3,.14,210,48);b.cool=1.25}else{if(!b.laser&&!encounterBeamDisabled(b)){b.laser={y:b.y,t:1.65};sfx.laser()}fireFan(b,5,.13,225);b.cool=1.7}break;default:{const pattern=b.attackCycle%5;if(pattern===0)fireWall(player.y,220);else if(pattern===1)fireRing(b,p===1?10:16,200,b.attackAngle);else if(pattern===2)fireHoming(b,p===1?2:4);else if(pattern===3)fireFan(b,p===1?7:11,.1,245);else fireRain(225);b.attackAngle+=.27;b.cool=p===1?1.05:.7;break}}}
   const standardBossAttack=bossAttack;
   bossAttack=function(b){
     if(b.type!==0){standardBossAttack(b);finishEncounterAttack(b);return}
@@ -3303,7 +3344,10 @@
       if(e.hp<=0)defeatEnemy(e);else{
         if(e.combatRole==='wake-jackal'&&(e.roleState.mode==='windup'||e.roleState.mode==='burst'))chargingJackal=e;
         if(e.combatRole==='bell-tender'&&e.roleState.mode==='windup'&&e.roleState.time>=bellClawTime-1e-9)tenderReadyToDrop=e;
-        if(e.combatRole==='iris-scarab'&&e.roleState.mode==='windup'&&e.roleState.time>=scarabShotDelay-1e-9)scarabReadyToFire=e;
+        if(e.combatRole==='iris-scarab'){
+          const {mode,time}=e.roleState;
+          if((mode==='windup'&&time>=scarabShotDelay-1e-9)||(mode==='burst'&&time>=scarabBurstDelay-1e-9))scarabReadyToFire=e
+        }
         if(e.combatRole==='splice-moth'&&e.roleState.mode==='windup')repairingMoth=e;
         emitRegularEnemyDamageSmoke(e,dt)
       }
@@ -3390,7 +3434,7 @@
     if(wave>=7&&fieldSpecialistsEnabled())spliceMothArt.preload();
     preloadAssets(miniBossSpriteFor(index));
     const epic=runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave;
-    preloadBossAssets(epic?(runEpicEncounter.id===0?9:8):(wave-1)%bossTypes.length)
+    preloadBossAssets(epic?(runEpicEncounter.id===0?9:8):bossTypeForWave())
   }
   function miniBossSpriteFor(type){const index=(type+miniBossDefs.length)%miniBossDefs.length,def=miniBossDefs[index];if(!miniBossSprites[index]){const sprite=loadBossAsset('assets/minibosses/'+def.file,true);sprite.followMini=true;miniBossSprites[index]=sprite}return miniBossSprites[index]}
   function bossInbetween32Asset(type,phase){
@@ -3489,10 +3533,61 @@
       ctx.restore()
     }
   }
+  function drawGravityWell(h){
+    const r=h.r,turn=settings.reducedMotion?0:h.phase;
+    if(h.x>W+r){
+      // The well is already drifting in. Mark its height before the rim crosses the edge.
+      const remaining=clamp((h.x-W-r)/(GRAVITY_ENTRY_OFFSET-r),0,1);
+      ctx.translate(W-6,h.y);
+      ctx.fillStyle='#08071bea';ctx.fillRect(-119,-14,119,28);
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='bold 12px monospace';
+      ctx.fillStyle='#fff3bc';ctx.fillText('GRAVITY WELL',-7,0);
+      ctx.fillStyle='#ff9154';ctx.fillRect(-119*remaining,12,119*remaining,2);
+      ctx.strokeStyle='#ffb16c';ctx.lineWidth=2.5;ctx.beginPath();
+      ctx.moveTo(-103,-7);ctx.lineTo(-111,0);ctx.lineTo(-103,7);ctx.stroke();
+      return
+    }
+    ctx.translate(h.x,h.y);
+    const glow=ctx.createRadialGradient(0,0,r,0,0,r*2.7);
+    glow.addColorStop(0,'#ff814adc');glow.addColorStop(.26,'#ec466c68');
+    glow.addColorStop(.64,'#8e49e933');glow.addColorStop(1,'#5029bf00');
+    ctx.fillStyle=glow;ctx.fillRect(-3*r,-3*r,6*r,6*r);
+    // A single inclined disk behind the horizon keeps the collision edge circular.
+    ctx.save();ctx.rotate(-.24);
+    ctx.beginPath();ctx.ellipse(0,0,r*2.12,r*.32,0,0,Math.PI*2);
+    ctx.lineWidth=6;ctx.strokeStyle='#190927';ctx.stroke();
+    ctx.lineWidth=3.5;ctx.strokeStyle='#ff7746';ctx.stroke();
+    ctx.lineWidth=1.5;ctx.strokeStyle='#ffedb0';ctx.stroke();
+    if(!settings.clearCombat){
+      for(let i=0;i<8;i++){
+        const a=turn*(i%2?1.45:1)+i*2.4;
+        ctx.beginPath();ctx.ellipse(0,0,r*(1.6+i*.11),r*(.18+i*.04),0,a,a+.9);
+        ctx.strokeStyle=i%2?'#ffe29fc0':'#ff7f6fb0';ctx.stroke()
+      }
+    }
+    ctx.restore();
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+    ctx.fillStyle='#03010b';ctx.fill();ctx.lineWidth=8;ctx.strokeStyle='#290c22';ctx.stroke();
+    ctx.lineWidth=5;ctx.strokeStyle='#ff672f';ctx.stroke();
+    ctx.lineWidth=2.5;ctx.strokeStyle='#fff8c8';ctx.stroke();
+    // Show the direction of the actual pull in the space between the ship and rim.
+    const distance=Math.hypot(player.x-h.x,player.y-h.y);
+    if(distance<GRAVITY_PULL_RANGE&&distance>r+player.r+34){
+      ctx.rotate(Math.atan2(player.y-h.y,player.x-h.x));
+      const travel=Math.min(110,distance-r-player.r-26);
+      for(let i=0;i<2;i++){
+        const f=settings.reducedMotion?.25+i*.5:(turn*1.2+i*.5)%1;
+        const x=r+10+travel*(1-f);
+        ctx.beginPath();ctx.moveTo(x+5,-5);ctx.lineTo(x,0);ctx.lineTo(x+5,5);
+        ctx.lineWidth=5;ctx.strokeStyle='#10091d';ctx.stroke();
+        ctx.lineWidth=2.5;ctx.strokeStyle='#a4faff';ctx.stroke()
+      }
+    }
+  }
   function drawStageHazards(){
     const stage=currentStage();for(const h of stageHazards){
       if(h.type==='bell-buoy'){if(!h.dead)drawDeployedBellBuoy(h);continue}
-      ctx.save();if(h.type==='debris'){ctx.translate(h.x,h.y);ctx.rotate(h.rot);ctx.fillStyle=stage.silhouette;ctx.strokeStyle=h.color;ctx.lineWidth=h.mine?2.5:1.5;ctx.shadowBlur=h.mine?14:6;ctx.shadowColor=h.color;poly(0,0,h.r,h.mine?8:5+Math.floor(h.r)%3,.2);ctx.fill();ctx.stroke();if(h.mine){ctx.fillStyle=h.color;ctx.globalAlpha=.7+Math.sin(h.phase*7)*.2;ctx.beginPath();ctx.arc(0,0,h.r*.28,0,7);ctx.fill()}}else if(h.type==='gate'){const top=h.gapY-h.gap*.5,bottom=h.gapY+h.gap*.5,w=h.width,warning=h.warn>0;ctx.globalAlpha=warning?.28+Math.sin(t*18)*.12:1;ctx.fillStyle=h.variant==='flare'?'#55200b':h.variant==='organic'?'#190812':stage.silhouette;ctx.strokeStyle=h.variant==='flare'?'#fff0a2':h.color;ctx.shadowBlur=warning?10:18;ctx.shadowColor=ctx.strokeStyle;ctx.lineWidth=warning?2:3;ctx.fillRect(h.x-w/2,0,w,Math.max(0,top));ctx.fillRect(h.x-w/2,bottom,w,H-bottom);ctx.strokeRect(h.x-w/2+.5,-2,w-1,top+2);ctx.strokeRect(h.x-w/2+.5,bottom,w-1,H-bottom+2);ctx.shadowBlur=0;ctx.globalAlpha*=.65;for(let y=18;y<top;y+=24)ctx.fillRect(h.x-w*.38,y,w*.76,3);for(let y=bottom+16;y<H;y+=24)ctx.fillRect(h.x-w*.38,y,w*.76,3);if(h.variant==='organic'||h.variant==='vine'){ctx.globalAlpha=1;ctx.fillStyle=h.color;for(const y of[top,bottom]){for(let q=0;q<6;q++){ctx.save();ctx.translate(h.x,y);ctx.rotate(q*Math.PI/3+h.phase*.2);ctx.beginPath();ctx.ellipse(20,0,23,7,0,0,7);ctx.fill();ctx.restore()}}}}else if(h.type==='beam'){drawRefractionLine(h,h.warn>0)}else if(h.type==='well'){const pulse=.5+.5*Math.sin(h.phase*4);ctx.translate(h.x,h.y);const glow=ctx.createRadialGradient(0,0,4,0,0,100);glow.addColorStop(0,'#000000');glow.addColorStop(.28,'#000000ee');glow.addColorStop(.55,h.color+'44');glow.addColorStop(1,h.color+'00');ctx.fillStyle=glow;ctx.fillRect(-110,-110,220,220);ctx.strokeStyle=h.color;ctx.shadowBlur=16;ctx.shadowColor=h.color;ctx.globalAlpha=.42+pulse*.28;for(let q=0;q<3;q++){ctx.rotate((q%2?1:-1)*h.phase*.18);ctx.beginPath();ctx.ellipse(0,0,48+q*17,19+q*9,.25*q,0,7);ctx.stroke()}ctx.fillStyle='#000';ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,h.r,0,7);ctx.fill()}ctx.restore()}
+      ctx.save();if(h.type==='debris'){ctx.translate(h.x,h.y);ctx.rotate(h.rot);ctx.fillStyle=stage.silhouette;ctx.strokeStyle=h.color;ctx.lineWidth=h.mine?2.5:1.5;ctx.shadowBlur=h.mine?14:6;ctx.shadowColor=h.color;poly(0,0,h.r,h.mine?8:5+Math.floor(h.r)%3,.2);ctx.fill();ctx.stroke();if(h.mine){ctx.fillStyle=h.color;ctx.globalAlpha=.7+Math.sin(h.phase*7)*.2;ctx.beginPath();ctx.arc(0,0,h.r*.28,0,7);ctx.fill()}}else if(h.type==='gate'){const top=h.gapY-h.gap*.5,bottom=h.gapY+h.gap*.5,w=h.width,warning=h.warn>0;ctx.globalAlpha=warning?.28+Math.sin(t*18)*.12:1;ctx.fillStyle=h.variant==='flare'?'#55200b':h.variant==='organic'?'#190812':stage.silhouette;ctx.strokeStyle=h.variant==='flare'?'#fff0a2':h.color;ctx.shadowBlur=warning?10:18;ctx.shadowColor=ctx.strokeStyle;ctx.lineWidth=warning?2:3;ctx.fillRect(h.x-w/2,0,w,Math.max(0,top));ctx.fillRect(h.x-w/2,bottom,w,H-bottom);ctx.strokeRect(h.x-w/2+.5,-2,w-1,top+2);ctx.strokeRect(h.x-w/2+.5,bottom,w-1,H-bottom+2);ctx.shadowBlur=0;ctx.globalAlpha*=.65;for(let y=18;y<top;y+=24)ctx.fillRect(h.x-w*.38,y,w*.76,3);for(let y=bottom+16;y<H;y+=24)ctx.fillRect(h.x-w*.38,y,w*.76,3);if(h.variant==='organic'||h.variant==='vine'){ctx.globalAlpha=1;ctx.fillStyle=h.color;for(const y of[top,bottom]){for(let q=0;q<6;q++){ctx.save();ctx.translate(h.x,y);ctx.rotate(q*Math.PI/3+h.phase*.2);ctx.beginPath();ctx.ellipse(20,0,23,7,0,0,7);ctx.fill();ctx.restore()}}}}else if(h.type==='beam'){drawRefractionLine(h,h.warn>0)}else if(h.type==='well'){drawGravityWell(h)}ctx.restore()}
   }
   function drawStageForeground(){
     const stage=currentStage(),organic=stage.hazard==='maw'||stage.hazard==='vine',crystal=stage.hazard==='prism',off=-(scroll*1.08*stage.scroll%118);ctx.save();ctx.fillStyle=stage.silhouette;ctx.strokeStyle=stage.accent+'19';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);for(let i=-1;i<11;i++){const x=i*118+off,h=28+((i*17+stage.id*11)%31);ctx.lineTo(x,0);ctx.lineTo(x+15,h);ctx.lineTo(x+45,h+(crystal?28:organic?14:6));ctx.lineTo(x+72,h*.55);ctx.lineTo(x+118,0)}ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(0,H);for(let i=-1;i<11;i++){const x=i*118+off*.86,h=31+((i*23+stage.id*7)%34);ctx.lineTo(x,H);ctx.lineTo(x+18,H-h);ctx.lineTo(x+48,H-h-(crystal?30:organic?15:7));ctx.lineTo(x+78,H-h*.52);ctx.lineTo(x+118,H)}ctx.closePath();ctx.fill();ctx.stroke();for(let i=-1;i<11;i++){const x=i*118+off;ctx.fillStyle=i%2?stage.accent+'2a':stage.accent2+'24';ctx.shadowBlur=7;ctx.shadowColor=stage.accent;ctx.fillRect(x+32,18+(i%3)*8,15,2);ctx.fillRect(x+68,H-22-(i%3)*9,12,2)}ctx.shadowBlur=0;for(const d of depthDust){let x=(d.x-scroll*d.z*stage.scroll)%W;if(x<0)x+=W;ctx.globalAlpha=.12+d.z*.16;ctx.strokeStyle=d.z>1?stage.accent:stage.accent2;ctx.lineWidth=d.r;ctx.beginPath();ctx.moveTo(x,d.y);ctx.lineTo(x-6*d.z,d.y);ctx.stroke()}ctx.restore();ctx.globalAlpha=1
@@ -3544,7 +3639,7 @@
     if(track.getAttribute('aria-valuenow')!==fillWidth)track.setAttribute('aria-valuenow',fillWidth);
     if(track.getAttribute('aria-valuetext')!==value)track.setAttribute('aria-valuetext',value);
   }
-  function drawApexIntro(){if(stageApexIntro<0||boss)return;const scheduledEpic=!bossLab&&runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave,arrival=scheduledEpic?epicBossTypes[runEpicEncounter.id]:bossTypes[(wave-1)%bossTypes.length],age=4.2-stageApexIntro,pulse=.62+Math.sin(t*13)*.28,fade=Math.min(1,age*2,stageApexIntro*1.8);ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#01030ad9';ctx.fillRect(0,0,W,82);ctx.fillRect(0,H-82,W,82);ctx.fillStyle=`rgba(109,23,72,${.12+pulse*.08})`;ctx.fillRect(0,82,W,H-164);ctx.strokeStyle='#ff3d81';ctx.lineWidth=2;ctx.globalAlpha=fade*pulse;ctx.beginPath();ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();for(let i=0;i<7;i++){const y=H*.5+(i-3)*18;ctx.globalAlpha=fade*(.08+Math.abs(Math.sin(t*9+i))*.08);ctx.fillRect(0,y,W,1)}ctx.globalAlpha=fade;ctx.textAlign='center';ctx.shadowColor='#ff3d81';ctx.shadowBlur=18;if(age<1.35){ctx.fillStyle='#ff6a9e';ctx.font='700 13px Oxanium, sans-serif';ctx.fillText('WARNING // GRAVITIC MASS APPROACHING',W/2,H*.43);ctx.fillStyle='#ffffff';ctx.font='700 32px Oxanium, sans-serif';ctx.fillText('APEX SIGNAL DETECTED',W/2,H*.52)}else{ctx.fillStyle='#ff6a9e';ctx.font='700 12px Oxanium, sans-serif';ctx.fillText(`${currentStage().name} // APEX SIGNATURE LOCKED`,W/2,H*.41);ctx.fillStyle='#ffffff';ctx.font='700 42px Oxanium, sans-serif';ctx.fillText(arrival.name,W/2,H*.51);ctx.shadowBlur=0;ctx.fillStyle='#9fb4c8';ctx.font='600 11px Oxanium, sans-serif';ctx.fillText(encounterTactic({kind:'boss',type:scheduledEpic?10+runEpicEncounter.id:(wave-1)%bossTypes.length,phase:1}),W/2,H*.57,W-100)}ctx.restore()}
+  function drawApexIntro(){if(stageApexIntro<0||boss)return;const scheduledEpic=!bossLab&&runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave,arrival=scheduledEpic?epicBossTypes[runEpicEncounter.id]:bossTypes[bossTypeForWave()],age=4.2-stageApexIntro,pulse=.62+Math.sin(t*13)*.28,fade=Math.min(1,age*2,stageApexIntro*1.8);ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#01030ad9';ctx.fillRect(0,0,W,82);ctx.fillRect(0,H-82,W,82);ctx.fillStyle=`rgba(109,23,72,${.12+pulse*.08})`;ctx.fillRect(0,82,W,H-164);ctx.strokeStyle='#ff3d81';ctx.lineWidth=2;ctx.globalAlpha=fade*pulse;ctx.beginPath();ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();for(let i=0;i<7;i++){const y=H*.5+(i-3)*18;ctx.globalAlpha=fade*(.08+Math.abs(Math.sin(t*9+i))*.08);ctx.fillRect(0,y,W,1)}ctx.globalAlpha=fade;ctx.textAlign='center';ctx.shadowColor='#ff3d81';ctx.shadowBlur=18;if(age<1.35){ctx.fillStyle='#ff6a9e';ctx.font='700 13px Oxanium, sans-serif';ctx.fillText('WARNING // GRAVITIC MASS APPROACHING',W/2,H*.43);ctx.fillStyle='#ffffff';ctx.font='700 32px Oxanium, sans-serif';ctx.fillText('APEX SIGNAL DETECTED',W/2,H*.52)}else{ctx.fillStyle='#ff6a9e';ctx.font='700 12px Oxanium, sans-serif';ctx.fillText(`${currentStage().name} // APEX SIGNATURE LOCKED`,W/2,H*.41);ctx.fillStyle='#ffffff';ctx.font='700 42px Oxanium, sans-serif';ctx.fillText(arrival.name,W/2,H*.51);ctx.shadowBlur=0;ctx.fillStyle='#9fb4c8';ctx.font='600 11px Oxanium, sans-serif';ctx.fillText(encounterTactic({kind:'boss',type:scheduledEpic?10+runEpicEncounter.id:bossTypeForWave(),phase:1}),W/2,H*.57,W-100)}ctx.restore()}
   function drawStageCue(){if(!stageCue||stageCue.time<=0||stageApexIntro>=0||boss||miniBoss)return;const age=stageCue.max-stageCue.time,alpha=Math.min(1,age*3,stageCue.time*2.2),x=52,y=H-118;ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#020711d9';ctx.fillRect(x-12,y-22,390,58);ctx.fillStyle=currentStage().accent;ctx.fillRect(x-12,y-22,3,58);ctx.font='700 9px Oxanium, sans-serif';ctx.fillStyle=currentStage().accent;ctx.fillText(stageCue.kicker,x,y-4);ctx.font='700 14px Oxanium, sans-serif';ctx.fillStyle='#edfaff';ctx.fillText(stageCue.text,x,y+20);ctx.restore()}
   function drawEliteIntro(){
     if(!miniBoss?.intro)return;
@@ -3683,9 +3778,13 @@
         ctx.lineTo(26,side*8);ctx.lineTo(19,side*(open?6:1));ctx.closePath();ctx.fill();ctx.stroke()
       }
     }
-    if(e.roleState.mode==='windup'&&e.roleState.time>=scarabShotDelay-.5){
-      const radius=1+2*clamp((e.roleState.time-scarabShotDelay+.5)/.5,0,1);
-      ctx.fillStyle='#ff92b5';ctx.beginPath();ctx.arc(-22,0,radius,0,Math.PI*2);ctx.fill()
+    const {mode,time,followAngle}=e.roleState;
+    if(mode==='windup'||(mode==='burst'&&followAngle!=null)){
+      const charge=mode==='windup'?time/scarabShotDelay:(time-scarabLockTime)/(scarabBurstDelay-scarabLockTime);
+      ctx.translate(-22,0);ctx.rotate(mode==='windup'?Math.PI:followAngle);
+      ctx.fillStyle='#260c24';ctx.fillRect(0,-3,24+charge*12,6);
+      ctx.fillStyle='#ff669e';ctx.fillRect(0,-1.5,24+charge*12,3);
+      ctx.fillStyle='#ffebf5';ctx.beginPath();ctx.arc(0,0,2+charge*3,0,Math.PI*2);ctx.fill()
     }
     ctx.restore()
   }
@@ -4467,9 +4566,32 @@
     }
     ctx.restore()
   }
+  function drawGravebellWarning(b){
+    // Staggered drops each get the same amount of visible warning.
+    if(b.warn>b.warnMax)return;
+    const progress=1-b.warn/b.warnMax;
+    // The HUD shades the top of the flight area. Keep the arrows below its bars.
+    ctx.save();ctx.translate(b.x,58);
+    const band=ctx.createLinearGradient(0,0,0,112);
+    band.addColorStop(0,'#ff367ab0');band.addColorStop(1,'#ff367a00');
+    ctx.fillStyle=band;ctx.fillRect(-b.r,0,b.r*2,112);
+    ctx.fillStyle='#fff4ee';ctx.fillRect(-1,0,2,36*progress);
+    ctx.translate(0,29+(settings.reducedMotion?7:progress*14));
+    for(let i=0;i<2;i++){
+      ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(0,7);ctx.lineTo(8,0);
+      ctx.lineWidth=6;ctx.strokeStyle='#190718';ctx.stroke();
+      ctx.lineWidth=3;ctx.strokeStyle=i?'#ff649d':'#fff5ec';ctx.stroke();ctx.translate(0,10)
+    }
+    ctx.restore()
+  }
   function drawHostileShot(b){
     if(b.dead)return;
-    if(b.warn>0)return;
+    if(b.warn>0){if(b.graveRain)drawGravebellWarning(b);return}
+    if(b.graveRain||b.scarabShot){
+      ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='#ff558dcc';
+      if(b.scarabShot)ctx.rotate(Math.atan2(b.vy,b.vx)-Math.PI/2);
+      ctx.beginPath();ctx.moveTo(1-b.r,-2);ctx.lineTo(0,b.scarabShot?-30:-22);ctx.lineTo(b.r-1,-2);ctx.fill();ctx.restore()
+    }
     if(b.jackalShot){
       ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));
       ctx.fillStyle='#ff4a9e';ctx.strokeStyle='#190d20';ctx.lineWidth=2.5;ctx.beginPath();
@@ -4500,7 +4622,7 @@
     ctx.beginPath();ctx.moveTo(0,b.laser.y);ctx.lineTo(b.x,b.laser.y);ctx.stroke();ctx.strokeStyle='#ff3d81';ctx.lineWidth=8;ctx.stroke();ctx.restore()
   }
   function drawHostileWarning(b){
-    if(b.dead||!(b.warn>0)||b.wall)return;
+    if(b.dead||!(b.warn>0)||b.wall||b.graveRain)return;
     const progress=1-b.warn/(b.warnMax||.65),alpha=settings.reducedMotion?.85:.65+progress*.3;
     if(b.localEmitter||b.owner?.kind==='boss'||b.owner?.kind==='mini'){drawEmitterCharge(b.x,b.y,progress);return}
     ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#1b100b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.targetX,b.targetY);ctx.stroke();
@@ -5018,7 +5140,7 @@
     if(event.data?.type==='starfighter-flight-school-finished')closeFlightSchool(!!event.data.completed)
   });
   function restartCurrentRun(){if(retryLastCheckpoint())return;restartRunFromStart()}
-  function restartRunFromStart(){if(trainingSession){trainingController?.retry?.();return}securePendingRunLoot();if(weaponStudyActive()){startWeaponLab(weaponStudy.mode,weaponStudy.target);return}if(bossLab&&boss?.precisionExposure){startPrecisionBreachLab();return}if(bossLabMini){startMiniBossLab(bossLabIndex);return}bossLab?(bossLabLevel?startLevelLab(bossLabIndex):bossLabEpic?startEpicBossLab(bossLabIndex,bossLabRunAll):startBossLab(bossLabIndex,bossLabRunAll)):start(runMode,runStartWave,runRuleset)}
+  function restartRunFromStart(){if(trainingSession){trainingController?.retry?.();return}securePendingRunLoot();if(weaponStudyActive()){startWeaponLab(weaponStudy.mode,weaponStudy.target);return}if(bossLab&&boss?.precisionExposure){startPrecisionBreachLab();return}if(bossLabMini){startMiniBossLab(bossLabIndex);return}bossLab?(bossLabLevel?startLevelLab(bossLabIndex):bossLabEpic?startEpicBossLab(bossLabIndex,bossLabRunAll):startBossLab(bossRotation[bossLabIndex],bossLabRunAll)):start(runMode,runStartWave,runRuleset)}
   const editingTarget=target=>target?.closest?.('input,textarea,select,[contenteditable=""],[contenteditable="true"]');
   addEventListener('keydown',e=>{
     if(menuMusicStates.has(state))resumeMusic();

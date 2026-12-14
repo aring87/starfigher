@@ -7,7 +7,8 @@ const file=path.join(__dirname,'verify-game.cjs');let support=fs.readFileSync(fi
 support=support.replace('spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,',`spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,
     combatProgressionCaps,enforceCombatProgression,fireForceLaser,updateForceFireCadence,queuePressureLance,updateHostileShot,fireWall,bossAttack,finishEncounterAttack,drawHostileShot,drawWallWarnings,
     get retrofits(){return tacticalRetrofits},get settings(){return settings},
-    quietStory(level=2){wave=level;bossLab=false;miniBoss=boss=null;enemies=[];shots=[];enemyShots=[];pickups=[];stageHazards=[];miniBossSpawned=true;stageIntro=0;stagePostEliteClock=0;stageApexIntro=-1;stageHazardClock=999;spawn=999;t=0;player.inv=0;},
+    // Authored post-elite arrivals bypass the ordinary spawn timer. Isolate the requested attacker.
+    quietStory(level=2){wave=level;bossLab=false;miniBoss=boss=null;enemies=[];shots=[];enemyShots=[];pickups=[];stageHazards=[];miniBossSpawned=true;stageIntro=0;stagePostEliteClock=0;stageEncounterCursor=1;stageApexIntro=-1;stageHazardClock=999;spawn=999;t=0;player.inv=0;},
 `);
 const harness=new Module(file,module);harness.filename=file;harness.paths=module.paths;harness._compile(support+'\nmodule.exports={createGame};',file);const{createGame}=harness.exports;
 const results=[];function check(name,run){run();results.push(name);console.log('PASS '+name)}

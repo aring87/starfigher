@@ -86,8 +86,16 @@
     entry('iris-scarab','combat','Iris Scarab','After the Iron Orchard elite, an olive turret parks in your lane and opens its armored petals.',[
       'The Scarab follows your row until its petals spread. Closed petals take a quarter of normal weapon damage. Keep tapping {fire} to chip the shell, or hold {fire} as the Scarab comes to a stop.',
       'The exposed barrel takes full damage for 1.6 seconds. Release a full starter charge into the gap to destroy the Scarab in one hit.',
-      'The muzzle brightens before it fires one pink shot straight down the locked row. Dodge as the petals spread or block with the Force Pod. The barrel stays exposed for 0.8 seconds after firing.'
-    ],'iris scarab iron orchard armored petals shell turret armor window chip damage charged shot exposed barrel pink'),
+      'Watch for two pink shots. The first flies straight down the row 0.5 seconds after the petals open. The barrel then aims at your new position and fires again 0.4 seconds after the first shot. Keep moving until you clear both, or block them with the Force Pod.'
+    ],'iris scarab iron orchard armored petals shell turret armor window chip damage charged shot exposed barrel pink follow up'),
+    entry('gravebell','combat','Gravebell','The Mission 8 boss marks incoming drops with pink and white arrows, even at the back edge.',[
+      'Slide sideways into a gap. Watch for a second set of arrows between the first lanes and for sweeps from either side.',
+      'Destroy a chain weight to clear rain lanes on that side. The center drop stays active. Break the horn to reduce homing fire.'
+    ],'grave bell gravebell helios scar boss rain overhead drops chains'),
+    entry('gravity-well','combat','Gravity wells','In Mission 9, a warning at the right edge marks the height of the next black hole.',[
+      'The bright rim surrounds the damaging core. You can cross the thin outer disk safely.',
+      'Blue arrows show which way the well pulls your ship. Steer against them to keep your distance. Nearby enemy shots can curve too.'
+    ],'gravity well eventide engine singularity black hole pull arrows rim'),
     entry('interceptor-wing','combat','Interceptor Wing','From mission 3, this fragile formation wing warns before changing toward your saved lane.',[
       'An engine-and-wing cue lasts 0.55 seconds. It then makes one lane change over 0.8 seconds, moving at most 96 pixels toward the lane saved when its cue began.',
       'Move clear after the cue, or destroy the wing early. It does not track your later movement or add new bullets.'

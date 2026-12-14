@@ -120,6 +120,7 @@ function context2d() {
     ellipse(...args) { assert.ok(args.every(Number.isFinite)); record('ellipse', args); },
     fillRect(...args) { assert.ok(args.every(Number.isFinite)); record('fillRect', args); },
     strokeRect(...args) { assert.ok(args.every(Number.isFinite)); record('strokeRect', args); },
+    fillText(...args) { record('fillText', args); },
     measureText: text => ({ width: String(text).length * 7 }),
     createLinearGradient: () => gradient,
     createRadialGradient: () => gradient,
@@ -316,6 +317,8 @@ function createGame(options = {}) {
     get skillPaths(){return skillPaths},get checkpointVersion(){return RUN_CHECKPOINT_VERSION},
     nativeEmissionWeight,relightNativeMaterial,nativeMaterialPalette,
     sectorThreat,hostileDamage,spawnEnemy,enemyFire,bossBuildHealthScale,
+    bossAttack,updateHostileShot,drawHostileShot,drawHostileWarning,
+    spawnStageHazard,updateStageHazards,drawStageHazards,settings,
     get nativePaletteCache(){return nativePaletteCache},get nativePaletteLimit(){return NATIVE_PALETTE_LIMIT},get diagnostics(){return diagnostics},
     get materialEmissionBuffer(){return materialEmissionBuffer},get materialEmissionContext(){return materialEmissionContext},
     openLootGuide,renderLootGuide,drawPickupSprite,gearDropSprite,recolorGearDropMaterial,
@@ -426,6 +429,7 @@ function bloodstarBodyPasses(api,sceneTrace,scratchTrace){
   })}));
 }
 
+const expectedApexOrder = [0,2,3,4,1,5,6,7,8,9];
 const game = createGame();
 const { api, sandbox, document, find, simulate } = game;
 const press = (type, code, extra = {}) => sandbox.dispatchEvent({ type, code, repeat: false, target: document.body, ...extra });
@@ -436,6 +440,84 @@ test('startup and campaign launch', () => {
   assert.equal(api.state, 'playing');
   assert.equal(api.wave, 1);
   assert.equal(api.player.hp, api.player.maxHp);
+});
+
+test('Apex order agrees across briefings, Story, Replay, practice and epic replacements',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  const names=['THE BLOODSTAR','HELIX CROWN','RIFT WRAITH','IRON BLOOM','TWIN MAW','VOID LEVIATHAN','PRISM WARDEN','GRAVEBELL','SOLAR HYDRA','OMEGA HEART'];
+  a.profile.progress.missionsCleared.fill(true);
+  for(const [index,name] of names.entries()){
+    const mission=index+1;
+    a.openMissionBriefing('replay',mission);assert.equal(find('#briefing-apex').textContent,name);
+    a.start('replay',mission);a.makeBoss();assert.equal(a.boss.def.name,name);
+    a.start('story');a.setWave(mission);a.makeBoss();assert.equal(a.boss.def.name,name);
+    a.setEpicEncounter({id:0,wave:mission,used:false});a.makeBoss();
+    assert.equal(a.boss.epic,true);assert.equal(a.boss.replacedType,expectedApexOrder[index]);
+  }
+  find('#boss-lab-menu-btn').onclick();
+  const buttons=find('#boss-lab-grid').children;
+  for(const [index,name] of names.entries()){
+    assert.ok(buttons[index].innerHTML.includes(name));
+    buttons[index].onclick();assert.equal(a.wave,index+1);assert.equal(a.boss.def.name,name);
+  }
+});
+
+test('Gravebell locks one marked drop across the flight area and leaves room to dodge',()=>{
+  const {api:a}=createGame({ruleset:'streamlined-v1'});
+  a.startBossLab(7);
+  const ctx=a.drawingContext,b=a.boss;
+  for(const [phase,cycle,count] of [[1,1,7],[2,0,11],[2,1,9],[2,2,13],[2,3,9]]){
+    const spacing=960/count;
+    for(const x of [35,145,250,480,870,...Array.from({length:count-1},(_,i)=>(i+1)*spacing)]){
+      a.enemyShots.length=0;a.player.x=x;b.phase=phase;b.attackCycle=cycle;a.bossAttack(b);
+      const drops=a.enemyShots.filter(s=>s.graveRain);
+      assert.equal(drops.length,count);
+      const locked=drops.find(s=>s.x===x);assert.ok(locked);
+      assert.ok(drops[0].x<=spacing+1e-8&&drops.at(-1).x>=960-spacing-1e-8);
+      for(let i=1;i<count;i++)assert.ok(drops[i].x-drops[i-1].x>2*(a.player.r+locked.r));
+      assert.ok(locked.warn>=.76);assert.ok(!locked.piercing);
+      a.player.x=200;a.updateHostileShot(locked,locked.warn-.35);
+      assert.equal(locked.y,-12);ctx.trace=[];a.drawHostileShot(locked);a.drawHostileWarning(locked);
+      assert.ok(ctx.trace.some(r=>r.op==='lineTo'&&r.origin.y>=85),'Visible chevrons below the HUD');ctx.trace=null;
+      a.updateHostileShot(locked,.45);assert.equal(locked.x,x);assert.ok(locked.y>0);
+    }
+  }
+});
+
+test('Gravebell punishes camping at the back and the marked gap is playable',()=>{
+  for(const dodge of [false,true]){
+    const {api:a}=createGame({ruleset:'streamlined-v1'});
+    a.startBossLab(7);Object.assign(a.boss,{phase:2,intro:0,cool:0,attackCycle:0,x:730});
+    Object.assign(a.player,{x:35,y:260,inv:0,shield:0,bits:0,evade:0});
+    a.player.pod.owned=false;const hp=a.player.hp;
+    a.update(1/120);assert.ok(a.enemyShots.some(s=>s.graveRain&&s.x===35));
+    if(dodge)a.keys.add('ArrowRight');
+    for(let i=0;i<260;i++){if(i===20)a.keys.clear();a.update(1/120)}
+    assert.equal(a.player.hp,hp-(dodge?0:1));
+  }
+});
+
+test('Gravity wells mark entry, pull direction and the damaging radius without moving the hazard',()=>{
+  const {api:a}=createGame({ruleset:'streamlined-v1'});
+  a.startLevelLab(8);a.spawnStageHazard();const h=a.stageHazards.at(-1),ctx=a.drawingContext;
+  assert.equal(h.type,'well');assert.ok((h.x-960-h.r)/h.speed>.8);
+  function paint(){
+    const before=JSON.stringify(h);ctx.trace=[];a.drawStageHazards();const trace=ctx.trace;ctx.trace=null;
+    assert.equal(JSON.stringify(h),before);return trace;
+  }
+  assert.ok(paint().some(r=>r.op==='fillText'&&r.args[0]==='GRAVITY WELL'));
+  h.x=500;Object.assign(a.player,{x:200,y:h.y,inv:0,shield:0,evade:0});
+  assert.ok(!paint().some(r=>r.op==='lineTo'));
+  for(const reduced of [false,true]){
+    a.settings.reducedMotion=a.settings.clearCombat=reduced;
+    a.player.x=355;const trace=paint();
+    assert.ok(trace.some(r=>r.op==='arc'&&r.args[2]===h.r));
+    assert.ok(trace.some(r=>r.op==='lineTo'),'Moving or static direction markers');
+  }
+  const hp=a.player.hp;h.speed=0;a.updateStageHazards(.1);
+  assert.ok(Math.abs(a.player.x-358.9)<1e-8);assert.equal(a.player.hp,hp);
+  a.player.x=h.x-h.r-a.player.r;a.updateStageHazards(0);assert.equal(a.player.hp,hp);
+  a.player.x+=.1;a.updateStageHazards(0);assert.equal(a.player.hp,hp-1);
 });
 
 for (let index = 0; index < 10; index++) {
@@ -452,6 +534,7 @@ for (let index = 0; index < 10; index++) {
     simulate(.1); api.skipBossLabSegment();
     simulate(5);
     assert.ok(api.boss, 'Apex should arrive after the completed approach');
+    assert.equal(api.boss.type, expectedApexOrder[index]);
   });
 }
 
@@ -459,6 +542,7 @@ for (let index = 0; index < 10; index++) {
   test(`boss ${index + 1}: both phases and victory`, () => {
     api.startBossLab(index); api.player.inv = 1e6; simulate(8);
     assert.equal(api.boss.type, index);
+    assert.equal(api.wave, expectedApexOrder.indexOf(index)+1);
     api.boss.hp = api.boss.max * .49; simulate(.1);
     assert.equal(api.boss.phase, 2);
     simulate(8); api.skipBossLabSegment(); simulate(1.5);
@@ -2299,10 +2383,10 @@ test('Iris Scarab closed petals take a quarter damage from taps and full charges
   const run=scarabLab();run.a.player.x=270;run.until(()=>run.scarab.x<924);
   for(let shot=0;shot<20&&!run.scarab.dead;shot++){run.tap('Space');run.step(20)}
   run.until(()=>run.scarab.dead);
-  assert.equal(run.scarab.roleState.mode,'windup');assert.equal(run.a.kills,1);assert.equal(run.a.enemyShots.length,0);
+  assert.equal(run.scarab.roleState.mode,'burst');assert.equal(run.a.kills,1);assert.equal(run.a.enemyShots.length,1);
 });
 
-test('Iris Scarab adjusts its row until the petals spread, fires once and stays open for 1.6 seconds',()=>{
+test('Iris Scarab fires a quick pair while keeping its 1.6 second armor window',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,settings,scarab}=scarabLab({hz});
     function pose(){
@@ -2317,11 +2401,14 @@ test('Iris Scarab adjusts its row until the petals spread, fires once and stays 
     until(()=>scarab.roleState.mode==='windup');assert.deepEqual(pose(),[256,256,72]);
     assert.equal(scarab.y,row);
     assert.equal(a.enemies.length,1);assert.equal(a.stageHazards.length,0);
-    step(Math.round(.8*hz)-1);assert.equal(a.enemyShots.length,0);step();
-    assert.equal(scarab.roleState.mode,'recover');assert.equal(a.enemyShots.length,1);
-    const shot=a.enemyShots[0];assert.ok(!shot.piercing);assert.ok(shot.vx===-390&&Math.abs(shot.vy)<1e-8);
+    step(.5*hz-1);assert.equal(a.enemyShots.length,0);step();
+    assert.equal(scarab.roleState.mode,'burst');assert.equal(a.enemyShots.length,1);
+    const shot=a.enemyShots[0];assert.ok(!shot.piercing);assert.ok(shot.vx===-720&&Math.abs(shot.vy)<1e-8);
     assert.equal(shot.y,row);assert.equal(shot.x,x-22);
-    step(.8*hz-1);assert.deepEqual(pose(),[256,256,72]);assert.equal(scarab.x,x);assert.equal(scarab.y,row);
+    step(.4*hz-1);assert.deepEqual(pose(),[256,256,72]);assert.equal(a.enemyShots.length,1);step();
+    assert.equal(scarab.roleState.mode,'recover');assert.equal(a.enemyShots.length,2);
+    const follow=a.enemyShots[1];assert.equal(follow.vx,-760);assert.ok(!follow.piercing);
+    step(.7*hz-1);assert.deepEqual(pose(),[256,256,72]);assert.equal(scarab.x,x);assert.equal(scarab.y,row);
     step();assert.equal(scarab.roleState.mode,'exit');assert.deepEqual(pose(),[0,256,72]);
     until(()=>!a.enemies.includes(scarab));assert.equal(a.player.hp,hp-1);assert.equal(a.kills,0);
   }
@@ -2336,18 +2423,34 @@ test('Iris Scarab can be killed by charging as it braces, even at the left edge'
   }
 });
 
-test('Iris Scarab shot can be dodged, blocked, or interrupted on its release frame',()=>{
-  for(const action of ['dodge','block','interrupt']){
+test('Iris Scarab locks onto an early dodge once, punishing a stop but allowing a second dodge',()=>{
+  for(const hz of [30,60,120])for(const keepMoving of [true,false]){
+    const {a,step,until,key,scarab}=scarabLab({hz});
+    until(()=>scarab.roleState.mode==='windup');const hp=a.player.hp;
+    key('keydown','ArrowUp');step(.3*hz);key('keyup','ArrowUp');step(.3*hz);
+    const aim=Math.atan2(a.player.y-scarab.y,a.player.x-(scarab.x-22));
+    assert.equal(scarab.roleState.followAngle,aim);
+    if(keepMoving)key('keydown','ArrowUp');
+    step(.3*hz);key('keyup','ArrowUp');
+    const follow=a.enemyShots.at(-1);
+    assert.ok(follow.vy<0);assert.ok(Math.abs(Math.atan2(follow.vy,follow.vx)-aim)<1e-8);
+    step(hz);assert.equal(a.player.hp,hp-(keepMoving?0:1));
+  }
+});
+
+test('Iris Scarab shots can be blocked or interrupted on either release frame',()=>{
+  for(const action of ['block','interrupt','interrupt-follow']){
     const {a,step,until,key,scarab}=scarabLab({force:action==='block'?'red':''});
     until(()=>scarab.roleState.mode==='windup');const hp=a.player.hp;
-    if(action==='dodge'){key('keydown','ArrowUp');step(36);key('keyup','ArrowUp')}
-    if(action==='interrupt'){
-      step(95);assert.equal(a.enemyShots.length,0);
+    if(action!=='block'){
+      if(action==='interrupt-follow'){key('keydown','ArrowUp');step(36);key('keyup','ArrowUp');step(71)}
+      else step(59);
+      assert.equal(a.enemyShots.length,action==='interrupt'?0:1);
       a.shots.push({x:scarab.x-5,y:scarab.y,vx:120,vy:0,r:7,d:8,charge:1});
     }
-    step(120*4);assert.equal(a.player.hp,hp);
-    if(action==='block')assert.ok(a.player.dose>=2.5);
-    if(action==='interrupt'){assert.ok(scarab.dead);assert.equal(scarab.roleState.mode,'windup');assert.equal(a.kills,1)}
+    step(120*1.6);assert.equal(a.player.hp,hp,action);
+    if(action==='block')assert.ok(a.player.dose>=5);
+    else{assert.ok(scarab.dead);assert.equal(scarab.roleState.mode,action==='interrupt'?'windup':'burst');assert.equal(a.kills,1)}
   }
   const edge=scarabLab({x:920}),entryHull=edge.a.player.hp;
   assert.ok(Math.abs(edge.scarab.y-edge.a.player.y)>=64);
@@ -2384,7 +2487,7 @@ test('Iris Scarab can recur in ordinary later turret waves within the specialist
     const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math;
   }});
   const seen=new Set();
-  for(const mission of [6,7,8,9,10]){
+  for(let pass=0;pass<2;pass++)for(const mission of [6,7,8,9,10]){
     a.startLevelLab(mission-1);a.player.inv=1e5;
     for(let frame=0;frame<47*30;frame++){
       a.update(1/30);
@@ -2531,7 +2634,7 @@ test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlo
   const game=createGame(),{api,sandbox}=game;api.start('rush');assert.equal(api.boss,null);api.flushBossArrival();assert.equal(api.bossLab,false);assert.equal(api.boss.type,0);assert.equal(api.miniBoss,null);assert.equal(api.player.pod.owned,true);assert.equal(api.player.laserColor,'red');assert.equal(api.player.laserLevel,3);assert.equal(api.player.missileLevel,2);assert.equal(api.player.bits,2);assert.ok(api.player.hp>=8&&api.player.shield>=3);
   const hp=api.boss.hp;sandbox.dispatchEvent({type:'keydown',code:'KeyN',target:game.document.body});assert.equal(api.boss.hp,hp,'Live Rush must not accept the developer skip key');
   for(let index=0;index<10;index++){
-    api.flushBossArrival();assert.equal(api.wave,index+1);assert.equal(api.boss.type,index);assert.equal(api.miniBoss,null);assert.equal(api.enemies.length,0);assert.equal(api.stageHazards.length,0);
+    api.flushBossArrival();assert.equal(api.wave,index+1);assert.equal(api.boss.type,expectedApexOrder[index]);assert.equal(api.miniBoss,null);assert.equal(api.enemies.length,0);assert.equal(api.stageHazards.length,0);
     api.boss.hp=0;api.handleBossDefeat(api.boss);assert.equal(api.profile.checkpoint.segment,'doctrine');api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');api.closeSkillTree();
   }
   assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.boss,null);assert.equal(api.profile.checkpoint,null);assert.equal(api.runStats.normalBosses,10);assert.equal(api.runStats.miniBosses,0);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.bosses,10);assert.equal(api.profile.lastRun.result,'complete');assert.equal(api.profile.lastRun.mode,'rush');assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(game.find('#missions-menu-btn').disabled,true);assert.ok(api.garage.inventory.length>=10);
@@ -2754,7 +2857,7 @@ test('sector pressure: elite and apex health budgets and exposure tells retain t
   const {api}=createGame();
   for(let level=1;level<=10;level++){
     api.startMiniBossLab(level-1);const elite=api.miniBoss;assert.equal(elite.max,level===1?120:110+12*level);assert.equal(elite.threat.sector,level);assert.ok(Math.abs(elite.weakNodes.reduce((sum,node)=>sum+node.max,0)-elite.max)<1e-8);assert.equal(elite.intro,level===1?2.6:1.5);assert.ok(elite.cool>=1.15*.64-1e-9);
-    api.startBossLab(level-1);api.makeBoss();assert.equal(api.boss.max,api.boss.baseHp);assert.equal(api.boss.threat.sector,level);assert.equal(api.boss.intro,2.4);assert.equal(api.boss.weakTimer,1.1);
+    api.startBossLab(expectedApexOrder[level-1]);api.makeBoss();assert.equal(api.boss.max,api.boss.baseHp);assert.equal(api.boss.threat.sector,level);assert.equal(api.boss.intro,2.4);assert.equal(api.boss.weakTimer,1.1);
   }
   api.startEpicBossLab(0);api.setWave(10);api.makeEpicBoss(0,9);assert.equal(api.boss.max,920);assert.equal(api.boss.threat.sector,10);assert.equal(api.boss.intro,3);for(const nodes of api.boss.weakNodesByPhase)assert.ok(Math.abs(nodes.reduce((sum,node)=>sum+node.max,0)-230)<1e-8);
   api.start('story');Object.assign(api.player,{damage:100,gun:5,rate:.02,critChance:.08,weakDamage:100,podDamage:100});assert.equal(api.bossBuildHealthScale(),1.45);api.makeBoss();assert.equal(api.boss.max,Math.round(api.boss.baseHp*1.45));assert.equal('threat' in api.profile.checkpoint.player,false,'Encounter tuning must not become a player stat or get applied twice after loading');
@@ -2796,7 +2899,7 @@ test('mission pacing: actual long elite combat and menus do not consume the late
 });
 
 test('mission pacing: developer next-segment controls advance later levels through elite and post-elite phases',()=>{
-  const {api}=createGame();for(const index of[1,9]){api.startLevelLab(index);api.player.inv=1e6;api.skipBossLabSegment();api.update(1/120);assert.ok(api.miniBoss);api.skipBossLabSegment();api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.skipBossLabSegment();api.update(1/120);assert.ok(api.stageApexIntro>4);api.flushBossArrival();assert.ok(api.boss);assert.equal(api.boss.type,index)}
+  const {api}=createGame();for(const index of[1,9]){api.startLevelLab(index);api.player.inv=1e6;api.skipBossLabSegment();api.update(1/120);assert.ok(api.miniBoss);api.skipBossLabSegment();api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.skipBossLabSegment();api.update(1/120);assert.ok(api.stageApexIntro>4);api.flushBossArrival();assert.ok(api.boss);assert.equal(api.boss.type,expectedApexOrder[index])}
 });
 
 test('all runtime requested and shipping entry assets exist', () => {

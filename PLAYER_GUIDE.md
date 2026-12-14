@@ -193,18 +193,24 @@ Equipment changes made through the ordinary menu Garage still apply to new runs.
 
 ## Mission and enemy roster
 
+The standard bosses follow the same order in Story, Rush and Dev Lab. Once you unlock epic bosses, each new Story run has a 10% chance to replace one randomly selected apex encounter with an epic.
+
 | Mission | Elite | Main boss |
 | --- | --- | --- |
-| Shattered Meridian | Wreck Reaver | The Bloodstar |
-| Cinder Rail | Forge Gnawer | Twin Maw |
-| Pelagic Trench | Abyss Stalker | Helix Crown |
-| Crystal Vesper | Vesper Shard | Rift Wraith |
-| Iron Orchard | Seed Tyrant | Iron Bloom |
-| Hollow Engine | Hollow Maw | Void Leviathan |
-| Necropolis Relay | Relay Warden | Prism Warden |
-| Helios Scar | Cinder Seraph | Gravebell |
-| Eventide Engine | Gravity Lancer | Solar Hydra |
-| Last Signal | Signal Executor | Omega Heart |
+| 01 · Shattered Meridian | Wreck Reaver | The Bloodstar |
+| 02 · Cinder Rail | Forge Gnawer | Helix Crown |
+| 03 · Pelagic Trench | Abyss Stalker | Rift Wraith |
+| 04 · Crystal Vesper | Vesper Shard | Iron Bloom |
+| 05 · Iron Orchard | Seed Tyrant | Twin Maw |
+| 06 · Hollow Engine | Hollow Maw | Void Leviathan |
+| 07 · Necropolis Relay | Relay Warden | Prism Warden |
+| 08 · Helios Scar | Cinder Seraph | Gravebell |
+| 09 · Eventide Engine | Gravity Lancer | Solar Hydra |
+| 10 · Last Signal | Signal Executor | Omega Heart |
+
+**Mission 8** — Gravebell marks its drops with downward arrows. One lane lines up with your ship, even at the far left. Move into a gap and watch for the second beat. Breaking a chain weight clears lanes on its side.
+
+**Mission 9** — A right-edge warning marks the height of an incoming black hole. Steer against the blue arrows to resist the pull. The bright circular rim marks the damaging core. The thin outer disk is safe to cross.
 
 The stages introduce debris, crushers, currents, beams, cable growth, living gates, EMP echoes, solar fronts, gravity wells and a final collapsing-beacon combination. Approaches build pressure gradually through more mixed formations, tighter lanes and faster fire. Ordinary shots and regular-enemy contact still deal one damage; later missions no longer suddenly double that damage. Boss and miniboss health budgets are unchanged by this pass.
 
@@ -220,7 +226,7 @@ Wings weave within bounded stage-specific lanes, drones make deliberate transfer
 - **Bell Tender** appears early in Mission 3, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 7 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
 - The buoy anchors in place. After 0.4 seconds its three vanes open. Three lights fill, then a coral ring expands to the four arc marks in half a second. Fly beyond the marks or cross behind the passing ring. Give the open vanes room until they fold three seconds after arming.
 - **Splice Moth** enters after the Mission 7 elite with a wounded drone. Watch for the lavender link to a damaged ship. You have 1.1 seconds to hit the Moth once or finish its ally before the pulse restores up to two hull points. The link is safe to fly through. Each Moth gets one attempt.
-- **Iris Scarab** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The pink shot comes 0.8 seconds after the petals open. Change rows and you have another 0.8 seconds to hit the exposed barrel. Scarabs can return in ordinary turret waves from this point on.
+- **Iris Scarab** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The first shot flies straight after 0.5 seconds. The muzzle turns toward your new position for a second shot 0.4 seconds later. Keep moving or block both with a front Force Pod. The barrel stays open for 1.6 seconds in total.
 - **Interceptor Wing, mission 3 onward:** a fragile formation wing gives a 0.55-second engine-and-wing cue, then makes one lane change over 0.8 seconds, capped at 96 pixels toward your saved lane. Move clear or kill it early. It does not follow your later movement or introduce new bullets.
 
 Search an enemy’s name in the **Field Guide** for its cues and counterplay. Under **Dev Lab → Level Approaches**, select **Wake Jackal / Solo Pass**, **Wake Jackal / Same-Row Pair**, **Bell Tender / Buoy Drop**, **Iris Scarab / Armor Window**, or **Splice Moth / Repair Pulse** to practice with your chosen loadout.

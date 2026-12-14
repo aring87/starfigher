@@ -42,7 +42,7 @@ function fixture(options={}){
 }
 
 test('all guide entries have stable unique identities, valid categories and nonempty summaries',()=>{
-  assert.equal(guide.entries.length,68,'Current weapon, enemy, pickup, gear and reward reference coverage');
+  assert.equal(guide.entries.length,70,'Current weapon, enemy, pickup, gear and reward reference coverage');
   assert.equal(new Set(guide.entries.map(item=>item.id)).size,guide.entries.length);
   assert.ok(Object.isFrozen(guide.entries));assert.ok(Object.isFrozen(guide.entries[0].details));
   for(const item of guide.entries){assert.ok(guide.categories.some(category=>category.id===item.category));assert.ok(item.title&&item.summary);assert.ok(Array.isArray(item.details))}
@@ -94,7 +94,10 @@ test('new enemy topics explain their own cues, saved aim, limits and counterplay
   const moth=guide.searchEntries({query:'splice moth',category:'combat'}).find(item=>item.id==='splice-moth');
   assert.ok(moth);assert.match(text(moth),/1\.1 seconds/);assert.match(text(moth),/two hull points/);
   const scarab=guide.searchEntries({query:'iris scarab',category:'combat'}).find(item=>item.id==='iris-scarab');
-  assert.ok(scarab);assert.match(text(scarab),/quarter of normal/);assert.match(text(scarab),/1\.6 seconds/);assert.match(text(scarab),/one pink shot/);
+  assert.ok(scarab);assert.match(text(scarab),/quarter of normal/);assert.match(text(scarab),/1\.6 seconds/);assert.match(text(scarab),/two pink shots/);
+  assert.match(text(scarab),/0\.5 seconds/);assert.match(text(scarab),/0\.4 seconds/);
+  assert.match(text(guide.searchEntries({query:'gravebell'})[0]),/chain weight/);
+  assert.match(text(guide.searchEntries({query:'black hole'})[0]),/bright rim/);
   assert.match(text(sentry),/mission 2/);assert.match(text(sentry),/turret/);assert.match(text(sentry),/muzzle charges for 0\.65 seconds/);assert.match(text(sentry),/one amber piercing shot/);assert.match(text(sentry),/position you occupied when the charge began/);assert.match(text(sentry),/does not follow your later movement/);assert.match(text(sentry),/Move after the charge cue starts, or destroy the sentry before release/);assert.match(text(sentry),/Force and Defense Bits cannot stop/);
   assert.match(text(interceptor),/mission 3/);assert.match(text(interceptor),/fragile formation wing/);assert.match(text(interceptor),/engine-and-wing cue lasts 0\.55 seconds/);assert.match(text(interceptor),/one lane change over 0\.8 seconds/);assert.match(text(interceptor),/at most 96 pixels/);assert.match(text(interceptor),/lane saved when its cue began/);assert.match(text(interceptor),/Move clear after the cue, or destroy the wing early/);assert.match(text(interceptor),/does not track your later movement or add new bullets/);
   assert.doesNotMatch(text(sentry)+' '+text(interceptor),/targeting line|NULL CATHEDRAL|MIASMA THRONE|secret boss/i);
@@ -123,7 +126,7 @@ test('beam prototype explains its binding, heat trade-off and limited availabili
 });
 test('opening pauses before showing, limits initial topics, and closes back to its trigger once',()=>{
   const f=fixture();assert.equal(f.api.isOpen,false);assert.equal(f.api.open(),true);assert.deepEqual(f.lifecycle,['pause','show']);
-  assert.equal(f.walk().filter(item=>item.dataset.guideEntry).length,13);assert.equal(f.doc.activeElement.id,'field-guide-search');
+  assert.equal(f.walk().filter(item=>item.dataset.guideEntry).length,15);assert.equal(f.doc.activeElement.id,'field-guide-search');
   f.api.open();assert.deepEqual(f.lifecycle,['pause','show'],'Opening an already-open guide must not pause/show again');
   f.api.close();assert.deepEqual(f.lifecycle,['pause','show','native-close','return']);assert.equal(f.doc.activeElement,f.trigger);assert.equal(f.api.isOpen,false);
   f.api.close();assert.equal(f.lifecycle.filter(item=>item==='return').length,1);
@@ -132,7 +135,7 @@ test('typing searches all topics, category buttons filter, and native clear retu
   const f=fixture();f.api.open();f.search('blue laser');assert.ok(f.byEntry('blue-force'));
   assert.equal(f.walk().find(item=>item.dataset.guideCategory==='all'&&item.tagName==='BUTTON').getAttribute('aria-pressed'),'true');
   f.clickCategory('gear');assert.equal(f.walk().filter(item=>item.dataset.guideEntry).length,0);assert.match(f.byId('field-guide-status').textContent,/0 entries/);
-  f.walk().find(item=>item.className==='sf-guide-clear').emit('click');assert.equal(f.walk().filter(item=>item.dataset.guideEntry).length,13);assert.equal(f.byId('field-guide-search').value,'');assert.equal(f.byId('field-guide-search').getAttribute('aria-controls'),'field-guide-results');
+  f.walk().find(item=>item.className==='sf-guide-clear').emit('click');assert.equal(f.walk().filter(item=>item.dataset.guideEntry).length,15);assert.equal(f.byId('field-guide-search').value,'');assert.equal(f.byId('field-guide-search').getAttribute('aria-controls'),'field-guide-results');
 });
 test('binding refresh preserves search and uses actual labels as safe text',()=>{
   let delta='BUTTON B';const f=fixture({formatBinding:action=>action==='delta'?delta:'KEY '+action});f.api.open({query:'DOSE'});

@@ -10,7 +10,7 @@ All four enemies are playable in the campaign and Dev Lab. [Current enemy roles]
 | --- | --- | --- | --- |
 | 1 | **Wake Jackal** · Mission 2, Cinder Rail | The hooks launch two curved bolts at a marked spot. The courier boosts past, banks and fires two spikes down one row. At the left wall it sets up in front. | Shoot it as it brakes, dodge the marked spot, then flip the Force Pod toward the nose flash or stay off the burst row. |
 | 2 | **Bell Tender** · Mission 3, Pelagic Trench | A carrier pays out a spined buoy on a winch. Three lights on the anchored buoy count up to one expanding pressure wave. Four arc marks show its reach. | Kill the carrier before release, shoot the buoy to break the wave, or move past its reach and steer around the open vanes. |
-| 3 | **Iris Scarab** · Mission 5, Iron Orchard | Two armored petals meet at the nose like a closed seedpod. They spread apart before a single pink shot and stay open for a beat afterward. | Keep firing for chip damage through the petals, or charge as the Scarab brakes and release into the exposed body for full damage. |
+| 3 | **Iris Scarab** · Mission 5, Iron Orchard | The petals spread before a straight shot. The muzzle then turns toward your new position for a second shot. | Keep moving or block both shots. Charge as the Scarab brakes and release into the exposed body for full damage. |
 | 4 | **Splice Moth** · Mission 7, Necropolis Relay | The Moth trails a damaged ordinary ship and turns both dishes toward it. A short dashed link gathers between them for 1.1 seconds before the Moth restores up to two missing hull points. Each Moth gets one repair attempt. | Tap the Moth with the cannon to interrupt the repair, or finish its ally before the pulse lands. The space between the two ships is safe to cross. |
 
 ## Wake Jackal playtest
@@ -32,9 +32,11 @@ After the introduction, a Tender can replace a lone drone or the last wing in a 
 
 ## Iris Scarab playtest
 
-The Scarab takes the first turret slot after the Iron Orchard elite. Under **Dev Lab → Level Approaches → Iris Scarab / Armor Window**, use the level 1 cannon and turn off Force, missiles and Bits. Tap through the closed petals and watch for silver chips. On a second pass, start charging as the Scarab brakes and release when the petals open. A full starter charge deals eight damage. The Scarab has seven hull points, rising to eight in Mission 7. It follows your row until the petals spread. They stay open for 0.8 seconds before the pink shot and 0.8 seconds after it. Change rows to dodge or equip a front Force Pod to block it.
+The Scarab takes the first turret slot after the Iron Orchard elite. Under **Dev Lab → Level Approaches → Iris Scarab / Armor Window**, use the level 1 cannon and turn off Force, missiles and Bits. Tap through the closed petals and watch for silver chips. On a second pass, start charging as the Scarab brakes and release into the open petals. A full starter charge deals eight damage. The Scarab has seven hull points, rising to eight in Mission 7.
 
-After the debut, ordinary pressure and test waves can replace a turret with another Scarab. Each Scarab gets one shot per pass. If the pilot crowds the entry edge, it takes an adjacent row and withdraws when it lacks room to fire. Only one Scarab can occupy a specialist slot at a time.
+The petals open for 1.6 seconds. The first shot flies straight at 720 pixels per second after 0.5 seconds. At 0.6 seconds the Scarab aims at the ship and holds that angle. At 0.9 seconds the second shot leaves at 760 pixels per second. Try a single early dodge, then keep moving on another pass. A front Force Pod can block both shots.
+
+After the debut, ordinary pressure and test waves can replace a turret with another Scarab. If the pilot crowds the entry edge, it takes an adjacent row and withdraws when it lacks room to fire. It skips the follow-up if the fighter is less than 220 pixels ahead when it takes aim. Only one Scarab can occupy a specialist slot at a time.
 
 ## Splice Moth playtest
 

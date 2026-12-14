@@ -31,7 +31,7 @@
     'Hold a ring gap and break mandibles to open the bloom\'s barrage.',
     'Evade its lunge and break tails to weaken tracking fire and outer fan lanes.',
     'Read the rotating layers and break crystal fins to open their firing arcs.',
-    'Break the horn to weaken pursuit and chain weights to clear rain lanes.',
+    'Dodge marked drops. Break chain weights to clear lanes and the horn to weaken pursuit.',
     'Sever a head to stop its fan; the middle head also powers the beam.',
     'Use Force on pink volleys and destroy tendrils to thin its changing patterns.'
   ];

@@ -10,7 +10,7 @@ Starfighter is a side-scrolling arcade shooter you play in a browser. Fly throug
 
 **Already downloaded the game?** Go straight to [Start the game](#start-the-game) or [Update the game](#update-the-game).
 
-This guide shows **v208**. Cloning or updating gets the latest build published on [GitHub](https://github.com/aring87/starfigher). If your menus look different, [check your build number](#update-the-game).
+This guide covers **v209**. If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
 
 ### 1. Choose a folder
 
@@ -98,6 +98,8 @@ Choose **Story Mode → New Game → Fly First Flight** to learn the controls on
 
 To open a weak spot early, land four quick hits or one fully charged cannon shot on the same sealed spot. After a short flash, you have **1.8 seconds** to hit it for full damage.
 
+The first five standard bosses in Story and Rush are **The Bloodstar → Helix Crown → Rift Wraith → Iron Bloom → Twin Maw**. See the [full mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster) for all ten encounters.
+
 **Load Game** resumes your pilot's last safe checkpoint. Starting a new run replaces that checkpoint when you confirm departure. Your pilot keeps their Garage. For a fresh inventory, create a new pilot under **Profiles**.
 
 ## Controls
@@ -146,16 +148,23 @@ The Scarab rewards a charged shot. Against the Moth, a single quick hit can stop
 
 | Iris Scarab · Mission 5, Iron Orchard | Splice Moth · Mission 7, Necropolis Relay |
 | --- | --- |
-| ![The fighter has a full charge as the Scarab spreads its armored petals](docs/screenshots/v208/iris-scarab.jpg) | ![A dashed lavender link connects the Splice Moth to a wounded drone](docs/screenshots/v208/splice-moth.jpg) |
-| Start charging as it brakes. Release when the petals spread to deal full damage. It fires **0.8 seconds** after opening and stays open for another **0.8 seconds**. | Fly through the lavender link safely. You have **1.1 seconds** to hit the Moth or finish its ally before the pulse restores up to two hull points. |
+| ![The Scarab aims up toward the fighter as the first shot passes below](docs/screenshots/v209/scarab-follow.jpg) | ![A dashed lavender link connects the Splice Moth to a wounded drone](docs/screenshots/v208/splice-moth.jpg) |
+| Start charging as it brakes. The petals stay open for **1.6 seconds**. The first shot comes after **0.5 seconds**. Watch the muzzle and keep moving as it aims the second shot at your new position. | Fly through the lavender link safely. You have **1.1 seconds** to hit the Moth or finish its ally before the pulse restores up to two hull points. |
 
-### Rift Wraith · Mission 4 boss, Crystal Vesper
+### Rift Wraith · Mission 3 boss, Pelagic Trench
 
 The **Refraction Lance** locks its aim when the dashed line appears. It can fire diagonally. Move clear of the line during the **1.35-second warning** and stay clear for the **1.25-second blast**. The strip beneath the fight shows the attack, phase and remaining boss health.
 
 | Warning | Refraction Lance |
 | --- | --- |
-| ![The Rift Wraith aims a dashed line through the fighter](docs/screenshots/v208/rift-warning.jpg) | ![The fighter has moved above the beam, which follows the original dashed line](docs/screenshots/v208/refraction-lance.jpg) |
+| ![The Rift Wraith aims a dashed line through the fighter](docs/screenshots/v209/rift-warning.jpg) | ![The fighter has moved above the beam, which follows the original dashed line](docs/screenshots/v209/refraction-lance.jpg) |
+
+### Gravebell and gravity wells
+
+| Gravebell · Mission 8, Helios Scar | Gravity wells · Mission 9, Eventide Engine |
+| --- | --- |
+| ![Pink and white arrows mark the next falling shots while the fighter slips between two drops](docs/screenshots/v209/grave-sweep.jpg) | ![Blue arrows point toward the black hole and its bright orange rim](docs/screenshots/v209/gravity-well.jpg) |
+| Even the back edge gets rain. Slide sideways between the marked lanes. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
 
 ## Garage and gear
 
@@ -182,7 +191,7 @@ The log records performance, gear, shots, damage and encounter timing locally. I
 
 In **Dev Lab**, choose **No gear**, **Standard Cannon**, and **Cannon level 1**. Set Force, missiles and Defense Bits to **Off**. Scroll to **Level Approaches** and try **Wake Jackal / Solo Pass**. For **Same-Row Pair**, switch Force to **Red**.
 
-For the beam dodge, scroll to **Standard Apex Bosses** and pick **Test 04 / Rift Wraith**.
+Try **Iris Scarab / Armor Window** to practice the double shot. Under **Standard Apex Bosses**, choose **Test 03 / Rift Wraith** for the beam, **Test 05 / Twin Maw** for the jaw fans or **Test 08 / Gravebell** for the rain.
 
 ![Dev Lab showing the five enemy drills and the elite and apex encounter buttons](docs/screenshots/v208/level-approaches.jpg)
 

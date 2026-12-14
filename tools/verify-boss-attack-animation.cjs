@@ -25,10 +25,10 @@ function advancePose(e,age){e.clock=e.attackAnimationCycle.clock+age;e.cool=e.at
 let checks=0;
 function check(name,run){run();checks++;console.log('PASS '+name)}
 
-check('actual sector4/5 shot intervals contain every intended native pose in order',()=>{
+check('actual sector 3/4 shot intervals contain every intended native pose in order',()=>{
   for(const type of[3,4])for(const phase of[1,2]){
     const e=setup(type,phase);api.bossAttack(e);const expected=sequence(type,phase),period=e.cool,seen=[];
-    near(period,type===3?(phase===1?1.066:1.025):(phase===1?.8085:.6622));assert.ok(Object.isFrozen(e.attackAnimationCycle));
+    near(period,baseline(type,phase)*(type===3?.88:.82));assert.ok(Object.isFrozen(e.attackAnimationCycle));
     for(let age=0;age<period;age+=1/240){advancePose(e,age);const current=frame(e);if(seen.at(-1)!==current)seen.push(current)}
     assert.deepEqual(seen,expected,`Type${type} phase${phase} must finish its opening and recovery poses`);
     advancePose(e,period*.9999);assert.equal(frame(e),expected.at(-1));e.clock+=.001;api.bossAttack(e);assert.equal(frame(e),expected[0]);

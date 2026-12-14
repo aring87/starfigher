@@ -130,9 +130,9 @@ check('repeated attempts never rebook old lifetime kills, bosses, elapsed time o
 check('Story apex retry starts at boss arrival rather than repeating the post-elite field or its award',()=>{
   const {api}=game();api.setPostEliteClock(36);api.setTime(100);api.beginApexArrival();
   assert.equal(api.profile.checkpoint.segment,'postElite');assert.ok(api.profile.checkpoint.postEliteClock>=36);
-  api.flushBossArrival();assert.equal(api.boss.type,4);fatal(api);const loot=api.garage.inventory.length;
+  api.flushBossArrival();assert.equal(api.boss.type,1);fatal(api);const loot=api.garage.inventory.length;
   assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.miniBoss,null);api.update(step);assert.ok(api.stageApexIntro>4);assert.equal(api.runStats.miniBosses,0);assert.equal(api.garage.inventory.length,loot);
-  api.flushBossArrival();assert.equal(api.boss.type,4);assert.equal(api.boss.phase,1);assert.equal(api.boss.hp,api.boss.max);assert.equal(api.garage.inventory.length,loot);
+  api.flushBossArrival();assert.equal(api.boss.type,1);assert.equal(api.boss.phase,1);assert.equal(api.boss.hp,api.boss.max);assert.equal(api.garage.inventory.length,loot);
 });
 
 check('Rush and selected mission replay retry their recorded mode and current mission',()=>{

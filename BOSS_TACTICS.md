@@ -17,13 +17,13 @@ The remaining patterns omit packets assigned to lost hardware while retaining co
 | Encounter | Tactical response and weapon loss |
 | --- | --- |
 | Bloodstar | Use Force against aimed fire; broken tentacles remove assigned barrage spokes or fan lanes. Its two reactor housings remain internal. |
-| Twin Maw | Destroy one jaw to stop its complete fan. In phase two, each jaw has two supporting cores; breaking only one support does not shut it down. |
 | Helix Crown | Move through rotating gaps. Destroyed crown shells remove assigned spokes without rotating the survivors into new positions. |
-| Rift Wraith | The Wraith holds still and sights its Refraction Lance along the same dashed line seen in Crystal Vesper. Move across that line before it fires. Breaking blades opens gaps in its fan and wall. [Refraction Lance in combat](docs/screenshots/rift-wraith-refraction.jpg) |
+| Rift Wraith | The Wraith holds still and sights its Refraction Lance along a dashed line. Move across that line before it fires. Breaking blades opens gaps in its fan and wall. [Refraction Lance in combat](docs/screenshots/v209/refraction-lance.jpg) |
 | Iron Bloom | Hold a gap in the ring. Lost mandibles and beak remove their assigned spokes from the layered barrage. |
+| Twin Maw | Destroy one jaw to stop its complete fan. In phase two, break both supporting cores on the same jaw to shut it down. |
 | Void Leviathan | Evade its lunge. Tail losses weaken secondary homing shots and outer fan lanes; front-mouth/core fire remains. |
 | Prism Warden | Read the rotating layers. Broken fins remove their assigned arcs while the original layers keep their speed and angle. |
-| Gravebell | The horn weakens pursuit. Left and right chain weights remove columns from the corresponding side of the active rain band, retaining a core-controlled column. |
+| Gravebell | Slide between the marked drops. Phase one mixes pursuit with a light shower. Phase two cycles through a curtain, a sweep from the left, alternating lanes and a sweep from the right. The horn weakens pursuit when broken. Each broken chain weight clears lanes on its side. The center drop remains. [Rain warning](docs/screenshots/v209/grave-sweep.jpg) |
 | Solar Hydra | Each phase-one head owns its matching fan. The middle head also powers the phase-two beam: breaking it prevents or interrupts that beam. The other fire continues. |
 | Omega Heart | Use Force against pink fire and reposition around amber attacks. Tendrils thin the assigned lanes of its alternating patterns. |
 | Null Cathedral | Dismantle tendrils between rituals to thin its changing patterns, then destroy the active guardian during the ritual. |

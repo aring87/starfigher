@@ -44,7 +44,7 @@
     },
     {
       id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/levels/level-09-eventide-engine.png',
-      briefing:'Counter the singularity pull while inverted debris rewrites its orbit.',hazard:'gravity',hazardLabel:'GRAVITY WELL',
+      briefing:'Steer against the blue arrows and stay clear of each gravity well’s bright rim.',hazard:'gravity',hazardLabel:'GRAVITY WELL',
       sky:['#010208','#100d2d','#39226a'],accent:'#b8f6ff',accent2:'#9e68ff',silhouette:'#02030a',enemyStyle:'orbit',scroll:.72
     },
     {
