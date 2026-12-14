@@ -112,21 +112,32 @@
     const timer=options.timers||{set:(fn,ms)=>win.setTimeout(fn,ms),clear:id=>win.clearTimeout(id)};
     const gain=()=>{const g=Number(options.volume?.());return Number.isFinite(g)?clamp(g,0,1):STING_GAIN};
     let running=false,finished=false,skipping=false,padArmed=false,frame=0,last=0,loadTimer=null,wallTimer=null,sting=null,stingStarted=false,hiddenPause=false;
+    let soundPrompt=null,retrying=false;
     const listeners=[];
     const listen=(target,type,fn)=>{target?.addEventListener?.(type,fn,true);listeners.push(()=>target?.removeEventListener?.(type,fn,true))};
     function finish(){
       if(finished)return;finished=true;running=false;
       if(frame)caf(frame);if(loadTimer)timer.clear(loadTimer);if(wallTimer)timer.clear(wallTimer);listeners.forEach(fn=>{try{fn()}catch{}});
       try{sting?.pause?.()}catch{}sting=null;
+      soundPrompt?.remove();soundPrompt=null;
       try{canvas.remove?.()}catch{}cover.hidden=true;
       try{options.onDone?.()}catch{}
     }
     function skip(){
+      if(soundPrompt){finish();return true}
       if(finished||skipping||scene.t<T.SKIP_AFTER)return false;
       skipping=true;scene.t=Math.max(scene.t,T.OUT);return true;
     }
     // Every key, click or touch while the card is up belongs to the card, not to the menu behind it.
-    function onInput(event){try{event.stopImmediatePropagation?.()}catch{}if(!running&&!finished)finish();else skip()}
+    function onInput(event){
+      if(soundPrompt){
+        if(event.key==='Escape'){event.stopImmediatePropagation?.();finish();return}
+        if(soundPrompt.contains(event.target))return;
+        event.stopImmediatePropagation?.();
+        return
+      }
+      try{event.stopImmediatePropagation?.()}catch{}if(!running&&!finished)finish();else skip()
+    }
     function resize(){
       const dpr=clamp(Number(win.devicePixelRatio)||1,1,2),w=Math.max(1,Math.round((win.innerWidth||VIEW.w)*dpr)),h=Math.max(1,Math.round((win.innerHeight||VIEW.h)*dpr));
       if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
@@ -146,12 +157,29 @@
     function startSting(){
       if(stingStarted||skipping||scene.t<T.SETTLE-T.STING_LAND)return;stingStarted=true;
       const g=gain();if(!(g>0))return;
-      try{sting=options.makeAudio?options.makeAudio(base+'sting_one_ring.ogg'):new win.Audio(base+'sting_one_ring.ogg');sting.volume=g;const p=sting.play?.();p?.catch?.(()=>{})}catch{sting=null}
+      try{sting=options.makeAudio?options.makeAudio(base+'sting_one_ring.ogg'):new win.Audio(base+'sting_one_ring.ogg');sting.volume=g;const p=sting.play?.();p?.catch?.(showSoundPrompt)}catch(error){showSoundPrompt(error)}
+    }
+    function showSoundPrompt(error){
+      if(error?.name!=='NotAllowedError'||finished||skipping||soundPrompt||!sting)return;
+      soundPrompt=doc.createElement('div');soundPrompt.className='studio-sound-prompt';
+      const play=doc.createElement('button'),leave=doc.createElement('button');
+      play.type=leave.type='button';play.textContent='PLAY INTRO WITH SOUND';leave.textContent='SKIP INTRO';
+      leave.onclick=finish;
+      play.onclick=()=>{
+        if(retrying)return;retrying=true;
+        Promise.resolve(sting.play()).then(()=>{
+          if(finished)return;
+          soundPrompt.remove();soundPrompt=null;last=0;
+          timer.clear(wallTimer);wallTimer=timer.set(finish,T.DONE*1000+2000)
+        },()=>{retrying=false})
+      };
+      cover.removeAttribute('aria-hidden');cover.style.animation='none';
+      soundPrompt.append(play,leave);cover.append(soundPrompt);play.focus();
     }
     function tick(now){
       frame=0;if(!running||finished)return;
       try{
-        const dt=last?(now-last)/1000:0;last=now;if(hiddenPause){frame=raf(tick);return}
+        const dt=last?(now-last)/1000:0;last=now;if(hiddenPause||soundPrompt){if(soundPrompt)pollPad();frame=raf(tick);return}
         scene.step(dt);startSting();pollPad();
         if(sting&&scene.t>T.OUT)guard(()=>{sting.volume=gain()*Math.max(1-smoothstep(T.OUT,T.DONE-.1,scene.t),.001)});
         paint();
@@ -175,7 +203,7 @@
       if(finished||running||loadTimer)return;
       canvas.setAttribute?.('aria-hidden','true');cover.append?.(canvas);cover.hidden=false;resize();paint();
       listen(win,'keydown',onInput);listen(win,'pointerdown',onInput);listen(win,'mousedown',onInput);listen(win,'touchstart',onInput);listen(win,'click',onInput);
-      listen(doc,'visibilitychange',()=>{hiddenPause=!!doc.hidden;if(sting){if(hiddenPause)guard(()=>sting.pause());else if(!skipping)guard(()=>{const p=sting.play();p?.catch?.(()=>{})})}});
+      listen(doc,'visibilitychange',()=>{hiddenPause=!!doc.hidden;if(sting){if(hiddenPause)guard(()=>sting.pause());else if(!skipping&&!soundPrompt)guard(()=>{const p=sting.play();p?.catch?.(showSoundPrompt)})}});
       loadTimer=timer.set(()=>{loadTimer=null;finish()},T.LOAD_MS);
       Promise.all([load('one_ring.png','ring'),load('one_ring_wordmark.png','word')]).then(ok=>{if(finished)return;if(ok.every(Boolean))begin();else finish()});
     }

@@ -24,7 +24,16 @@ const accessor=`globalThis.__gameTest = {
 function harness(source){
  let support=fs.readFileSync(filename,'utf8');support=support.slice(0,support.indexOf('\ntest('));
  support=support.replace("const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');",'const source = '+JSON.stringify(source)+';');
- support=support.replace('globalThis.__gameTest = {',accessor);
+ if(source===baselineSource){
+  // The archived build predates several APIs exposed by the current test harness.
+  const start=support.indexOf('  const accessors = '),end=support.indexOf('  const runtimeSource=',start);
+  assert.ok(start>=0&&end>start);
+  const oldApi=accessor+`startBossLab,startMiniBossLab,startEpicBossLab,miniBossAttack,
+    get boss(){return boss},get miniBoss(){return miniBoss},get player(){return player},
+    get enemyShots(){return enemyShots},get shots(){return shots},get particles(){return particles},
+    setTime(value){t=value}};`;
+  support=support.slice(0,start)+'  const accessors = '+JSON.stringify(oldApi)+';\n'+support.slice(end);
+ }else support=support.replace('globalThis.__gameTest = {',accessor);
  if(!support.includes("'encounter-tactics.js'"))support=support.replace('for(const script of [',"for(const script of ['encounter-tactics.js',");
  const mod=new Module(filename,module);mod.filename=filename;mod.paths=Module._nodeModulePaths(__dirname);mod._compile(support+'\nmodule.exports={createGame};\n',filename);return mod.exports.createGame;
 }
@@ -41,23 +50,31 @@ function fixture(g,{family,type,phase=1}){
 const projectionKeys='x y vx vy r damage warn warnMax piercing pressureLance homing wall gapY gapHalf targetX targetY speed'.split(' ');
 function projectile(shot){return Object.fromEntries(projectionKeys.filter(key=>Object.hasOwn(shot,key)).map(key=>[key,shot[key]]))}
 function volley(g,e,cycle){
- const a=g.api;e.attackCycle=cycle;e.attackAngle=cycle*.27;e.queuedAttack=null;e.laser=null;e.cool=0;e.hitFlash=0;e.recoil=0;e.lastShotClock=-10;a.enemyShots.length=0;a.seedConstant();
+ const a=g.api;e.attackCycle=cycle;e.attackAngle=cycle*.27;e.queuedAttack=null;e.laser=null;e.refractionLance=null;e.cool=0;e.hitFlash=0;e.recoil=0;e.lastShotClock=-10;a.enemyShots.length=0;a.seedConstant();
  if(e.kind==='mini')a.miniBossAttack(e);else if(e.epic)a.epicBossAttack(e);else{a.bossAttack(e);if(e.queuedAttack)a.bossAttack(e)}
  return{shots:a.enemyShots.map(projectile),cool:e.cool,cycle:e.attackCycle,angle:e.attackAngle,laser:e.laser?plain(e.laser):null};
+}
+function expectedVolley(e,cycle){
+ const baseline=volley(reference,e,cycle);
+ if(e.kind==='boss'&&!e.epic&&e.type===3&&(cycle+1)%(e.phase===1?4:3)===2){
+  const recovery=(e.phase===1?.95:.75)*Math.min(1,e.threat.fireScale);
+  return {...baseline,shots:[],cool:1.35+1.25+recovery};
+ }
+ return baseline;
 }
 function definition(a,e){return T.describe({kind:e.kind,type:e.type,epicId:e.epic?e.epicId:undefined,phase:e.phase||1,nodeCount:a.activeWeakNodes(e).length})}
 function breakPart(a,e,part){for(const index of part.indices){const node=a.activeWeakNodes(e)[index];assert.ok(node,'Valid physical support '+part.id+'/'+index);a.damageWeakNode(e,node,node.hp)}}
 function subset(actual,expected,label){const pool=expected.map(shot=>JSON.stringify(shot));for(const shot of actual){const key=JSON.stringify(shot),index=pool.indexOf(key);assert.ok(index>=0,label+' introduced or moved a projectile: '+key);pool.splice(index,1)}assert.ok(actual.length<=expected.length,label+' increased the volley');}
 
-check('all intact encounter phases retain pre-tactics projectile geometry, warnings and cadence',()=>{
- let comparisons=0;for(const scene of scenarios){const old=fixture(reference,scene),e=fixture(live,scene);for(let cycle=0;cycle<6;cycle++){const before=volley(reference,old,cycle),after=volley(live,e,cycle);assert.deepEqual(plain(after),plain(before),JSON.stringify(scene)+' cycle '+cycle);comparisons++}}
+check('intact encounters use their authored volleys and the Wraith reserves its sniper window',()=>{
+ let comparisons=0;for(const scene of scenarios){const old=fixture(reference,scene),e=fixture(live,scene);for(let cycle=0;cycle<6;cycle++){const before=expectedVolley(old,cycle),after=volley(live,e,cycle);assert.deepEqual(plain(after),plain(before),JSON.stringify(scene)+' cycle '+cycle);comparisons++}}
  return{encounterPhases:scenarios.length,volleyComparisons:comparisons};
 });
 
 check('destroyed physical assemblies only remove existing lanes across the entire roster',()=>{
  let trials=0,effectiveGroups=0,effectivePhases=0;for(const scene of scenarios){let phaseEffective=false;const initial=fixture(live,scene),parts=definition(live.api,initial).parts;assert.ok(parts.length,'Physical tactics are defined for '+JSON.stringify(scene));
   for(const part of parts){const old=fixture(reference,scene),e=fixture(live,scene);breakPart(live.api,e,part);let changed=false;
-   for(let cycle=0;cycle<6;cycle++){const before=volley(reference,old,cycle),after=volley(live,e,cycle),label=JSON.stringify(scene)+' '+part.id+' cycle '+cycle;subset(after.shots,before.shots,label);near(after.cool,before.cool,label+' cooldown');assert.equal(after.cycle,before.cycle,label+' attack cycle');near(after.angle,before.angle,label+' angle clock');if(after.shots.length<before.shots.length||!!before.laser&&!after.laser)changed=true;trials++}
+   for(let cycle=0;cycle<6;cycle++){const before=expectedVolley(old,cycle),after=volley(live,e,cycle),label=JSON.stringify(scene)+' '+part.id+' cycle '+cycle;subset(after.shots,before.shots,label);near(after.cool,before.cool,label+' cooldown');assert.equal(after.cycle,before.cycle,label+' attack cycle');near(after.angle,before.angle,label+' angle clock');if(after.shots.length<before.shots.length||!!before.laser&&!after.laser)changed=true;trials++}
    if(changed){effectiveGroups++;phaseEffective=true}
   }if(phaseEffective)effectivePhases++;
  }
@@ -108,8 +125,12 @@ check('arrival and phase protection still block boss attacks through actual upda
 });
 
 check('weapon-disable feedback appears after the complete assembly breaks and expires without a stale phase label',()=>{
- const a=live.api,e=fixture(live,{family:'main',type:1,phase:2}),ctx=a.drawingContext,nodes=a.activeWeakNodes(e),messages=[],original=ctx.fillText;
- try{ctx.fillText=text=>messages.push(String(text));a.damageWeakNode(e,nodes[0],nodes[0].hp);assert.equal(e.tacticalNotice,undefined,'One support is not a severed jaw');a.damageWeakNode(e,nodes[2],nodes[2].hp);assert.ok(e.tacticalNotice);assert.match(e.tacticalNotice.text,/UPPER JAW.*DISABLED/);a.drawBossStatus();assert.ok(messages.some(text=>/UPPER JAW.*DISABLED/.test(text)));messages.length=0;e.clock=e.tacticalNotice.until+.01;a.drawBossStatus();assert.equal(messages.some(text=>/UPPER JAW.*DISABLED/.test(text)),false);e.clock=.83;e.phase=1;messages.length=0;a.drawBossStatus();assert.equal(messages.some(text=>/UPPER JAW.*DISABLED/.test(text)),false)}finally{ctx.fillText=original}
+ const a=live.api,e=fixture(live,{family:'main',type:1,phase:2}),nodes=a.activeWeakNodes(e);
+ const status=()=>{a.drawBossStatus();return live.find('#encounter-instruction').textContent};
+ a.damageWeakNode(e,nodes[0],nodes[0].hp);assert.equal(e.tacticalNotice,undefined,'One support is not a severed jaw');
+ a.damageWeakNode(e,nodes[2],nodes[2].hp);assert.match(status(),/UPPER JAW.*DISABLED/);
+ e.clock=e.tacticalNotice.until+.01;assert.doesNotMatch(status(),/DISABLED/);
+ e.clock=.83;e.phase=1;assert.doesNotMatch(status(),/DISABLED/);
 });
 
 check('nested and failed weapon emissions cannot leak suppression into unrelated attacks',()=>{

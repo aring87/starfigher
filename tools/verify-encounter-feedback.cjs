@@ -36,8 +36,11 @@ check('Art Inspector preview health remains isolated and resumes the frozen real
  const{api:a,e}=encounter('main',1);a.damageWeakNode(e,a.activeWeakNodes(e)[0],6);e.clock+=.05;const hp=e.hp,clock=e.clock,trail=a.encounterTrailHp(e);a.openArtInspection();a.setInspectionMaterial('damaged');close(a.encounterTrailHp(e),e.hp);a.advanceArtInspection(.2);close(a.encounterTrailHp(e),e.hp);a.closeArtInspection();assert.equal(e.hp,hp);assert.equal(e.clock,clock);close(a.encounterTrailHp(e),trail);return{previewIsolated:true}
 });
 check('Reduced Motion settles the bar directly and exposed-core text stays steady with isolated canvas state',()=>{
- const{api:a,e,sandbox}=encounter('main',1);a.damageWeakNode(e,a.activeWeakNodes(e)[0],6);sandbox.STARFIGHTER_SETTINGS.reducedMotion=true;close(a.encounterTrailHp(e),e.hp);e.weakOpen=true;const c=a.drawingContext,colors=[];
- for(const time of[0,.1,.2,.3]){a.setTime(time);c.trace=[];a.drawBossStatus();const text=c.trace.find(r=>r.op==='fillText'&&r.args[0]==='WEAKPOINTS EXPOSED');assert.ok(text);colors.push(text.fillStyle);c.trace=null}assert.equal(new Set(colors).size,1);
+ const{api:a,e,sandbox,find}=encounter('main',1);a.damageWeakNode(e,a.activeWeakNodes(e)[0],6);sandbox.STARFIGHTER_SETTINGS.reducedMotion=true;close(a.encounterTrailHp(e),e.hp);e.weakOpen=true;const c=a.drawingContext,colors=[];
+ for(const time of[0,.1,.2,.3]){
+   a.setTime(time);c.trace=[];a.drawBossStatus();assert.equal(find('#encounter-instruction').textContent,'WEAKPOINTS EXPOSED');
+   assert.deepEqual(c.trace,[]);c.trace=null;colors.push(find('#encounter-strip').dataset.color);
+ }assert.equal(new Set(colors).size,1);
  const before=JSON.stringify(e);c.globalAlpha=.37;c.globalCompositeOperation='multiply';c.filter='hue-rotate(15deg)';c.shadowBlur=7;c.translate(3,5);const transform=c.getTransform();a.drawBossStatus();assert.equal(JSON.stringify(e),before);assert.equal(c.globalAlpha,.37);assert.equal(c.globalCompositeOperation,'multiply');assert.equal(c.filter,'hue-rotate(15deg)');assert.equal(c.shadowBlur,7);for(const key of['a','b','c','d','e','f'])assert.equal(c.getTransform()[key],transform[key]);return{steadySamples:4}
 });
 const passed=results.filter(r=>r.passed).length,failed=results.length-passed;fs.writeFileSync(path.join(root,'artifacts/encounter-feedback-audit.json'),JSON.stringify({passed,failed,results},null,2)+'\n');console.log(`${passed} encounter-feedback checks passed, ${failed} failed`);if(failed)process.exitCode=1;

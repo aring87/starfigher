@@ -43,7 +43,7 @@ test('completed intro visits the actual empty Garage and all four steps preserve
     assert.equal(api.garageIntroContext.step,step);titles.push(find('#garage-intro-title').textContent);assert.equal(find('#garage-intro-sample').hidden,step!==1);noGameplayChange(g,original);
     if(step<3)find('#garage-intro-next-btn').onclick();
   }
-  assert.equal(new Set(titles).size,4);assert.match(find('#garage-intro-copy').textContent,/LOCK.*DISMANTLE.*Alloy.*cosmetic.*32.*Apply.*Retry.*Load Game/);assert.equal(api.onboardingAllowed('gear'),false);assert.equal(api.onboardingAllowed('synergy'),false);
+  assert.equal(new Set(titles).size,4);assert.match(find('#garage-intro-copy').textContent,/LOCK.*DISMANTLE.*cosmetic Alloy.*32.*Main bosses.*before your run perk and departure.*Minibosses go straight to recovery.*optional Garage visit.*Refits keep current hull and shields/);assert.equal(api.onboardingAllowed('gear'),false);assert.equal(api.onboardingAllowed('synergy'),false);
   find('#garage-intro-prev-btn').onclick();assert.equal(api.garageIntroContext.step,2);find('#garage-intro-next-btn').onclick();find('#garage-intro-next-btn').onclick();
   assert.equal(api.state,'briefing');assert.equal(api.pendingBriefing,briefing);assert.equal(briefing.introChoice,'play');assert.equal(find('#briefing-depart-btn').disabled,false);assert.equal(find('#briefing-intro-choice').hidden,true);assert.equal(api.garageIntroContext,null);assert.equal(find('#garage-intro-guide').hidden,true);noGameplayChange(g,original);
   api.departMission();assert.equal(api.state,'playing');assert.equal(api.runMode,'story');assert.equal(api.wave,1);
@@ -88,9 +88,9 @@ test('tour exit preserves the existing capacity and checkpoint replacement guard
   for(let i=0;i<33;i++)g.api.garage.inventory.push(g.api.normalizeGearItem({...g.api.generateGear(0),id:'over-'+i}));g.api.departMission();assert.equal(g.api.state,'garage');assert.equal(g.api.garageIntroContext,null);assert.equal(g.find('#garage-launch-btn').disabled,true);assert.match(g.find('#profile-save-status').textContent,/DISMANTLE TO 32/);assert.equal(json(g.api.profile.checkpoint),checkpoint);
 });
 
-test('ordinary Garage and cleared-round Apply retain their existing routes after the tour',()=>{
+test('ordinary Garage and optional cleared-round recovery refits retain their routes after the tour',()=>{
   const g=begin(),{api,find}=g;find('#garage-intro-skip-btn').onclick();api.goMenu();find('#garage-menu-btn').onclick();assert.equal(find('#garage-intro-guide').hidden,true);assert.equal(find('#garage-launch-btn').textContent,'LAUNCH WITH LOADOUT');assert.equal(find('#garage-back-btn').textContent,'MAIN MENU');find('#garage-back-btn').onclick();assert.equal(api.state,'menu');
-  api.start('story');api.presentTacticalRetrofit();const player=api.player;player.hp=2;player.shield=1;const saved=before(g);api.openRoundGarage();assert.equal(api.garageIntroContext,null);assert.ok(api.garageRunContext);assert.equal(find('#garage-launch-btn').textContent,'APPLY & RETURN TO ROUND');find('#garage-launch-btn').onclick();assert.equal(api.state,'upgrade');assert.equal(api.player,player);assert.equal(api.player.hp,2);assert.equal(api.player.shield,1);assert.equal(json(api.garage),saved.garage);
+  api.start('story');api.presentTacticalRetrofit();assert.equal(api.state,'upgrade');const player=api.player;player.hp=2;player.shield=1;const saved=before(g);api.openRoundGarage();assert.equal(api.state,'garage');assert.equal(api.garageIntroContext,null);assert.ok(api.garageRunContext);assert.equal(find('#garage-launch-btn').textContent,'NEXT: CHOOSE RECOVERY');find('#garage-launch-btn').onclick();assert.equal(api.state,'upgrade');assert.equal(api.player,player);assert.equal(api.player.hp,2);assert.equal(api.player.shield,1);assert.equal(json(api.garage),saved.garage);
 });
 
 test('combat drill inputs lead with the actual fire button before precision and movement',()=>{

@@ -1,16 +1,16 @@
 # Flight School
 
-The v159 friend build reviews all five First Flight drills and adds a short Story recap after the core objectives. It covers random rolls, permanent Garage equipment, named pairs, two/four-piece sets, miniboss recovery and the three-slot perk track. Support weapons and Delta stay in optional details. Advanced salvage guidance now includes menu/restart/page-close banking. See [friend playtest](FRIEND_PLAYTEST.md).
+Story **New Game → Fly First Flight** launches a continuous supply run to the Garage. Range control introduces each mechanic alongside a pickup, incoming shot or target. The ship, music, equipment and meters carry through to the hangar. Completing the current instruction brings up the next transmission immediately. The radio bar tracks completed sections. A missed action advances after a short stretch of active flight. Pause holds the transmission for reading. On approach, tap fire to dock or open the weapon guide before landing.
 
-The [current game](http://127.0.0.1:8765/?v=159) teaches permanent rolled Garage gear, miniboss recovery and the small run-perk track. New campaigns use `streamlined-v1`: up to three unique active perks from six, with replacement or keep-current-build choices after nonfinal apexes. Classic loaded checkpoints retain their earlier Module/Doctrine rules.
+The route starts with steering and cannon fire. A red crystal introduces the Force Pod, followed by pink-shot interception, rear fire, blue ricochets and yellow guidance. A missile rack, Bit, shield and trial Arc Splitter arrive before the Delta range. A gear crate demonstrates DOSE gain, then the range tops up the meter so every pilot can try Delta. An armored target demonstrates timed and pilot-triggered openings before the Garage. The radio’s Field guide opens the reference for the current topic. Its Weapon guide groups all five Story gun traits.
 
-Keyboard and controller bindings are shared with the parent game. The isolated child imports input preferences, and its Controls panel can update only those preferences through a same-origin, source-checked message. Pilot data, equipment and checkpoints remain isolated. Lesson text, objective labels and the per-lesson control panel follow the current device and bindings without resetting lesson evidence. The panel lists all assigned fire keys or buttons, each movement direction, precision and the lesson-specific action. Controller movement also lists the always-available left stick. A/Cross advances a completed lesson; build workshops use fixed controller menu navigation. Parent controller polling is suspended while the child is open.
+The [current game](http://127.0.0.1:8765/) teaches permanent rolled Garage gear, miniboss recovery and the small run-perk track. New campaigns use `streamlined-v1`: up to three unique active perks from six, with replacement or keep-current-build choices after nonfinal apexes. Classic loaded checkpoints retain their earlier Module/Doctrine rules.
 
-Story's **Play Short Intro** opens **First Flight**, a five-lesson route: `move`, `fire`, `force`, `mount`, `cores`. The intro mount drill teaches deployment, a deployed pink-shot interception and a front recall; rear mounting is reserved for the full course. Concise intro copy keeps advanced progression out of the first flight.
+The radio displays the active keyboard or controller binding. The optional drills also list alternate bindings and individual movement directions. Changing a binding updates the current prompt in place. Practice uses its own pilot and equipment. The child can share control preferences with its parent through a source-checked, same-origin message.
 
-The main-menu **Flight School** opens all eleven optional lessons below. Both courses support retry, skip, exit and route-local replay. Each lesson waits for successful practice evidence. Graduation requires demonstrated objectives for every lesson in the selected course; skipping or jumping to the last lesson cannot falsely complete it.
+The main-menu **Flight School** opens the eleven optional lessons below. A pilot can replay, retry or skip these drills. Completing their objectives earns Flight School graduation.
 
-Story New Game still offers Play or Skip on every new run. Completed short-intro practice opens the actual Garage. Four concise steps highlight permanent slots, item effects/random rolls/equipping, set and named-pair synergies, and inventory protection/dismantling. A reading example is shown only when there is no owned gear; it is never added to inventory. Finish, Skip Guide, Back or Escape returns to the exact pending briefing, where **Depart** starts Story after the ordinary checkpoint confirmation. Aborted practice and the optional full school keep their existing return paths. Short-intro completion (`introComplete`) and full-school completion (`trainingComplete`) are separate. The simulator owns temporary storage, rewards and equipment; parent checkpoints and equipment remain outside it.
+Every new Story run offers First Flight or Skip Intro. Arriving at the end of First Flight opens the actual Garage. Four concise steps highlight permanent slots, item effects/random rolls/equipping, set and named-pair synergies, and inventory protection/dismantling. A reading example is shown only when there is no owned gear; it is never added to inventory. Finish, Skip Guide, Back or Escape returns to the exact pending briefing, where **Depart** starts Story after the ordinary checkpoint confirmation. Aborted practice and the optional full school keep their existing return paths. Short-intro completion (`introComplete`) and full-school completion (`trainingComplete`) are separate. The simulator owns temporary storage, rewards and equipment; parent checkpoints and equipment remain outside it.
 
 ## Lessons
 
@@ -41,21 +41,25 @@ const school = StarfighterTraining.create({
   root: gameShell,
   begin: () => beginPractice(),
   setupLesson: id => preparePracticeScene(id),
+  enterFlightCue: cue => sendRangeSuppliesAndTargets(cue),
+  flightBinding: action => displayBinding(action),
+  drawFlightPreview: (canvas, cue) => drawRadioArt(canvas, cue),
+  openFlightGuide: id => openTopicReference(id),
   finish: result => returnFromPractice(result),
   pauseToggle: () => togglePracticePause(),
   isPaused: () => practiceIsPaused(),
   isPractice: () => practiceSceneIsActive(),
 });
 
-school.start({course: 'intro', continueStory: false}); // Five essentials.
+school.start({course: 'intro', continueStory: false}); // Start the continuous First Flight route.
 // Omit course, or use course: 'full', for all eleven optional lessons.
 school.note(type, payload);
 school.tick(dt, state);
 school.close();                   // Remove UI silently; no finish callback.
-school.retry();                   // Retry the current practice lesson.
+school.retry();                   // Restart First Flight or retry the current optional drill.
 ```
 
-`active` reports whether the controller shows the offer or school. `lessonId` identifies the current practice lesson, or is `null` outside practice. `StarfighterTraining.lessonIds` contains the stable eleven full-course IDs; `introLessonIds` contains the five First Flight IDs. The controller exposes its selected `course`.
+`active` reports whether the controller shows the offer or school. `lessonId` identifies the current practice lesson, or is `null` outside practice. `StarfighterTraining.lessonIds` contains the stable eleven full-course IDs; `introLessonIds` contains the ordered First Flight transmission IDs. The controller exposes its selected `course`.
 
 The parent owns the Story intro choice and iframe lifecycle; it never creates a lesson controller. Only the private practice document creates this module. A refused `begin` or false `isPractice` gate leaves no lesson UI, and leaving practice closes it. Pause → Restart invokes `retry`; Pause → Main Menu exits practice. The legacy `school.offer({onTrain, onSkip})` interface remains available to callers, but the shipping parent uses its own briefing choice to avoid a second offer at departure.
 
@@ -63,7 +67,7 @@ Supported gameplay notes are `shot({charge,color})`, `pickup({type,color})`, `po
 
 The state snapshot supplies `x`, `y`, `precision` (or `focus`), `podMode`, `dockSide`, `dose`, and optionally `paused`. Nested `pod.mode` / `pod.dockSide` are accepted too. Paused evidence is ignored. The module owns the workshop and reward-routing interactions.
 
-Live lesson cards occupy the right 32% of the flight area below the HUD. Keep practice objects in the left two-thirds. The workshop and final reward exercise use a wider centered card. Ensure each gameplay scene replenishes missed pickups and useful practice shots until the pilot completes or skips it.
+During First Flight the radio sits above the playfield and HUD in both portrait and landscape. In the optional school, lesson cards occupy the right 32% of the flight area below the HUD. Keep practice objects in the left two-thirds. The workshop and final reward exercise use a wider centered card. Ensure each gameplay scene replenishes missed pickups and useful practice shots until the pilot completes or skips it.
 
 ## First-earned guidance
 
@@ -76,9 +80,9 @@ Floating Story notes wait until a safe field interval and last nine visible seco
 ## Verification
 
 - `node tools/verify-training.cjs`: full and intro routes, evidence gates, replay, pause/retry, skip safety, completion and cleanup.
-- `node tools/verify-training-integration.cjs`: the five-lesson intro through real movement, charge, pickups, Force interception/front recall and armor/core collisions; URL validation and unchanged parent saves.
+- `node tools/verify-training-integration.cjs`: continuous flight, automatic supply collection, both firing directions, a real Delta discharge, practice core damage, passive arrival, URL validation and parent save isolation.
 - `node tools/verify-onboarding.cjs`: bounded queues, visible dwell, decision anchors, pause, scope isolation and cleanup.
 - `node tools/verify-onboarding-integration.cjs`: pickup/threshold hooks, boss/pause gates, classic decision commits, Garage pairs, per-pilot persistence and developer/Rush exclusions.
 - `node tools/verify-streamlined-integration.cjs`: the live recovery/perk route, checkpoint continuity and the new-run ruleset boundary.
 
-Browser review should complete the five drills with actual inputs, return to the briefing, access optional advanced lessons, assemble a real equipment pair and inspect recovery/perk instructions. Also check pickup-tip pause/resume and classic decision guidance when loading an older checkpoint. Private review pilots must not import or change the real pilot's equipment or checkpoint.
+Browser review should fly the supply route, spend Delta, visit the Garage and return to the briefing, access optional advanced lessons, assemble a real equipment pair and inspect recovery/perk instructions. Also check pickup-tip pause/resume and classic decision guidance when loading an older checkpoint. Private review pilots must not import or change the real pilot's equipment or checkpoint.

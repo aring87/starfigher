@@ -22,11 +22,14 @@ function spendShield(g){g.api.player.inv=0;const hp=g.api.player.hp;g.api.damage
 function spendDelta(g){g.api.activateDelta();assert.equal(g.api.player.dose,0);}
 const results=[];
 function check(name,run){try{const details=run();results.push({name,passed:true,details});console.log('PASS '+name);}catch(error){results.push({name,passed:false,error:error.stack});console.error('FAIL '+name+'\n'+error.stack);}}
-check('Delta earned and spent during an apex cannot announce ready during the next field',()=>{
- const g=boot(),a=g.api;a.makeBoss();a.boss.intro=0;a.addDose(100);assert.equal(g.guide.activeId,null);assert.ok(g.guide.queuedIds.includes('delta'));spendDelta(g);clearBoss(g);assert.equal(g.guide.activeId,null);g.guide.tick(20);assert.equal(g.guide.activeId,null);assert.equal(seen(g,'delta'),false);assert.ok(g.guide.queuedIds.includes('delta'));return{dose:a.player.dose};
+check('after spending Delta, later loot can explain partial charge without announcing it ready',()=>{
+ const g=boot(),a=g.api;a.makeBoss();a.boss.intro=0;a.addDose(100);assert.equal(g.guide.activeId,null);assert.ok(g.guide.queuedIds.includes('delta'));spendDelta(g);clearBoss(g);assert.ok(a.player.dose>0&&a.player.dose<100);assert.equal(g.guide.activeId,'delta');assert.equal(g.find('#dose-label').textContent,`DELTA CHARGE ${Math.floor(a.player.dose)}%`);g.guide.tick(9);assert.equal(seen(g,'delta'),true);return{dose:a.player.dose};
 });
 check('an apex shield consumed before departure cannot announce shield ready at zero charges',()=>{
- const g=boot(),a=g.api;a.makeBoss();a.collectCombatPickup({type:'shield'});assert.equal(a.player.shield,1);assert.equal(g.guide.activeId,null);spendShield(g);clearBoss(g);assert.equal(g.guide.activeId,null);g.guide.tick(20);assert.equal(g.guide.activeId,null);assert.equal(seen(g,'shield'),false);assert.ok(g.guide.queuedIds.includes('shield'));return{shield:a.player.shield};
+ const g=boot(),a=g.api;a.makeBoss();a.collectCombatPickup({type:'shield'});assert.equal(a.player.shield,1);assert.equal(g.guide.activeId,null);spendShield(g);clearBoss(g);assert.notEqual(g.guide.activeId,'shield');g.guide.tick(20);assert.notEqual(g.guide.activeId,'shield');assert.equal(seen(g,'shield'),false);assert.ok(g.guide.queuedIds.includes('shield'));return{shield:a.player.shield};
+});
+check('the meter explanation is offered on the first positive gain, before full charge',()=>{
+ const g=boot(),a=g.api;a.addDose(4);assert.equal(a.player.dose,4);assert.equal(g.guide.activeId,'delta');assert.equal(a.onboardingAllowed('delta'),true);assert.equal(seen(g,'delta'),false);g.guide.tick(9);assert.equal(seen(g,'delta'),true);
 });
 check('a displayed Delta note suspends when fired, resumes on a true refill, and remembers only valid visible dwell',()=>{
  const g=boot(),a=g.api;a.addDose(100);g.guide.tick(1);assert.equal(g.guide.activeId,'delta');spendDelta(g);g.guide.tick(30);assert.equal(g.guide.activeId,null);assert.equal(seen(g,'delta'),false);a.addDose(100);g.guide.tick(7.99);assert.equal(g.guide.activeId,'delta');assert.equal(seen(g,'delta'),false);g.guide.tick(.01);assert.equal(seen(g,'delta'),true);assert.equal(g.guide.activeId,null);return{validVisibleSeconds:9};

@@ -27,7 +27,7 @@
     'Use Force on aimed fire and break tentacles to open gaps in the rotating barrage.',
     'Silence one jaw to remove its fan and attack through that opening.',
     'Move through rotating gaps and break crown shells to remove their spokes.',
-    'Reposition after each warp and destroy blades to thin its fan and wall.',
+    'Dodge the dashed Refraction Lance after it locks. Break crescent blades to open gaps in the volleys.',
     'Hold a ring gap and break mandibles to open the bloom\'s barrage.',
     'Evade its lunge and break tails to weaken tracking fire and outer fan lanes.',
     'Read the rotating layers and break crystal fins to open their firing arcs.',

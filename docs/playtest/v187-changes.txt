@@ -1,0 +1,97 @@
+STARFIGHTER: LAST SIGNAL - v187 FRIEND PLAYTEST
+WHAT CHANGED SINCE YOUR v177 BUILD
+
+Close the previous playtest before opening this one. Unzip the entire folder,
+then double-click Starfighter-Playtest-v187.exe. The artwork, music, fonts and
+game files are embedded in the EXE. No installer, account or internet is needed.
+Use the same Windows account on the same computer to retain your playtest saves.
+You can keep your existing pilot or create a separate pilot to try a fresh start.
+
+BOSS RELAYS AND EXPOSED CORES
+- Each encounter phase has a relay that opens a DIFFERENT core. The boss readout
+  names both locations: hit the warm relay, then switch aim to the core it opens.
+- Four spaced quick shots or one full charged fighter shot trigger the relay.
+  A short tell leads to a 1.8-second opening on the linked receiving core.
+- Bloodstar's upper face relay opens its lower face core. A miniboss's upper
+  weapon relay opens its reactor. Other bosses and phases have their own routes.
+- One forced opening runs at a time per enemy, followed by recovery. Other
+  cores keep their normal cycles. Body damage and normal openings remain useful
+  if the relay is destroyed; you do not have to chase every surviving part.
+- Aligned shots now register an embedded relay at the enclosing armor surface,
+  correcting cases where the body stopped a real fired shot before it arrived.
+  The priming hit still deals reduced armor damage. Switch targets when the
+  receiving core brightens to deal full core damage.
+- Relay pressure and the different core's exposure use the enemy's own material.
+  Bloodstar keeps its native red-to-yellow treatment.
+- Arrivals, phase transitions and secret-boss guardian rituals remain protected.
+  Gear rolls do not shorten priming; Bits, Delta and contact do not prime relays.
+- This rule covers Story minibosses, main bosses and secret bosses, plus replay,
+  Rush and normal boss practice. The explicit Iron Bloom precision study keeps
+  its older single-beak experiment; normal Iron Bloom uses the new linked route.
+
+GARAGE AND GEAR COMPARISONS
+- Main boss defeated -> Garage -> run-perk choice -> depart.
+- Miniboss defeated -> recovery choice -> resume the same mission.
+  VISIT GARAGE is optional after a miniboss.
+- The final boss leads through Garage review to the final build and results.
+- SELECTED LOADOUT shows your combined equipment statistics. COMPARE previews
+  what a gear swap changes, including real stat caps and set/pair gains or
+  losses. Choose EQUIP separately when you want to make the swap.
+- Refitting does not refill current hull, shields or spent protections.
+- Cosmetic bay options stay available in the main-menu Garage. They are hidden
+  during between-round equipment reviews to keep the next step clearer.
+
+ENEMIES AND FORCE WEAPONS
+- Mission 2 introduces the Amber Sentry. Watch its muzzle charge, then dodge
+  its piercing lance or destroy it before the shot is released.
+- Mission 3 introduces the Interceptor Wing. It signals a committed lane
+  change; move clear after the cue. It does not chase a later dodge.
+- Red Force concentrates direct hits. Blue spreads weaker shots that bounce
+  from the upper and lower arena edges, starting at Level 1. Yellow guides
+  lower-output rays while you reposition. These are still crystal pickups.
+
+BOSS DESTRUCTION
+- Corrected several causes of outlines, stray pixels and joint residue after
+  limbs break, including complete part ownership and animated layer handling.
+- Bloodstar's removal masks and falling fragments now match more closely.
+- Please report any remaining clipping with the boss name, phase and part.
+
+OPTIONAL BEAM EXPERIMENT - DEV LAB ONLY
+- DEV LAB -> WEAPON BENCH lets you compare Prism Beam and Standard Cannon.
+- QUIET RANGE has one target at a time, no return fire and no support damage.
+- Keep the beam on one target to build damage. Firing builds heat; overheating
+  forces a cooling break. Releasing, missing or changing targets resets its
+  damage ramp. Full field and boss test encounters remain selectable.
+- The beam is still a bench prototype. It is not in Story gear drops.
+  Judge campaign difficulty in Story, separately from Dev Lab experiments.
+
+EXPLANATIONS AND DIAGNOSTICS
+- Updated the Encyclopedia, intro tips, Flight Manual and reward instructions
+  for relay/core targeting and Garage flow. Search "relay" or "breach" for help.
+- v177 already included the Encyclopedia, Delta-charge explanation, numeric
+  recovery/perk previews and combat diagnostics. This build expands that work.
+- Diagnostics now also identify precision priming/opening by enemy, phase and
+  part, alongside build choices, damage, armor/core hits, kill times and hitches.
+- Random gear rolls, permanent gear, set/pair synergies and the three-slot
+  run-perk track remain. Gear levels, Veteran Campaign and elemental effects
+  have not been added. Existing distinct boss attacks are not new in this ZIP.
+
+WHAT WOULD HELP IN THIS PLAYTEST
+1. Play Story normally through missions 1-3, or continue your existing run.
+2. Hit a named relay, then switch aim to the different core it opens. Could you
+   identify both locations and tell when to switch? Did actual shots reach the
+   relay reliably? Was the extra opening useful or did it make fights too easy?
+3. After a main boss, compare equipment and continue through the perk screen.
+   Were the trade-offs and the next step obvious? Does miniboss recovery flow?
+4. Watch the specialist enemy cues in missions 2 and 3. Were they fair to read?
+5. Note slow kills, boring stretches, unfair hits, confusing wording, remaining
+   broken-part outlines, save failures or slowdowns. Screenshots/video help.
+6. Optionally try the beam separately in Quiet Range. Comment on damage,
+   contact buildup, heat and cooling rather than Story balance.
+
+Before playing: FLIGHT MANUAL -> 04 PLAYTEST DIAGNOSTICS -> DIAGNOSTICS LOG.
+Afterwards: open the same section, choose SAVE FILE and send the resulting
+starfighter-diagnostics-v187-....json with your notes. COPY TEXT is a fallback.
+The log is optional, stays on your computer and sends nothing automatically.
+It excludes pilot names, full inventories and save files. Practice is not logged.
+Include mission/boss, phase, input device and relevant gear/perks in your notes.

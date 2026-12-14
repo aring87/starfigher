@@ -87,7 +87,7 @@ test('press feedback exists for the primary buttons and mode cards and never fir
 });
 
 test('the shipped page points at this stylesheet version', () => {
-  assert.match(html, /style\.css\?v=36"/); const tags = new Set([...html.matchAll(/(?:src|href)="[^"?]+\.(?:js|css)\?v=(\d+)"/g)].map(m => m[1]).filter(v => v !== '36' && v !== '1' && v !== '33')); assert.deepEqual([...tags], ['173']);
+  assert.match(html, /style\.css\?v=37"/); const tags = new Set([...html.matchAll(/(?:src|href)="[^"?]+\.(?:js|css)\?v=(\d+)"/g)].map(m => m[1]).filter(v => v !== '37' && v !== '1' && v !== '33')); assert.deepEqual([...tags], ['178']);
 });
 
 (async () => {

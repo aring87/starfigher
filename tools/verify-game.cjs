@@ -213,6 +213,19 @@ function createGame(options = {}) {
     const item = element('button', '__art-state-' + match[1]);
     item.dataset.artState = match[1]; elements.set(item.id, item);
   }
+  // Re-entering an encounter from Dev Lab reads the actual form defaults.
+  const loadoutMarkup=html.match(/<fieldset\b[^>]*id="lab-loadout"[^>]*>([\s\S]*?)<\/fieldset>/i)?.[1];
+  if(loadoutMarkup){
+    const panel=elements.get('lab-loadout'),controls=new Map();
+    for(const [,name,markup] of loadoutMarkup.matchAll(/<select name="([^"]+)">([\s\S]*?)<\/select>/gi)){
+      const choices=[...markup.matchAll(/<option\b([^>]*)>([^<]*)<\/option>/gi)];
+      const selected=choices.find(option=>/\bselected\b/i.test(option[1]))||choices[0];
+      const select=element('select'),selector=`select[name="${name}"]`;
+      select.value=selected[1].match(/\bvalue="([^"]*)"/i)?.[1]??selected[2];
+      controls.set(selector,select);elements.set('lab-loadout '+selector,select);
+    }
+    panel.querySelector=selector=>controls.get(selector)||null;
+  }
   const find = selector => {
     const id = selector.startsWith('#') ? selector.slice(1) : selector;
     if (!elements.has(id)) elements.set(id, element('div', id));
@@ -285,12 +298,13 @@ function createGame(options = {}) {
   sandbox.window = sandbox;
   const context = vm.createContext(sandbox);
   options.prepare?.(sandbox);
-  for(const script of ['assets/destruction/manifest.js','assets/destruction/joint-caps.js','destruction.js','input-bindings.js','gamepad.js','controls-ui.js','run-progression.js','run-rewards-ui.js','encounter-tactics.js','stage-rhythm.js','combat-loss.js','ui-text.js','diagnostics.js','sfx-samples.js'])if(fs.existsSync(path.join(root,script)))vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
+  for(const script of ['assets/destruction/manifest.js','assets/destruction/joint-caps.js','destruction.js','input-bindings.js','gamepad.js','controls-ui.js','run-progression.js','run-rewards-ui.js','encounter-tactics.js','stage-rhythm.js','combat-loss.js','ui-text.js','diagnostics.js','sfx-samples.js','field-guide.js','core-exposure.js','beam-weapon.js'])if(fs.existsSync(path.join(root,script)))vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
   vm.runInContext(fs.readFileSync(path.join(root, 'levels.js'), 'utf8'), context, { filename: 'levels.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'systems.js'), 'utf8'), context, { filename: 'systems.js' });
   const accessors = `
   globalThis.__gameTest = {
     start, startLevelLab, startMiniBossLab, startBossLab, startEpicBossLab, makeMiniBoss, makeEpicBoss,
+    openFieldGuide,get fieldGuide(){return fieldGuide},diagnosticBuild,diagnosticTrack,damageWeakNode,damageBossArmor,armoredHits,activateDelta,
     launchNewRun,selectRunMode,loadGame,renderRunMenu,openMissionSelect,startMissionReplay,renderMissionSelect,
     openMissionBriefing,closeMissionBriefing,departMission,beginApexArrival,openRoundGarage,finishRoundGarage,rebuildRunLoadout,
     get garageRunContext(){return garageRunContext},
@@ -342,7 +356,8 @@ function createGame(options = {}) {
     get shots(){return shots}, get enemies(){return enemies},
     get enemyShots(){return enemyShots}, get pickups(){return pickups},
     get particles(){return particles},get debris(){return debris},get bossFragments(){return bossFragments},
-    get runStats(){return runStats}, get garage(){return garage},
+    get runStats(){return runStats}, get kills(){return kills}, get garage(){return garage},
+    skipRecovery(){chooseRunService('skip')},
     get profile(){return profile}, get time(){return t}, get runElapsed(){return runElapsed},
     get runLoot(){return runLoot}, get mouse(){return mouse}, get keys(){return keys},
     get stageHazards(){return stageHazards},
@@ -1103,7 +1118,7 @@ test('Spotify music: CONNECT loads the module on demand, and Spotify and the gam
   assert.deepEqual(s.log, ['create', 'bind', ['level', .3, false], ['away', false], 'connect']);
   find('#spotify-connect').dispatchEvent({ type: 'click' }); await nextTick(); assert.equal(s.log.filter(item => item === 'create').length, 1, 'The module is created once');
   s.ctl.hold = true; s.changed(); assert.equal(music.paused, true, 'The soundtrack steps aside the moment Spotify plays');
-  api.start('story'); assert.match(music.src, /^music\/level\d+\.mp3$/); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
+  api.start('story'); assert.match(music.src, /^music\/(?:level\d+\.mp3|galaxy-groove\.mp3)$/); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
   find('#music-volume').value = 50; find('#music-volume').dispatchEvent({ type: 'input' }); assert.deepEqual(s.log.at(-1), ['level', .5, false], 'The MUSIC slider moves Spotify too');
   find('#sound-btn').onclick(); assert.deepEqual(s.log.at(-1), ['level', .5, true], 'SOUND: OFF mutes Spotify'); find('#sound-btn').onclick();
   const before = s.log.length; api.flushBossArrival();
@@ -1172,7 +1187,7 @@ test('sparse Bloodstar layers compact to correct sheet dimensions and preload on
   const isolated = createGame();
   const fixtures = [
     ['assets/bosses/weakpoint-atlases/bloodstar-phase1-node1-pixel-weakpoint-v3.png', 448, 1344],
-    ['assets/bosses/weakpoint-atlases/bloodstar-phase1-tentacle1-remove-mask-v2.png', 448, 448],
+    ['assets/bosses/weakpoint-atlases/bloodstar-phase1-tentacle1-remove-mask-v3.png', 448, 448],
     ['assets/bosses/weakpoint-atlases/bloodstar-phase1-tentacle1-fragment-v2.png', 448, 448],
   ];
   for (const [filename, width, height] of fixtures) {
@@ -1240,11 +1255,11 @@ test('menu intro uses the supplied track and stays continuous through front-end 
 
 test('menu intro yields to gameplay and returns without interfering with pause or Field Modules',()=>{
   const game=createGame(),{api}=game,music=api.soundtrack;
-  api.start('story');assert.match(music.src,/^music\/level\d+\.mp3$/);const level=music.src;music.currentTime=18;
-  api.presentTacticalRetrofit();assert.equal(music.src,level);assert.equal(music.paused,false);
+  api.start('story');assert.match(music.src,/^music\/(?:level\d+\.mp3|galaxy-groove\.mp3)$/);const level=music.src;music.currentTime=18;
+  api.presentTacticalRetrofit();leaveBossGarage(api);assert.equal(music.src,level);assert.equal(music.paused,false);
   api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.pause();assert.equal(music.paused,true);
   game.sandbox.dispatchEvent({type:'focus'});assert.equal(music.paused,true);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');assert.equal(music.paused,false);
-  api.start('rush');api.flushBossArrival();assert.match(music.src,/^music\/bosses\/boss\d+\.mp3$/);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
+  api.start('rush');api.flushBossArrival();assert.match(music.src,/^music\/bosses\/(?:boss\d+\.mp3|(?:deep-space-808|galactic-house)\.mp3)$/);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
 });
 
 test('menu intro retries browser-blocked autoplay on clicks and keyboard input',()=>{
@@ -1876,7 +1891,7 @@ test('Field Module selection keeps the current track playing while the battlefie
 });
 
 test('Field Module music respects tab hiding, help, mute and explicit gameplay pause',()=>{
-  const isolated=createGame(),{api:art,sandbox,document}=isolated;art.start();art.presentTacticalRetrofit();const music=art.soundtrack;music.currentTime=19;const src=music.src;
+  const isolated=createGame(),{api:art,sandbox,document}=isolated;art.start();art.presentTacticalRetrofit();leaveBossGarage(art);const music=art.soundtrack;music.currentTime=19;const src=music.src;
   document.hidden=true;document.dispatchEvent({type:'visibilitychange'});assert.equal(music.paused,true);assert.equal(art.state,'upgrade');
   document.hidden=false;document.dispatchEvent({type:'visibilitychange'});assert.equal(music.paused,false);assert.equal(music.currentTime,19);assert.equal(music.src,src);
   const trigger=document.querySelectorAll('[data-flight-deck]')[0];trigger.dispatchEvent({type:'click'});assert.equal(music.paused,true);
@@ -1893,6 +1908,576 @@ test('faceted shield assembles on pickup, reacts on impact and clears after the 
   const ward=paint();assert.ok(ward.length>0);assert.ok(!ward.some(record=>record.op==='arc'||record.op==='ellipse'),'The shield must use ship-shaped facets instead of a drawn circle');
   assert.equal(ctx.globalAlpha,1);art.damage();assert.equal(art.player.shield,0);assert.equal(art.player.hp,art.player.maxHp);assert.ok(art.player.shieldHit>0);assert.ok(paint().length>0,'The final shield charge should leave a short impact response');
   art.update(.3);assert.equal(paint().length,0,'The ward must disappear after its final impact fades');
+});
+
+test('the ship displays each shield charge and its remaining hull independently',()=>{
+  const {api:a}=createGame(),ctx=a.drawingContext;
+  a.start();Object.assign(a.player,{hp:3,maxHp:3,shieldHit:0});
+  const edges=[[46,-2],[21,-19],[-3,-28],[-28,-27]];
+  for(let charges=0;charges<=4;charges++){
+    a.player.shield=charges;ctx.trace=[];a.drawPlayerShield();
+    for(let i=0;i<edges.length;i++){
+      const [x,y]=edges[i];
+      assert.equal(ctx.trace.filter(r=>r.op==='moveTo'&&r.args[0]===x&&Math.abs(r.args[1])===-y).length,i<charges?2:0);
+    }
+  }
+  for(const hp of [3,2,1,3]){
+    a.player.hp=hp;ctx.trace=[];a.drawPlayerAndPod();
+    const plates=ctx.trace.filter(r=>r.op==='rect'&&r.args[1]===0&&r.args[3]===4);
+    assert.equal(plates.length,3+hp,'Each lit plate fills its socket, even with a full shield');
+  }
+  ctx.trace=null;
+});
+
+function fieldEnemyLab(button,{force='',hz=120}={}){
+  const {api:a,find,sandbox,document}=createGame({ruleset:'streamlined-v1'});
+  find('#boss-lab-menu-btn').onclick();
+  const kit=find('#lab-loadout');
+  for(const [name,value] of Object.entries({gear:'none',gun:'standard',cannon:'1',force,forceLevel:'1',missiles:'0',bits:'0',shields:'0',dose:'0'})){
+    kit.querySelector(`select[name="${name}"]`).value=value;
+  }
+  find(button).onclick();
+  function step(frames=1){for(let i=0;i<frames;i++)a.update(1/hz)}
+  function until(predicate){for(let i=0;i<8*hz&&!predicate();i++)step();assert.ok(predicate(),'Encounter reached the expected state')}
+  function key(type,code){sandbox.dispatchEvent({type,code,repeat:false,target:document.body})}
+  function tap(code){key('keydown',code);key('keyup',code)}
+  return {a,step,until,key,tap,settings:sandbox.STARFIGHTER_SETTINGS};
+}
+function jackalLab(options={}){
+  const g=fieldEnemyLab(options.paired?'#jackal-pair-btn':'#jackal-solo-btn',options);
+  g.until(()=>g.a.enemies.some(e=>e.combatRole==='wake-jackal'));
+  return {...g,jackal:g.a.enemies.find(e=>e.combatRole==='wake-jackal')};
+}
+
+test('Wake Jackal survives a stray hit but two starter taps stop the first volley and award one kill',()=>{
+  const {a,step,until,tap,jackal}=jackalLab();
+  assert.equal(a.wave,2);assert.equal(a.enemies.length,1);assert.equal(a.player.pod.owned,false);
+  until(()=>jackal.x<920);a.player.y=jackal.y;
+  tap('Space');assert.equal(a.shots.length,1);assert.equal(a.shots[0].d,1);
+  step(20);tap('Space');until(()=>jackal.hp===1);assert.ok(!jackal.dead);
+  until(()=>jackal.dead);assert.ok(jackal.x>a.player.x);assert.equal(a.kills,1);assert.equal(a.enemyShots.length,0);
+  for(let i=0;i<600;i++){step();assert.ok(!a.enemies.some(e=>e.combatRole==='wake-jackal'));assert.ok(!a.enemyShots.some(b=>b.vx>0))}
+  assert.equal(a.kills,1);assert.ok(a.enemies.length>0,'The ordinary wave resumes after an early kill');
+});
+
+test('Wake Jackal hook volley opens the front hooks and crosses the marked position at 30, 60 and 120 Hz',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,jackal}=jackalLab({hz});
+    const artFrame=()=>{
+      const ctx=a.drawingContext;ctx.trace=[];a.draw();
+      const sprite=ctx.trace.find(r=>r.op==='drawImage'&&r.image?.sourcePath==='assets/enemies/wake-jackal.png');
+      ctx.trace=null;assert.ok(sprite);return sprite;
+    };
+    until(()=>jackal.x<850);const cruise=artFrame();
+    assert.equal(cruise.args[1],0);assert.ok(cruise.matrix[0]>0);
+    until(()=>jackal.roleState.mode==='windup');assert.equal(jackal.roleState.attack,'hooks');
+    const open=artFrame(),x=a.player.x,y=a.player.y,hp=a.player.hp;
+    assert.equal(open.args[1],256);assert.ok(open.matrix[0]>0);
+    a.player.y=y-100;step(Math.ceil(.45*hz)-1);assert.equal(a.enemyShots.length,0);
+    step();assert.equal(jackal.roleState.mode,'sweep');assert.equal(a.enemyShots.length,2);
+    const [top,bottom]=a.enemyShots;
+    assert.ok([top,bottom].every(b=>b.jackalShot==='hook'&&b.vx===-450&&!b.piercing&&b.targetY===y));
+    until(()=>top.x<(top.startX+x)/2);
+    assert.ok(bottom.y-top.y>68,'The two hooks bow apart during flight');
+    until(()=>top.x<=x);
+    assert.ok(Math.abs(top.y-y)<6&&Math.abs(bottom.y-y)<6,'Both hooks converge where the pilot was marked');
+    step(Math.ceil(hz*.15));assert.ok(top.y>bottom.y,'The hooks cross and separate again');
+    assert.equal(a.player.hp,hp);
+  }
+});
+
+test('Wake Jackal banks in view, locks one return row and spaces its two spikes at every tested frame rate',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,key,jackal}=jackalLab({hz});
+    until(()=>jackal.roleState.mode==='windup');a.player.y-=95;
+    until(()=>jackal.roleState.mode==='turn');const entryY=jackal.y;
+    key('keydown','ArrowUp');let lastX=jackal.x,reversed=false;
+    while(jackal.roleState.mode==='turn'){
+      step();assert.ok(jackal.x>=32&&jackal.x<=928);if(jackal.x>lastX)reversed=true;lastX=jackal.x;
+    }
+    until(()=>jackal.roleState.mode==='windup');key('keyup','ArrowUp');
+    assert.ok(reversed&&jackal.y<entryY-60);assert.equal(jackal.roleState.attack,'burst');
+    assert.equal(jackal.roleState.facing,1);assert.equal(jackal.y,a.player.y);
+    const row=jackal.y,hp=a.player.hp,spikes=()=>a.enemyShots.filter(b=>b.jackalShot==='spike');
+    key('keydown','ArrowDown');step(Math.round(.5*hz)-1);assert.equal(spikes().length,0);
+    step();key('keyup','ArrowDown');assert.equal(spikes().length,1);assert.equal(jackal.roleState.mode,'burst');
+    step(Math.round(.2*hz)-1);assert.equal(spikes().length,1);
+    step();assert.equal(spikes().length,2);assert.equal(jackal.roleState.mode,'recover');
+    assert.ok(spikes().every(b=>b.vx===390&&b.vy===0&&b.y===row&&!b.piercing));
+    until(()=>!a.enemies.includes(jackal));assert.equal(a.player.hp,hp);
+  }
+});
+
+test('Wake Jackal can hit or be blocked from either side and keeps fighting when the pilot hugs either wall',()=>{
+  for(const action of ['stay','rear-pod','left-pod','left-dodge','right-wall']){
+    const {a,step,until,tap,jackal}=jackalLab({force:action==='left-dodge'?'':'red'});
+    const left=action.startsWith('left-'),hp=a.player.hp;
+    if(left)a.player.x=35;
+    if(action==='right-wall')a.player.x=920;
+    if(action!=='right-wall'){
+      until(()=>jackal.roleState.mode==='windup'&&jackal.roleState.attack==='hooks');a.player.y-=100;
+    }
+    until(()=>jackal.roleState.mode==='windup'&&jackal.roleState.attack==='burst');
+    assert.equal(jackal.roleState.facing,left?-1:1);assert.ok(Math.abs(jackal.x-a.player.x)>=96);
+    if(action==='rear-pod')tap('KeyV');
+    if(action==='left-dodge')a.player.y+=80;
+    const shots=new Set(),dose=a.player.dose;
+    until(()=>{
+      for(const b of a.enemyShots)if(b.jackalShot==='spike')shots.add(b);
+      return !a.enemies.includes(jackal)
+    });
+    assert.equal(shots.size,2);assert.ok([...shots].every(b=>left?b.vx<0:b.vx>0));
+    if(action==='rear-pod'||action==='left-pod'){
+      assert.equal(a.player.pod.dockSide,left?'front':'rear');
+      assert.ok(a.player.dose-dose>=5,'The pod intercepted both spikes');assert.equal(a.player.hp,hp)
+    }
+    if(action==='stay')assert.equal(a.player.hp,hp-1);
+    if(action==='left-dodge')assert.equal(a.player.hp,hp);
+  }
+});
+
+test('Wake Jackal can be interrupted on the release frame of either attack or between burst shots',()=>{
+  for(const stage of ['hooks','first-spike','second-spike']){
+    const {a,step,until,jackal}=jackalLab();
+    until(()=>jackal.roleState.mode==='windup'&&jackal.roleState.attack==='hooks');a.player.y-=100;
+    if(stage!=='hooks')until(()=>jackal.roleState.mode==='windup'&&jackal.roleState.attack==='burst');
+    if(stage==='second-spike')until(()=>jackal.roleState.mode==='burst');
+    const delay=stage==='hooks'?.45:stage==='first-spike'?.5:.2;
+    step(Math.round(delay*120)-1);
+    const live=new Set(a.enemyShots);
+    a.shots.push({x:jackal.x-2,y:jackal.y,vx:120,vy:0,r:3,d:2});
+    step();assert.ok(jackal.dead);assert.equal(a.kills,1);
+    step(45);assert.ok(a.enemyShots.filter(b=>b.jackalShot).every(b=>live.has(b)));
+  }
+});
+
+test('Wake Jackal paired escort and rear raider take damage from the same keyboard trigger',()=>{
+  const {a,step,until,key,tap,jackal}=jackalLab({paired:true,force:'red'});
+  assert.equal(a.wave,4);until(()=>jackal.roleState.mode==='turn');
+  key('keydown','ArrowDown');until(()=>jackal.roleState.mode==='windup');key('keyup','ArrowDown');
+  const wing=a.enemies.find(e=>e.wakeEscort);assert.ok(wing&&wing.type==='wing'&&!wing.combatRole);
+  assert.equal(wing.y,jackal.y);assert.equal(wing.y,a.player.y);assert.equal(a.stageHazards.length,0);
+  tap('KeyV');until(()=>a.player.pod.mode==='docked');assert.equal(a.player.pod.dockSide,'rear');
+  const hp=wing.hp,rearHp=jackal.hp;tap('Space');
+  assert.equal(a.shots.length,2);assert.ok(a.shots.some(b=>b.pod&&b.vx<0&&b.x>jackal.x));assert.ok(a.shots.some(b=>!b.pod&&b.vx>0&&b.x<wing.x));
+  until(()=>wing.hp<hp&&jackal.hp<rearHp);
+  assert.ok(Math.abs(jackal.hp-(rearHp-.45))<1e-6);assert.equal(wing.hp,hp-1);assert.equal(jackal.y,wing.y);
+  until(()=>wing.wakeEscort.fired);assert.ok(a.enemyShots.some(b=>b.vx<0&&b.y===jackal.y&&!b.piercing));step();
+});
+
+test('Wake Jackal appears in Story and Mission Replay after recovery and does not replay a saved pass',()=>{
+  for(const [mode,mission] of [['story',2],['replay',4]]){
+    const {api:a}=createGame({ruleset:'streamlined-v1'});
+    a.profile.progress.missionsCleared[mission-1]=true;a.start(mode,mission);a.setWave(mission);
+    advanceAudioRun(a,6);assert.ok(!a.enemies.some(e=>e.combatRole==='wake-jackal'));
+    a.setTime(48);a.makeMiniBoss();a.miniBoss.hp=0;a.update(1/120);a.flushVictoryDelay();leaveBossGarage(a);
+    assert.equal(a.state,'upgrade');a.skipRecovery();assert.equal(a.state,'playing');
+    advanceAudioRun(a,.5);assert.equal(a.enemies.length,1);assert.equal(a.enemies[0].combatRole,'wake-jackal');
+    a.saveRunCheckpoint('postElite');a.goMenu();a.loadGame();advanceAudioRun(a,1);
+    assert.ok(!a.enemies.some(e=>e.combatRole==='wake-jackal'));
+  }
+});
+
+test('Wake Jackal reinforcements recur at varied times in normal waves after the debut',()=>{
+  function fly(seed,mission,post=false){
+    const {api:a,find}=createGame({ruleset:'streamlined-v1',prepare(sandbox){
+      const math=Object.create(Math);
+      math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math
+    }});
+    if(post)find('#jackal-solo-btn').onclick();else a.startLevelLab(mission-1);
+    const births=new Map(),duration=post?35.5:47.5;
+    a.player.inv=1e5;
+    for(let frame=0;frame<duration*30;frame++){
+      if(frame%7===0)a.fire(0);
+      a.update(1/30);
+      const live=a.enemies.filter(e=>!e.dead&&e.combatRole==='wake-jackal');
+      assert.ok(live.length<=1);
+      for(const e of live)if(!births.has(e)){
+        const clock=post?a.postEliteClock:a.time;
+        if(!e.roleState.authored){
+          assert.equal(e.maxHp,mission>=7?4:3);
+          assert.ok(post?(clock<10||(clock>=18&&clock<29)):((clock>=5&&clock<16)||(clock>=24&&clock<39)));
+          assert.notEqual(e.formationIndex,0);assert.equal(e.roleState.paired,false);
+          assert.ok(Math.abs(e.y-a.player.y)>=48);
+        }
+        births.set(e,Math.round(clock*10)/10);
+      }
+    }
+    return [...births].map(([e,time])=>({authored:e.roleState.authored,time}))
+  }
+  assert.equal(fly(42,1).length,0);assert.equal(fly(42,2).length,0);
+  for(const seed of [107,320,777,986]){
+    const cinder=fly(seed,2,true);assert.equal(cinder[0].authored,true);assert.ok(cinder.slice(1).some(e=>!e.authored),'Cinder Rail can send a second Jackal');
+  }
+  const timings=[107,320,777].map(seed=>fly(seed,6).map(e=>e.time));
+  for(const times of timings)assert.ok(times.length>=2,'Later levels can send repeated solo Jackals in one approach');
+  assert.ok(new Set(timings.map(String)).size>1,'Random runs do not replay a fixed sequence');
+});
+
+function bellLab(hz=120){
+  const g=fieldEnemyLab('#bell-tender-btn',{hz});
+  g.until(()=>g.a.enemies.some(e=>e.combatRole==='bell-tender'));
+  return {...g,tender:g.a.enemies.find(e=>e.combatRole==='bell-tender'),buoy:()=>g.a.stageHazards.find(h=>h.type==='bell-buoy'&&!h.dead)};
+}
+test('Bell Tender can be stopped before release, including a lethal hit on the release frame',()=>{
+  for(const lastFrame of [false,true]){
+    const {a,step,until,tap,tender,buoy}=bellLab();
+    until(()=>tender.roleState.mode==='windup');assert.equal(tender.hp,4);
+    a.player.x=tender.x-98;a.player.y=tender.y;
+    for(let i=0;i<3;i++){tap('Space');step(20)}
+    assert.equal(tender.hp,1);
+    if(lastFrame){
+      until(()=>tender.roleState.time>=.59);
+      a.shots.push({x:tender.x-2,y:tender.y,vx:120,vy:0,r:3,d:1});
+    }else{tap('Space')}
+    until(()=>tender.dead);assert.equal(a.kills,1);
+    for(let i=0;i<180;i++){step();assert.equal(buoy(),undefined)}
+  }
+});
+test('Bell Tender winches its buoy to a locked spot and leaves one stationary three-second contact hazard',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,tender,buoy}=bellLab(hz);
+    function art(){
+      const ctx=a.drawingContext;ctx.trace=[];a.draw();
+      const rows=ctx.trace.filter(r=>r.op==='drawImage'&&r.image?.sourcePath?.includes('/bell-tender'));
+      ctx.trace=null;return rows
+    }
+    const poses=()=>art().map(r=>[r.image.sourcePath.split('/').pop(),r.args[1]]);
+    const payload=()=>{
+      const {args}=art().find(r=>r.image.sourcePath.endsWith('/bell-tender-buoy.png'));
+      return [args[5]+args[7]/2,args[6]+args[8]/2]
+    };
+    until(()=>tender.x<830);
+    assert.deepEqual(poses(),[['bell-tender-buoy.png',0],['bell-tender.png',0]]);
+    until(()=>tender.roleState.mode==='windup');
+    assert.deepEqual(poses(),[['bell-tender-buoy.png',0],['bell-tender.png',256]]);
+    const anchor=[tender.roleState.anchorX,tender.roleState.anchorY],mount=payload();
+    assert.deepEqual(mount,[tender.x,tender.y+19]);
+    a.player.x=45;a.player.y=anchor[1]+95;step(.3*hz);
+    const [x,y]=payload();assert.ok(x<mount[0]&&x>anchor[0]&&y>mount[1]&&y<anchor[1]);
+    step(.3*hz-1);assert.equal(buoy(),undefined);
+    assert.ok(Math.hypot(payload()[0]-anchor[0],payload()[1]-anchor[1])<1,'Cable reaches the same spot as the released buoy');
+    step();const h=buoy();assert.ok(h);assert.deepEqual([h.x,h.y],anchor);
+    assert.ok(a.time<8.3,'The first drop takes less than 2.8 seconds from entry');
+    step(.4*hz-1);assert.equal(h.r,11);step();assert.equal(h.r,16);
+    assert.deepEqual(poses().filter(([name])=>name==='bell-tender-buoy.png'),[['bell-tender-buoy.png',256]]);
+    assert.deepEqual([h.x,h.y],anchor);assert.ok(tender.x<h.x-55);
+    a.pause();const age=h.phase;a.loop(1000);a.loop(9000);assert.equal(h.phase,age);a.pause();
+    step(3*hz-1);assert.equal(h.r,16);step();assert.equal(h.r,11);
+    const seen=new Set([h]);for(let i=0;i<hz;i++){step();if(buoy())seen.add(buoy())}
+    assert.equal(seen.size,1);assert.equal(buoy(),undefined);assert.deepEqual([h.x,h.y],anchor);
+  }
+});
+test('Bell Tender buoy takes one starter shot before or after arming',()=>{
+  for(const armed of [false,true]){
+    const {a,step,until,tap,buoy}=bellLab();until(()=>buoy());const h=buoy();
+    if(armed)step(100);
+    a.player.y=h.y;tap('Space');assert.equal(a.shots.length,1);
+    until(()=>h.dead);assert.equal(h.hp,0);assert.equal(a.kills,0);
+    assert.equal(a.enemyShots.length,0);step();assert.ok(!a.stageHazards.includes(h));
+  }
+});
+test('Bell Tender buoy permits both dodge routes, hits once on exposed vanes and goes safe when folded',()=>{
+  for(const route of ['above','below','tip','fold']){
+    const {a,step,until,key,buoy}=bellLab();until(()=>buoy());const h=buoy(),hp=a.player.hp;
+    a.player.inv=0;
+    if(route==='tip'){
+      step(30);a.player.x=h.x+24;a.player.y=h.y-12;step(1);assert.equal(a.player.hp,hp);
+      until(()=>h.r===16);a.player.x=h.x+24;a.player.y=h.y-12;step(1);assert.equal(a.player.hp,hp-1);
+      assert.ok(h.dead);step(10);assert.equal(a.player.hp,hp-1);
+    }else if(route==='fold'){
+      a.player.x=45;until(()=>h.phase>3.41);a.player.x=h.x;a.player.y=h.y;step(15);assert.equal(a.player.hp,hp);
+    }else{
+      until(()=>h.r===16);a.player.x=h.x-62;a.player.y=h.y+(route==='above'?-70:70);
+      key('keydown','ArrowRight');step(65);key('keyup','ArrowRight');
+      assert.ok(a.player.x>h.x+45);assert.equal(a.player.hp,hp);assert.ok(!h.dead)
+    }
+  }
+});
+test('Bell Tender marks the reach of one pressure wave and only its passing rim can hit',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,buoy}=bellLab(hz);until(()=>buoy());const h=buoy(),hp=a.player.hp;
+    function arcs(){
+      const ctx=a.drawingContext;ctx.trace=[];a.draw();
+      const rows=ctx.trace.filter(r=>r.op==='arc'&&r.args[0]===0&&r.args[1]===0&&
+        Math.abs(r.origin.x-h.x)<1&&Math.abs(r.origin.y-h.y)<1);
+      ctx.trace=null;return rows.map(r=>r.args)
+    }
+    a.player.x=h.x-82;a.player.inv=0;
+    until(()=>h.phase>=.76);assert.equal(a.player.hp,hp);
+    assert.equal(arcs().filter(([, ,r,from,to])=>r===128&&to-from<.2).length,4);
+    until(()=>h.phase>=1.01);assert.equal(a.player.hp,hp);
+    const radius=18+110*(h.phase-.9)/.5;
+    assert.ok(arcs().some(([, ,r,from,to])=>Math.abs(r-radius)<.001&&to-from>=Math.PI*2));
+    until(()=>{a.player.y=h.y;return !!h.pulseHit});
+    assert.ok(h.phase>1.1&&h.phase<1.18);assert.equal(a.player.hp,hp-1);assert.ok(!h.dead);
+    a.player.inv=0;step(Math.ceil(.15*hz));assert.equal(a.player.hp,hp-1,'The same moving rim cannot hit twice');
+    until(()=>h.phase>=1.45);assert.ok(!arcs().some(([, ,r])=>r>=18));
+    const quiet=bellLab(hz);quiet.until(()=>quiet.buoy());const other=quiet.buoy(),pilot=quiet.a.player;
+    pilot.x=other.x-150;pilot.y=other.y;pilot.inv=0;
+    quiet.until(()=>other.phase>=1.32);assert.equal(pilot.hp,hp,'Beyond the marks is safe');
+    pilot.x=other.x-42;pilot.y=other.y;quiet.step(Math.ceil(.55*hz));
+    assert.equal(pilot.hp,hp,'The cleared space behind the rim is safe outside the vanes');
+  }
+});
+test('Bell Tender pressure wave disappears when a starter shot clears the buoy mid-pulse',()=>{
+  const {a,step,until,tap,buoy}=bellLab();until(()=>buoy());const h=buoy(),hp=a.player.hp;
+  a.player.x=h.x-150;a.player.inv=0;until(()=>h.phase>=.96);
+  a.player.y=h.y;tap('Space');until(()=>h.dead);
+  assert.ok(h.phase>=.9&&h.phase<1.4);assert.equal(h.hp,0);
+  a.player.x=h.x-85;a.player.y=h.y;step(100);
+  assert.equal(a.player.hp,hp);assert.equal(a.kills,0);assert.ok(!a.stageHazards.includes(h));
+});
+test('Bell Tenders recur through combat waves from Mission 3 with one active buoy and intact formation leaders',()=>{
+  function fly(mission,seed){
+    const {api:a}=createGame({prepare(sandbox){
+      const math=Object.create(Math);
+      math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math
+    }});
+    a.startLevelLab(mission-1);a.player.inv=1e5;
+    const seen=new Set(),reinforcements=[];
+    for(let frame=0;frame<47*30;frame++){
+      if(frame%8===0)a.fire(0);
+      a.update(1/30);
+      const roles=a.enemies.filter(e=>e.combatRole&&!e.dead&&e.hp>0);
+      assert.ok(roles.length<=(mission<4?1:2));
+      const tenders=roles.filter(e=>e.combatRole==='bell-tender');
+      const mines=a.stageHazards.filter(h=>h.type==='bell-buoy'&&!h.dead);
+      assert.ok(tenders.length<=1&&mines.length<=1);
+      if(!tenders.length||seen.has(tenders[0]))continue;
+      const e=tenders[0];seen.add(e);
+      if(e.roleState.authored){assert.equal(mission,3);assert.ok(a.time>=5.5&&a.time<6);continue}
+      assert.equal(e.type,'drone');assert.equal(e.formationIndex,undefined);assert.equal(mines.length,0);
+      assert.ok((a.time>=24&&a.time<39)||(a.time>=5&&a.time<16));
+      assert.equal(e.maxHp,mission>=7?5:4);
+      reinforcements.push(Math.round(a.time*10)/10);
+    }
+    return reinforcements
+  }
+  assert.equal(fly(2,207).length,0);
+  const pelagic=[17,207,987].map(seed=>fly(3,seed));
+  assert.ok(pelagic.every(times=>times.length),'Every sampled Trench run gets reinforcements');
+  assert.ok(pelagic.some(times=>times[0]<16),'A second carrier can enter during the opening pressure wave');
+  const later=[207,531,987].map(seed=>fly(6,seed));
+  assert.ok(later.flat().length>=6);assert.ok(new Set(later.map(String)).size>1);
+  const late=[17,207,987].map(seed=>fly(8,seed));
+  assert.ok(late.flat().length>=5,'Moths and Jackals still leave room for bombers');
+});
+test('Bell Tender debuts in the first Pelagic pressure wave in Story and Replay and clears before the elite',()=>{
+  for(const mode of ['story','replay']){
+    const {api:a}=createGame({ruleset:'streamlined-v1'});
+    a.profile.progress.missionsCleared[2]=true;a.start(mode,3);a.setWave(3);a.player.inv=1e5;
+    advanceAudioRun(a,5.4);assert.ok(!a.enemies.some(e=>e.combatRole==='bell-tender'));
+    advanceAudioRun(a,.3);assert.equal(a.enemies.filter(e=>e.combatRole==='bell-tender').length,1);
+    const tender=a.enemies.find(e=>e.combatRole==='bell-tender');
+    for(let i=0;i<1200&&!a.stageHazards.some(h=>h.type==='bell-buoy');i++)a.update(1/120);
+    assert.equal(a.stageHazards.filter(h=>h.type==='bell-buoy').length,1,`${mode} at ${a.time} reached ${tender.roleState.mode} with ${tender.hp} carrier hull`);
+    a.saveRunCheckpoint('mission');a.goMenu();a.loadGame();advanceAudioRun(a,.6);
+    assert.ok(!a.enemies.some(e=>e.combatRole==='bell-tender'));assert.ok(!a.stageHazards.some(h=>h.type==='bell-buoy'));
+  }
+  const {a,until,buoy}=bellLab();until(()=>buoy());a.makeMiniBoss();assert.equal(buoy(),undefined);
+  assert.ok(!a.enemies.some(e=>e.combatRole==='bell-tender'));
+});
+
+function scarabLab(options={}){
+  const g=fieldEnemyLab('#iris-scarab-btn',options);
+  if(options.x!==undefined)g.a.player.x=options.x;
+  g.until(()=>g.a.enemies.some(e=>e.combatRole==='iris-scarab'));
+  return {...g,scarab:g.a.enemies.find(e=>e.combatRole==='iris-scarab')};
+}
+
+test('Iris Scarab closed petals take a quarter damage from taps and full charges, and taps alone can finish it',()=>{
+  const {a,step,until,key,tap,scarab}=scarabLab();
+  assert.equal(a.wave,5);assert.equal(scarab.type,'turret');assert.equal(a.enemies.length,1);assert.equal(scarab.hp,7);
+  until(()=>scarab.x<920);tap('Space');
+  key('keydown','Space');step(151);key('keyup','Space');
+  assert.equal(scarab.hp,6.75);
+  assert.equal(a.shots.find(b=>b.charge).d,8);
+  until(()=>scarab.hp<6.75);assert.equal(scarab.hp,4.75);assert.equal(scarab.roleState.mode,'braced');
+  until(()=>scarab.roleState.mode==='windup');tap('Space');until(()=>scarab.hp<4.75);assert.equal(scarab.hp,3.75);
+
+  const run=scarabLab();run.a.player.x=270;run.until(()=>run.scarab.x<924);
+  for(let shot=0;shot<20&&!run.scarab.dead;shot++){run.tap('Space');run.step(20)}
+  run.until(()=>run.scarab.dead);
+  assert.equal(run.scarab.roleState.mode,'windup');assert.equal(run.a.kills,1);assert.equal(run.a.enemyShots.length,0);
+});
+
+test('Iris Scarab adjusts its row until the petals spread, fires once and stays open for 1.6 seconds',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,settings,scarab}=scarabLab({hz});
+    function pose(){
+      const ctx=a.drawingContext;ctx.trace=[];a.draw();
+      const sprite=ctx.trace.find(r=>r.op==='drawImage'&&r.image?.sourcePath==='assets/enemies/iris-scarab.png');
+      ctx.trace=null;assert.ok(sprite);return [sprite.args[1],sprite.args[3],sprite.args[7]];
+    }
+    settings.reducedMotion=hz!==60;settings.clearCombat=hz===30;
+    until(()=>scarab.roleState.mode==='braced');assert.deepEqual(pose(),[0,256,72]);
+    const row=scarab.y+75,x=scarab.x,hp=a.player.hp;
+    a.player.y=row;
+    until(()=>scarab.roleState.mode==='windup');assert.deepEqual(pose(),[256,256,72]);
+    assert.equal(scarab.y,row);
+    assert.equal(a.enemies.length,1);assert.equal(a.stageHazards.length,0);
+    step(Math.round(.8*hz)-1);assert.equal(a.enemyShots.length,0);step();
+    assert.equal(scarab.roleState.mode,'recover');assert.equal(a.enemyShots.length,1);
+    const shot=a.enemyShots[0];assert.ok(!shot.piercing);assert.ok(shot.vx===-390&&Math.abs(shot.vy)<1e-8);
+    assert.equal(shot.y,row);assert.equal(shot.x,x-22);
+    step(.8*hz-1);assert.deepEqual(pose(),[256,256,72]);assert.equal(scarab.x,x);assert.equal(scarab.y,row);
+    step();assert.equal(scarab.roleState.mode,'exit');assert.deepEqual(pose(),[0,256,72]);
+    until(()=>!a.enemies.includes(scarab));assert.equal(a.player.hp,hp-1);assert.equal(a.kills,0);
+  }
+});
+
+test('Iris Scarab can be killed by charging as it braces, even at the left edge',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,key,scarab}=scarabLab({hz,x:30});
+    until(()=>scarab.roleState.mode==='braced');key('keydown','Space');step(Math.ceil(1.25*hz)+1);key('keyup','Space');
+    const shot=a.shots.find(b=>b.charge);assert.equal(shot.d,8);assert.ok(shot.x<scarab.x-400);
+    until(()=>scarab.dead);assert.equal(scarab.roleState.mode,'recover');assert.equal(a.kills,1);
+  }
+});
+
+test('Iris Scarab shot can be dodged, blocked, or interrupted on its release frame',()=>{
+  for(const action of ['dodge','block','interrupt']){
+    const {a,step,until,key,scarab}=scarabLab({force:action==='block'?'red':''});
+    until(()=>scarab.roleState.mode==='windup');const hp=a.player.hp;
+    if(action==='dodge'){key('keydown','ArrowUp');step(36);key('keyup','ArrowUp')}
+    if(action==='interrupt'){
+      step(95);assert.equal(a.enemyShots.length,0);
+      a.shots.push({x:scarab.x-5,y:scarab.y,vx:120,vy:0,r:7,d:8,charge:1});
+    }
+    step(120*4);assert.equal(a.player.hp,hp);
+    if(action==='block')assert.ok(a.player.dose>=2.5);
+    if(action==='interrupt'){assert.ok(scarab.dead);assert.equal(scarab.roleState.mode,'windup');assert.equal(a.kills,1)}
+  }
+  const edge=scarabLab({x:920}),entryHull=edge.a.player.hp;
+  assert.ok(Math.abs(edge.scarab.y-edge.a.player.y)>=64);
+  edge.until(()=>edge.scarab.roleState.mode==='exit');
+  assert.equal(edge.a.enemyShots.length,0);assert.equal(edge.a.player.hp,entryHull);
+});
+
+test('Iris Scarab applies shell and exposed damage to Force contact and stays destructible by Delta',()=>{
+  for(const open of [false,true]){
+    const {a,step,until,scarab}=scarabLab({force:'red'});
+    until(()=>scarab.roleState.mode===(open?'windup':'braced'));a.player.x=scarab.x-50;a.player.y=scarab.y;
+    const hp=scarab.hp;step();assert.ok(Math.abs(hp-scarab.hp-(28/120)*(open?1:.25))<1e-8);
+    a.player.dose=100;a.activateDelta();step();assert.ok(scarab.dead);assert.equal(a.kills,1);
+  }
+});
+
+test('Iris Scarab debuts after the Iron Orchard elite in Story and Replay and respects the checkpoint',()=>{
+  for(const mode of ['story','replay']){
+    const {api:a}=createGame({ruleset:'streamlined-v1'});
+    a.profile.progress.missionsCleared[4]=true;a.start(mode,5);a.setWave(5);a.player.inv=1e5;
+    for(let tick=0;tick<47*30;tick++){
+      a.update(1/30);assert.ok(!a.enemies.some(e=>e.combatRole==='iris-scarab'));
+    }
+    a.setTime(48);a.makeMiniBoss();a.miniBoss.hp=0;a.update(1/120);a.flushVictoryDelay();leaveBossGarage(a);a.skipRecovery();
+    advanceAudioRun(a,.5);assert.equal(a.enemies.length,1);assert.equal(a.enemies[0].combatRole,'iris-scarab');
+    a.saveRunCheckpoint('postElite');a.goMenu();a.loadGame();advanceAudioRun(a,.7);
+    assert.ok(!a.enemies.some(e=>e.combatRole==='iris-scarab'&&e.roleState.authored));
+  }
+});
+
+test('Iris Scarab can recur in ordinary later turret waves within the specialist budget',()=>{
+  let seed=199;
+  const {api:a}=createGame({prepare(sandbox){
+    const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math;
+  }});
+  const seen=new Set();
+  for(const mission of [6,7,8,9,10]){
+    a.startLevelLab(mission-1);a.player.inv=1e5;
+    for(let frame=0;frame<47*30;frame++){
+      a.update(1/30);
+      const live=a.enemies.filter(e=>e.combatRole&&!e.dead&&e.hp>0);
+      assert.ok(live.length<=2);assert.ok(live.filter(e=>e.combatRole==='iris-scarab').length<=1);
+      for(const e of live)if(e.combatRole==='iris-scarab'&&!seen.has(e)){
+        assert.equal(e.roleState.authored,false);assert.equal(e.type,'turret');assert.equal(e.formationIndex,undefined);
+        assert.ok(a.time>=24&&a.time<39);seen.add(e);
+      }
+    }
+  }
+  assert.ok(seen.size>=2,'Different eligible waves can produce a Scarab');
+});
+
+test('Splice Moth repairs once, caps hull, and accepts an interrupt or escort kill on the release frame',()=>{
+  for(const action of ['repair','cap','interrupt','finish','cross']){
+    const {a,step,until}=fieldEnemyLab('#splice-moth-btn');
+    until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'));
+    const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),ally=moth.roleState.ally;
+    assert.equal(a.wave,7);assert.equal(moth.hp,5);assert.equal(ally.hp,2);assert.equal(a.enemies.length,2);
+    const entered=a.postEliteClock;
+    until(()=>moth.roleState.mode==='windup');
+    assert.ok(a.postEliteClock-entered<.8&&moth.x<=928,'Start the link as soon as the Moth is visible');
+    if(action==='cap')ally.hp=3.75;
+    if(action==='cross'){
+      a.player.x=(moth.x+ally.x)/2;a.player.y=(moth.y+ally.y)/2;a.player.inv=0;
+      const hp=a.player.hp;step();assert.equal(a.player.hp,hp);a.player.x=145;
+    }
+    step(action==='cross'?130:131);assert.equal(moth.roleState.mode,'windup');
+    if(action==='interrupt'||action==='finish'){
+      const target=action==='interrupt'?moth:ally;
+      a.shots.push({x:target.x,y:target.y,vx:120,vy:0,r:3,d:action==='finish'?2:1});
+    }
+    step();
+    assert.ok(a.postEliteClock-entered<1.9);
+    if(action==='interrupt'){assert.equal(moth.hp,4);assert.equal(ally.hp,2);assert.equal(moth.roleState.mode,'exit')}
+    else if(action==='finish'){assert.ok(ally.dead);assert.equal(ally.hp,0);assert.equal(moth.roleState.mode,'exit')}
+    else{assert.equal(ally.hp,4);assert.equal(moth.roleState.mode,'recover');ally.hp=2}
+    a.player.y=55;until(()=>!a.enemies.includes(moth));assert.equal(ally.hp,action==='finish'?0:2);
+  }
+});
+
+test('Splice Moth allows one aimed starter hit or two quick escort hits during the faster link',()=>{
+  for(const hz of [30,60,120])for(const interrupt of [true,false]){
+    const {a,until,key,step,tap}=fieldEnemyLab('#splice-moth-btn',{hz});
+    until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'&&e.roleState.mode==='windup'));
+    const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),ally=moth.roleState.ally;
+    if(interrupt){key('keydown','ArrowUp');step(Math.round(58/255*hz));key('keyup','ArrowUp')}
+    tap('Space');
+    if(!interrupt){step(Math.ceil(.17*hz));tap('Space')}
+    until(()=>moth.roleState.mode==='exit');
+    assert.equal(moth.hp,interrupt?4:5);assert.equal(ally.hp,interrupt?2:0);
+  }
+});
+
+test('Splice Moth switches from a healthy escort to a wounded ship and heals during a buoy warning',()=>{
+  const {a,step,until}=fieldEnemyLab('#splice-moth-btn');
+  until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'));
+  const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),escort=moth.roleState.ally;
+  escort.hp=escort.maxHp;
+  until(()=>moth.x<915);assert.equal(moth.roleState.mode,'approach');
+  const wounded={...escort,x:moth.x-110,y:moth.y+80,hp:1,maxHp:5,cool:99};
+  a.enemies.push(wounded);
+  a.stageHazards.push({type:'bell-buoy',x:660,y:90,hp:1,phase:.45,life:3,r:16});
+  step();
+  assert.equal(moth.roleState.mode,'windup');assert.equal(moth.roleState.ally,wounded);
+  step(131);assert.equal(wounded.hp,1);step();assert.equal(wounded.hp,3);
+  assert.equal(escort.hp,4);assert.equal(moth.roleState.mode,'recover');
+});
+
+test('Rift Wraith locks the stage lance, leaves a dodge window and cancels it on a phase break',()=>{
+  const {api:a}=createGame();
+  const launch=phase=>{
+    a.startBossLab(3);const b=a.boss;
+    Object.assign(b,{x:760,y:235,targetY:235,intro:0,moveTimer:90,cool:0,attackCycle:1,phase});
+    Object.assign(a.player,{x:145,y:195,hp:3,maxHp:3,shield:0,inv:0,evade:0,bits:0});
+    a.player.pod.owned=false;a.update(1/120);
+    assert.ok(b.refractionLance);return b;
+  };
+  const step=count=>{for(let i=0;i<count;i++)a.update(1/120)};
+  for(const phase of [1,2]){
+    const b=launch(phase),beam=b.refractionLance,angle=beam.angle,source=[beam.x,beam.y],hp=a.player.hp;
+    step(158);assert.equal(a.player.hp,hp);
+    a.player.y+=85;step(12);assert.equal(a.player.hp,hp);assert.equal(b.refractionLance,beam);
+    assert.deepEqual([beam.x,beam.y],source);assert.equal(beam.angle,angle);assert.equal(beam.x,b.x-56);
+    const lane=x=>beam.y+(x-beam.x)*Math.tan(angle);
+    a.player.x=865;a.player.y=lane(865);step(2);assert.equal(a.player.hp,hp,'Rear space stays clear');
+    a.player.x=145;a.player.y=lane(145);step(2);assert.equal(a.player.hp,hp-1);
+    a.player.inv=0;step(145);assert.equal(a.player.hp,hp-1);assert.equal(b.refractionLance,null);
+  }
+  const b=launch(1);b.hp=b.max*.5;step(1);
+  assert.equal(b.phase,2);assert.equal(b.refractionLance,null);
+  const defeated=launch(2);a.handleBossDefeat(defeated);assert.equal(defeated.refractionLance,null);
 });
 
 test('native materials: emissive relighting preserves native armor, texture, hue and opacity',()=>{
@@ -1947,7 +2532,7 @@ test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlo
   const hp=api.boss.hp;sandbox.dispatchEvent({type:'keydown',code:'KeyN',target:game.document.body});assert.equal(api.boss.hp,hp,'Live Rush must not accept the developer skip key');
   for(let index=0;index<10;index++){
     api.flushBossArrival();assert.equal(api.wave,index+1);assert.equal(api.boss.type,index);assert.equal(api.miniBoss,null);assert.equal(api.enemies.length,0);assert.equal(api.stageHazards.length,0);
-    api.boss.hp=0;api.handleBossDefeat(api.boss);assert.equal(api.profile.checkpoint.segment,'doctrine');api.flushVictoryDelay();assert.equal(api.state,'skilltree');api.closeSkillTree();
+    api.boss.hp=0;api.handleBossDefeat(api.boss);assert.equal(api.profile.checkpoint.segment,'doctrine');api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');api.closeSkillTree();
   }
   assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.boss,null);assert.equal(api.profile.checkpoint,null);assert.equal(api.runStats.normalBosses,10);assert.equal(api.runStats.miniBosses,0);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.bosses,10);assert.equal(api.profile.lastRun.result,'complete');assert.equal(api.profile.lastRun.mode,'rush');assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(game.find('#missions-menu-btn').disabled,true);assert.ok(api.garage.inventory.length>=10);
   assert.equal(api.profile.progress.epicUnlocked,true,'The existing all-ten-actual-boss unlock must remain intact');
@@ -1955,7 +2540,7 @@ test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlo
 
 test('mode: Story ends after mission ten and records each full-stage clear',()=>{
   const{api}=createGame();api.start('story');
-  for(let index=0;index<10;index++){assert.equal(api.wave,index+1);api.makeBoss();api.handleBossDefeat(api.boss);assert.equal(api.profile.progress.missionsCleared[index],true);api.flushVictoryDelay();api.closeSkillTree()}
+  for(let index=0;index<10;index++){assert.equal(api.wave,index+1);api.makeBoss();api.handleBossDefeat(api.boss);assert.equal(api.profile.progress.missionsCleared[index],true);api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree()}
   assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,10);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.waves,10);assert.equal(api.player.rank,11);assert.equal(api.player.skillPoints,10);assert.equal(api.profile.lastRun.mode,'story');assert.equal(api.profile.checkpoint,null);
   api.completeRun();assert.equal(api.profile.lifetime.runs,1,'Completion must finalize a run once');
 });
@@ -1964,8 +2549,11 @@ test('mode: Mission Select gates individual full clears and a replay finishes af
   const game=createGame(),{api,find}=game;api.openMissionSelect();assert.equal(api.state,'menu');api.profile.progress.normalBossesDefeated[1]=true;api.renderRunMenu();assert.equal(find('#missions-menu-btn').disabled,true,'A boss-only clear must not open a mission replay');
   api.profile.progress.missionsCleared[3]=true;api.renderRunMenu();api.openMissionSelect();assert.equal(api.state,'missions');const tiles=find('#mission-grid').children;assert.equal(tiles.length,10);assert.equal(tiles[0].disabled,true);assert.equal(tiles[3].disabled,false);
   api.startMissionReplay(0);assert.equal(api.state,'missions');api.startMissionReplay(3);assert.equal(api.state,'briefing');find('#briefing-depart-btn').onclick();assert.equal(api.state,'playing');assert.equal(api.runMode,'replay');assert.equal(api.wave,4);assert.equal(api.boss,null,'A replay must include the approach, not launch a direct boss test');assert.equal(api.bossLab,false);
-  api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.runStats.miniBosses,1);api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();api.closeSkillTree();assert.equal(api.state,'complete');assert.equal(api.wave,4);assert.equal(api.profile.lastRun.normalBosses,1);assert.equal(api.profile.lastRun.mode,'replay');assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,1);
+  api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.runStats.miniBosses,1);api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();assert.equal(api.state,'complete');assert.equal(api.wave,4);assert.equal(api.profile.lastRun.normalBosses,1);assert.equal(api.profile.lastRun.mode,'replay');assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,1);
 });
+
+// Historical reward checks follow the automatic Garage stop; the focused suite asserts entry.
+function leaveBossGarage(api){if(api.state==='garage'){assert.equal(api.runActive,true);api.finishRoundGarage()}}
 
 function advanceAudioRun(api,seconds){for(let tick=0;tick<Math.ceil(seconds*120)&&api.state==='playing';tick++)api.update(1/120)}
 
@@ -1984,27 +2572,27 @@ test('boss music fade: pause, help, hidden tabs, volume and mute preserve the fa
 });
 
 test('boss music fade: later Story and secret apexes fade into their correct themes',()=>{
-  for(const epic of[false,true]){const{api}=createGame();api.start('story');api.setWave(2);api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.setPostEliteClock(api.missionPacing.post);if(epic)api.setEpicEncounter({id:1,wave:2});api.update(1/120);assert.equal(api.boss,null);assert.ok(api.stageApexIntro>4);assert.equal(api.bossAudioFade.phase,'out');api.flushBossArrival();assert.equal(!!api.boss.epic,epic);assert.match(api.soundtrack.src,epic?/music\/epic\//:/music\/bosses\//);assert.equal(api.bossAudioFade.phase,'in')}
+  for(const epic of[false,true]){const{api}=createGame();api.start('story');api.setWave(2);api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.setPostEliteClock(api.missionPacing.post);if(epic)api.setEpicEncounter({id:1,wave:2});api.update(1/120);assert.equal(api.boss,null);assert.ok(api.stageApexIntro>4);assert.equal(api.bossAudioFade.phase,'out');api.flushBossArrival();assert.equal(!!api.boss.epic,epic);assert.match(api.soundtrack.src,epic?/music\/epic\//:/music\/bosses\//);assert.equal(api.bossAudioFade.phase,'in')}
   const{api}=createGame();api.startBossLab(2);assert.equal(api.boss.type,2);assert.equal(api.bossAudioFade,null);
 });
 
 test('refit: a cleared round offers Garage without resetting the run or awarding its loot twice',()=>{
-  const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();assert.equal(api.state,'skilltree');assert.equal(find('#tree-garage-btn').hidden,false);
+  const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(find('#tree-garage-btn').hidden,false);
   const player=api.player,stats=JSON.stringify(api.runStats),loot=api.garage.inventory.length,rank=player.rank;player.hp=2;player.shield=1;player.dose=61;player.pod.owned=true;player.laserColor='blue';player.laserLevel=1;player.bits=1;player.missileLevel=1;
-  find('#tree-garage-btn').onclick();assert.equal(api.state,'garage');assert.equal(api.runActive,true);assert.match(find('#garage-launch-btn').textContent,/APPLY/);assert.equal(find('#garage-return-note').hidden,false);
+  find('#tree-garage-btn').onclick();assert.equal(api.state,'garage');assert.equal(api.runActive,true);assert.match(find('#garage-launch-btn').textContent,/NEXT:/);assert.equal(find('#garage-return-note').hidden,false);
   const weapon=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:114,stats:{damagePct:4},gunVariant:'arc',alignment:'VANGUARD'});api.garage.inventory.push(weapon);api.garage.equipped.weapon=weapon.id;
   find('#garage-launch-btn').onclick();assert.equal(api.state,'skilltree');assert.equal(find('#hud').classList.contains('hidden'),false);assert.equal(api.player,player);assert.ok(player.damage>1);assert.equal(player.weaponVariant,'arc');assert.equal(player.hp,2);assert.equal(player.shield,1);assert.equal(player.dose,61);assert.equal(player.laserLevel,1);assert.equal(player.bits,1);assert.equal(player.missileLevel,1);assert.equal(player.rank,rank);assert.equal(JSON.stringify(api.runStats),stats);assert.equal(api.garage.inventory.length,loot+1);
   const damage=player.damage;find('#tree-garage-btn').onclick();find('#garage-launch-btn').onclick();assert.equal(player.damage,damage);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.runStats.normalBosses,1);assert.equal(api.garage.inventory.length,loot+1);
 });
 
 test('refit: checkpoint stores the new build and Main Menu resumes the pending round once',()=>{
-  const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();api.openRoundGarage();
+  const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);api.openRoundGarage();
   const engine=api.normalizeGearItem({...api.generateGear(1),slot:'engine',power:109,stats:{speedPct:4},trait:'vector',alignment:'VECTOR'});api.garage.inventory.push(engine);api.garage.equipped.engine=engine.id;api.saveProfile();find('#garage-back-btn').onclick();assert.equal(api.state,'menu');assert.equal(api.profile.checkpoint.segment,'doctrine');assert.ok(api.profile.checkpoint.player.speed>255);const loot=api.garage.inventory.length,build=JSON.stringify(api.profile.checkpoint.player);
-  const reloaded=createGame({initialStorage:Array.from(game.storage)});reloaded.api.loadGame();assert.equal(reloaded.api.state,'skilltree');assert.equal(JSON.stringify(reloaded.api.profile.checkpoint.player),build);assert.equal(reloaded.api.garage.inventory.length,loot);reloaded.api.closeSkillTree();assert.equal(reloaded.api.wave,2);assert.equal(reloaded.api.runStats.normalBosses,1);assert.equal(reloaded.api.garage.inventory.length,loot);
+  const reloaded=createGame({initialStorage:Array.from(game.storage)});reloaded.api.loadGame();assert.equal(reloaded.api.state,'garage');leaveBossGarage(reloaded.api);assert.equal(reloaded.api.state,'skilltree');assert.equal(JSON.stringify(reloaded.api.profile.checkpoint.player),build);assert.equal(reloaded.api.garage.inventory.length,loot);reloaded.api.closeSkillTree();assert.equal(reloaded.api.wave,2);assert.equal(reloaded.api.runStats.normalBosses,1);assert.equal(reloaded.api.garage.inventory.length,loot);
 });
 
 test('refit: Field Module Garage preserves choices, music and the frozen battlefield',()=>{
-  const game=createGame(),{api,find,sandbox}=game;api.start('story');api.presentTacticalRetrofit();const music=api.soundtrack,source=music.src;music.currentTime=34;const choices=find('#upgrade-cards').children.slice(),clock=api.time;
+  const game=createGame(),{api,find,sandbox}=game;api.start('story');api.presentTacticalRetrofit();leaveBossGarage(api);const music=api.soundtrack,source=music.src;music.currentTime=34;const choices=find('#upgrade-cards').children.slice(),clock=api.time;
   assert.equal(find('#upgrade-garage-btn').hidden,false);find('#upgrade-garage-btn').onclick();assert.equal(api.state,'garage');api.loop(1000);api.loop(1500);assert.equal(api.time,clock);assert.equal(music.src,source);assert.equal(music.currentTime,34);assert.equal(music.paused,false);
   sandbox.dispatchEvent({type:'keydown',code:'Escape',target:game.document.body});assert.equal(api.state,'upgrade');assert.equal(find('#upgrade-cards').children.length,choices.length);choices.forEach((choice,index)=>assert.equal(find('#upgrade-cards').children[index],choice));assert.equal(music.src,source);assert.equal(music.currentTime,34);assert.equal(api.profile.checkpoint.segment,'module');
   api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.state,'playing');assert.equal(api.profile.checkpoint.segment,'postElite');
@@ -2012,7 +2600,7 @@ test('refit: Field Module Garage preserves choices, music and the frozen battlef
 
 test('refit: rebuilding replaces traits without stacking Doctrine, modules, recovery or stage guards',()=>{
   const {api}=createGame();const weaponA=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:4},gunVariant:'sync',alignment:'VANGUARD'}),weaponB=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:5},gunVariant:'arc',alignment:'VANGUARD'}),armor=api.normalizeGearItem({...api.generateGear(2),slot:'armor',power:100,stats:{hull:1,shields:1},trait:'ablative',alignment:'AEGIS'});
-  api.garage.inventory.push(weaponA,weaponB,armor);api.garage.equipped.weapon=weaponA.id;api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=2;api.learnSkill(api.skillPaths[0].nodes[0]);api.learnSkill(api.skillPaths[0].nodes[1]);api.presentTacticalRetrofit();const module=api.tacticalRetrofitChoices().find(item=>item.category==='VANGUARD');api.chooseTacticalRetrofit(module);
+  api.garage.inventory.push(weaponA,weaponB,armor);api.garage.equipped.weapon=weaponA.id;api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=2;api.learnSkill(api.skillPaths[0].nodes[0]);api.learnSkill(api.skillPaths[0].nodes[1]);api.presentTacticalRetrofit();leaveBossGarage(api);const module=api.tacticalRetrofitChoices().find(item=>item.category==='VANGUARD');api.chooseTacticalRetrofit(module);
   const player=api.player,pod=player.pod;player.hp=2;player.shield=0;player.dose=48;player.ablativeReady=false;pod.owned=true;pod.mode='deployed';pod.x=290;pod.y=163;const spent=player.skillsSpent,retrofits=JSON.stringify(player.retrofits);api.garage.equipped.weapon=weaponB.id;api.rebuildRunLoadout();assert.equal(player.podAuto,false);assert.equal(player.weaponVariant,'arc');const damage=player.damage,weak=player.weakDamage;
   for(let i=0;i<4;i++)api.rebuildRunLoadout();assert.equal(api.player,player);assert.equal(player.pod,pod);assert.equal(player.damage,damage);assert.equal(player.weakDamage,weak);assert.equal(player.skillsSpent,spent);assert.equal(JSON.stringify(player.retrofits),retrofits);assert.equal(player.hp,2);assert.equal(player.shield,0);assert.equal(player.dose,48);assert.equal(pod.x,290);assert.equal(pod.y,163);assert.equal(pod.mode,'deployed');assert.equal(player.ablativeReady,false);
   api.garage.equipped.armor=null;api.rebuildRunLoadout();assert.equal(player.ablativeOwned,false);api.garage.equipped.armor=armor.id;api.rebuildRunLoadout();assert.equal(player.ablativeReady,false,'Changing armor must not refresh a consumed same-stage guard');
@@ -2070,7 +2658,7 @@ test('mode: checkpoint reload restores the complete run build and totals without
 
 test('mode: module and doctrine checkpoints resume their pending choices without repeating rewards',()=>{
   const game=createGame(),{api}=game;api.start();api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);assert.equal(api.profile.checkpoint.segment,'module');const gear=api.garage.inventory.length,minis=api.runStats.miniBosses;api.goMenu();api.loadGame();assert.equal(api.state,'upgrade');assert.equal(api.garage.inventory.length,gear);assert.equal(api.runStats.miniBosses,minis);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.profile.checkpoint.segment,'postElite');const module=JSON.stringify(api.player.retrofits);api.goMenu();api.loadGame();assert.equal(api.state,'playing');assert.equal(api.miniBoss,null);assert.equal(JSON.stringify(api.player.retrofits),module);
-  api.makeBoss();api.handleBossDefeat(api.boss);const rank=api.player.rank,points=api.player.skillPoints,bosses=api.runStats.normalBosses,secured=api.garage.inventory.length;assert.equal(api.profile.checkpoint.segment,'doctrine');api.goMenu();api.loadGame();assert.equal(api.state,'skilltree');assert.equal(api.player.rank,rank);assert.equal(api.player.skillPoints,points);assert.equal(api.runStats.normalBosses,bosses);assert.equal(api.garage.inventory.length,secured);api.learnSkill(api.skillPaths[0].nodes[0]);const weak=api.player.weakDamage;api.goMenu();api.loadGame();assert.equal(api.player.skillPoints,0);assert.equal(api.player.weakDamage,weak);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');
+  api.makeBoss();api.handleBossDefeat(api.boss);const rank=api.player.rank,points=api.player.skillPoints,bosses=api.runStats.normalBosses,secured=api.garage.inventory.length;assert.equal(api.profile.checkpoint.segment,'doctrine');api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.rank,rank);assert.equal(api.player.skillPoints,points);assert.equal(api.runStats.normalBosses,bosses);assert.equal(api.garage.inventory.length,secured);api.learnSkill(api.skillPaths[0].nodes[0]);const weak=api.player.weakDamage;api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.player.skillPoints,0);assert.equal(api.player.weakDamage,weak);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');
 });
 
 test('mode: checkpoint reload preserves spent and ready stage guards through repeated saves',()=>{
@@ -2080,7 +2668,7 @@ test('mode: checkpoint reload preserves spent and ready stage guards through rep
     for(const node of api.skillPaths[1].nodes)api.learnSkill(node);
     api.player.shield=0;
     if(spent){api.player.inv=0;api.damage(1);assert.equal(api.player.ablativeReady,false);api.player.hp=1;api.player.inv=0;api.damage(1);assert.equal(api.player.secondChanceReady,false)}
-    api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();
+    api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);
     assert.equal(api.profile.checkpoint.segment,'module');assert.equal(api.profile.checkpoint.player.ablativeReady,!spent);assert.equal(api.profile.checkpoint.player.secondChanceReady,!spent);
     const restored=createGame({initialStorage:[...game.storage]}).api;
     for(let pass=0;pass<2;pass++){
@@ -2095,8 +2683,8 @@ test('mode: advancing to the next mission refreshes guards while the current Doc
   const{api}=createGame(),armor=api.normalizeGearItem({...api.generateGear(0),slot:'armor',trait:'ablative',stats:{},alignment:'VANGUARD'});
   api.garage.inventory=[armor];api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=6;for(const node of api.skillPaths[1].nodes)api.learnSkill(node);
   api.player.shield=0;api.player.inv=0;api.damage(1);api.player.hp=1;api.player.inv=0;api.damage(1);assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
-  api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();assert.equal(api.state,'skilltree');assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
-  api.goMenu();api.loadGame();assert.equal(api.state,'skilltree');assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
+  api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
+  api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
   api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.player.ablativeReady,true);assert.equal(api.player.secondChanceReady,true);
   assert.equal(api.profile.checkpoint.player.ablativeReady,true);assert.equal(api.profile.checkpoint.player.secondChanceReady,true);
 });
@@ -2112,11 +2700,11 @@ test('mode: session-only checkpoints remain loadable while blocked or full stora
 });
 
 test('mode: developer labs never replace a real checkpoint or unlock full mission replays',()=>{
-  const{api}=createGame();api.start('rush');const checkpoint=JSON.stringify(api.profile.checkpoint);api.goMenu();api.startLevelLab(0);api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,0);
+  const{api}=createGame();api.start('rush');const checkpoint=JSON.stringify(api.profile.checkpoint);api.goMenu();api.startLevelLab(0);api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,0);
 });
 
 test('epic ritual sentinels retain native machinery art and distinct active, idle and spent states',()=>{
-  const {api}=createGame(),ctx=api.drawingContext;
+  const {api,find}=createGame(),ctx=api.drawingContext;
   const sentinel={x:185,y:115,r:31,hp:50,max:100,active:true,dead:false,clock:0,cool:.1,color:'#e45cff'};
   const paint=h=>{const original=JSON.stringify(h);ctx.trace=[];api.drawEpicHeavy(h);assert.equal(JSON.stringify(h),original,'Rendering must not alter a guardian or its firing clock');const trace=ctx.trace;ctx.trace=null;return trace};
   const charged=paint(sentinel),body=charged.find(item=>item.op==='drawImage');assert.ok(body&&body.image.src==='assets/combat-sprite-atlas.png','A ritual guardian must use the authored enemy atlas');
@@ -2124,14 +2712,16 @@ test('epic ritual sentinels retain native machinery art and distinct active, idl
   const idle=paint({...sentinel,active:false,cool:.7}),spent=paint({...sentinel,dead:true});assert.ok(idle.find(item=>item.op==='drawImage').alpha<body.alpha);assert.ok(spent.find(item=>item.op==='drawImage').alpha<idle.find(item=>item.op==='drawImage').alpha);
   const green=paint({...sentinel,color:'#78ff56'}).find(item=>item.op==='drawImage');assert.match(green.filter,/hue-rotate/);assert.equal(ctx.globalAlpha,1);
   api.startEpicBossLab(0);api.boss.ritual={timer:9,max:9};ctx.trace=[];api.drawBossStatus();
-  const plate=ctx.trace.find(item=>item.op==='fillRect').args,[arenaWidth]=api.logicalSize;
-  assert.ok(plate[0]>185+39&&plate[0]+plate[2]<arenaWidth-185-39,'The ritual panel must leave both upper corner guardians fully visible');ctx.trace=null;
+  assert.equal(find('#encounter-strip').hidden,false);
+  assert.match(find('#encounter-value').textContent,/PHASE 1 CLEARED.*9.0s/);
+  assert.equal(find('#encounter-track').getAttribute('aria-valuenow'),'100.00');
+  assert.deepEqual(ctx.trace,[],'The ritual readout must leave the entire combat canvas clear');ctx.trace=null;
 });
 
 test('mode: a secret epic replacing a Story apex clears that full mission and banks exactly one Exotic',()=>{
   const game=createGame(),{api}=game;api.profile.progress.normalBossesDefeated=Array(10).fill(true);api.profile.progress.epicUnlocked=true;api.start('story');api.makeEpicBoss(0,0);const before=api.garage.inventory.length;api.handleBossDefeat(api.boss);
   assert.equal(api.profile.progress.missionsCleared[0],true);assert.equal(api.profile.progress.missionsCleared[1],false);assert.equal(api.runStats.epicBosses,1);assert.equal(api.runStats.normalBosses,0);assert.equal(api.garage.inventory.length,before+1);assert.equal(api.garage.inventory.at(-1).tier,4);assert.equal(api.profile.checkpoint.segment,'doctrine');
-  api.flushVictoryDelay();api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');assert.equal(api.garage.inventory.length,before+1);
+  api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');assert.equal(api.garage.inventory.length,before+1);
 });
 
 test('sector pressure: ten mission tiers rise smoothly with fixed threat caps and one-hit damage',()=>{
@@ -2183,7 +2773,7 @@ test('mission pacing: Meridian retains approved timing and later missions match 
 
 test('mission pacing: shortened Meridian boundaries and older post-elite saves advance once without duplicate rewards',()=>{
   const {api}=createGame(),timing=api.missionPacing;api.start('story');api.player.inv=1e6;assert.equal(api.stageCountdown({id:1}),`${timing.firstElite}s TO ELITE`);
-  api.setTime(timing.firstElite-.05);api.update(.02);assert.equal(api.miniBoss,null);api.update(.06);assert.ok(api.miniBoss);api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);
+  api.setTime(timing.firstElite-.05);api.update(.02);assert.equal(api.miniBoss,null);api.update(.06);assert.ok(api.miniBoss);api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);
   const banked=api.garage.inventory.length;assert.equal(api.runStats.miniBosses,1);api.profile.checkpoint.postEliteClock=timing.firstPost-.05;api.profile.checkpoint.stageClock=80;api.goMenu();api.loadGame();assert.equal(api.stageCountdown({id:1}),'1s POST-ELITE RUN');api.update(.02);assert.equal(api.stageApexIntro,-1);api.update(.06);assert.ok(api.stageApexIntro>4);assert.equal(api.miniBoss,null);assert.equal(api.boss,null);api.flushBossArrival();assert.ok(api.boss);assert.equal(api.runStats.miniBosses,1);assert.equal(api.garage.inventory.length,banked);
   api.profile.checkpoint.postEliteClock=44;api.profile.checkpoint.stageClock=100;api.goMenu();api.loadGame();assert.equal(api.stageCountdown({id:1}),'0s POST-ELITE RUN');api.update(1/120);assert.ok(api.stageApexIntro>4);assert.equal(api.miniBoss,null);assert.equal(api.runStats.miniBosses,1);assert.equal(api.garage.inventory.length,banked,'A legacy post-elite checkpoint must not repeat the module reward');
 });
@@ -2192,7 +2782,7 @@ test('mission pacing: later missions always receive a full post-elite field inst
   const {api}=createGame(),timing=api.missionPacing;
   for(let level=2;level<=10;level++){
     api.start('story');api.setWave(level);api.player.inv=1e6;assert.equal(api.stageCountdown({id:level}),`${timing.elite}s TO ELITE`);
-    api.setTime(timing.elite-.05);api.update(.02);assert.equal(api.miniBoss,null);api.update(.06);assert.ok(api.miniBoss);api.setTime(400);api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);
+    api.setTime(timing.elite-.05);api.update(.02);assert.equal(api.miniBoss,null);api.update(.06);assert.ok(api.miniBoss);api.setTime(400);api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);
     api.update(.05);assert.equal(api.stageApexIntro,-1,'A long elite fight must not expire the post-elite run');assert.ok(api.postEliteClock>0&&api.postEliteClock<.1);assert.equal(api.stageCountdown({id:level}),`${timing.post}s POST-ELITE RUN`);
     api.setPostEliteClock(timing.post-.05);api.update(.02);assert.equal(api.stageApexIntro,-1);api.update(.06);assert.ok(api.stageApexIntro>4);assert.equal(api.stageCountdown({id:level}),'0s POST-ELITE RUN');assert.equal(api.miniBoss,null);assert.equal(api.boss,null);
   }
@@ -2200,13 +2790,13 @@ test('mission pacing: later missions always receive a full post-elite field inst
 
 test('mission pacing: actual long elite combat and menus do not consume the later-sector field clock',()=>{
   const game=createGame(),{api,find}=game;api.start('story');api.setWave(2);api.player.inv=1e6;api.setTime(48);api.makeMiniBoss();advanceAudioRun(api,65);assert.ok(api.time>=113);assert.ok(api.miniBoss);assert.equal(api.postEliteClock,-1);
-  api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();assert.equal(api.state,'upgrade');const before=api.time;api.loop(1000);api.loop(9000);assert.equal(api.time,before);assert.equal(api.postEliteClock,-1);api.openRoundGarage();assert.equal(api.state,'garage');api.loop(10000);api.loop(20000);assert.equal(api.time,before);assert.equal(api.postEliteClock,-1);api.finishRoundGarage();assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);advanceAudioRun(api,10.5);
+  api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'upgrade');const before=api.time;api.loop(1000);api.loop(9000);assert.equal(api.time,before);assert.equal(api.postEliteClock,-1);api.openRoundGarage();assert.equal(api.state,'garage');api.loop(10000);api.loop(20000);assert.equal(api.time,before);assert.equal(api.postEliteClock,-1);api.finishRoundGarage();assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);advanceAudioRun(api,10.5);
   assert.equal(api.boss,null);assert.equal(api.stageApexIntro,-1);assert.ok(api.postEliteClock>10&&api.postEliteClock<11);assert.ok(api.enemies.length>0,'The extended post-elite run must contain actual formations');assert.ok(api.stageHazards.some(h=>h.type==='gate'&&h.variant==='metal'),'Cinder Rail keeps its own machinery hazards during the post-elite run');
   const clock=api.postEliteClock;api.pause();api.loop(30000);api.loop(40000);assert.equal(api.postEliteClock,clock);api.pause();api.saveRunCheckpoint('postElite');const inventory=api.garage.inventory.length;api.goMenu();find('#garage-menu-btn').onclick();api.loop(50000);api.loop(60000);assert.equal(api.postEliteClock,clock);api.goMenu();api.loadGame();assert.equal(api.postEliteClock,clock);assert.equal(api.miniBoss,null);assert.equal(api.runStats.miniBosses,1);assert.equal(api.garage.inventory.length,inventory);advanceAudioRun(api,1);assert.ok(api.postEliteClock>clock+.9);assert.equal(api.stageApexIntro,-1);
 });
 
 test('mission pacing: developer next-segment controls advance later levels through elite and post-elite phases',()=>{
-  const {api}=createGame();for(const index of[1,9]){api.startLevelLab(index);api.player.inv=1e6;api.skipBossLabSegment();api.update(1/120);assert.ok(api.miniBoss);api.skipBossLabSegment();api.update(1/120);api.flushVictoryDelay();assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.skipBossLabSegment();api.update(1/120);assert.ok(api.stageApexIntro>4);api.flushBossArrival();assert.ok(api.boss);assert.equal(api.boss.type,index)}
+  const {api}=createGame();for(const index of[1,9]){api.startLevelLab(index);api.player.inv=1e6;api.skipBossLabSegment();api.update(1/120);assert.ok(api.miniBoss);api.skipBossLabSegment();api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'upgrade');api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.skipBossLabSegment();api.update(1/120);assert.ok(api.stageApexIntro>4);api.flushBossArrival();assert.ok(api.boss);assert.equal(api.boss.type,index)}
 });
 
 test('all runtime requested and shipping entry assets exist', () => {

@@ -6,10 +6,10 @@
     missile:{title:'MISSILES ONLINE',copy:'Missiles launch with your shots and steer toward enemies. Keep firing normally.'},
     bit:{title:'DEFENSE BIT ONLINE',copy:'The small drone guards above or below your fighter and blocks pink shots. Amber fire passes through it.'},
     shield:{title:'SHIELD READY',copy:'Each shield charge absorbs one hit. The SHIELD counter shows how many remain.'},
-    delta:{title:'DELTA READY',copy:'Press Q at 100% DOSE to clear hostile fire and strike active boss cores. Kills and Force blocks refill the meter.'},
-    gear:{title:'EQUIPMENT FOR YOUR GARAGE',copy:'Recovered gear stays with this pilot between runs. Equip it here, then launch or apply your changes to return to the fight.'},
-    module:{title:'ONE FIELD MODULE',copy:'Choose one improvement for this run. Your recovered equipment is waiting in the Garage.'},
-    doctrine:{title:'ONE DOCTRINE POINT',copy:'Spend this point on one available node to shape this run. Gear in the Garage is your lasting loadout.'},
+    delta:{title:'DELTA CHARGE = DOSE',copy:'DOSE means Delta charge. Kills, Force blocks and pickups fill the meter. At 100%, press Q to clear hostile fire and damage boss cores. Read more in the Encyclopedia.'},
+    gear:{title:'EQUIPMENT FOR YOUR GARAGE',copy:'Recovered gear stays with this pilot. Use COMPARE to see selected-build totals and synergy changes before choosing EQUIP. Main bosses bring you here automatically; miniboss recovery offers an optional visit.'},
+    module:{title:'ONE FIELD MODULE',copy:'Choose one improvement for this run, then resume the mission. VISIT GARAGE lets you compare and equip recovered gear first if you want.'},
+    doctrine:{title:'ONE DOCTRINE POINT',copy:'After reviewing gear in the Garage, spend this point on one available node, then depart for the next mission. Gear stays with this pilot.'},
     synergy:{title:'BUILD PAIR ACTIVE',copy:'Two equipped items now work together for an extra bonus. The Equipment Pairs panel shows the effect and its requirements.'}
   });
   const HINT_IDS=Object.freeze(Object.keys(HINTS)),VISIBLE_SECONDS=9;

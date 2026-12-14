@@ -1,8 +1,8 @@
 /* Prepared body, limb and mounting-joint sprites. No runtime body cutting. */
 (() => {
   'use strict';
-  const records=new Map(),composites=new Map(),MAX_SOURCES=4,MAX_COMPOSITES=8;
-  let caps=null,serial=0;
+  const records=new Map(),composites=new Map(),pinnedSources=new Set(),MAX_SOURCES=4,MAX_COMPOSITES=8;
+  let caps=null,serial=0,activeOwner=null;
   function cleanMiniAtlas(rgba,width,height,cols=4,rows=4){
     const report={removedPixels:0,removedComponents:0,frames:[]};
     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
@@ -28,12 +28,17 @@
     image.src=file;return image;
   }
   function ensureCaps(){if(!caps&&window.STARFIGHTER_JOINT_CAPS)caps=picture(window.STARFIGHTER_JOINT_CAPS.file);return caps}
-  function ensure(asset){
+  function begin(owner){if(owner!==activeOwner){activeOwner=owner;pinnedSources.clear()}}
+  function ensure(asset,pin=false){
     const key=keyOf(asset),sheet=sheets()[key];if(!sheet)return null;
-    if(records.has(key)){const record=records.get(key);records.delete(key);records.set(key,record);return record}
+    if(records.has(key)){const record=records.get(key);records.delete(key);records.set(key,record);if(pin)pinnedSources.add(key);return record}
+    // Four key/intermediate sheets cover the largest native encounter. Once
+    // one has actually painted for the current owner, speculative preloads
+    // cannot evict it and briefly restore an intact fallback on a later pose.
+    // Defer an extra preload instead of allocating beyond the source budget.
+    while(records.size>=MAX_SOURCES){const victim=[...records.keys()].find(candidate=>!pinnedSources.has(candidate));if(victim===undefined)return null;records.delete(victim)}
     const record={key,sheet,core:picture(sheet.core),parts:sheet.parts.map(meta=>({meta,image:picture(meta.file)}))};
-    records.set(key,record);ensureCaps();
-    while(records.size>MAX_SOURCES)records.delete(records.keys().next().value);
+    records.set(key,record);if(pin)pinnedSources.add(key);ensureCaps();
     return record;
   }
   function isReady(record){return !!record&&record.core.ready&&record.parts.every(part=>part.image.ready)&&!!ensureCaps()?.ready}
@@ -65,7 +70,7 @@
     }
   }
   function surface(asset,broken=new Set(),options={}){
-    const record=ensure(asset);if(!record)return options.onlyPart?null:asset;
+    const record=ensure(asset,!!activeOwner);if(!record)return options.onlyPart||sheets()[keyOf(asset)]?null:asset;
     if(!broken.size&&!options.onlyPart&&!options.coreOnly)return asset;
     if(!isReady(record))return null;
     const layers=layerSources(record,asset);if(!layers)return null;
@@ -75,17 +80,20 @@
     const canvas=document.createElement('canvas');canvas.width=layers.core.naturalWidth||layers.core.width;canvas.height=layers.core.naturalHeight||layers.core.height;
     canvas.ready=true;canvas.hasAlpha=true;canvas.destructionComposite=true;canvas.sourcePath=record.key;canvas.destructionRevision=++serial;
     const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;context.drawImage(layers.core,0,0);
-    context.save();context.scale(canvas.width/record.sheet.width,canvas.height/record.sheet.height);drawCaps(context,record,broken,style);context.restore();
+    // A cap shades the mounting material that survived the break. It must not
+    // paint new alpha in the space vacated by the limb; some native blades are
+    // separate islands and have no surviving support at their old joint.
+    context.save();context.globalCompositeOperation='source-atop';context.scale(canvas.width/record.sheet.width,canvas.height/record.sheet.height);drawCaps(context,record,broken,style);context.restore();
     if(!options.coreOnly)for(const part of layers.parts)if(!broken.has(part.meta.id))context.drawImage(part.image,0,0);
     composites.set(key,canvas);
     while(composites.size>MAX_COMPOSITES){const first=composites.keys().next().value,old=composites.get(first);composites.delete(first);old.width=old.height=1}
     return canvas;
   }
   window.StarfighterDestruction={
-    cleanMiniAtlas,
+    cleanMiniAtlas,begin,
     has:asset=>!!sheets()[keyOf(asset)],preload:asset=>{ensure(asset)},ready:asset=>isReady(ensure(asset)),surface,
     part:(asset,id)=>surface(asset,new Set(),{onlyPart:id}),
     clear(){for(const image of composites.values())image.width=image.height=1;composites.clear()},
-    inspect:()=>({sources:records.size,composites:composites.size,maxSources:MAX_SOURCES,maxComposites:MAX_COMPOSITES}),
+    inspect:()=>({sources:records.size,pinnedSources:pinnedSources.size,composites:composites.size,maxSources:MAX_SOURCES,maxComposites:MAX_COMPOSITES}),
   };
 })();

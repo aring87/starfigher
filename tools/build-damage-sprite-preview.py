@@ -5,6 +5,7 @@ shipping damage/paint paths, has private in-memory storage, and freezes combat.
 It is visual evidence only; source-alpha tests do not rate anatomical cuts.
 """
 from pathlib import Path
+import hashlib
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +16,9 @@ CONTROLS = r'''
   const damagePanel=document.createElement('aside');damagePanel.id='damage-review-controls';
   damagePanel.innerHTML='<b>PRIVATE DAMAGE SPRITE REVIEW</b><select id="damage-enemy" aria-label="Damage review enemy"></select><button id="damage-load">LOAD</button><button id="damage-phase">NEXT PHASE</button><button id="damage-prev">PREVIOUS POSE</button><button id="damage-next">NEXT POSE</button><button id="damage-motion">PLAY MOTION</button><label><input id="damage-detail" type="checkbox" checked>2× DETAIL</label><label><input id="damage-flash" type="checkbox">HIT FLASH</label><label><input id="damage-smoke" type="checkbox">DAMAGE SMOKE</label><label><input id="damage-studio" type="checkbox">STUDIO</label><button id="damage-combo">NEXT COMBINATION</button><button id="damage-reset">RESTORE ALL</button><span id="damage-status"></span>';
   document.body.appendChild(damagePanel);
+  const damageCombination=document.createElement('select');damageCombination.id='damage-combination';damageCombination.setAttribute('aria-label','Damage combination');damagePanel.insertBefore(damageCombination,damagePanel.querySelector('#damage-status'));
+  const damageReport=document.createElement('textarea');damageReport.id='damage-report';damageReport.hidden=true;damageReport.readOnly=true;document.body.appendChild(damageReport);
+  const damageSource=document.createElement('small');damageSource.textContent='SOURCE __BREAK_REVIEW_SOURCE_SHA256__';damageSource.style.cssText='display:block;flex-basis:100%;font:9px monospace;color:#92b5c8';damagePanel.appendChild(damageSource);
   const damageRoster=[],damageSelect=damagePanel.querySelector('#damage-enemy');
   for(const[family,defs]of[['mini',miniBossDefs],['main',bossTypes],['epic',epicBossTypes]])defs.forEach((def,index)=>{const item={family,index,key:family+':'+index,name:def.name};damageRoster.push(item);const option=document.createElement('option');option.value=item.key;option.textContent=family.toUpperCase()+' / '+def.name;damageSelect.appendChild(option)});
   const damageArea=document.createElement('main');damageArea.id='damage-review-area';
@@ -32,6 +36,7 @@ CONTROLS = r'''
       const group=groups.get(key)||{key,name:bloodstar?'Tentacle '+(node.tentacleIndex+1):profile.name||String(key),nodes:[]};group.nodes.push(node);groups.set(key,group)
     }
     damageGroups=[...groups.values()];const field=damageArea.querySelector('#damage-groups');field.replaceChildren();const legend=document.createElement('legend');legend.textContent='DETACHED ASSEMBLIES';field.appendChild(legend);
+    damageCombination.replaceChildren();for(let mask=0;mask<(1<<damageGroups.length);mask++){const option=document.createElement('option');option.value=String(mask);option.textContent=mask===0?'INTACT':mask===(1<<damageGroups.length)-1?'ALL PARTS REMOVED':damageGroups.filter((_,index)=>mask&(1<<index)).map(g=>g.name).join(' + ');damageCombination.appendChild(option)}
     damageGroups.forEach((group,index)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.group=String(index);input.onchange=()=>damageChoose(damageMask^(1<<index));label.append(input,document.createTextNode(' '+group.name));field.appendChild(label)})
   }
   function damageChoose(mask){
@@ -41,6 +46,7 @@ CONTROLS = r'''
     e.hp=nodes.reduce((n,node)=>n+node.hp,0)+(e.kind==='boss'?(e.epic?e.max*(1-e.phase*.25):e.phase===1?e.max*.5:0):0);
     for(let index=0;index<damageGroups.length;index++)if(mask&(1<<index))for(const node of damageGroups[index].nodes)damageWeakNode(e,node,node.hp);
     for(const input of damageArea.querySelectorAll('[data-group]'))input.checked=!!(mask&(1<<Number(input.dataset.group)));
+    damageCombination.value=String(mask);
     // Leave one clean comparison frame before optional smoke accumulates.
     particles=[];damageDirty=true
   }
@@ -84,15 +90,18 @@ CONTROLS = r'''
     damagePaint(damageIntact.getContext('2d'),true);damagePaint(damageBroken.getContext('2d'),false);damagePaintFragments();
     const e=damageCurrent.e,pose=inspectionFrame(e),detail=damagePanel.querySelector('#damage-detail').checked;damageArea.querySelector('#damage-heading').textContent=e.def.name+' / PHASE '+(e.phase||1)+' / POSE '+pose+(detail?' / 2× DETAIL':' / FIGHT SCALE');
     damagePanel.querySelector('#damage-status').textContent='COMBINATION '+damageMask+' / '+((1<<damageGroups.length)-1)+' · '+bossFragments.length+' FALLEN PARTS · '+readiness.message
+    damageReport.value=JSON.stringify({sourceSha256:'__BREAK_REVIEW_SOURCE_SHA256__',enemy:damageCurrent.key,phase:e.phase||1,clock:e.clock,pose,mask:damageMask,groups:damageGroups.map((group,index)=>({id:group.key,broken:!!(damageMask&(1<<index)),nodes:group.nodes.map(node=>({destroyed:node.destroyed,hp:node.hp}))})),fragments:bossFragments.length,ready:readiness.ready,module:window.StarfighterDestruction?.inspect(),limits:'Staged native damage calls and body rendering with frozen combat and memory-only saves. No natural fight, performance, audio or physical input claim.'});
   }
   damagePanel.querySelector('#damage-load').onclick=damageLoad;
   damagePanel.querySelector('#damage-phase').onclick=()=>{const e=damageCurrent.e;if(e.kind==='mini')return;e.phase=e.phase%(e.epic?4:2)+1;damageGroupList();damageChoose(0)};
   damagePanel.querySelector('#damage-next').onclick=()=>{damageClock+=.125;damageDirty=true};damagePanel.querySelector('#damage-prev').onclick=()=>{damageClock=Math.max(0,damageClock-.125);damageDirty=true};
   damagePanel.querySelector('#damage-motion').onclick=()=>{damageMotion=!damageMotion;damagePanel.querySelector('#damage-motion').textContent=damageMotion?'FREEZE MOTION':'PLAY MOTION';damageDirty=true};
   damagePanel.querySelector('#damage-combo').onclick=()=>damageChoose((damageMask+1)%(1<<damageGroups.length));damagePanel.querySelector('#damage-reset').onclick=()=>damageChoose(0);
+  damageCombination.onchange=()=>damageChoose(Number(damageCombination.value));
   for(const id of['#damage-detail','#damage-flash','#damage-smoke','#damage-studio'])damagePanel.querySelector(id).onchange=()=>damageDirty=true;
   damageLoad();function damageLoop(now){const dt=Math.min(.05,Math.max(0,(now-damageLast)/1000));damageLast=now;if(damageMotion){damageClock+=dt;damageDirty=true;if(damagePanel.querySelector('#damage-smoke').checked){emitWeakSmoke(damageCurrent.e,dt);updateParticles(dt)}}if(damageDirty||now-damageLastPaint>250){damageDirty=false;damageLastPaint=now;damageRender()}requestAnimationFrame(damageLoop)}requestAnimationFrame(damageLoop);
 '''
+CONTROLS = CONTROLS.replace('__BREAK_REVIEW_SOURCE_SHA256__', hashlib.sha256((ROOT / 'game.js').read_bytes()).hexdigest())
 end = source.rfind('})();')
 assert end >= 0
 (ROOT / 'artifacts/damage-sprite-preview-game.js').write_text(source[:end] + CONTROLS + source[end:], encoding='utf-8')

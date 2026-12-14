@@ -33,8 +33,13 @@
     });
   }
   document.querySelectorAll('[data-flight-deck]').forEach(button => button.addEventListener('click', () => {
+    const options = button.dataset.flightDeck === 'options';
+    dialog.classList.toggle('options-view', options);
+    document.querySelector('#flight-deck-title').textContent = options ? 'OPTIONS' : 'FLIGHT MANUAL';
+    document.querySelector('#deck-close').setAttribute('aria-label', options ? 'Close options' : 'Close flight manual');
     window.dispatchEvent(new Event('flightdeckopen'));
     dialog.showModal();
+    if (options) document.querySelector('#diagnostics-enabled').focus();
   }));
   document.querySelector('#deck-close').addEventListener('click', () => dialog.close());
   const fullscreen = document.querySelector('#fullscreen-btn');

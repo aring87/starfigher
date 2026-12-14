@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const asJson = args.includes('--json');
 const top = Number((args.find(a => a.startsWith('--top=')) || '--top=10').split('=')[1]) || 10;
 const files = args.filter(a => !a.startsWith('--'));
-if (!files.length) { console.error('Usage: node tools/analyze-diagnostics.cjs <file.json> [more.json ...] [--json] [--top=10]'); process.exit(2); }
+if (require.main === module && !files.length) { console.error('Usage: node tools/analyze-diagnostics.cjs <file.json> [more.json ...] [--json] [--top=10]'); process.exit(2); }
 
 const n1 = v => v == null ? '-' : (Math.round(v * 10) / 10).toString();
 const pad = (v, w, right = false) => right ? String(v).padStart(w) : String(v).padEnd(w);
@@ -21,8 +21,57 @@ function load(file) {
   let data;
   try { data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); }
   catch (error) { throw new Error(`${file}: not readable JSON (${error.message})`); }
-  if (data?.schema !== 1 || !Array.isArray(data.sessions)) throw new Error(`${file}: not a Starfighter diagnostics file (schema 1 expected)`);
+  if (![1, 2].includes(data?.schema) || !Array.isArray(data.sessions)) throw new Error(`${file}: not a Starfighter diagnostics file (schema 1 or 2 expected)`);
   return data;
+}
+
+const finite = v => typeof v === 'number' && Number.isFinite(v) ? v : 0;
+const hpRemoved = row => finite(row?.hpRemoved ?? row?.damage);
+const combatKey = row => [row.run, row.build, row.mode, row.mission, !!row.diagnostic].join(':');
+function analyzeCombat(sessions) {
+  const rows = sessions.filter(s => s.combat?.schema === 1), contexts = [], targets = [], phases = [], sources = [], builds = [], buildSnapshots = [], eventTotals = [];
+  const totals = { seconds: 0, hpRemoved: 0, attemptedDamage: 0, killed: 0, escaped: 0, contact: 0, scripted: 0, abandoned: 0, phaseClears: 0 };
+  const dropped = {}, eventCounts = {};
+  for (const s of rows) {
+    const c = s.combat, contextTimes = new Map((c.contexts || []).map(x => [combatKey(x), finite(x.seconds)])), knownBuilds = new Set((c.builds || []).map(x => x.id));
+    totals.seconds += finite(c.seconds); totals.hpRemoved += hpRemoved(c.totals);
+    for (const key of ['attemptedDamage', 'killed', 'escaped', 'contact', 'scripted', 'abandoned', 'phaseClears']) totals[key] += finite(c.totals?.[key]);
+    for (const [key, value] of Object.entries(c.dropped || {})) dropped[key] = (dropped[key] || 0) + finite(value);
+    for (const [name, count] of Object.entries(c.eventCounts || {})) {
+      const row = eventCounts[name] ||= { count: 0, amount: 0 }; row.count += finite(count.count); row.amount += finite(count.amount);
+    }
+    for (const row of c.contexts || []) contexts.push({ session: s.id, ...row, buildConfigMissing: !knownBuilds.has(row.build), hpRemoved: hpRemoved(row), actualHpPerCombatSecond: row.seconds > 0 ? hpRemoved(row) / row.seconds : null });
+    for (const row of c.groups || []) {
+      const seconds = contextTimes.get(combatKey(row)) || 0;
+      targets.push({ session: s.id, ...row, hpRemoved: hpRemoved(row), contextSeconds: seconds,
+        meanFirstHitToKillSec: row.killTimed > 0 ? finite(row.killEngagedSec) / row.killTimed : null,
+        meanSeenToKillSec: row.killTimed > 0 ? finite(row.killSeenSec) / row.killTimed : null,
+        meanPhaseFirstHitToClearSec: row.phaseTimed > 0 ? finite(row.phaseEngagedSec) / row.phaseTimed : null,
+        meanPhaseSeenToClearSec: row.phaseTimed > 0 ? finite(row.phaseSeenSec) / row.phaseTimed : null,
+        actualHpPerCombatSecond: seconds > 0 ? hpRemoved(row) / seconds : null });
+    }
+    for (const row of c.sources || []) {
+      const seconds = contextTimes.get(combatKey(row)) || 0;
+      sources.push({ session: s.id, ...row, hpRemoved: hpRemoved(row), contextSeconds: seconds, actualHpPerCombatSecond: seconds > 0 ? hpRemoved(row) / seconds : null });
+    }
+    for (const row of c.phases || []) phases.push({ session: s.id, ...row, hpRemoved: hpRemoved(row), completed: ['phase-clear', 'killed'].includes(row.outcome),
+      hpPerEngagedSecond: row.engagedSec > 0 && !row.mixedBuild && ['phase-clear', 'killed'].includes(row.outcome) ? hpRemoved(row) / row.engagedSec : null });
+    for (const row of c.builds || []) builds.push({ session: s.id, ...row });
+    for (const row of c.buildSnapshots || []) buildSnapshots.push({ session: s.id, ...row });
+    for (const row of c.eventTotals || []) eventTotals.push({ session: s.id, ...row });
+  }
+  return { available: rows.length > 0, sessionsWithCombat: rows.length, performanceOnlySessions: sessions.length - rows.length, totals, contexts, targets, sources, phases, builds, buildSnapshots, eventTotals, eventCounts, dropped,
+    campaignContexts: contexts.filter(x => !x.diagnostic && ['story', 'replay', 'rush'].includes(x.mode)), diagnosticContexts: contexts.filter(x => x.diagnostic),
+    limitations: [
+      'Historical performance-only sessions contain no equipment, DPS or kill-time evidence. Their missing values are not zero.',
+      'HP removed is connected damage after mitigation and remaining-health limits; attempted output is separate. Hit events/projectile counts are not accuracy because of penetration and contact damage.',
+      'First-hit and seen-to-kill means include weapon kills only; escaped, abandoned, contact and scripted targets are separate. Phase clears are separate from kills.',
+      'Combat seconds advance only through simulation steps, excluding pauses and menus. Seen-to-clear can include visible protected arrivals; first-hit timing begins at the first damaging hit. Sealed windows during the fight remain included. Ritual waiting is excluded by phase-boundary hooks.',
+      'Actual HP per combat second uses matching build-context simulation time and includes target acquisition/travel. It is not theoretical weapon DPS.',
+      'Contexts marked diagnostic are development studies, not human campaign difficulty evidence. Missing build IDs or positive drop counters indicate bounded detail was discarded.',
+      'Build IDs identify stable configurations. Resource/readiness observations have separate snapshot IDs, so a pickup or Delta use does not pretend to create a new configuration.',
+      'A target damaged across configuration changes is marked mixed-build. Hits are assigned to their actual current configuration; mixed-build kills/phases are excluded from per-build timing means.',
+    ] };
 }
 
 function analyzeFile(file) {
@@ -57,6 +106,7 @@ function analyzeFile(file) {
     partBreak: { marked: totals.parts, hitchesRecorded: eventList.length, withinWindow: nearBreak.length, share: pct(nearBreak.length, eventList.length) },
     heapGrowth,
     errors: data.sessions.flatMap(s => (s.errors || []).map(e => ({ session: s.id, ...e }))).slice(0, 20),
+    combat: analyzeCombat(data.sessions),
   };
 }
 
@@ -68,7 +118,7 @@ function hints(r) {
   if (t.playedMin < 3) out.push(`Only ${n1(t.playedMin)} minutes were recorded, so rates are rough; ask for a longer session before drawing conclusions.`);
   else if (t.hitchesPerMin > 2) out.push(`${n1(t.hitchesPerMin)} hitches per minute is high; look at the encounter table for where they cluster.`);
   if (t.ms100 > 0) out.push(`${t.ms100} freeze${t.ms100 === 1 ? '' : 's'} of 100 ms or more ${t.ms100 === 1 ? 'was' : 'were'} recorded (worst interval ${n1(Math.max(...r.sessions.map(s => s.max || 0)))} ms).`);
-  if (r.partBreak.hitchesRecorded >= 5 && r.partBreak.share >= 40) out.push(`${r.partBreak.share}% of recorded hitches fell within 5 s of a boss part break; the first-break cost is the likely cause.`);
+  if (r.partBreak.hitchesRecorded >= 5 && r.partBreak.share >= 40) out.push(`${r.partBreak.share}% of retained hitch samples fell within 5 s of a boss part break. This is a correlation in bounded samples; investigate the break path before assigning a cause.`);
   for (const h of r.heapGrowth) if (h.perHour > 150 && h.minutes >= 10) out.push(`JavaScript memory grew ${n1(h.firstMB)} -> ${n1(h.lastMB)} MB over ${n1(h.minutes)} min (about ${n1(h.perHour)} MB/hour); worth a long-session check.`);
   if (t.errors) out.push(`${t.errors} script error${t.errors === 1 ? '' : 's'} were logged (listed below).`);
   if (!out.length) out.push('Nothing stands out: frame times, hitch rate, memory and errors are all within the expected range.');
@@ -100,13 +150,38 @@ function print(r) {
   console.log(`\nPart breaks: ${pb.marked} marked; ${pb.withinWindow} of ${pb.hitchesRecorded} recorded hitches (${pb.share}%) fell within 5 s of one.`);
   if (r.heapGrowth.length) console.log('Memory: ' + r.heapGrowth.map(h => `${n1(h.firstMB)} -> ${n1(h.lastMB)} MB (max ${n1(h.maxMB)}) over ${n1(h.minutes)} min`).join('; '));
   if (r.errors.length) { console.log('\nScript errors'); for (const x of r.errors) console.log(`  s${x.session} @${n1(x.t)}s ${x.file || ''}${x.line ? ':' + x.line : ''}  ${x.message}`); }
+  printCombat(r.combat);
   console.log('\nReading this');
   for (const h of hints(r)) console.log('  - ' + h);
   console.log();
 }
 
-try {
+function printCombat(c) {
+  console.log('\nCombat and build evidence');
+  if (!c.available) { console.log('  Not recorded in this historical performance-only file. Gear, actual DPS and kill times cannot be inferred.'); return; }
+  console.log(`  ${c.sessionsWithCombat} combat session(s), ${n1(c.totals.seconds)} simulation seconds, ${n1(c.totals.hpRemoved)} actual HP removed (${n1(c.totals.attemptedDamage)} attempted).`);
+  console.log(`  ${c.totals.killed} weapon kills; ${c.totals.escaped} escaped, ${c.totals.contact} contact, ${c.totals.scripted} scripted, ${c.totals.abandoned} abandoned; ${c.totals.phaseClears} phase clears.`);
+  console.log(`  ${c.campaignContexts.length} recorded campaign build contexts; ${c.diagnosticContexts.length} development contexts (keep separate from balance conclusions).`);
+  if (c.performanceOnlySessions) console.log(`  ${c.performanceOnlySessions} historical session(s) have performance measurements only.`);
+  const dropped = Object.entries(c.dropped).filter(([, n]) => n > 0);
+  if (dropped.length) console.log('  Bounded detail discarded: ' + dropped.map(([key, n]) => `${key}=${n}`).join(', '));
+  console.log('\n  Build-context combat rates (connected HP / simulation second, not theoretical DPS)');
+  console.log('  ' + pad('session/build', 15) + pad('mode/mission', 16) + pad('seconds', 9, 1) + pad('HP removed', 12, 1) + pad('HP/sec', 9, 1) + pad('study', 8, 1));
+  for (const row of c.contexts.filter(row => row.seconds > 0).slice(-20)) console.log('  ' + pad(`${row.session}/${row.build}`, 15) + pad(`${row.mode}/${row.mission ?? '?'}`, 16) + pad(n1(row.seconds), 9, 1) + pad(n1(row.hpRemoved), 12, 1) + pad(n1(row.actualHpPerCombatSecond), 9, 1) + pad(row.diagnostic ? 'DEV' : '-', 8, 1));
+  console.log('\n  Per-target kill times (seconds; excluded outcomes are never treated as kills)');
+  console.log('  ' + pad('build/target', 23) + pad('killed', 8, 1) + pad('escaped', 9, 1) + pad('hit-to-kill', 13, 1) + pad('seen-to-kill', 14, 1));
+  for (const row of c.targets.filter(row => row.kind === 'enemy').slice(-20)) console.log('  ' + pad(`${row.build}/${row.type}`, 23) + pad(row.killed, 8, 1) + pad(row.escaped, 9, 1) + pad(n1(row.meanFirstHitToKillSec), 13, 1) + pad(n1(row.meanSeenToKillSec), 14, 1));
+  console.log('\n  Recent boss phases (seen includes visible arrival; first damage starts the second clock; ritual waits excluded at phase boundaries)');
+  for (const row of c.phases.slice(-12)) console.log(`  s${row.session}/b${row.build} ${row.kind}:${row.type}:p${row.phase} ${row.outcome}, seen ${n1(row.seenSec)}s, first-damage-to-finish ${n1(row.engagedSec)}s, ${n1(row.hpRemoved)} HP removed${row.diagnostic ? ' [DEV]' : ''}${row.mixedBuild ? ' [MIXED BUILD]' : ''}`);
+  console.log('\n  Events: ' + Object.entries(c.eventCounts).map(([name, row]) => `${name} ${row.count} (amount ${n1(row.amount)})`).join('; '));
+  console.log(`  ${c.builds.length} retained stable configurations; ${c.buildSnapshots.length} resource/readiness observations. ${c.contexts.filter(x => x.buildConfigMissing).length} context(s) refer to discarded or unavailable configurations.`);
+  console.log('  Configurations contain sanitized equipped rolls, intrinsic IDs, sets/pairs, run perks and effective stats. Check equipmentKnown: checkpoint equipment can be unknown even when effective stats are recorded.');
+  console.log('  No hit ratio is inferred from projectile or hit counts. See JSON output for source/armor/core splits, snapshots and all coverage limits.');
+}
+
+if (require.main === module) try {
   const reports = files.map(analyzeFile);
   if (asJson) console.log(JSON.stringify(reports, null, 2));
   else reports.forEach(print);
 } catch (error) { console.error(error.message); process.exit(1); }
+module.exports = { load, analyzeFile, analyzeCombat, hints };

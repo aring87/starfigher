@@ -19,7 +19,7 @@ The remaining patterns omit packets assigned to lost hardware while retaining co
 | Bloodstar | Use Force against aimed fire; broken tentacles remove assigned barrage spokes or fan lanes. Its two reactor housings remain internal. |
 | Twin Maw | Destroy one jaw to stop its complete fan. In phase two, each jaw has two supporting cores; breaking only one support does not shut it down. |
 | Helix Crown | Move through rotating gaps. Destroyed crown shells remove assigned spokes without rotating the survivors into new positions. |
-| Rift Wraith | Reposition after warps. Broken blades thin its fan and the existing wall rows; the wall's announced gap does not move. |
+| Rift Wraith | The Wraith holds still and sights its Refraction Lance along the same dashed line seen in Crystal Vesper. Move across that line before it fires. Breaking blades opens gaps in its fan and wall. [Refraction Lance in combat](docs/screenshots/rift-wraith-refraction.jpg) |
 | Iron Bloom | Hold a gap in the ring. Lost mandibles and beak remove their assigned spokes from the layered barrage. |
 | Void Leviathan | Evade its lunge. Tail losses weaken secondary homing shots and outer fan lanes; front-mouth/core fire remains. |
 | Prism Warden | Read the rotating layers. Broken fins remove their assigned arcs while the original layers keep their speed and angle. |

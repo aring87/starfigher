@@ -45,6 +45,8 @@ check('loss descriptions distinguish actionable danger families with a safe unkn
     {kind:'hazard',hazardType:'well'},{kind:'beam'},
     {kind:'contact',enemyName:'THE BLOODSTAR'},{kind:'toxin'}
   ].map(source=>model.describe(source));
+  const buoy=model.describe({kind:'hazard',hazardType:'bell-buoy'});
+  assert.equal(buoy.label,'BELL TENDER BUOY');assert.match(buoy.tip,/open vanes/);
   for(const value of descriptions){assert.equal(typeof value.key,'string');assert.ok(value.key);assert.equal(typeof value.label,'string');assert.equal(typeof value.tip,'string');assert.ok(value.label.length&&value.tip.length)}
   assert.ok(new Set(descriptions.slice(0,4).map(value=>value.key)).size>=3,'Pink, aimed amber, wall and tracking fire should not share one generic response');
   for(const input of[undefined,null,{}, {kind:'unrecognized'}])assert.doesNotThrow(()=>model.describe(input));

@@ -21,10 +21,11 @@ function check(name,fn){try{fn();results.push({name,passed:true});console.log('P
 function game(mode='story',options={}){const g=createGame({ruleset:'streamlined-v1',...options});g.api.start(mode);return g}
 function reload(g){const next=createGame({ruleset:'streamlined-v1',initialStorage:[...g.storage]});next.api.loadGame();return next}
 function all(node){return[node,...(node.children||[]).flatMap(all)]}
-function service(g,id){const node=all(g.find('#upgrade-cards')).find(node=>node.dataset.service===id);assert.ok(node,'Missing service '+id);return node}
-function perk(g,id){const node=all(g.find('#skill-paths')).find(node=>node.dataset.perk===id);assert.ok(node,'Missing perk '+id);return node}
+function enterReward(g){if(g.api.state==='garage'){assert.match(g.find('#garage-launch-btn').textContent,/^NEXT: (CHOOSE|FINISH)/);g.find('#garage-launch-btn').onclick();assert.ok(['upgrade','skilltree'].includes(g.api.state),'Garage must return to its pending reward')}return g}
+function service(g,id){enterReward(g);const node=all(g.find('#upgrade-cards')).find(node=>node.dataset.service===id);assert.ok(node,'Missing service '+id);return node}
+function perk(g,id){enterReward(g);const node=all(g.find('#skill-paths')).find(node=>node.dataset.perk===id);assert.ok(node,'Missing perk '+id);return node}
 function setPerks(g,perks){g.api.installProgression({...plain(model.fresh()),perks});}
-function draft(g,wave=g.api.wave){g.api.setWave(wave);g.api.presentBossDoctrine('INTEGRATION APEX',()=>g.api.advanceAfterApex(wave+1),false);return plain(g.api.progression.offer)}
+function draft(g,wave=g.api.wave){g.api.setWave(wave);g.api.presentBossDoctrine('INTEGRATION APEX',()=>g.api.advanceAfterApex(wave+1),false);assert.equal(g.api.state,'garage');enterReward(g);return plain(g.api.progression.offer)}
 function desiredDraft(g,id,wave=g.api.wave){const a=g.api,base=plain(a.progression);a.setWave(wave);a.installProgression({...base,offer:[id,...model.catalogue.map(p=>p.id).filter(value=>value!==id&&!base.perks.includes(value)).slice(0,2)],pending:'perk',pendingWave:wave});draft(g,wave);return perk(g,id)}
 function defeatElite(g){g.api.makeMiniBoss();g.api.miniBoss.hp=0;g.api.update(0);}
 function defeatApex(g){g.api.makeBoss();g.api.handleBossDefeat(g.api.boss);}
@@ -57,7 +58,7 @@ check('recovery applies exactly one hull, one shield or twelve base DOSE and rej
 
 check('full reserves disable unavailable recovery and Continue consumes no resources or score',()=>{
  const g=game(),a=g.api;a.player.hp=a.player.maxHp;a.player.shield=4;a.player.dose=100;a.presentTacticalRetrofit();for(const id of['repair','shield','dose']){assert.equal(service(g,id).disabled,true);a.chooseRunService(id);assert.equal(a.state,'upgrade')}
- const score=a.score;assert.equal(service(g,'skip').textContent,'CONTINUE');service(g,'skip').onclick();assert.equal(a.state,'playing');assert.equal(a.player.hp,a.player.maxHp);assert.equal(a.player.shield,4);assert.equal(a.player.dose,100);assert.equal(a.score,score);assert.deepEqual(plain(a.progression.rewards),['service:1']);
+ const score=a.score;assert.equal(service(g,'skip').textContent,'RESUME MISSION');service(g,'skip').onclick();assert.equal(a.state,'playing');assert.equal(a.player.hp,a.player.maxHp);assert.equal(a.player.shield,4);assert.equal(a.player.dose,100);assert.equal(a.score,score);assert.deepEqual(plain(a.progression.rewards),['service:1']);
 });
 
 check('recovery DOSE is capped and a skipped recovery persists across load',()=>{
@@ -71,7 +72,7 @@ check('recovery recharge is exactly twelve DOSE with Vector and other combat DOS
 
 check('onboarding explains recovery and three run slots while classic hints retain their terminology',()=>{
  const g=game(),a=g.api,moduleHint=a.formatOnboardingHint({title:'ONE FIELD MODULE',copy:'OLD MODULE COPY'}),perkHint=a.formatOnboardingHint({title:'ONE DOCTRINE POINT',copy:'OLD DOCTRINE COPY'});
- assert.equal(moduleHint.title,'RECOVERY SERVICE');assert.match(moduleHint.copy,/repair, shield or Delta/);assert.match(moduleHint.copy,/applies once/);assert.match(moduleHint.copy,/Garage/);assert.equal(perkHint.title,'THREE RUN PERK SLOTS');assert.match(perkHint.copy,/replace one or keep your build/);assert.match(perkHint.copy,/rolled gear stays in the Garage/);
+ assert.equal(moduleHint.title,'RECOVERY SERVICE');assert.match(moduleHint.copy,/repair, shield or Delta/);assert.match(moduleHint.copy,/applies once/);assert.match(moduleHint.copy,/VISIT GARAGE is optional/);assert.equal(perkHint.title,'THREE RUN PERK SLOTS');assert.match(perkHint.copy,/replace one or keep your build/);assert.match(perkHint.copy,/equipment review is complete.*Choose a run perk, then depart/);
  a.start('story',1,'classic-v1');assert.equal(a.formatOnboardingHint({title:'ONE FIELD MODULE',copy:'MODULE COPY'}).title,'ONE FIELD MODULE');assert.equal(a.formatOnboardingHint({title:'ONE DOCTRINE POINT',copy:'DOCTRINE COPY'}).title,'ONE DOCTRINE POINT');
 });
 
@@ -86,7 +87,7 @@ check('fixed controller navigation and confirmation operate the live recovery an
  for(const id of['#upgrade','#skill-tree']){const root=g.find(id);root.querySelectorAll=()=>targets();root.contains=node=>targets().includes(node);root.querySelector=selector=>selector.includes('[data-perk]')?targets().find(node=>node.dataset.perk&&!node.disabled):selector.includes('[data-node]')?targets().find(node=>node.dataset.node&&!node.disabled):null}
  g.find('#skill-paths').querySelector=selector=>{const nodes=targets();if(selector==='[data-replace-perk]')return nodes.find(node=>node.dataset.replacePerk);const perk=selector.match(/^\[data-perk="([^"]+)"\]$/)?.[1];return perk?nodes.find(node=>node.dataset.perk===perk):null};
  let now=0;function press(index){a.pollController(now+=400);pad.buttons[index]={pressed:true,value:1};a.pollController(now+=400);pad.buttons[index]={pressed:false,value:0};a.pollController(now+=400)}
- a.pollController();a.player.hp=1;a.presentTacticalRetrofit();press(13);assert.ok(g.document.activeElement.dataset.service);press(12);assert.equal(g.document.activeElement.dataset.service,'repair');press(0);assert.equal(a.player.hp,2);assert.equal(a.state,'playing');assert.equal(a.shots.length,0);
+ a.pollController();a.player.hp=1;a.presentTacticalRetrofit();assert.equal(a.state,'upgrade');press(13);assert.ok(g.document.activeElement.dataset.service);press(12);assert.equal(g.document.activeElement.dataset.service,'repair');press(0);assert.equal(a.player.hp,2);assert.equal(a.state,'playing');assert.equal(a.shots.length,0);
  setPerks(g,['precisionRelay','bitReclaimer','secondChance']);draft(g);
  const firstOffer=g.document.activeElement,incoming=firstOffer.dataset.perk;assert.ok(incoming,'Controller focus enters an available perk when the draft opens');
  press(13);assert.notEqual(g.document.activeElement,firstOffer);press(12);assert.equal(g.document.activeElement,firstOffer);press(0);
@@ -96,7 +97,7 @@ check('fixed controller navigation and confirmation operate the live recovery an
 });
 
 check('service Garage return preserves pending reward and spent resources while applying changed gear once',()=>{
- const g=game(),a=g.api;setPerks(g,['precisionRelay','secondChance']);a.player.secondChanceReady=false;a.player.hp=1;a.player.shield=0;a.player.dose=43;a.presentTacticalRetrofit();const before=plain(a.progression);a.openRoundGarage();assert.equal(a.state,'garage');
+ const g=game(),a=g.api;setPerks(g,['precisionRelay','secondChance']);a.player.secondChanceReady=false;a.player.hp=1;a.player.shield=0;a.player.dose=43;a.presentTacticalRetrofit();const before=plain(a.progression);assert.equal(a.state,'upgrade');a.openRoundGarage();assert.equal(a.state,'garage');
  const item=a.normalizeGearItem({id:'live-refit',slot:'weapon',tier:2,name:'Siege Cannon',gunVariant:'siege',alignment:'VANGUARD',power:114,stats:{damagePct:5,chargePct:4}});a.garage.inventory.push(item);a.garage.equipped.weapon=item.id;a.finishRoundGarage();
  assert.equal(a.state,'upgrade');assert.deepEqual(plain(a.progression),before);assert.equal(a.player.hp,1);assert.equal(a.player.shield,0);assert.equal(a.player.dose,43);assert.equal(a.player.secondChanceReady,false);assert.equal(a.player.weakBreakDose,6);const damage=a.player.damage;
  for(let i=0;i<4;i++)a.rebuildRunLoadout();near(a.player.damage,damage);assert.equal(a.player.hp,1);assert.equal(a.player.shield,0);assert.equal(a.player.dose,43);assert.equal(a.player.secondChanceReady,false);assert.equal(a.player.weakBreakDose,6);
@@ -106,8 +107,8 @@ check('service Garage return preserves pending reward and spent resources while 
 check('real apex defeat saves three stable unowned offers before its delay with no classic reward layers',()=>{
  const g=game(),a=g.api;setPerks(g,['precisionRelay']);defeatApex(g);assert.equal(a.runStats.normalBosses,1);assert.equal(a.player.rank,2);assert.equal(a.player.skillPoints,0);assert.equal(a.player.skillsSpent,0);assert.deepEqual(plain(a.player.skills),{});assert.deepEqual(plain(a.player.retrofits),{});
  const offer=plain(a.progression.offer);assert.equal(offer.length,3);assert.equal(new Set(offer).size,3);assert.ok(!offer.includes('precisionRelay'));assert.equal(a.profile.checkpoint.segment,'doctrine');assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));
- const r=reload(g);assert.equal(r.api.state,'skilltree');assert.deepEqual(plain(r.api.progression.offer),offer);assert.equal(r.api.garage.inventory.length,1);r.api.openRoundGarage();r.api.finishRoundGarage();assert.deepEqual(plain(r.api.progression.offer),offer);r.api.saveRunCheckpoint('doctrine');assert.deepEqual(plain(r.api.progression.offer),offer);
- a.flushVictoryDelay();assert.equal(a.state,'skilltree');assert.deepEqual(plain(a.progression.offer),offer);a.goMenu();a.loadGame();assert.deepEqual(plain(a.progression.offer),offer);
+ const r=reload(g);assert.equal(r.api.state,'garage');assert.equal(r.find('#garage-launch-btn').textContent,'NEXT: CHOOSE RUN PERK');assert.deepEqual(plain(r.api.progression.offer),offer);assert.equal(r.api.garage.inventory.length,1);r.api.openRoundGarage();r.api.finishRoundGarage();assert.equal(r.api.state,'skilltree');assert.deepEqual(plain(r.api.progression.offer),offer);r.api.saveRunCheckpoint('doctrine');assert.deepEqual(plain(r.api.progression.offer),offer);
+ a.flushVictoryDelay();assert.equal(a.state,'garage');assert.deepEqual(plain(a.progression.offer),offer);a.goMenu();a.loadGame();assert.equal(a.state,'garage');assert.deepEqual(plain(a.progression.offer),offer);
 });
 
 check('three apex choices fill three slots and a fourth choice requires an explicit replacement',()=>{
@@ -127,7 +128,7 @@ check('Keep Build consumes the offer and resumes without changing perks, stats o
 check('in-field run perk inspection offers no rewards and old module or doctrine callbacks cannot add stats',()=>{
  const g=game(),a=g.api;a.openSkillTree();assert.equal(a.state,'skilltree');assert.equal(all(g.find('#skill-paths')).filter(n=>n.dataset.perk).length,0);const before=JSON.stringify({player:a.player,progress:a.progression,score:a.score});
  a.learnSkill(a.skillPaths[0].nodes[0]);a.chooseTacticalRetrofit(a.tacticalRetrofitChoices()[0]);assert.equal(JSON.stringify({player:a.player,progress:a.progression,score:a.score}),before);a.closeSkillTree();assert.equal(a.state,'playing');
- a.presentTacticalRetrofit();a.openSkillTree();assert.equal(a.state,'upgrade','Inspect must not replace a pending service screen');
+ a.presentTacticalRetrofit();assert.equal(a.state,'upgrade');a.openSkillTree();assert.equal(a.state,'upgrade','Inspect must not replace a pending service screen');
 });
 
 check('stale reward buttons from a previous mission cannot consume the current mission reward',()=>{
@@ -169,7 +170,7 @@ check('replacing Second Chance removes its lethal guard immediately',()=>{
 
 check('Field Nanites heals on apex defeat exactly once with no extra heal on Continue, refit or Load',()=>{
  const g=game(),a=g.api;setPerks(g,['fieldNanites']);a.player.hp=1;defeatApex(g);assert.equal(a.player.hp,2);assert.ok(a.progression.rewards.includes('apexRepair:1'));const r=reload(g);assert.equal(r.api.player.hp,2);r.api.openRoundGarage();r.api.finishRoundGarage();assert.equal(r.api.player.hp,2);r.api.closeSkillTree();assert.equal(r.api.wave,2);assert.equal(r.api.player.hp,2);r.api.saveRunCheckpoint();assert.equal(reload(r).api.player.hp,2);
- a.flushVictoryDelay();assert.equal(a.player.hp,2);a.closeSkillTree();assert.equal(a.player.hp,2);
+ a.flushVictoryDelay();assert.equal(a.state,'garage');assert.equal(a.player.hp,2);enterReward(g);a.closeSkillTree();assert.equal(a.wave,2);assert.equal(a.player.hp,2);
 });
 
 check('newly selecting Field Nanites does not retroactively repair the defeated apex',()=>{
@@ -190,16 +191,16 @@ check('streamlined and classic Restart retain their rules, and New Game explicit
 });
 
 check('final Story and Rush apex show a final build without a perk draft and Finish clears the checkpoint',()=>{
- for(const mode of['story','rush']){const g=game(mode),a=g.api;setPerks(g,['fieldNanites']);a.setWave(10);a.player.hp=1;defeatApex(g);assert.equal(a.progression.pending,null);assert.equal(a.progression.offer.length,0);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));assert.equal(a.player.hp,2);const r=reload(g);assert.equal(r.api.state,'skilltree');assert.equal(r.find('#tree-continue').textContent,'FINISH RUN');assert.equal(all(r.find('#skill-paths')).filter(n=>n.dataset.perk).length,0);r.find('#tree-continue').onclick();assert.equal(r.api.state,'complete');assert.equal(r.api.profile.checkpoint,null);assert.equal(r.api.runActive,false);r.find('#complete-retry-btn').onclick();assert.equal(r.api.runRuleset,'streamlined-v1');assert.equal(r.api.wave,1);assert.equal(r.api.progression.perks.length,0)}
+ for(const mode of['story','rush']){const g=game(mode),a=g.api;setPerks(g,['fieldNanites']);a.setWave(10);a.player.hp=1;defeatApex(g);assert.equal(a.progression.pending,null);assert.equal(a.progression.offer.length,0);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));assert.equal(a.player.hp,2);const r=reload(g);assert.equal(r.api.state,'garage');assert.equal(r.find('#garage-launch-btn').textContent,'NEXT: FINISH RUN');enterReward(r);assert.equal(r.find('#tree-continue').textContent,'FINISH RUN');assert.equal(all(r.find('#skill-paths')).filter(n=>n.dataset.perk).length,0);r.find('#tree-continue').onclick();assert.equal(r.api.state,'complete');assert.equal(r.api.profile.checkpoint,null);assert.equal(r.api.runActive,false);r.find('#complete-retry-btn').onclick();assert.equal(r.api.runRuleset,'streamlined-v1');assert.equal(r.api.wave,1);assert.equal(r.api.progression.perks.length,0)}
 });
 
 check('unlocked mission replay finishes after one apex without a reward draft or next mission',()=>{
- const g=game(),a=g.api;a.profile.progress.missionsCleared[3]=true;a.start('replay',4);defeatApex(g);assert.equal(a.progression.pending,null);assert.equal(a.progression.offer.length,0);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));a.flushVictoryDelay();assert.equal(g.find('#tree-continue').textContent,'FINISH RUN');a.closeSkillTree();assert.equal(a.state,'complete');assert.equal(a.wave,4);assert.equal(a.profile.checkpoint,null);assert.equal(a.runStats.normalBosses,1);
+ const g=game(),a=g.api;a.profile.progress.missionsCleared[3]=true;a.start('replay',4);defeatApex(g);assert.equal(a.progression.pending,null);assert.equal(a.progression.offer.length,0);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));a.flushVictoryDelay();assert.equal(a.state,'garage');assert.equal(g.find('#garage-launch-btn').textContent,'NEXT: FINISH RUN');enterReward(g);assert.equal(g.find('#tree-continue').textContent,'FINISH RUN');a.closeSkillTree();assert.equal(a.state,'complete');assert.equal(a.wave,4);assert.equal(a.profile.checkpoint,null);assert.equal(a.runStats.normalBosses,1);
 });
 
 check('old untagged checkpoints load recorded classic stats and keep their original reward screens',()=>{
  const old=createGame(),a=old.api;a.start('story');a.player.damage=1.73;a.player.hp=2;a.player.skillPoints=1;a.learnSkill(a.skillPaths[0].nodes[0]);a.saveRunCheckpoint('mission');delete a.profile.checkpoint.ruleset;delete a.profile.checkpoint.buildVersion;a.saveProfile();const g=reload(old),b=g.api;
- assert.equal(b.runRuleset,'classic-v1');near(b.player.damage,a.player.damage);assert.equal(b.player.skillsSpent,1);assert.equal(b.player.hp,2);b.presentTacticalRetrofit();assert.equal(g.find('#upgrade-title').textContent,'CHOOSE ONE FIELD MODULE');b.chooseTacticalRetrofit(b.tacticalRetrofitChoices()[0]);assert.equal(Object.keys(b.player.retrofits).length,1);b.presentBossDoctrine('LEGACY');assert.equal(b.player.skillPoints,1);assert.match(g.find('#tree-title').textContent,/DOCTRINE/);b.restartCurrentRun();assert.equal(b.runRuleset,'classic-v1');
+ assert.equal(b.runRuleset,'classic-v1');near(b.player.damage,a.player.damage);assert.equal(b.player.skillsSpent,1);assert.equal(b.player.hp,2);b.presentTacticalRetrofit();assert.equal(b.state,'upgrade');assert.equal(g.find('#upgrade-title').textContent,'CHOOSE ONE FIELD MODULE');b.chooseTacticalRetrofit(b.tacticalRetrofitChoices()[0]);assert.equal(Object.keys(b.player.retrofits).length,1);b.presentBossDoctrine('LEGACY');assert.equal(b.state,'garage');enterReward(g);assert.equal(b.player.skillPoints,1);assert.match(g.find('#tree-title').textContent,/DOCTRINE/);b.restartCurrentRun();assert.equal(b.runRuleset,'classic-v1');
 });
 
 check('valid streamlined checkpoints round trip frozen progression without mutating their source',()=>{

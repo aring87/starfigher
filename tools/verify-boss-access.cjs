@@ -8,7 +8,7 @@ support=support.replace('updateMiniBossMovement,','updateMiniBossMovement,armore
 const harness=new Module(harnessPath,module);harness.filename=harnessPath;harness.paths=module.paths;
 harness._compile(support+'\nmodule.exports={createGame,pngMaterial};\n',harnessPath);
 const{createGame,pngMaterial}=harness.exports;
-const{api}=createGame(),results=[],diagnostics=process.argv.includes('--diagnostics');
+const{api,find}=createGame(),results=[],diagnostics=process.argv.includes('--diagnostics');
 let passed=0;
 function check(name,run){run();passed++;console.log('PASS '+name);}
 function near(actual,expected,message){assert.ok(Math.abs(actual-expected)<1e-7,`${message}: ${actual} versus ${expected}`);}
@@ -117,8 +117,13 @@ check('forward hull fire can finish all 22 encounters while main and epic phase 
       assert.equal(enemy.phase,phase+1);while(enemy.phaseTransition>0)api.update(1/120);
     }else{
       assert.ok(enemy.ritual&&enemy.hidden,'An epic must enter its authored ritual before its next phase');
-      const heavy=api.epicHeavies.find(h=>h.active&&!h.dead);assert.ok(heavy);
-      api.shots.length=0;api.shots.push({x:heavy.x-80,y:heavy.y,r:3,vx:620,vy:0,d:1e6,pierce:0});
+      const guardians=api.epicHeavies.filter(h=>h.active&&!h.dead);
+      assert.equal(guardians.length,phase===3?2:1);
+      api.shots.length=0;
+      for(const guardian of guardians){
+        const direction=guardian.side==='rear'?-1:1;
+        api.shots.push({x:guardian.x-direction*80,y:guardian.y,r:3,vx:direction*620,vy:0,d:1e6,pierce:0,rearForce:!!guardian.rearForceOnly});
+      }
       for(let tick=0;tick<180&&enemy.ritual;tick++)api.update(1/120);
       assert.equal(enemy.ritual,null);assert.equal(enemy.phase,phase+1);assert.equal(enemy.toxinProtected,true,'The sentinel shot must complete the ritual successfully');
       while(enemy.intro>0)api.update(1/120);
@@ -139,15 +144,14 @@ check('actual encounter updates keep Reaver exposed for 3.2 seconds and Bloodsta
   }
 });
 check('every encounter health readout visibly changes after a fractional hull hit',()=>{
-  const ctx=api.drawingContext,fillText=ctx.fillText,text=[];
-  ctx.fillText=value=>text.push(String(value));
-  try{allEncounters((enemy,family,type)=>{
-    text.length=0;api.drawBossStatus();const before=text.find(value=>value.includes(' HP'));assert.ok(before);
+  allEncounters((enemy,family,type)=>{
+    api.drawBossStatus();const before=find('#encounter-value').textContent;
     near(impact(enemy,1),.25,`${family} ${type} fractional hull hit`);
-    text.length=0;api.drawBossStatus();const after=text.find(value=>value.includes(' HP'));
+    api.drawBossStatus();const after=find('#encounter-value').textContent;
     const expected=`${enemy.hp.toFixed(1).replace(/\.0$/,'')} / ${Math.ceil(enemy.max)} HP`;
-    assert.ok(after.includes(expected));assert.notEqual(after,before,'A successful quarter-damage hit must change the displayed current HP');
-  });}finally{ctx.fillText=fillText;}
+    assert.ok(after.includes(expected));assert.notEqual(after,before);
+    assert.equal(find('#encounter-track').getAttribute('aria-valuetext'),after);
+  });
 });
 check('broken elite side weapons remove their salvo while surviving lanes keep their authored packets and cadence',()=>{
   const packets=()=>Array.from(api.enemyShots,shot=>({x:shot.x,y:shot.y,vx:shot.vx,vy:shot.vy,r:shot.r,damage:shot.damage,homing:shot.homing,warn:shot.warn}));

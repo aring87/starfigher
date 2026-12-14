@@ -2,7 +2,9 @@
 
 You pilot one fighter through a living armada to carry humanity's last signal home. Your ship's firing kit grows during a run; recovered equipment and cleared missions belong to your pilot profile.
 
-[Play v148](http://127.0.0.1:8765/?v=148). New campaigns use a small three-slot run-perk track. Random gear rolls, Signal Power, current gear sets and intrinsic pairs remain part of your build.
+[Play local v187](http://127.0.0.1:8765/?v=187). New campaigns use a small three-slot run-perk track. Random gear rolls, Signal Power, current gear sets and intrinsic pairs remain part of your build. The previous friend ZIP is v177; the updated v186 package is being verified.
+
+After a main boss, the Garage now opens first: **compare and equip gear → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on equipment.
 
 ## Start menu and modes
 
@@ -32,7 +34,7 @@ In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or
 
 ## Learn before departure
 
-Every Story **New Game** offers **Play Short Intro** or **Skip Intro**. The short **First Flight** teaches five essentials: movement, quick and charged shots, collecting your Force gun, deploying/blocking/recalling it, and hitting exposed boss cores. Try each action, then choose **Continue**. Completing the fifth drill returns to your briefing; choose **Depart** when ready. You can retry, skip or exit throughout.
+Choose **New Game → Fly First Flight** for a supply run to the Garage. Each radio tip advances as soon as you try its actions. If you miss one, the flight carries on automatically. Steer and fire while range control introduces the cannon, Force colors and mounts, missiles, Bits and shields. Try an Arc Splitter, collect a gear crate, spend a full DOSE meter on a drone formation and practice on an armored target. The radio follows your current controls. Pause to read, or open its **Field guide** for more detail. On the hangar approach, tap fire to dock immediately and open your Garage walkthrough. Select **Depart** in the briefing when you’re ready for Story. **Skip Intro** takes you straight to that briefing.
 
 The main-menu **Flight School** keeps all eleven optional lessons, including rear mounting, weapon colors, missiles, Bits, shields, Delta, equipment and synergies. Its replay menu lets you revisit a specific lesson. Practice uses an isolated simulator: rewards, equipment and progress stay out of your real Garage and checkpoint.
 
@@ -79,6 +81,8 @@ Boss body hits now deal 25% shot damage; the former rule that armor takes no dam
 
 Wreck Reaver's three weak points follow its native power seams and cylindrical reactor slots, warming to gold while exposed. They stay open for 3.2 seconds; other elites retain their 2.35-second windows. Bloodstar has larger core hit areas, with 3.2-second openings in phase one and 2.8 seconds in phase two. Its energy changes from native red through yellow to bright yellow. Other enemies expose their own authored vents, crystals, veins or reactor bars; surrounding armor and grooves stay visible.
 
+Individual cores show damage and signal when they open. Aim four quick shots or one fully charged cannon shot at the same sealed weak spot. After a short tell, that spot opens for 1.8 seconds. Keep firing there for full damage. Cores also open on their normal cycle. One early opening can run at a time on each enemy. Gun damage rolls leave the required hit count unchanged. Bits, Delta and contact damage do not prime a weak spot. Arrivals, phase transitions and guardian rituals stay protected. These rules apply in First Flight’s target range, Story, replay, Rush and normal boss practice. The dedicated Iron Bloom precision study uses its single-beak experiment. Distinct attacks include lunges, warps and interruptible weapon patterns.
+
 All ten minibosses, ten main bosses and both secret bosses now lose actual outer fins, jaw blades, wings or pods from their own sprite art. Limbs separate at their joints, fall, spin and trail smoke; the broken silhouette stays visible as the body animates. Central reactor housings stay solid and scorched rather than opening a hole through the body. Some larger limbs detach only after every supporting core has broken. Bloodstar keeps its existing authored tentacle breakaways. Surviving weak points remain attached to the moving body, and later phases use their own intact parts.
 
 Part breaks now change attacks. A destroyed side cannon or jaw stops its assigned salvo; other outer assemblies remove lanes from their fans, rings, homing groups, walls or rain. Twin Maw's phase-two jaws each need two supporting cores destroyed. Hydra's middle head can stop its beam, even after charging begins. Gravebell's chain weights clear part of the rain band. A short **DISABLED** message names a weapon that has shut down. Shots already in flight continue, and new phases restore their own intact weapons. See [Boss tactics](BOSS_TACTICS.md) for the full roster.
@@ -86,6 +90,8 @@ Part breaks now change attacks. A destroyed side cannon or jaw stops its assigne
 Damage smoke builds gradually as regular enemies and individual boss sections lose health. Critical sections produce denser, larger rolling smoke; a severed limb vents smoke from the joint left on the body. Shots stay above these cosmetic effects, and Clear Combat reduces their opacity.
 
 To test any encounter, choose **DEV LAB** on the main menu, then select an elite, main boss or epic directly. **F2 / ART INSPECT** opens the material study: choose **DAMAGED** and **PLAY MOTION** to preview damage smoke, or **DESTROYED** to inspect the severed silhouette. **RETURN TO TEST** restores the prior encounter.
+
+**DEV LAB → WEAPON BENCH** lets you compare the experimental **Prism Beam** with the **Standard Cannon**. It defaults to **Quiet Range**: one 100-HP target at a time, with no return fire, hazards or support damage. Hold your Fire binding on the same target to raise beam output from 8 to 24 damage per second over 1.6 seconds. The power and heat meters show the buildup. It overheats after 2.4 seconds and needs 1.6 seconds to cool fully. Missing, changing targets or releasing resets its power; missed fire still generates heat. Releasing never fires a charged blast. It stops at the first target and has limited forward reach. Other native field and boss encounters remain selectable; armor reduces damage and exposed cores reward alignment. Both weapons use the same neutral kit. Bench tests grant no loot or progression; the beam is not in Garage drops. Search **Prism Beam** in the Encyclopedia for details.
 
 Before a main or secret boss enters, a visual warning names the incoming apex and gives you a protected 4.2-second arrival window. The current music fades down through that window, then the boss theme fades in over 0.65 seconds. This transition always uses music only; the former alarm preference has been removed. **Music** volume, pause, help, tab hiding and master mute apply throughout.
 
@@ -96,14 +102,16 @@ Before a main or secret boss enters, a visual warning names the incoming apex an
 | Appearance | Function |
 | --- | --- |
 | Red diamond crystal | Equips/upgrades red Force: direct laser fire, with penetration at Level 3. |
-| Blue diamond crystal | Equips/upgrades blue Force: angled fire and higher-level ricochets. |
+| Blue diamond crystal | Equips/upgrades blue Force: two angled ricochets from Level 1; three lanes at Level 3. |
 | Yellow diamond crystal | Equips/upgrades yellow Force: guided wave rays. |
 | Orange-tipped missile rack | Adds homing missiles; two pickups give dual launchers. |
 | White-core armored drone | Adds a Defense Bit; maximum two. Its hardware matches the units guarding your ship. |
 | Gold-edged, blue faceted ward | Adds one shield charge, up to four. Each charge absorbs one hit; surplus pickups grant 2% DOSE, or 5% with Delta Reserve. |
 | Grey / green / blue / purple / gold equipment cache | Common / Uncommon / Rare / Super Rare / Exotic Asterprint. Tiny pips also distinguish the five rarities. |
 
-The first colored crystal equips the detachable, indestructible Force gun. Later crystals raise its level, to a maximum of three, and select its color. It blocks colliding pink bullets, damages enemies by contact, and can fight while deployed ahead of the ship. Amber fire pierces Force and Bits. From mission 2, dodge amber fire before the locked shot arrives. Regular enemies may show an aiming line; bosses use a small attached charge glow. The 0.65-second windup is harmless. Destroying its regular carrier cancels the shot. Amber wall volleys mark a safe gap before release. Rear mounting reverses its firing direction.
+The first colored crystal equips the detachable, indestructible Force gun. Later crystals raise its level, to a maximum of three, and select its color. It blocks colliding pink bullets, damages enemies by contact, and can fight while deployed ahead of the ship. Amber fire pierces Force and Bits. From mission 2, move clear after its attached charge cue begins; the 0.65-second windup is harmless. Destroying its regular carrier cancels the shot. Amber wall volleys mark a safe gap before release. Rear mounting reverses its firing direction.
+
+Choose a color for its role. **Red** concentrates damage in a straight lane; Level 3 penetrates one extra regular target. **Blue** spreads damage across angled shots that bank off the upper and lower arena edges. Levels 1–2 fire two shots with one bounce each; Level 3 adds a straight center lane, and its angled shots can bounce twice. Firing near an edge gives a quicker bank. **Yellow** has lower direct output but steers after targets while you move. Guidance does not guarantee a hit, and Force laser shots fade after three seconds. Blue does not reflect hostile bullets or bounce off enemy armor.
 
 Story/Replay pickup limits unlock by mission:
 
@@ -152,6 +160,8 @@ The Garage holds 32 items in four independently scrolling columns: weapons, armo
 
 Each gear card leads with its main effect, then explains a pair it completes or the partner it needs. A **TRADE-OFF** warning identifies an effect, active pair or alignment bonus you would give up. Power compares the two numbers; it does not declare an item the best choice for your build.
 
+**SELECTED LOADOUT** shows your combined equipment totals. Choose **COMPARE** on stored gear to preview the totals if equipped, including actual caps and the set/pair bonuses gained or lost. Comparing does not equip it. Choose **EQUIP THIS ITEM** to save the selection. During a run, selected equipment takes effect when you continue from the Garage. **MORE BUILD STATS** expands the details; temporary Surge is excluded, and a live refit shows shields kept rather than new starting shields.
+
 Open **STATS & COMPARISON** for the equipped-to-candidate stat rolls, replacement name, source and alignment changes. Those numbers describe the items' rolls rather than your combined fighter stats. **Starting shields** apply to a new run; refitting does not refill them. Expanded details stay open when you equip or lock gear.
 
 Expand **EQUIPMENT PAIRS & RESONANCE** beneath your equipped slots to see active bonuses and missing intrinsics. Both listed pieces must be equipped in the correct slots. Every rarity can complete a pair, including Common; keeping a useful intrinsic can matter more than a small Power increase. Signal Power's fighter calibration stays capped at 5%.
@@ -173,9 +183,9 @@ For a blocking build, combine **Absorption Circuit** with Aegis gear and conside
 
 ## Refitting between rounds
 
-After an elite, **VISIT GARAGE** is available on the recovery screen. After a nonfinal apex, it is available on the run-perk screen. Classic runs keep Garage access on their Module/Doctrine screens. Both visits are optional, and combat stays paused while you change equipment. The final run-completion screen also has a **GARAGE** option.
+The Garage opens automatically after main/apex and epic victories in Story, Rush and Mission Replay, including the final boss. Minibosses go straight to recovery; use **VISIT GARAGE** there if you want to compare and equip gear. Loading a pending reward keeps this distinction. Combat stays paused during review. Bay cosmetics are hidden during these visits and remain available from the main menu Garage.
 
-Choose **APPLY & RETURN TO ROUND** to apply your selected equipment to the current run and return to the same pending recovery or perk choice. Choose or skip the reward to advance. Classic runs return to their recorded Module/Doctrine choice. If you choose **MAIN MENU** from this between-round Garage, your selected build is also committed to the safe checkpoint. **LOAD GAME** returns to the pending decision with that build; it does not award the same loot or recovery again.
+After an apex, **NEXT: CHOOSE RUN PERK** applies selected equipment and leads to your perk choice, then departure for the next mission. The final victory uses **NEXT: FINISH RUN** and your final build. An optional miniboss Garage visit uses **NEXT: CHOOSE RECOVERY**, returning to the same service choice; choose or skip to resume the mission. Classic runs return to their recorded Module/Doctrine reward. If you choose **MAIN MENU** from this Garage, your selected build is committed to the safe checkpoint. **LOAD GAME** restores the pending reward route without awarding loot or recovery again.
 
 Refitting keeps your collected weapons, Force setup, missiles, Bits, DOSE and active run perks or classic upgrades. Gear bonuses are recalculated without stacking. Current mission arsenal limits and the four-shield bank still apply. Current hull does not increase; if the new maximum is lower, current hull is reduced to fit. Starting-shield equipment does not replace spent shields. Repeated visits provide no free healing or shield refills.
 
@@ -202,6 +212,19 @@ Every Story mission and Mission Replay has 48 seconds of field combat before the
 
 Wings weave within bounded stage-specific lanes, drones make deliberate transfers and steady their aim tells, and turrets hold a stable firing platform. The ten elites use individual lane sequences. Main bosses and secret epics keep their own authored paths, preserving path continuity when phase speed changes; their restrained banking follows actual movement. Each main boss keeps its attack patterns and two-phase artwork.
 
+### Reading the new enemy roles
+
+- **Amber Sentry, mission 2 onward:** a turret charges its muzzle for 0.65 seconds, then fires one amber piercing shot at the player position saved when the charge began. Move after the tell or destroy it before release. Force and Bits cannot block amber; a shield charge can still absorb a hit. Watch the muzzle glow.
+- **Wake Jackal** debuts alone after the Cinder Rail elite. When its hooks light up, two pink bolts curve apart and cross at the brackets marking your last position. Move as soon as the mark appears or shoot the Jackal during its approach. The first takes two starter hits. Returning Jackals take three hits, rising to four in Mission 7.
+- Watch where it banks after the volley. Three dashes at its nose give you half a second before it fires two spikes down the same row, 0.2 seconds apart. Dodge and hold the new row, or dock your Force Pod on the firing side. It usually shoots from behind. If you hug the left wall, it swings out in front. After the Crystal Vesper elite, an ordinary wing joins from the right. Stay between the ships and a single tap fires the cannon at the wing and a rear-mounted Red Force at the Jackal.
+- **Bell Tender** appears early in Mission 3, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 7 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
+- The buoy anchors in place. After 0.4 seconds its three vanes open. Three lights fill, then a coral ring expands to the four arc marks in half a second. Fly beyond the marks or cross behind the passing ring. Give the open vanes room until they fold three seconds after arming.
+- **Splice Moth** enters after the Mission 7 elite with a wounded drone. Watch for the lavender link to a damaged ship. You have 1.1 seconds to hit the Moth once or finish its ally before the pulse restores up to two hull points. The link is safe to fly through. Each Moth gets one attempt.
+- **Iris Scarab** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The pink shot comes 0.8 seconds after the petals open. Change rows and you have another 0.8 seconds to hit the exposed barrel. Scarabs can return in ordinary turret waves from this point on.
+- **Interceptor Wing, mission 3 onward:** a fragile formation wing gives a 0.55-second engine-and-wing cue, then makes one lane change over 0.8 seconds, capped at 96 pixels toward your saved lane. Move clear or kill it early. It does not follow your later movement or introduce new bullets.
+
+Search an enemy’s name in the **Field Guide** for its cues and counterplay. Under **Dev Lab → Level Approaches**, select **Wake Jackal / Solo Pass**, **Wake Jackal / Same-Row Pair**, **Bell Tender / Buoy Drop**, **Iris Scarab / Armor Window**, or **Splice Moth / Repair Pulse** to practice with your chosen loadout.
+
 ## Secrets and hidden encounters — spoilers
 
 The two coded secret bosses are **Null Cathedral** and **Miasma Throne**.
@@ -209,7 +232,7 @@ The two coded secret bosses are **Null Cathedral** and **Miasma Throne**.
 - Defeat all ten different main bosses on the same pilot profile to unlock secret encounters. Rush victories count toward those apex records, while full-mission replay unlocks remain separate.
 - After unlocking them, each new Story run has a 10% chance to schedule one secret epic. Each epic accounts for 5% of new runs. The selected epic replaces one randomly chosen mission's apex; this is not a separate 10% roll at every level.
 - Rush and Mission Replay keep their stated encounters rather than rolling a random secret replacement.
-- Epics have four phases. Between phases, corner guardians appear. Destroy the bright active guardian before the timer expires; you do not need to destroy every inactive mount. Guided missiles and yellow Force track the active guardian. Force contact also damages it, so repositioning the pod can help clear the countdown.
+- Epics have four phases. After phase 1, destroy one front guardian in 9 seconds. After phase 2, destroy one rear guardian in 10 seconds. After phase 3, destroy both in 16 seconds. Switch your Force Pod to its rear mount to damage the rear guardian. If your kit has no usable Force laser, fly to the left of the rear guardian and fire from there.
 - A successful ritual readies Delta, grants a shield and an eight-second Surge, and protects the next phase from toxin. A failed ritual leaves the next phase exposed to severe toxin damage that bypasses the usual shield/invulnerability safety.
 - Defeating an epic awards Exotic gear. Ordinary enemies and normal bosses cannot award Exotic items.
 

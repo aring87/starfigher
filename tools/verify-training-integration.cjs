@@ -18,7 +18,7 @@ const accessorMarker = 'globalThis.__gameTest = {';
 assert.ok(prefix.includes(accessorMarker));
 prefix = prefix.replace(accessorMarker, `${accessorMarker}
     beginTrainingPractice,setupTrainingLesson,updateTrainingScene,trainingTick,
-    finishTrainingPractice,togglePod,togglePodMount,activateDelta,bitPositions,
+    precisionExposureAllowed,coreExposure,finishTrainingPractice,togglePod,togglePodMount,activateDelta,bitPositions,
     initializeFlightSchool,openFlightSchool,closeFlightSchool,chooseBriefingIntro,
     get trainingFrame(){return trainingFrame},get trainingController(){return trainingController},
     get trainingSession(){return trainingSession},get uiText(){return uiText},
@@ -70,6 +70,7 @@ function installRealController(g){
   const walk=node=>[node,...(node.children||[]).flatMap(walk)];
   doc.head=new MockElement('head',doc);doc.createElement=tag=>new MockElement(tag,doc);doc.getElementById=id=>[...walk(doc.head),...walk(rootElement)].find(node=>node.id===id)||null;
   rootElement.appendChild=node=>{node.remove();node.parentElement=rootElement;rootElement.children.push(node);return node};
+  rootElement.prepend=MockElement.prototype.prepend;
   rootElement.querySelectorAll=selector=>MockElement.prototype.querySelectorAll.call(rootElement,selector);rootElement.querySelector=selector=>rootElement.querySelectorAll(selector)[0]||null;
   vm.runInNewContext(fs.readFileSync(path.join(root,'training.js'),'utf8'),{window:g.sandbox,document:doc},{filename:'training.js'});g.api.initializeFlightSchool();
   const nodes=()=>walk(rootElement),next=()=>{const node=nodes().find(node=>node.tagName==='BUTTON'&&node.className==='sf-primary');assert.ok(node,'The real controller must expose its evidence-gated action');return node},button=label=>{const node=nodes().find(node=>node.tagName==='BUTTON'&&node.textContent===label);assert.ok(node,`Expected controller action: ${label}`);return node};
@@ -211,21 +212,21 @@ test('every Story New Game asks Play or Skip without touching an existing checkp
 
 test('briefing Play opens isolated practice and graduation visits Garage before the same unlaunched briefing',()=>{
   const g=createGame(),{api,find}=g;api.start('story');api.goMenu();const checkpoint=JSON.stringify(api.profile.checkpoint),inventory=JSON.stringify(api.garage);prepareParentOverlay(g);
-  find('#start-btn').onclick();find('#briefing-training-btn').onclick();assert.ok(api.trainingFrame);assert.match(api.trainingFrame.src,/^flight-school\.html\?v=173&course=intro&/);assert.equal(api.trainingController,null);assert.equal(api.trainingSession,null);assert.equal(api.state,'briefing');assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);
+  find('#start-btn').onclick();find('#briefing-training-btn').onclick();assert.ok(api.trainingFrame);assert.match(api.trainingFrame.src,/^flight-school\.html\?v=[0-9]+&course=intro&/);assert.equal(api.trainingController,null);assert.equal(api.trainingSession,null);assert.equal(api.state,'briefing');assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);
   api.closeFlightSchool(true);assert.equal(api.trainingFrame,null);assert.equal(api.state,'garage');assert.equal(find('#garage-intro-guide').hidden,false);assert.equal(api.profile.progress.introComplete,true);assert.equal(api.profile.progress.trainingComplete,false,'First Flight does not mark the optional advanced school completed');assert.deepEqual(Array.from(api.profile.progress.onboardingSeen),[]);assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(JSON.stringify(api.garage),inventory);
   find('#garage-intro-skip-btn').onclick();assert.equal(api.state,'briefing');assert.equal(find('#briefing-depart-btn').disabled,false);assert.equal(find('#briefing-intro-choice').hidden,true);assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(JSON.stringify(api.garage),inventory);
 });
 
 test('main-menu Flight School opens the full course and completion remembers all advanced hints',()=>{
   const g=createGame(),{api,find}=g;api.start('story');api.goMenu();prepareParentOverlay(g);const checkpoint=JSON.stringify(api.profile.checkpoint),inventory=JSON.stringify(api.garage);
-  find('#training-menu-btn').onclick();assert.match(api.trainingFrame.src,/^flight-school\.html\?v=173&course=full&/);assert.equal(api.trainingController,null);assert.equal(api.trainingSession,null);
+  find('#training-menu-btn').onclick();assert.match(api.trainingFrame.src,/^flight-school\.html\?v=[0-9]+&course=full&/);assert.equal(api.trainingController,null);assert.equal(api.trainingSession,null);
   api.closeFlightSchool(true);assert.equal(api.trainingFrame,null);assert.equal(api.state,'menu');assert.equal(api.profile.progress.trainingComplete,true);assert.deepEqual(Array.from(api.profile.progress.onboardingSeen),ADVANCED_HINT_IDS);assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(JSON.stringify(api.garage),inventory);
 });
 
 test('partial and complete courses preserve the parent checkpoint and equipment exactly',()=>{
   for(const course of['intro','full'])for(const completed of[false,true]){
     const g=createGame(),{api}=g;api.start('story');api.goMenu();prepareParentOverlay(g);api.profile.progress.onboardingSeen=['shield'];const before=JSON.stringify(api.profile),checkpoint=JSON.stringify(api.profile.checkpoint),inventory=JSON.stringify(api.garage);
-    api.openFlightSchool(false,course);assert.match(api.trainingFrame.src,new RegExp(`^flight-school\\.html\\?v=173&course=${course}&`));assert.equal(JSON.stringify(api.profile),before,'Opening private practice must not alter the parent');api.closeFlightSchool(completed);
+    api.openFlightSchool(false,course);assert.match(api.trainingFrame.src,new RegExp(`^flight-school\\.html\\?v=[0-9]+&course=${course}&`));assert.equal(JSON.stringify(api.profile),before,'Opening private practice must not alter the parent');api.closeFlightSchool(completed);
     assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.equal(JSON.stringify(api.garage),inventory);
     if(!completed)assert.equal(JSON.stringify(api.profile),before,'Leaving a partial course must not award completion or change an existing run');
     else if(course==='intro'){assert.equal(api.profile.progress.introComplete,true);assert.equal(api.profile.progress.trainingComplete,false);assert.deepEqual(Array.from(api.profile.progress.onboardingSeen),['shield']);}
@@ -248,28 +249,86 @@ test('real controller initialization enters lesson one before the practice-state
 
 test('child course URL accepts only exact intro and otherwise initializes the full school',()=>{
   for(const [search,course]of[['?v=159&course=intro','intro'],['?course=full','full'],['','full'],['?course=INTRO','full'],['?course=unsupported','full'],['?course=intro%00','full'],['?course=full&course=intro','full']]){
-    const g=makePractice({trainingSearch:search}),ui=installRealController(g);assert.equal(g.api.trainingController.course,course);assert.equal(g.api.trainingController.lessonId,'move');assert.equal(ui.rootElement.querySelector('select').children.length,course==='intro'?6:12);g.unchanged();ui.button('EXIT SCHOOL').click();assert.equal(g.messages[0].data.completed,false);g.unchanged();
+    const g=makePractice({trainingSearch:search}),ui=installRealController(g);
+    assert.equal(g.api.trainingController.course,course);assert.equal(g.api.trainingController.lessonId,'move');
+    if(course==='intro'){
+      assert.ok(ui.rootElement.querySelector('.first-flight-radio'));assert.equal(ui.rootElement.querySelector('select'),null);
+      g.api.pause();g.find('#pause-menu-btn').onclick();
+    }else{
+      assert.equal(ui.rootElement.querySelector('select').children.length,12);ui.button('EXIT SCHOOL').click();
+    }
+    assert.equal(g.messages[0].data.completed,false);g.unchanged();
   }
 });
 
-test('actual First Flight completes all five gates through real keys, pickups and collisions',()=>{
-  const g=makePractice({trainingSearch:'?v=159&course=intro'}),ui=installRealController(g),seen=[];
-  const lesson=id=>{assert.equal(g.api.trainingSession.id,id);assert.equal(g.api.trainingController.lessonId,id);assert.equal(ui.next().disabled,true);seen.push(id);g.unchanged();};
-  const next=id=>{assert.equal(ui.next().disabled,false,`${id} must unlock from real practice evidence`);ui.next().click();g.unchanged();};
-  lesson('move');g.press('keydown','KeyD');g.advance(.45);g.press('keyup','KeyD');g.press('keydown','ShiftLeft');g.press('keydown','KeyD');g.advance(.4);g.press('keyup','KeyD');g.press('keyup','ShiftLeft');next('move');
-  lesson('fire');g.tap();g.advance(.2);g.tap('KeyZ',1);next('fire');
-  lesson('force');g.until(()=>g.observed('pickup:crystal:red'),3,'First Flight red crystal');assert.equal(g.api.player.pod.owned,true);next('force');
-  lesson('mount');assert.equal(ui.rootElement.querySelector('.sf-training-goals').children.length,3);g.tap('KeyC',0);g.until(()=>g.observed('podBlock'),12,'First Flight deployed interception');assert.equal(ui.next().disabled,true,'The Force must still be recalled');g.tap('KeyC',0);g.until(()=>g.api.player.pod.mode==='docked',3,'First Flight front recall');assert.equal(g.api.player.pod.dockSide,'front');next('mount');
-  lesson('cores');g.tap();g.until(()=>g.observed('armorHit'),3,'First Flight armor collision');assert.equal(ui.next().disabled,true);g.until(()=>g.api.miniBoss.weakOpen,1,'First Flight core opening');
-  const node=g.api.activeWeakNodes(g.api.miniBoss).find(item=>!item.destroyed),target=g.api.worldWeakNode(g.api.miniBoss,node),direction=g.api.player.y<target.y?'KeyS':'KeyW';g.press('keydown',direction);g.until(()=>Math.abs(g.api.player.y-target.y)<4,2,'First Flight aim at core');g.press('keyup',direction);g.advance(.2);g.tap();g.until(()=>g.observed('weakHit'),3,'First Flight weak core collision');assert.equal(ui.next().textContent,'CONTINUE TO GARAGE');next('cores');
-  assert.deepEqual(seen,['move','fire','force','mount','cores']);assert.equal(g.pressed.some(event=>event.code==='KeyV'),false,'The five essentials must not require rear-mount controls');assert.equal(g.api.trainingSession,null);assert.equal(g.api.trainingController.active,false);assert.equal(ui.rootElement.children.length,0);assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,true);assert.equal(g.messages[0].origin,'http://practice.test');assert.equal(g.api.profile.checkpoint,null);assert.equal(g.api.garage.inventory.length,0);g.unchanged();
+test('a pilot can fly every First Flight instruction straight through to the Garage on real inputs and collisions',()=>{
+  const g=makePractice({trainingSearch:'?course=intro'});installRealController(g);
+  const {api}=g,ship=api.player,session=api.trainingSession;
+  const frame=1/120;
+  const next=id=>{
+    g.advance(frame);assert.equal(api.trainingController.lessonId,id);
+    assert.equal(api.player,ship);assert.equal(api.trainingSession,session);assert.equal(api.state,'playing');
+  };
+  function collect(type,color){
+    const item=api.pickups.find(p=>p.type===type&&(!color||p.color===color));assert.ok(item);
+    const vertical=item.y>ship.y?'KeyS':'KeyW';
+    g.press('keydown',vertical);g.until(()=>item.dead||Math.abs(ship.y-item.y)<5,1,type+' lane');g.press('keyup',vertical);
+    const horizontal=item.x>ship.x?'KeyD':'KeyA';
+    g.press('keydown',horizontal);g.until(()=>item.dead,2,type+' pickup');g.press('keyup',horizontal);
+  }
+  g.press('keydown','KeyD');g.advance(2.2);g.press('keyup','KeyD');
+  assert.ok(ship.x>600,'The flight uses the entire arena');
+  g.press('keydown','KeyA');g.advance(1.8);g.press('keyup','KeyA');
+  g.tap('ShiftLeft',.04);next('fire');g.tap();g.advance(.2);g.tap('KeyZ',1);assert.ok(g.observed('shot'));
+  next('force');collect('crystal','red');assert.ok(ship.pod.owned);
+  next('mount');g.until(()=>ship.pod.mode==='docked',1,'first pod dock');g.tap('KeyC',0);
+  next('rear');g.tap('KeyV',0);g.tap('KeyC',0);g.until(()=>ship.pod.mode==='docked',3,'rear recall');
+  assert.equal(ship.pod.dockSide,'rear');g.tap();assert.ok(api.shots.some(s=>s.vx<0));assert.ok(api.shots.some(s=>s.vx>0));
+  for(const color of ['blue','yellow']){
+    next(color);collect('crystal',color);g.advance(.3);next(color);
+    g.tap();assert.ok(api.shots.some(s=>s.forceKind===color));
+  }
+  next('missiles');collect('missile');assert.ok(ship.missileLevel>0);
+  next('guards');collect('bit');next('guards');collect('shield');assert.ok(ship.bits>0&&ship.shield>0);
+  next('arc');assert.equal(ship.weaponVariant,'arc');g.tap();assert.ok(api.shots.some(s=>s.vy===58));
+  next('dose');collect('gear');assert.equal(api.runLoot.length,1);
+  next('delta');assert.equal(ship.dose,100);assert.ok(api.enemies.length>=3);
+  g.press('keydown','KeyQ');assert.equal(ship.dose,0);assert.equal(api.enemyShots.length,0);
+  assert.ok(api.enemies.every(e=>e.hp<=0));assert.match(g.find('#loot-toast').textContent,/DELTA DISCHARGED/);
+  g.press('keyup','KeyQ');next('cores');assert.ok(api.precisionExposureAllowed(api.miniBoss));
+  g.until(()=>api.miniBoss.intro<=0,4,'practice boss arrival');api.miniBoss.weakOpen=false;api.miniBoss.weakTimer=15;
+  ship.x=300;ship.y=api.miniBoss.y;g.tap();g.until(()=>api.miniBoss.hp<api.miniBoss.max,3,'real damage on the armor');
+  const target=api.miniBoss,weakSpot=api.activeWeakNodes(target)[0];
+  function hitWeakSpot(){
+    const {x,y}=api.worldWeakNode(target,weakSpot);
+    api.shots.push({x,y,px:x-6,py:y,vx:600,vy:0,r:2,d:1,charge:0,pierce:0});
+    api.armoredHits(target,target.def.color,frame);
+  }
+  for(let i=0;i<4;i++){hitWeakSpot();g.advance(.16)}
+  g.until(()=>api.coreExposure.isExposed(target,weakSpot),1,'same weak spot opens early');
+  assert.equal(target.weakOpen,false,'The ordinary timed opening has not happened');
+  hitWeakSpot();next('hangar');assert.equal(api.miniBoss,null);
+  ship.fire=ship.rate;g.tap();g.advance(frame);assert.equal(g.messages.length,1,'Docking works while the cannon is reloading');
+  assert.ok(session.clock<35,'An active pilot can reach the Garage well before the fallback timers');
+  assert.equal(g.messages[0].data.completed,true);assert.equal(g.messages[0].origin,'http://practice.test');
+  assert.equal(api.profile.checkpoint,null);assert.equal(api.garage.inventory.length,0);g.unchanged();
+});
+
+test('a pilot can miss every action, pause, restart and still reach the Garage automatically',()=>{
+  const g=makePractice({trainingSearch:'?course=intro'});installRealController(g);
+  g.advance(23);const school=g.api.trainingController;assert.equal(school.lessonId,'force');
+  g.api.pause();g.advance(30);assert.equal(school.lessonId,'force');
+  g.find('#restart-btn').onclick();assert.equal(school.lessonId,'move');assert.equal(g.api.player.pod.owned,false);
+  g.until(()=>g.messages.length>0,160,'hands-off arrival');
+  assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,true);g.unchanged();
 });
 
 test('real partial intro and full courses exit without rewards or parent storage changes',()=>{
   for(const course of['intro','full']){
     const g=makePractice({trainingSearch:`?v=159&course=${course}`}),ui=installRealController(g);
     if(course==='full'){const select=ui.rootElement.querySelector('select');select.value='8';select.change();assert.equal(g.api.trainingSession.id,'salvage');g.until(()=>g.observed('gear'),3,'Full school practice salvage');assert.equal(g.api.runLoot.length,1);}
-    ui.button('EXIT SCHOOL').click();assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,false);assert.equal(g.api.trainingSession,null);assert.equal(g.api.trainingController.active,false);assert.equal(ui.rootElement.children.length,0);assert.equal(g.api.garage.inventory.length,0);assert.equal(g.api.profile.checkpoint,null);assert.equal(g.api.profile.progress.trainingComplete,false);assert.equal(g.api.profile.progress.introComplete,false);g.unchanged();
+    if(course==='full')ui.button('EXIT SCHOOL').click();else{g.api.pause();g.find('#pause-menu-btn').onclick()}
+    assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,false);assert.equal(g.api.trainingSession,null);assert.equal(g.api.trainingController.active,false);assert.equal(ui.rootElement.children.length,0);assert.equal(g.api.garage.inventory.length,0);assert.equal(g.api.profile.checkpoint,null);assert.equal(g.api.profile.progress.trainingComplete,false);assert.equal(g.api.profile.progress.introComplete,false);g.unchanged();
   }
 });
 

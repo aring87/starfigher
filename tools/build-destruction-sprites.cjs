@@ -5,7 +5,8 @@
 // lobes are independent of the old fracture halfplanes/Voronoi polygons.
 // Only physical joint, direction and group identity are borrowed from combat.
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),output=path.join(root,'assets/destruction');
+const root=path.resolve(__dirname,'..'),outputArg=process.argv.find(value=>value.startsWith('--output-dir=')),outputRelative=outputArg?outputArg.slice(13).replace(/\\/g,'/'):'assets/destruction',output=path.resolve(root,outputRelative);
+assert.ok(output.toLowerCase().startsWith((root+path.sep).toLowerCase()),'Generated artwork must stay in the project');
 const {loadHarness,nativeDraws}=require('./verify-severed-silhouettes.cjs');
 const miniAnatomy=require('./destruction-mini-anatomy.cjs');
 const {createGame,pngMaterial}=loadHarness(),{api}=createGame();
@@ -13,6 +14,10 @@ fs.mkdirSync(output,{recursive:true});
 const only=process.argv.includes('--first')?'first':null;
 const matchArg=process.argv.find(value=>value.startsWith('--match=')),matches=matchArg?matchArg.slice(8).split(','):null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Deterministic "torn edge" noise, 0..1: linear interpolation between hashed lattice points, so it zigzags in straight
+// facets like broken crystal or plating. The same inputs always give the same edge, so rebuilds do not change the art.
+function hash01(n){let h=Math.imul(n|0,0x9E3779B1)^0x85EBCA6B;h=Math.imul(h^(h>>>15),0x27D4EB2F);h^=h>>>13;return(h>>>0)/4294967296}
+function jag(t,seed=0){const i=Math.floor(t),f=t-i;return hash01(i*7919+seed*104729)*(1-f)+hash01((i+1)*7919+seed*104729)*f}
 const sources=new Map(),warnings=[];
 function crc32(data){let c=0xffffffff;for(const byte of data){c^=byte;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1}return(c^0xffffffff)>>>0}
 function chunk(type,data){const name=Buffer.from(type),length=Buffer.alloc(4),crc=Buffer.alloc(4);length.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([name,data])));return Buffer.concat([length,name,data,crc])}
@@ -92,16 +97,25 @@ function inCore(record,tile,x,y){
     if(ellipse(wx-cx-14,wy-cy,51,39))return true;
     // Only three front mandible petals are targetable. Rear petals keep their
     // complete native tips rather than being sliced by a vertical core band.
-    const angle=Math.atan2(y-center[1],x-center[0]);
-    return ![...record.parts.values()].some(part=>{const f=part.frames[tile];if(!f)return false;const target=Math.atan2(f.seed[1]-center[1],f.seed[0]-center[0]),difference=Math.abs(Math.atan2(Math.sin(angle-target),Math.cos(angle-target)));return difference<(part.id==='bloom-jaw-1'?.39:.33)});
+    const angle=Math.atan2(center[1]-y,center[0]-x);
+    // The three neighboring mandibles form a single front fan. Independent
+    // fixed-width wedges leave narrow animated strips BETWEEN those wedges
+    // when phase two opens farther; those strips are still part of the jaws.
+    return Math.abs(angle)>1.02;
   }
   if(type===5){
     const frames=[...record.parts.values()].map(p=>p.frames[tile]).filter(Boolean),rootY=Math.min(...frames.map(f=>(f.y-H/2)*sy)),rootX=frames.reduce((n,f)=>n+(f.x-W/2)*sx,0)/Math.max(1,frames.length);
     const curvedRoot=rootY-9+9*Math.sqrt(Math.max(0,1-((wx-rootX)/90)**2));return wy<curvedRoot;
   }
   if(type===6){
-    const xx=wx-cx,yy=wy-cy,fore=xx<-25&&Math.abs(yy)<45,rear=record.parts.size===2&&((xx>45&&Math.abs(yy)<8)||(xx>=52&&xx<=108&&Math.abs(yy)<Math.min(30,(108-xx)*.65)));
-    return ellipse(xx,yy,49,45)||fore||rear;
+    // The hull that is left once the fins are gone is a fractured crystal, not a ruler-cut band: the pointed nose tapers
+    // as the native crystal does, the body is rounded, and the cut edge is a zigzag of broken facets.
+    const xx=wx-cx,yy=wy-cy,rear=record.parts.size===2&&((xx>45&&Math.abs(yy)<8)||(xx>=52&&xx<=108&&Math.abs(yy)<Math.min(30,(108-xx)*.65)));
+    const nose=xx<-20?48*clamp((xx+120)/84,0,1):0,body=Math.abs(xx)<56?45*Math.sqrt(1-(xx/56)**2):0,side=yy<0?0:1,half=Math.max(nose,body);
+    const edge=(jag(xx/9+side*31,1)-.5)*13+(jag(xx/38+side*17,2)-.5)*14;
+    // The zigzag only roughens the edge of the hull itself: it must never grow a sliver past the end of the body, because
+    // that sliver would anchor the broken-joint cap away from the visible hull.
+    return half>0&&Math.abs(yy)<half+edge||rear;
   }
   if(type===7){
     const yy=wy-dy,xx=wx-dx-10,width=26+clamp((yy+65)/110,0,1)*40;
@@ -116,13 +130,50 @@ function inCore(record,tile,x,y){
   return ellipse(wx-dx+10,wy-dy,70,54)||(wx<cx&&Math.abs(wy-dy)<45);
 }
 function tileBounds(record,tile){const col=tile%record.cols,row=Math.floor(tile/record.cols),ox=Math.round(col*record.cellW),oy=Math.round(row*record.cellH);return{ox,oy,W:Math.round((col+1)*record.cellW)-ox,H:Math.round((row+1)*record.cellH)-oy}}
+function visibleSourceAlpha(record){
+  if(record.visibleAlpha)return record.visibleAlpha;
+  const N=record.width*record.height,visible=Uint8Array.from({length:N},(_,p)=>record.rgba[p*4+3]);
+  if(record.file.includes('inbetween')){
+    const opaque=Uint8Array.from(visible,(a,p)=>a>=24&&Math.max(record.rgba[p*4],record.rgba[p*4+1],record.rgba[p*4+2])>=24?1:0),outside=new Uint8Array(N),queue=new Int32Array(N);let head=0,tail=0;
+    const add=p=>{if(!opaque[p]&&!outside[p]){outside[p]=1;queue[tail++]=p}};
+    for(let x=0;x<record.width;x++){add(x);add((record.height-1)*record.width+x)}for(let y=1;y+1<record.height;y++){add(y*record.width);add(y*record.width+record.width-1)}
+    while(head<tail){const p=queue[head++],x=p%record.width;if(p>=record.width)add(p-record.width);if(p+record.width<N)add(p+record.width);if(x)add(p-1);if(x+1<record.width)add(p+1)}
+    for(let p=0;p<N;p++)visible[p]=outside[p]||visible[p]<24?0:255;
+  }
+  return record.visibleAlpha=visible;
+}
+function rehomeDetachedNativeFringes(record,tile,labels,parts){
+  const{W,H,ox,oy}=tileBounds(record,tile),N=W*H,sourceAlpha=visibleSourceAlpha(record),alpha=p=>sourceAlpha[(oy+Math.floor(p/W))*record.width+ox+p%W],seen=new Uint8Array(N),queue=new Int32Array(N),components=[];
+  const neighbors=(p,visit)=>{const x=p%W,y=Math.floor(p/W);for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)if(xx!==x||yy!==y)visit(yy*W+xx)};
+  for(let start=0;start<N;start++){
+    if(labels[start]!==-1||alpha(start)<=8||seen[start])continue;let head=0,tail=1;queue[0]=start;seen[start]=1;
+    while(head<tail){const p=queue[head++];neighbors(p,q=>{if(!seen[q]&&labels[q]===-1&&alpha(q)>8){seen[q]=1;queue[tail++]=q}})}components.push(Array.from(queue.subarray(0,tail)));
+  }
+  if(components.length<2)return;components.sort((a,b)=>b.length-a.length);
+  const main=new Uint8Array(N);for(const p of components[0])main[p]=1;
+  const distanceField=partSeeds=>{
+    const distance=new Int16Array(N),owner=new Int16Array(N);distance.fill(-1);owner.fill(-1);let head=0,tail=0;
+    for(let p=0;p<N;p++)if(partSeeds?labels[p]>=0&&alpha(p)>8:main[p]){distance[p]=0;owner[p]=partSeeds?labels[p]:-1;queue[tail++]=p}
+    while(head<tail){const p=queue[head++];neighbors(p,q=>{if(distance[q]<0){distance[q]=distance[p]+1;owner[q]=owner[p];queue[tail++]=q}})}return{distance,owner};
+  };
+  const partField=distanceField(true),bodyField=distanceField(false),center=record.coreFrames[tile]?.point||[W/2,H/2];
+  for(const component of components.slice(1)){
+    if(component.some(p=>(p%W-center[0])**2+(Math.floor(p/W)-center[1])**2<12**2))continue;
+    if(record.baseType===3&&record.kind!=='mini'&&component.some(p=>inCore(record,tile,p%W+.5,Math.floor(p/W)+.5)||p%W<center[0]&&Math.abs(Math.floor(p/W)-center[1])<H*.2))continue;
+    let partSide=0;const votes=new Int32Array(parts.length);
+    for(const p of component)if(partField.distance[p]>=0&&partField.distance[p]<bodyField.distance[p]){partSide++;votes[partField.owner[p]]++}
+    if(partSide*3<component.length*2)continue;const owner=votes.indexOf(Math.max(...votes));if(owner<0)continue;
+    for(const p of component)labels[p]=owner;
+    for(const p of component){const x=p%W,y=Math.floor(p/W);for(let yy=Math.max(0,y-2);yy<=Math.min(H-1,y+2);yy++)for(let xx=Math.max(0,x-2);xx<=Math.min(W-1,x+2);xx++){const q=yy*W+xx;if(labels[q]===-1&&alpha(q)<=8)labels[q]=owner}}
+  }
+}
 function splitRiftTile(record,tile,parts){
   if(record.file.includes('phase2-'))return splitRiftArmature(record,tile,parts);
   const{W,H,ox,oy}=tileBounds(record,tile),N=W*H,labels=new Int16Array(N),solid=new Uint8Array(N),seen=new Uint8Array(N),queue=new Int32Array(N),nodes=parts.map((part,index)=>({index,frame:part.frames[tile]})).filter(item=>item.frame),center=record.coreFrames[tile]?.point||[W/2,H/2];labels.fill(-3);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x,at=((oy+y)*record.width+ox+x)*4,a=record.rgba[at+3],high=Math.max(...record.rgba.subarray(at,at+3)),low=Math.min(...record.rgba.subarray(at,at+3));if(!a)continue;labels[p]=-2;solid[p]=a>48&&(high>165||high>100&&high-low>35)?1:0;}
   for(let start=0;start<N;start++){
     if(!solid[start]||seen[start])continue;let head=0,tail=1,core=false;queue[0]=start;seen[start]=1;const distances=nodes.map(()=>Infinity);
-    while(head<tail){const p=queue[head++],x=p%W,y=Math.floor(p/W);if(Math.abs(x-center[0])<W*.22&&Math.abs(y-center[1])<H*.2)core=true;nodes.forEach((item,k)=>distances[k]=Math.min(distances[k],(x-item.frame.seed[0])**2+(y-item.frame.seed[1])**2));for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=yy*W+xx;if(solid[q]&&!seen[q]){seen[q]=1;queue[tail++]=q}}}
+    while(head<tail){const p=queue[head++],x=p%W,y=Math.floor(p/W);if(inCore(record,tile,x+.5,y+.5)||x<center[0]&&Math.abs(y-center[1])<H*.2)core=true;nodes.forEach((item,k)=>distances[k]=Math.min(distances[k],(x-item.frame.seed[0])**2+(y-item.frame.seed[1])**2));for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=yy*W+xx;if(solid[q]&&!seen[q]){seen[q]=1;queue[tail++]=q}}}
     const owner=core?-1:nodes[distances.indexOf(Math.min(...distances))].index;for(let i=0;i<tail;i++)labels[queue[i]]=owner;
   }
   // Expand only through low-light halo texels. Real blade material is already
@@ -170,25 +221,27 @@ function repairTwinCoreIslands(record,tile,labels,parts){
 }
 function splitIronTile(record,tile,parts){
   const{W,H,ox,oy}=tileBounds(record,tile),labels=new Int16Array(W*H);labels.fill(-3);
-  const sx=W/627,sy=H/627;
-  const anatomy=parts.map((part,index)=>{
-    const frame=part.frames[tile];if(!frame)return null;
+  const sx=W/627;
+  parts.forEach(part=>{
+    const frame=part.frames[tile];if(!frame)return;
     if(part.id==='bloom-jaw-1'){
       // The native beak sits on the firing axis. A few original weak-node
       // tracks sit on the adjacent armor scale, so use the visible assembly.
       frame.seed=[W*.18,H*.514];frame.x=W*.405;frame.y=H*.514;frame.axis=[-1,0];frame.authoredCap=true;frame.neck=48*sx;frame.capDepth=20*sx;
-      return{index,frame,neck:36*sx,widen:.12,maxWidth:62*sx,reach:225*sx};
+      return;
     }
     frame.authoredCap=true;frame.neck=32*sx;frame.capDepth=18*sx;
-    return{index,frame,neck:22*sx,widen:.25,maxWidth:62*sx,reach:185*sx};
-  }).filter(Boolean);
+  });
+  const center=record.coreFrames[tile]?.point||[W/2,H/2];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const p=y*W+x,a=record.rgba[((oy+y)*record.width+ox+x)*4+3];if(!a)continue;labels[p]=-1;
-    for(const shape of anatomy){
-      const f=shape.frame,dx=x+.5-f.x,dy=y+.5-f.y,u=dx*f.axis[0]+dy*f.axis[1],v=-dx*f.axis[1]+dy*f.axis[0],width=Math.min(shape.maxWidth,shape.neck+Math.max(0,u)*shape.widen),root=-8*sx+8*sx*Math.sqrt(Math.max(0,1-(v/shape.neck)**2));
-      if(u>root&&u<shape.reach&&Math.abs(v)<width){labels[p]=shape.index;break;}
-    }
+    if(inCore(record,tile,x+.5,y+.5))continue;
+    // The firing beak includes its small lateral muzzle spurs. A radial
+    // bisector would leave their tips on the surviving upper/lower petal.
+    const dy=y+.5-center[1],beakHalf=45*sx+Math.max(0,center[0]-x-.5)*.25,id=dy<-beakHalf?'bloom-jaw-0':dy>beakHalf?'bloom-jaw-2':'bloom-jaw-1';labels[p]=parts.findIndex(part=>part.id===id);
   }
+  // A petal whose root was inside a jaw corridor must not stay behind as a stub floating beside the hull.
+  lateAnatomyRehomeIslands(record,tile,labels,parts);
   return labels;
 }
 function lateAnatomyShift(record,tile,parts){
@@ -213,7 +266,7 @@ function matchLateNativeFeature(record,tile,rect,rough,point,range){
 function prepareLateNativeFeatures(record,parts){
   if(record.latePhysical)return;
   const phase2=record.file.includes('phase2'),grave=record.baseType===7;
-  const frozenFile=path.join(output,'native-landmarks.json'),frozen=fs.existsSync(frozenFile)?JSON.parse(fs.readFileSync(frozenFile,'utf8')).points?.[record.baseType]?.[phase2?1:0]:null;
+  const frozenFile=path.join(root,'assets/destruction/native-landmarks.json'),frozen=fs.existsSync(frozenFile)?JSON.parse(fs.readFileSync(frozenFile,'utf8')).points?.[record.baseType]?.[phase2?1:0]:null;
   if(frozen?.[-1]){
     // These absolute native-source anchors are shared with gameplay. They do
     // not depend on the current game node offsets, so rebuilding after a
@@ -238,8 +291,8 @@ function lateAnatomyTube(x,y,points){
   for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1),radius=a[2]+(b[2]-a[2])*t;best=Math.min(best,Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)/radius)}
   return best;
 }
-function lateAnatomyLobe(x,y,frame,neck,width,reach){
-  const dx=x-frame.x,dy=y-frame.y,u=dx*frame.axis[0]+dy*frame.axis[1],v=-dx*frame.axis[1]+dy*frame.axis[0],root=-3+3*Math.sqrt(Math.max(0,1-(v/neck)**2)),half=Math.min(width,neck+Math.max(0,u)*.32);
+function lateAnatomyLobe(x,y,frame,neck,width,reach,tear=0){
+  const dx=x-frame.x,dy=y-frame.y,u=dx*frame.axis[0]+dy*frame.axis[1],v=-dx*frame.axis[1]+dy*frame.axis[0],root=-3+3*Math.sqrt(Math.max(0,1-(v/neck)**2))+(tear?(jag(v/6+frame.profileIndex*9,5)-.5)*tear*2:0),half=Math.min(width,neck+Math.max(0,u)*.32);
   return u>=root&&u<reach&&Math.abs(v)<half?Math.abs(v)/half+Math.max(0,u)*.0005:Infinity;
 }
 function lateAnatomySeat(record,tile,labels,index,frame,desired,neck=10){
@@ -299,8 +352,8 @@ function splitHydraTile(record,tile,parts){
   const phase2=record.file.includes('phase2'),shift=lateAnatomyShift(record,tile,parts),roots=phase2?[[172,139,17,34],[166,172,16,29],[165,212,18,31]]:[[171,141,17,34],[167,177,16,29],[166,214,18,31]],anatomy=[],rear=[];
   parts.forEach((part,index)=>{const frame=part.frames[tile];if(!frame)return;if(frame.profileIndex>=3){rear.push({index,frame});return;}const base=roots[frame.profileIndex],first=part.frames[0],local=[frame.seed[0]-first.seed[0],frame.seed[1]-first.seed[1]],root=[base[0]+shift[0]*.65+local[0]*.35,base[1]+shift[1]*.65+local[1]*.35],length=Math.hypot(frame.seed[0]-root[0],frame.seed[1]-root[1])||1;frame.x=root[0];frame.y=root[1];frame.axis=[(frame.seed[0]-root[0])/length,(frame.seed[1]-root[1])/length];anatomy.push({index,frame,root,neck:base[2],width:base[3]});});
   const center=record.coreFrames[tile]?.point||[192+shift[0],175+shift[1]],rx=44/(record.bindW/W),ry=48/(record.bindH/H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(!record.rgba[((oy+y)*record.width+ox+x)*4+3])continue;labels[p]=-1;let best=Infinity;for(const limb of anatomy){const hood=limb.frame.profileIndex===0&&((x+.5-limb.frame.seed[0]-24)/31)**2+((y+.5-limb.frame.seed[1]+22)/20)**2<=1,score=hood?0:lateAnatomyLobe(x+.5,y+.5,limb.frame,limb.neck,limb.width,145);if(score<best){best=score;labels[p]=limb.index;}}
-    if(labels[p]===-1&&rear.length&&x+.5>center[0]-18&&((x+.5-center[0])/rx)**2+((y+.5-center[1])/ry)**2>1){let distance=Infinity;for(const limb of rear){const d=(x-limb.frame.seed[0])**2+(y-limb.frame.seed[1])**2;if(d<distance){distance=d;labels[p]=limb.index;}}}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(!record.rgba[((oy+y)*record.width+ox+x)*4+3])continue;labels[p]=-1;let best=Infinity;for(const limb of anatomy){const hood=limb.frame.profileIndex===0&&((x+.5-limb.frame.seed[0]-24)/31)**2+((y+.5-limb.frame.seed[1]+22)/20)**2<=1,score=hood?0:lateAnatomyLobe(x+.5,y+.5,limb.frame,limb.neck,limb.width,145,11);if(score<best){best=score;labels[p]=limb.index;}}
+    if(labels[p]===-1&&rear.length&&x+.5>center[0]-18+(jag((y+.5)/9,3)-.5)*18&&Math.hypot((x+.5-center[0])/rx,(y+.5-center[1])/ry)>1.04+.3*jag(Math.atan2(y+.5-center[1],x+.5-center[0])*2.9+8,4)){let distance=Infinity;for(const limb of rear){const d=(x-limb.frame.seed[0])**2+(y-limb.frame.seed[1])**2;if(d<distance){distance=d;labels[p]=limb.index;}}}
   }
   lateAnatomyRehomeIslands(record,tile,labels,parts);
   for(const limb of anatomy)lateAnatomySeat(record,tile,labels,limb.index,limb.frame,limb.root,limb.neck*.72);
@@ -338,33 +391,41 @@ function splitTile(record,tile,parts){
   }
   if(record.kind==='mini')miniAnatomy.repairLabels(record,tile,labels,parts);
   if(record.baseType===1&&record.kind!=='mini')repairTwinCoreIslands(record,tile,labels,parts);
+  if(record.baseType===6&&record.kind!=='mini')lateAnatomyRehomeIslands(record,tile,labels,parts);
   return labels;
 }
-const existing=matches&&fs.existsSync(path.join(output,'manifest.json'))?JSON.parse(fs.readFileSync(path.join(output,'manifest.json'),'utf8')):null;
-const manifest={version:1,method:'native-body-and-whole-assembly-sprites-v4',sources:existing?.sources||{}};
+const baseManifest=fs.existsSync(path.join(output,'manifest.json'))?path.join(output,'manifest.json'):path.join(root,'assets/destruction/manifest.json'),existing=matches&&fs.existsSync(baseManifest)?JSON.parse(fs.readFileSync(baseManifest,'utf8')):null;
+const manifest={version:1,method:'native-whole-assembly-ownership-v182',sources:existing?.sources||{}};
 for(const record of sources.values()){
   if(matches&&!matches.some(match=>record.file.includes(match)))continue;
   const core=record.rgba.slice(),parts=[...record.parts.values()].map(part=>({...part,rgba:new Uint8ClampedArray(record.rgba.length),counts:Array(record.cols*record.rows).fill(0)}));
   const overlaps=Array(record.cols*record.rows).fill(0),opaque=Array(record.cols*record.rows).fill(0),owners=new Int16Array(record.width*record.height);owners.fill(-1);
   for(let tile=0;tile<record.cols*record.rows;tile++){
-    const labels=splitTile(record,tile,parts),{W,H,ox,oy}=tileBounds(record,tile);
-    const contacts=parts.map(()=>[]);
+    const labels=splitTile(record,tile,parts),{W,H,ox,oy}=tileBounds(record,tile);rehomeDetachedNativeFringes(record,tile,labels,parts);
+    const contacts=parts.map(()=>[]),solidContacts=parts.map(()=>[]);
+    // Prism Warden: electric frames surround the hull with a faint glow. A joint cap must sit on the solid seam, not on that halo.
+    const solidAt=q=>record.rgba[((oy+Math.floor(q/W))*record.width+ox+q%W)*4+3]>96;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const q=y*W+x,p=(oy+y)*record.width+ox+x,at=p*4;if(!record.rgba[at+3])continue;opaque[tile]++;const owner=labels[q];if(owner<0)continue;
       owners[p]=owner;parts[owner].rgba.set(record.rgba.subarray(at,at+4),at);core.fill(0,at,at+4);parts[owner].counts[tile]++;
-      if((x>0&&labels[q-1]===-1)||(x+1<W&&labels[q+1]===-1)||(y>0&&labels[q-W]===-1)||(y+1<H&&labels[q+W]===-1))contacts[owner].push([x+.5,y+.5]);
+      const seam=(x>0&&labels[q-1]===-1)||(x+1<W&&labels[q+1]===-1)||(y>0&&labels[q-W]===-1)||(y+1<H&&labels[q+W]===-1);
+      if(seam)contacts[owner].push([x+.5,y+.5]);
+      if(seam&&record.rgba[at+3]>96&&((x>0&&labels[q-1]===-1&&solidAt(q-1))||(x+1<W&&labels[q+1]===-1&&solidAt(q+1))||(y>0&&labels[q-W]===-1&&solidAt(q-W))||(y+1<H&&labels[q+W]===-1&&solidAt(q+W))))solidContacts[owner].push([x+.5,y+.5]);
     }
     parts.forEach((part,index)=>{
-      const f=part.frames[tile],contact=contacts[index];if(!f||!contact.length||f.authoredCap)return;
+      const f=part.frames[tile],contact=record.baseType===6&&record.kind!=='mini'&&solidContacts[index].length?solidContacts[index]:contacts[index];if(!f||!contact.length||f.authoredCap)return;
       const seed=f.seed,nearest=Math.min(...contact.map(p=>(p[0]-seed[0])**2+(p[1]-seed[1])**2)),cluster=contact.filter(p=>(p[0]-seed[0])**2+(p[1]-seed[1])**2<nearest+(W*.055)**2);
-      if(!cluster.length)return;const x=cluster.reduce((n,p)=>n+p[0],0)/cluster.length,y=cluster.reduce((n,p)=>n+p[1],0)/cluster.length;
+      if(!cluster.length)return;let x=cluster.reduce((n,p)=>n+p[0],0)/cluster.length,y=cluster.reduce((n,p)=>n+p[1],0)/cluster.length;
+      // On a torn (zigzag) edge the average of the contact pixels can fall in a notch of empty space. A joint cap there would
+      // float beside the hull, so a joint that is not on the seam moves to the nearest real seam pixel.
+      if(!cluster.some(q=>(q[0]-x)**2+(q[1]-y)**2<9)){const near=cluster.reduce((a,q)=>(q[0]-x)**2+(q[1]-y)**2<(a[0]-x)**2+(a[1]-y)**2?q:a);x=near[0];y=near[1]}
       f.x=x;f.y=y;const length=Math.hypot(seed[0]-x,seed[1]-y)||1;f.axis=[(seed[0]-x)/length,(seed[1]-y)/length];f.neck=clamp(Math.sqrt(cluster.length)*2.7,W*.025,W*.065);f.capDepth=f.neck*.55;
     });
   }
-  const stem=path.basename(record.file,'.png'),coreFile='assets/destruction/'+stem+'-core.png';png(path.join(root,coreFile),record.width,record.height,core);
+  const stem=path.basename(record.file,'.png'),coreFile=outputRelative+'/'+stem+'-core.png';png(path.join(root,coreFile),record.width,record.height,core);
   const entry={core:coreFile,cols:record.cols,rows:record.rows,cellW:record.cellW,cellH:record.cellH,width:record.width,height:record.height,uses:record.uses,parts:[]};
   for(const part of parts){
-    const file='assets/destruction/'+stem+'-'+part.id+'.png';png(path.join(root,file),record.width,record.height,part.rgba);
+    const file=outputRelative+'/'+stem+'-'+part.id+'.png';png(path.join(root,file),record.width,record.height,part.rgba);
     const capFrames=part.frames.map((frame,tile)=>frame?{x:frame.x,y:frame.y,w:frame.neck*2.15,h:frame.capDepth*2.2,angle:Math.atan2(frame.axis[1],frame.axis[0]),pixels:part.counts[tile]}:null);
     entry.parts.push({id:part.id,file,capFrames});
     for(let tile=0;tile<part.frames.length;tile++)if(part.frames[tile]&&!part.counts[tile])warnings.push({source:record.file,id:part.id,tile,reason:'Declared anatomy region contains no native pixels; do not silently ship this part'});

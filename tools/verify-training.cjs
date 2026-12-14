@@ -10,7 +10,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const trainingSource = fs.readFileSync(path.join(__dirname, '..', 'training.js'), 'utf8');
 const lessonIds = ['move', 'fire', 'force', 'mount', 'spectrum', 'support', 'delta', 'cores', 'salvage', 'synergy', 'progression'];
-const introLessonIds = ['move', 'fire', 'force', 'mount', 'cores'];
+const introLessonIds = ['move','fire','force','mount','rear','blue','yellow','missiles','guards','arc','dose','delta','cores','hangar'];
 
 function walk(node) {
   return [node, ...node.children.flatMap(walk)];
@@ -103,11 +103,13 @@ function createHarness(options={}) {
   }
   vm.runInNewContext(trainingSource, sandbox, {filename: 'training.js'});
   let paused = false, practiceAllowed=true;
-  const calls = {began: 0, scenes: [], finishes: []};
+  const calls = {began: 0, scenes: [], cues: [], guides: [], finishes: []};
   const api = sandbox.window.StarfighterTraining.create({
     root,
     begin() { calls.began++;return options.beginResult; },
     setupLesson(id) { calls.scenes.push(id); },
+    enterFlightCue(cue) { calls.cues.push(cue.id); },
+    openFlightGuide(id) { calls.guides.push(id); },
     finish(result) { calls.finishes.push(result); },
     isPaused: () => paused,
     isPractice: () => practiceAllowed,
@@ -133,7 +135,7 @@ function createHarness(options={}) {
   function select(id) {
     const select = root.querySelector('select');
     assert.ok(select, 'Lesson replay selector exists');
-    const route=api.course==='intro'?introLessonIds:lessonIds;
+    const route=lessonIds;
     assert.ok(route.includes(id),`${id} must belong to the current course`);
     select.value = String(route.indexOf(id));
     select.change();
@@ -170,13 +172,6 @@ function completeLesson(h, id) {
       api.note('pickup', {type: 'crystal', color: 'red'});
       break;
     case 'mount':
-      if(api.course==='intro'){
-        api.note('podBlock');assert.deepEqual(h.goals(),[false,false,false],'A docked block must not bypass deployment');
-        api.tick(1/60,{podMode:'deployed',dockSide:'front'});api.note('podBlock');assert.deepEqual(h.goals(),[true,true,false]);
-        api.tick(1/60,{podMode:'docked',dockSide:'rear'});h.waiting();
-        api.tick(1/60,{podMode:'returning',dockSide:'front'});h.waiting();
-        api.tick(1/60,{pod:{mode:'docked',dockSide:'front'}});break;
-      }
       api.note('podBlock');
       assert.deepEqual(h.goals(), [false, false, false, false], 'A pre-deployment block is not enough');
       api.tick(1 / 60, {podMode: 'deployed', dockSide: 'front'});
@@ -340,55 +335,118 @@ if (require.main === module) {
     assert.equal(h.root.children.length, 0);
   });
 
-  test('First Flight introduces exactly five essentials and graduates from demonstrated practice',()=>{
-    const h=createHarness();assert.deepEqual(Array.from(h.exports.introLessonIds),introLessonIds);assert.ok(Object.isFrozen(h.exports.introLessonIds));assert.deepEqual(Array.from(h.exports.lessonIds),lessonIds);
-    h.api.start({course:'intro',continueStory:true});assert.equal(h.api.course,'intro');assert.match(h.root.querySelector('.sf-training-brand').textContent,/FIRST FLIGHT/);
-    for(let index=0;index<introLessonIds.length;index++){
-      const id=introLessonIds[index];assert.equal(h.api.lessonId,id);assert.match(h.root.querySelector('.sf-training-step').textContent,new RegExp(`LESSON ${index+1} / 5`));
-      assert.doesNotMatch(h.root.textContent,/gear|doctrine|rarity|synerg|asterprint|missile|\bbits?\b|\brear\b|\bV\b/i,'First Flight must not introduce advanced systems');
-      assert.equal(h.root.querySelector('select').children.length,6,'Replay exposes only the five-course route plus its placeholder');h.waiting();h.next().click();assert.equal(h.api.lessonId,id);
-      completeLesson(h,id);assert.equal(Number.parseFloat(h.root.querySelector('.sf-training-progress').querySelector('i').style.width),(index+1)*20);
-      if(index===4){assert.equal(h.next().textContent,'CONTINUE TO GARAGE');assert.match(h.root.querySelector('.sf-training-kicker').textContent,/^05 \/ BOSS ARMOR$/);}
-      h.next().click();
+  test('First Flight reaches the Garage on one uninterrupted route with no input',()=>{
+    const h=createHarness(),arena=h.document.createElement('canvas');
+    h.root.appendChild(arena);
+    assert.deepEqual(Array.from(h.exports.introLessonIds),introLessonIds);
+    h.api.start({course:'intro',continueStory:true});
+    const radio=h.root.querySelector('.first-flight-radio');
+    assert.equal(h.root.children[0],radio);assert.equal(h.root.children[1],arena);
+    assert.equal(h.root.querySelector('select'),null);
+    assert.equal(h.root.querySelector('.sf-training-goals'),null);
+    for(let i=0;i<220&&h.api.active;i++){
+      assert.equal(h.api.canContinue,false);
+      h.api.advance();
+      assert.equal(h.root.querySelector('.first-flight-radio'),radio);
+      h.api.tick(1);
     }
-    assert.equal(h.calls.scenes.join(','),introLessonIds.join(','));assert.deepEqual(JSON.parse(JSON.stringify(h.calls.finishes[0])),{completed:true,continueStory:true,skippedLessons:0});assert.equal(h.root.children.length,0);assert.equal(h.api.lessonId,null);
+    assert.deepEqual(h.calls.scenes,['first-flight']);
+    assert.deepEqual(h.calls.cues,introLessonIds);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.calls.finishes)),[{completed:true,continueStory:true,skippedLessons:0}]);
+    assert.deepEqual(h.root.children,[arena]);
   });
 
-  test('intro mount requires deployment, a deployed interception, and a real front recall',()=>{
-    const h=createHarness();h.api.start({course:'intro'});h.select('mount');assert.equal(h.goals().length,3);assert.doesNotMatch(h.root.textContent,/\bV\b|\brear\b/i);
-    h.api.tick(0,{podMode:'docked',dockSide:'front'});h.api.note('podBlock');assert.deepEqual(h.goals(),[false,false,false]);
-    h.api.tick(0,{podMode:'deployed',dockSide:'front'});h.api.tick(0,{podMode:'docked',dockSide:'front'});h.api.note('podBlock');assert.deepEqual(h.goals(),[true,false,false],'Recalling first and blocking at the front does not demonstrate a deployed interception');
-    h.api.tick(0,{podMode:'deployed',dockSide:'front'});h.api.note('podBlock');h.waiting();h.button('PAUSE').click();h.api.tick(0,{podMode:'docked',dockSide:'front'});h.waiting();h.button('RESUME').click();h.api.tick(0,{podMode:'docked',dockSide:'front'});h.ready();
-    h.button('RETRY').click();assert.deepEqual(h.goals(),[false,false,false]);h.api.note('podBlock');assert.deepEqual(h.goals(),[false,false,false]);completeLesson(h,'mount');h.next().click();assert.equal(h.api.lessonId,'cores');
+  test('pausing keeps the transmission in place and Restart replays the entire flight',()=>{
+    const h=createHarness();h.api.start({course:'intro'});h.api.tick(12);
+    assert.equal(h.api.lessonId,'fire');
+    const progress=h.root.querySelector('progress');
+    assert.equal(progress.max,introLessonIds.length);
+    h.api.tick(200,{paused:true});assert.equal(progress.value,1);
+    h.api.note('shot',{charge:0});
+    h.api.note('shot',{charge:.8});
+    assert.equal(h.api.lessonId,'fire');
+    h.api.tick(1,{paused:false});assert.equal(progress.value,1);
+    h.api.retry();assert.equal(h.api.lessonId,'move');
+    assert.equal(h.root.querySelector('progress').value,0);
+    assert.deepEqual(h.calls.scenes,['first-flight','first-flight']);
+    h.api.close();assert.equal(h.calls.finishes.length,0);
+    assert.equal(h.root.dataset.firstFlight,undefined);
   });
 
-  test('skips and replay jumps cannot award course completion',()=>{
-    for(const course of['intro','full']){
-      const h=createHarness(),route=course==='intro'?introLessonIds:lessonIds;h.api.start({course,continueStory:true});
-      for(let index=0;index<route.length-1;index++)h.button('SKIP LESSON').click();assert.equal(h.api.lessonId,route.at(-1));completeLesson(h,route.at(-1));h.next().click();
-      assert.equal(h.calls.finishes[0].completed,false);assert.equal(h.calls.finishes[0].skippedLessons,route.length-1);
-      h.api.start({course});h.select(route.at(-1));completeLesson(h,route.at(-1));h.next().click();assert.equal(h.calls.finishes[1].completed,false,'The final objective alone cannot graduate a route');
+  test('each First Flight action advances on the next frame and belongs only to its current section',()=>{
+    const h=createHarness(),api=h.api,frame=1/120;
+    api.start({course:'intro',continueStory:true});
+    const progress=h.root.querySelector('progress');
+    function check(id,state={}){
+      api.tick(frame,state);
+      assert.equal(api.lessonId,id);
+      assert.equal(progress.value,introLessonIds.indexOf(id));
     }
+    const pickup=(type,color)=>api.note('pickup',{type,color});
+    const shoot=(charge,variant)=>api.note('shot',{charge,variant});
+    check('move',{x:100,y:100,precision:true});
+    shoot(0);check('fire',{x:120,y:100});
+    shoot(.25);api.note('radioGuideClosed');check('fire');
+    shoot(0);shoot(0);pickup('crystal','red');check('force');
+    pickup('crystal','yellow');check('force');pickup('crystal','red');check('mount');
+    api.note('podBlock');check('rear');
+    check('rear',{podMode:'returning',dockSide:'rear'});check('blue',{podMode:'docked',dockSide:'rear'});
+    pickup('crystal','blue');shoot(0);api.note('forceShot',{color:'red'});check('blue');
+    api.note('forceShot',{color:'blue'});check('yellow');
+    api.note('forceShot',{color:'yellow'});check('missiles');
+    pickup('missile');check('guards');pickup('shield');pickup('shield');check('guards');
+    pickup('bit');check('arc');
+    shoot(.8,'arc');shoot(0,'standard');check('arc');shoot(0,'arc');check('dose');
+    check('dose',{dose:100});api.note('gear');check('delta');
+    check('delta',{dose:100});api.note('delta');check('cores');
+    api.note('armorHit');check('cores');api.note('weakHit');shoot(0);check('hangar');
+    assert.equal(h.calls.finishes.length,0);api.note('dock');api.tick(frame);api.tick(frame);
+    assert.deepEqual(h.calls.cues,introLessonIds);
+    assert.equal(h.calls.finishes.length,1);assert.equal(h.calls.finishes[0].completed,true);
   });
 
-  test('intro replay is route-local and demonstrated replays can recover a skipped lesson',()=>{
-    const h=createHarness();h.api.start({course:'intro'});h.button('SKIP LESSON').click();assert.equal(h.api.lessonId,'fire');
-    const replay=h.root.querySelector('select');for(const value of['7','5','-1','NaN','progression']){replay.value=value;replay.change();assert.equal(h.api.lessonId,'fire','An invalid route index must not jump into advanced lessons');}
-    h.select('move');completeLesson(h,'move');h.next().click();for(const id of introLessonIds.slice(1)){assert.equal(h.api.lessonId,id);completeLesson(h,id);h.next().click();}
-    assert.equal(h.calls.finishes[0].completed,true,'Every route objective has now been demonstrated');assert.equal(h.calls.finishes[0].skippedLessons,1);
+  test('early actions give the next cue its full fallback and closing the hangar guide can finish the flight',()=>{
+    const h=createHarness(),api=h.api;
+    api.start({course:'intro'});
+    api.tick(9,{x:100,y:100});api.tick(.1,{x:112,y:100,precision:true});
+    api.note('shot',{charge:.9});api.retry();
+    api.tick(10);api.note('shot',{charge:0});api.tick(11.99);
+    assert.equal(api.lessonId,'fire','Restart clears the earlier charged release');
+    api.tick(.01);assert.equal(api.lessonId,'force');
+    api.tick(9);api.note('pickup',{type:'crystal',color:'red'});api.tick(.01);
+    api.tick(10.9);assert.equal(api.lessonId,'mount');api.note('podHandled');api.tick(.01);
+    assert.equal(api.lessonId,'rear');
+    while(api.lessonId!=='cores')api.tick(1);
+    api.note('rangeTargetCleared');api.tick(.01);assert.equal(api.lessonId,'hangar');
+    h.button('Weapon guide').click();assert.equal(h.calls.guides.at(-1),'hangar');
+    api.note('radioGuideClosed');api.tick(.01);
+    assert.equal(h.calls.finishes.length,1);assert.equal(h.calls.finishes[0].completed,true);
   });
 
-  test('course restarts clear evidence and keep the full eleven-lesson school available',()=>{
-    const h=createHarness();h.api.start({course:'intro',continueStory:true});completeLesson(h,'move');assert.equal(h.root.querySelector('.sf-training-progress').querySelector('i').style.width,'20%');
-    h.api.start({course:'full'});assert.equal(h.api.course,'full');assert.equal(h.api.lessonId,'move');assert.equal(h.root.querySelector('.sf-training-progress').querySelector('i').style.width,'0%');assert.equal(h.root.querySelector('select').children.length,12);assert.match(h.root.querySelector('.sf-training-brand').textContent,/FLIGHT SCHOOL/);
-    h.select('mount');assert.equal(h.goals().length,4);assert.match(h.root.textContent,/V FRONT \/ REAR/);completeLesson(h,'mount');
-    h.api.start({course:'intro'});assert.equal(h.api.lessonId,'move');assert.deepEqual(h.goals(),[false,false]);h.select('cores');completeLesson(h,'cores');h.next().click();assert.deepEqual(JSON.parse(JSON.stringify(h.calls.finishes[0])),{completed:false,continueStory:false,skippedLessons:0});
-    h.api.start({course:'unsupported'});assert.equal(h.api.course,'full');assert.equal(h.root.querySelector('select').children.length,12);h.api.close();assert.equal(h.root.children.length,0);
+  test('skipping or jumping to the last optional drill cannot award graduation',()=>{
+    const h=createHarness();h.api.start();
+    for(let i=0;i<lessonIds.length-1;i++)h.button('SKIP LESSON').click();
+    completeLesson(h,lessonIds.at(-1));h.next().click();
+    assert.equal(h.calls.finishes[0].completed,false);
+    assert.equal(h.calls.finishes[0].skippedLessons,lessonIds.length-1);
+    h.api.start();h.select(lessonIds.at(-1));completeLesson(h,lessonIds.at(-1));h.next().click();
+    assert.equal(h.calls.finishes[1].completed,false);
+  });
+
+  test('switching courses removes the previous UI and restores the full eleven-lesson school',()=>{
+    const h=createHarness();h.api.start({course:'intro'});h.api.tick(15);
+    h.api.start();assert.equal(h.api.lessonId,'move');
+    assert.equal(h.root.querySelector('.first-flight-radio'),null);
+    assert.equal(h.root.querySelector('select').children.length,12);
+    h.select('mount');assert.equal(h.goals().length,4);completeLesson(h,'mount');
+    h.api.start({course:'intro'});assert.equal(h.api.lessonId,'move');assert.equal(h.root.querySelector('select'),null);
+    h.api.start({course:'unsupported'});assert.equal(h.api.course,'full');
+    h.api.close();assert.equal(h.root.children.length,0);
   });
 
   test('First Flight offer uses concise copy and cleans up before course callbacks',()=>{
     const h=createHarness();let trained=0,skipped=0;h.api.offer({course:'intro',onTrain(){trained++;assert.equal(h.api.active,false);assert.equal(h.root.children.length,0);h.api.start({course:'intro',continueStory:true});}});
-    assert.equal(h.root.querySelector('.sf-training').getAttribute('aria-label'),'First Flight choice');assert.doesNotMatch(h.root.textContent,/gear|doctrine|rarity|synerg|asterprint|garage/i);h.button('PLAY FIRST FLIGHT').click();assert.equal(trained,1);assert.equal(h.api.lessonId,'move');assert.equal(h.api.course,'intro');
+    assert.equal(h.root.querySelector('.sf-training').getAttribute('aria-label'),'First Flight choice');assert.match(h.root.textContent,/supply route to the Garage/);h.button('PLAY FIRST FLIGHT').click();assert.equal(trained,1);assert.equal(h.api.lessonId,'move');assert.equal(h.api.course,'intro');
     h.api.offer({course:'intro',onSkip(){skipped++;assert.equal(h.api.active,false);assert.equal(h.root.children.length,0);}});h.button('SKIP TO STORY').click();assert.equal(skipped,1);assert.equal(h.calls.finishes.length,0);
     h.api.start({course:'intro'});h.setPractice(false);h.api.tick(0,{});assert.equal(h.api.active,false);assert.equal(h.root.children.length,0);assert.equal(h.calls.finishes.length,0);
   });

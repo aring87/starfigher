@@ -13,6 +13,7 @@
     if(source.kind==='beam')return message('beam','BOSS BEAM','Leave the beam lane during its charge. Hydra’s middle head powers its beam.');
     if(source.kind==='contact')return message('contact',source.boss?'BOSS COLLISION':'ENEMY COLLISION','Keep clear of the enemy hull. Use precision flight to move through a clear lane.');
     if(source.kind==='hazard'){
+      if(source.hazardType==='bell-buoy')return message('bell-buoy','BELL TENDER BUOY','Shoot the buoy or pass above or below its three open vanes.');
       if(source.hazardType==='well')return message('gravity','GRAVITY WELL','Move around the well’s center and correct your flight as it pulls you.');
       if(source.hazardType==='beam')return message('hazard-beam','ENVIRONMENT BEAM','Leave the marked lane before the beam activates.');
       if(source.hazardType==='gate')return message('gate','SECTOR HAZARD','Move into the opening before the barrier reaches the fighter.');

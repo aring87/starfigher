@@ -6,10 +6,12 @@
   <meta name="theme-color" content="#060914" />
   <title>Starfighter: Last Signal</title>
   <link rel="preload" as="image" href="assets/menu/menu-key-art.png" />
-  <link rel="stylesheet" href="style.css?v=36" />
-  <link rel="stylesheet" href="controls-ui.css?v=173" />
-  <link rel="stylesheet" href="run-rewards-ui.css?v=173" />
-  <link rel="stylesheet" href="ui-text.css?v=173" />
+  <link rel="stylesheet" href="style.css?v=43" />
+  <link rel="stylesheet" href="field-guide.css?v=187" />
+  <link rel="stylesheet" href="controls-ui.css?v=187" />
+  <link rel="stylesheet" href="run-rewards-ui.css?v=187" />
+  <link rel="stylesheet" href="ui-text.css?v=187" />
+  <link rel="stylesheet" href="garage-build.css?v=187" />
 </head>
 <body>
   <div id="studio-intro" class="studio-intro" aria-hidden="true"></div>
@@ -34,10 +36,11 @@
           <div class="menu-navigation">
             <button id="garage-menu-btn" class="secondary">GARAGE</button>
             <button id="missions-menu-btn" class="secondary" disabled>MISSION SELECT</button>
+            <button id="options-menu-btn" class="secondary" data-flight-deck="options">OPTIONS</button>
           </div>
         </div>
       </div>
-      <div class="menu-bottomline"><div class="menu-utilities"><div class="menu-intro"><button id="training-menu-btn" class="secondary" aria-describedby="intro-help">FLIGHT SCHOOL</button><span id="intro-help" class="intro-help" role="tooltip"><b>FLIGHT SCHOOL</b>Optional practice for flight, weapons, gear and builds. Your campaign save stays safe.</span></div><button class="secondary" data-flight-deck>FLIGHT MANUAL</button><button id="controls-menu-btn" class="secondary">CONTROLS</button><button id="loot-guide-menu-btn" class="secondary">LOOT GUIDE</button><button id="boss-lab-menu-btn" class="secondary dev-button">DEV LAB</button></div><p id="best-menu" class="best">BEST: 0</p></div>
+      <div class="menu-bottomline"><div class="menu-utilities"><div class="menu-intro"><button id="training-menu-btn" class="secondary" aria-describedby="intro-help">FLIGHT SCHOOL</button><span id="intro-help" class="intro-help" role="tooltip"><b>FLIGHT SCHOOL</b>Optional practice for flight, weapons, gear and builds. Your campaign save stays safe.</span></div><button class="secondary" data-flight-deck>FLIGHT MANUAL</button><button id="controls-menu-btn" class="secondary">CONTROLS</button><button class="secondary" data-field-guide="combat">ENCYCLOPEDIA</button><button id="loot-guide-menu-btn" class="secondary">LOOT GUIDE</button><button id="boss-lab-menu-btn" class="secondary dev-button">DEV LAB</button></div><p id="best-menu" class="best">BEST: 0</p></div>
     </section>
 
     <section id="mission-briefing" class="panel screen mission-briefing-screen">
@@ -52,7 +55,7 @@
             <div class="briefing-encounter"><dt>ELITE SIGNATURE</dt><dd id="briefing-elite">WRECK REAVER</dd></div>
             <div class="briefing-encounter"><dt>EXPECTED APEX</dt><dd id="briefing-apex">THE BLOODSTAR</dd></div>
           </dl>
-          <div id="briefing-intro-choice" class="briefing-intro-choice" role="group" aria-label="Choose whether to play the intro" hidden><b>BEFORE YOU DEPART</b><p>Five short drills cover flight, firing, Force handling and boss cores. Learn the other systems when you earn them.</p><div class="briefing-intro-actions"><button id="briefing-training-btn" class="secondary">PLAY SHORT INTRO</button><button id="briefing-skip-intro-btn" class="secondary">SKIP INTRO</button></div></div>
+          <div id="briefing-intro-choice" class="briefing-intro-choice" role="group" aria-label="Choose whether to fly First Flight" hidden><b>FIRST FLIGHT</b><p>Fly a supply route to the Garage. Try your guns, Force Pod and first Delta blast. Each action brings up the next radio tip.</p><div class="briefing-intro-actions"><button id="briefing-training-btn" class="secondary">FLY FIRST FLIGHT</button><button id="briefing-skip-intro-btn" class="secondary">SKIP INTRO</button></div></div>
           <div class="briefing-actions"><button id="briefing-depart-btn" class="primary">DEPART <span aria-hidden="true">↗</span></button><button id="briefing-back-btn" class="secondary">BACK</button></div>
         </div>
         <aside class="mission-preview briefing-visual" aria-label="Mission departure card">
@@ -109,15 +112,47 @@
       <p class="eyebrow">DEVELOPER QUICK MODE</p>
       <h2>DEV LAB</h2>
       <p id="boss-lab-status" class="boss-lab-status">SELECT A LEVEL, STANDARD BOSS, OR EPIC BOSS</p>
+      <fieldset id="lab-loadout" class="lab-loadout">
+        <legend>TEST LOADOUT</legend>
+        <p>Choose your starting kit, then select an encounter below. The Weapon Bench uses its own comparison kit.</p>
+        <div class="lab-loadout-fields">
+          <label>Gear <select name="gear"><option value="exotic">Max Exotic · Power 160</option><option value="garage">Garage equipment</option><option value="none">No gear</option></select></label>
+          <label>Gun type <select name="gun"><option value="standard">Standard Cannon</option></select></label>
+          <label>Cannon level <select name="cannon"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label>
+          <label>Force color <select name="force"><option value="">Off</option><option value="red" selected>Red</option><option value="blue">Blue</option><option value="yellow">Yellow</option></select></label>
+          <label>Force level <select name="forceLevel"><option>1</option><option>2</option><option selected>3</option></select></label>
+          <label>Missile level <select name="missiles"><option value="0">Off</option><option>1</option><option selected>2</option></select></label>
+          <label>Defense Bits <select name="bits"><option value="0">Off</option><option>1</option><option selected>2</option></select></label>
+          <label>Starting shields <select name="shields"><option value="0">Off</option><option>1</option><option>2</option><option>3</option><option selected>4</option><option value="gear">From gear</option></select></label>
+          <label>Delta charge <select name="dose"><option value="0">Empty</option><option value="50">Half</option><option value="100" selected>Full</option></select></label>
+        </div>
+      </fieldset>
+      <h3 class="boss-lab-section-title">WEAPON BENCH / PROTOTYPE</h3>
+      <label for="weapon-lab-target">Test encounter</label>
+      <select id="weapon-lab-target" aria-label="Weapon bench encounter"></select>
+      <div class="boss-lab-actions">
+        <button id="weapon-lab-beam-btn" class="primary">TEST PRISM BEAM</button>
+        <button id="weapon-lab-cannon-btn" class="secondary">COMPARE STANDARD CANNON</button>
+      </div>
+      <p id="weapon-lab-note" class="boss-lab-note">Hold your Fire binding for a sustained beam. Release to cool. This prototype is outside normal gear drops.</p>
       <h3 class="boss-lab-section-title level-lab-title">LEVEL APPROACHES</h3>
       <div id="level-lab-grid" class="boss-lab-grid level-lab-grid"></div>
+      <div class="boss-lab-actions">
+        <button id="jackal-solo-btn" class="secondary">WAKE JACKAL / SOLO PASS</button>
+        <button id="jackal-pair-btn" class="secondary">WAKE JACKAL / SAME-ROW PAIR</button>
+        <button id="bell-tender-btn" class="secondary">BELL TENDER / BUOY DROP</button>
+        <button id="iris-scarab-btn" class="secondary">IRIS SCARAB / ARMOR WINDOW</button>
+        <button id="splice-moth-btn" class="secondary">SPLICE MOTH / REPAIR PULSE</button>
+      </div>
       <h3 class="boss-lab-section-title">ELITE INTERCEPTORS / ART &amp; COMBAT</h3>
       <div id="mini-lab-grid" class="boss-lab-grid mini-lab-grid"></div>
       <h3 class="boss-lab-section-title">STANDARD APEX BOSSES</h3>
       <div id="boss-lab-grid" class="boss-lab-grid"></div>
       <div class="boss-lab-actions">
         <button id="boss-lab-all-btn" class="primary">RUN ALL 10</button>
+        <button id="boss-lab-breach-btn" class="secondary">PRECISION BREACH TEST / IRON BLOOM</button>
       </div>
+      <p class="boss-lab-note">EXPERIMENT: hit the sealed front beak with four spaced quick shots or a full charged fighter shot. A short flare precedes an extra opening on that core. Other cores keep their normal windows. Dev Lab only.</p>
       <h3 class="boss-lab-section-title epic-lab-title">EPIC ANOMALIES</h3>
       <div id="epic-boss-lab-grid" class="boss-lab-grid epic-boss-lab-grid"></div>
       <div class="boss-lab-actions">
@@ -133,6 +168,7 @@
       <p id="upgrade-brief" class="upgrade-brief">CHOOSE ONE CONTROLLED SYSTEM IMPROVEMENT</p>
       <div id="onboarding-module-anchor" style="display:contents"></div>
       <div id="upgrade-cards" class="cards"></div>
+      <button class="secondary round-guide-link" data-field-guide="rewards">ENCYCLOPEDIA</button>
       <button id="upgrade-garage-btn" class="secondary round-garage-link" hidden>VISIT GARAGE</button>
     </section>
 
@@ -142,7 +178,7 @@
       <p id="skill-points" class="skill-points">1 SKILL POINT</p>
       <div id="onboarding-doctrine-anchor" style="display:contents"></div>
       <div id="skill-paths" class="tree-grid"></div>
-      <div class="round-upgrade-actions"><button id="tree-continue" class="primary tree-continue">CONTINUE</button><button id="tree-garage-btn" class="secondary round-garage-link" hidden>VISIT GARAGE</button></div>
+      <div class="round-upgrade-actions"><button id="tree-continue" class="primary tree-continue">CONTINUE</button><button class="secondary" data-field-guide="rewards">ENCYCLOPEDIA</button><button id="tree-garage-btn" class="secondary round-garage-link" hidden>VISIT GARAGE</button></div>
     </section>
 
     <section id="pause" class="panel screen compact">
@@ -151,6 +187,7 @@
       <p id="pause-save-note" class="pause-save-note">Collected gear stays in your Garage. Main Menu keeps your last checkpoint. Restart Run begins again.</p>
       <div class="pause-actions">
         <button id="resume-btn" class="primary">RETURN TO GAME</button>
+        <button class="secondary" data-field-guide="combat">ENCYCLOPEDIA</button>
         <button id="controls-pause-btn" class="secondary">CONTROLS</button>
         <button class="secondary" data-flight-deck>FLIGHT MANUAL &amp; OPTIONS</button>
         <button id="restart-btn" class="secondary pause-restart">RESTART RUN</button>
@@ -179,6 +216,7 @@
       <h2>STARFIGHTER GARAGE</h2>
       <div id="garage-summary" class="garage-summary"></div>
       <p id="garage-return-note" class="garage-return-note" hidden>ROUND SECURED // Change equipment, then return to your run.</p>
+      <section id="garage-build-panel" class="garage-build-panel" aria-label="Selected loadout and equipment comparison" tabindex="-1"></section>
       <aside id="garage-intro-guide" class="garage-intro-guide" aria-labelledby="garage-intro-title" hidden>
         <div class="garage-intro-heading"><span id="garage-intro-progress" class="eyebrow">FIRST FLIGHT / GARAGE</span><span>YOUR REAL PILOT GARAGE</span></div>
         <div aria-live="polite" aria-atomic="true"><h3 id="garage-intro-title">Your permanent loadout</h3><p id="garage-intro-copy"></p></div>
@@ -198,15 +236,24 @@
       <div id="garage-run-stats" class="garage-run-stats"></div>
       <div class="garage-actions">
         <button id="garage-launch-btn" class="primary">LAUNCH WITH LOADOUT</button>
+        <button class="secondary" data-field-guide="gear">ENCYCLOPEDIA</button>
         <button id="garage-back-btn" class="secondary">MAIN MENU</button>
       </div>
     </section>
 
+    <aside id="encounter-strip" class="encounter-strip" aria-label="Encounter status" hidden>
+      <strong id="encounter-name"></strong>
+      <span id="encounter-instruction"></span>
+      <b id="encounter-value"></b>
+      <div id="encounter-track" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <i id="encounter-trail"></i><i id="encounter-fill"></i>
+      </div>
+    </aside>
     <div id="hud" class="hud hidden">
       <div><small>SCORE</small><strong id="score">000000</strong><small id="loot-count">LOOT 0</small></div>
       <div class="center-hud">
         <div class="hud-meter charge-meter"><small id="charge-label">CHARGE / HOLD Z</small><div class="bar"><i id="xp-bar"></i></div></div>
-        <div class="hud-meter dose-meter"><small id="dose-label">DOSE 0%</small><div class="bar"><i id="dose-bar"></i></div></div>
+        <div class="hud-meter dose-meter"><small id="dose-label">DELTA CHARGE 0%</small><div class="bar"><i id="dose-bar"></i></div></div>
         <b id="level">WAVE 1</b>
         <small id="mission-status">APPROACH</small>
         <small id="combat-loadout">FORCE OFFLINE · M0 · B0</small>
@@ -250,14 +297,22 @@
             <div><dt><kbd data-binding-hint="delta">Q</kbd> / <kbd data-binding-hint="tree">T</kbd></dt><dd>Delta Weapon at 100% DOSE / Inspect run perks</dd></div>
             <div><dt><kbd data-binding-hint="pause">P / ESC</kbd></dt><dd>Pause or resume</dd></div>
           </dl>
+          <button class="secondary" data-field-guide="combat">OPEN ENCYCLOPEDIA</button>
           <button id="controls-manual-btn" class="secondary">CUSTOMIZE KEYBOARD / CONTROLLER</button>
           <p class="manual-note">Mouse Flight follows your pointer. Hold the left button to charge and release to fire. Toggle it with <kbd data-binding-hint="mouse">M</kbd> or the lower-left control.</p>
           <h3><span>02</span> READ THE FIGHT</h3>
-          <p class="manual-note"><b>Collect the first colored crystal</b> to equip your Force Pod. It blocks pink shots; amber fire pierces Force and Bits. Watch for amber charge cues and move before they fire. Red fires directly, blue ricochets, yellow seeks targets. Mission limits unlock stronger pickups as you progress.</p>
+          <p class="manual-note"><b>Collect the first colored crystal</b> to equip your Force Pod. It blocks pink shots; amber fire pierces Force and Bits. Red concentrates damage straight ahead. Blue spreads weaker hits across angled shots that bank off the upper and lower arena edges from Level 1. Yellow guides lower-output rays toward targets while you move. Mission limits unlock stronger pickups as you progress.</p>
           <p class="manual-note"><b>Story weapon limits:</b> Force Level 2 unlocks in mission 2 and Level 3 in mission 4. A second missile launcher and Defense Bit unlock in mission 3. Shields hold up to four charges. Surplus pickups add DOSE; crystals still change color.</p>
-          <p class="manual-note"><b>Boss armor takes 25% damage.</b> Watch the embedded cores: opening tells precede bright exposure windows. Break every core. Absorbing fire with the Force and destroying enemies fill DOSE.</p>
+          <p class="manual-note"><b>Boss armor takes 25% damage.</b> Bright exposed cores take full damage. Four spaced shots or one full charged hit on a forward emitter force that core open after a short tell. Only one forced opening runs at a time; other cores keep their normal cycle.</p>
+          <p class="manual-note"><b>DOSE means Delta charge:</b> kills, Force blocks and pickups fill it. At 100%, use your Delta binding to clear hostile fire and damage boss cores.</p>
         </div>
         <div class="options-column">
+          <div id="diagnostics-group">
+            <h3><span>04</span> PLAYTEST DIAGNOSTICS</h3>
+            <label class="option-row"><span><b>DIAGNOSTICS LOG</b><small>Optional. Records performance, equipped gear rolls, perks, weapon use, hits, kill times and damage on this computer. No pilot names or saves are included. Nothing is sent anywhere.</small></span><input id="diagnostics-enabled" type="checkbox"></label>
+            <div class="diagnostics-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="diagnostics-save" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">SAVE DIAGNOSTICS FILE</button><button id="diagnostics-copy" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">COPY TEXT</button><button id="diagnostics-clear" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">CLEAR</button></div>
+            <p id="diagnostics-status" class="manual-note" role="status">Off. Turn on before playing, then send the saved file with your feedback.</p>
+          </div>
           <h3><span>03</span> DISPLAY &amp; COMFORT</h3>
           <label class="option-row"><span><b>REDUCED MOTION</b><small>Remove camera shake and intense flashes.</small></span><input id="reduced-motion" type="checkbox"></label>
           <label class="option-row"><span><b>CLEAR COMBAT</b><small>Dim scenery and foreground. Outline hostile fire.</small></span><input id="clear-combat" type="checkbox"></label>
@@ -266,12 +321,7 @@
           <p id="ui-text-status" class="manual-note" role="status">Choose the size that is easiest to read.</p>
           <button id="fullscreen-btn" class="primary">ENTER FULLSCREEN</button>
           <p id="display-status" class="manual-note" role="status">Display preferences save automatically.</p>
-          <div id="diagnostics-group">
-            <h3><span>04</span> PERFORMANCE LOG</h3>
-            <label class="option-row"><span><b>DIAGNOSTICS LOG</b><small>Optional. Records frame-time and error statistics on this computer only. Nothing is sent anywhere.</small></span><input id="diagnostics-enabled" type="checkbox"></label>
-            <div class="diagnostics-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button id="diagnostics-save" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">SAVE FILE</button><button id="diagnostics-copy" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">COPY TEXT</button><button id="diagnostics-clear" class="primary" type="button" style="min-width:0;padding:.55rem .8rem;font-size:.62rem;letter-spacing:.1em">CLEAR</button></div>
-            <p id="diagnostics-status" class="manual-note" role="status">Off. Turn on before playing, then send the saved file with your feedback.</p>
-          </div>
+
           <!-- spotify:start -->
           <div id="spotify-group">
             <h3><span>05</span> YOUR MUSIC</h3>
@@ -295,24 +345,27 @@
     </dialog>
   </main>
   <script src="levels.js?v=1"></script>
-  <script src="systems.js?v=1"></script>
-  <script src="assets/destruction/manifest.js?v=173"></script>
-  <script src="assets/destruction/joint-caps.js?v=173"></script>
-  <script src="destruction.js?v=173"></script>
-  <script src="training.js?v=173"></script>
-  <script src="onboarding.js?v=173"></script>
-  <script src="input-bindings.js?v=173"></script>
-  <script src="gamepad.js?v=173"></script>
-  <script src="controls-ui.js?v=173"></script>
-  <script src="run-progression.js?v=173"></script>
-  <script src="run-rewards-ui.js?v=173"></script>
-  <script src="encounter-tactics.js?v=173"></script>
-  <script src="stage-rhythm.js?v=173"></script>
-  <script src="combat-loss.js?v=173"></script>
-  <script src="ui-text.js?v=173"></script>
-  <script src="sfx-samples.js?v=173"></script>
-  <script src="diagnostics.js?v=173"></script>
-  <script src="studio-intro.js?v=173"></script>
-  <script src="game.js?v=173"></script>
+  <script src="systems.js?v=2"></script>
+  <script src="assets/destruction/manifest.js?v=187"></script>
+  <script src="assets/destruction/joint-caps.js?v=187"></script>
+  <script src="destruction.js?v=187"></script>
+  <script src="training.js?v=195"></script>
+  <script src="onboarding.js?v=187"></script>
+  <script src="input-bindings.js?v=187"></script>
+  <script src="gamepad.js?v=187"></script>
+  <script src="controls-ui.js?v=187"></script>
+  <script src="run-progression.js?v=187"></script>
+  <script src="run-rewards-ui.js?v=187"></script>
+  <script src="encounter-tactics.js?v=196"></script>
+  <script src="stage-rhythm.js?v=187"></script>
+  <script src="combat-loss.js?v=198"></script>
+  <script src="ui-text.js?v=187"></script>
+  <script src="sfx-samples.js?v=187"></script>
+  <script src="diagnostics.js?v=200"></script>
+  <script src="studio-intro.js?v=201"></script>
+  <script src="field-guide.js?v=208"></script>
+  <script src="core-exposure.js?v=187"></script>
+  <script src="beam-weapon.js?v=187"></script>
+  <script src="game.js?v=208"></script>
 </body>
 </html>

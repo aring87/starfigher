@@ -74,18 +74,18 @@ test('calm mode (reduced motion): no spin, streaks, sparks or puffs, but the rin
 function rig(options = {}) {
   const queue = [], winListeners = {}, docListeners = {}, timers = [], audio = [], pads = options.pads || [];
   const canvas = { width: 0, height: 0, removed: false, attrs: {}, getContext: () => options.noContext ? null : (canvas.ctx ||= recordingContext()), setAttribute(k, v) { canvas.attrs[k] = v; }, remove() { canvas.removed = true; } };
-  const cover = { hidden: true, children: [], append(node) { cover.children.push(node); } };
+  const cover = { style:{}, removeAttribute(){}, hidden: true, children: [], append(node) { cover.children.push(node); } };
   const win = {
     innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, navigator: { getGamepads: () => pads },
     requestAnimationFrame: fn => { queue.push(fn); return queue.length; }, cancelAnimationFrame() {},
     addEventListener(type, fn, capture) { (winListeners[type] ||= []).push({ fn, capture }); }, removeEventListener(type, fn) { winListeners[type] = (winListeners[type] || []).filter(l => l.fn !== fn); },
   };
-  const doc = { hidden: false, createElement: () => canvas, addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); }, removeEventListener(type, fn) { docListeners[type] = (docListeners[type] || []).filter(f => f !== fn); } };
+  const doc = { hidden: false, createElement: tag => tag==="canvas" ? canvas : {children:[],append(...items){this.children.push(...items)},remove(){this.removed=true},focus(){this.focused=true},contains(node){return this.children.includes(node)}}, addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); }, removeEventListener(type, fn) { docListeners[type] = (docListeners[type] || []).filter(f => f !== fn); } };
   const done = []; let volume = options.volume === undefined ? .4 : options.volume;
   const intro = Intro.create({ window: win, document: doc, cover, base: 'assets/studio/', onDone: () => done.push(1), calm: options.calm, volume: () => volume,
     timers: { set: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clear: id => { if (timers[id - 1]) timers[id - 1].fn = null; } },
     loadImage: name => options.failImages ? Promise.reject(new Error('missing')) : options.hangImages ? new Promise(() => {}) : Promise.resolve(name.includes('wordmark') ? WORD : RING),
-    makeAudio: src => { const a = { src, volume: 0, plays: 0, paused: false, play() { a.plays++; return options.blockAudio ? Promise.reject(new Error('NotAllowedError')) : Promise.resolve(); }, pause() { a.paused = true; } }; audio.push(a); return a; } });
+    makeAudio: src => { const a = { src, volume: 0, plays: 0, paused: false, play() { a.plays++; return options.blockAudio && a.plays===1 ? Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'})) : Promise.resolve(); }, pause() { a.paused = true; } }; audio.push(a); return a; } });
   // Run frames of 1/60 s until `until()` is true or `limit` frames have passed.
   let now = 1000; const frames = (n) => { for (let i = 0; i < n && queue.length; i++) { now += 1000 / 60; queue.shift()(now); } };
   const fire = (type, extra = {}) => { const event = { type, stopped: false, stopImmediatePropagation() { event.stopped = true; }, ...extra }; for (const l of [...(winListeners[type] || [])]) l.fn(event); return event; };
@@ -138,7 +138,11 @@ test('the sting starts as the ring is about to land, respects SFX volume and mut
   r.frames(60); assert.equal(r.audio.length, 1, 'Started once'); const before = r.audio[0].volume; r.frames(400); assert.ok(r.audio[0].volume < before, 'It fades out with the picture'); assert.equal(r.audio[0].paused, true, 'Stopped at the end');
   const muted = rig({ volume: 0 }); muted.intro.start(); await flush(); muted.frames(400); assert.equal(muted.audio.length, 0, 'SOUND: OFF means no sting'); assert.equal(muted.done.length, 1);
   const early = rig(); early.intro.start(); await flush(); early.frames(35); early.fire('keydown'); early.frames(300); assert.equal(early.audio.length, 0, 'A card skipped before 1.0 s never plays the sting');
-  const blocked = rig({ blockAudio: true }); blocked.intro.start(); await flush(); blocked.frames(400); assert.equal(blocked.done.length, 1, 'A browser that blocks autoplay just plays the card silently'); assert.deepEqual(unhandled, []);
+  const blocked = rig({ blockAudio: true }); blocked.intro.start(); await flush(); blocked.frames(100); await flush();
+  const prompt=blocked.cover.children[1],play=prompt.children[0],at=blocked.intro.time;
+  assert.equal(play.textContent,'PLAY INTRO WITH SOUND'); blocked.frames(60); assert.equal(blocked.intro.time,at);
+  play.onclick();await flush();assert.equal(blocked.audio[0].plays,2);assert.ok(prompt.removed);
+  blocked.frames(400);assert.equal(blocked.done.length,1);assert.deepEqual(unhandled,[]);
 });
 
 test('hiding the page pauses the sting and a long gap cannot jump the card ahead', async () => {

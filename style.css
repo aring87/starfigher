@@ -94,6 +94,12 @@ kbd { padding:.22em .45em; border:1px solid #415166; background:#11192a; color:#
 .boss-lab-screen { align-content:start; justify-items:center; padding:2.1% 3%; overflow-y:auto; }
 .boss-lab-screen h2 { margin:0 0 .35rem; font-size:clamp(1.8rem,4vw,3.2rem); }
 .boss-lab-status { min-height:1.1rem; margin:.15rem 0 .75rem; color:#9bacc0; font:600 .68rem 'Oxanium',system-ui,sans-serif; letter-spacing:.1em; }
+.lab-loadout { box-sizing:border-box; width:min(890px,100%); min-width:0; margin:0; padding:.65rem .85rem .85rem; border:1px solid #30445d; background:#0b1425; text-align:left; }
+.lab-loadout legend { padding:0 .4rem; color:#ffd166; font-size:.76rem; font-weight:700; }
+.lab-loadout p { margin:0 0 .65rem; color:#afc2d6; font-size:.72rem; }
+.lab-loadout-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:.55rem .7rem; }
+.lab-loadout-fields label { display:grid; gap:.25rem; color:#dce9f6; font-size:.69rem; }
+.lab-loadout-fields select { width:100%; min-width:0; padding:.35rem; border:1px solid #435b75; background:#101d30; color:#fff; font:inherit; }
 .boss-lab-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem; width:min(890px,100%); }
 .boss-lab-boss { min-height:72px; padding:.6rem .7rem; border:1px solid #30445d; background:linear-gradient(145deg,#111a2de8,#080d1aee); text-align:left; transition:.16s; clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px)); }
 .boss-lab-boss:hover { border-color:#b58cff; transform:translateY(-3px); box-shadow:0 8px 22px #0009,inset 0 0 20px #9b5cff18; }
@@ -676,6 +682,67 @@ canvas:focus { outline:0; }
 #game-shell[data-training="true"] #art-inspect-btn,
 #game-shell[data-training="true"] #combat-hint { display:none!important; }
 
+/* The radio has its own top row. HUD and overlays share the canvas bounds. */
+#game-shell[data-first-flight] {
+  --radio-height:clamp(122px,16vh,152px);
+  --arena-width:min(100vw,calc((100vh - var(--radio-height)) * 16 / 9));
+  display:grid; width:var(--arena-width); aspect-ratio:auto;
+  grid-template-columns:1fr var(--arena-width) 1fr;
+  grid-template-rows:var(--radio-height) calc(var(--arena-width) * 9 / 16);
+  grid-template-areas:"radio radio radio" ". arena .";
+}
+#game-shell[data-first-flight] > :not(.first-flight-radio),
+#game-shell[data-first-flight]::after { grid-area:arena; }
+#game-shell[data-first-flight] > #game { width:100%; height:auto; aspect-ratio:16/9; }
+#game-shell[data-first-flight] .hud > div:first-child { visibility:hidden; }
+#game-shell[data-first-flight] :is(#level,#mission-status) { display:none; }
+#game-shell[data-first-flight] :is(.mouse,.sound,.pause-control,.audio) { bottom:5px; }
+#game-shell[data-first-flight] .audio-mixer { bottom:36px; }
+#game-shell[data-first-flight] .loot-toast { bottom:34px; }
+.first-flight-radio {
+  --signal:#75e8f2;
+  grid-area:radio; position:relative; z-index:2; min-height:0;
+  display:grid; grid-template-columns:clamp(62px,9cqw,110px) minmax(0,1fr) auto; align-items:center;
+  gap:clamp(12px,2cqw,28px); padding:8px clamp(16px,2.3cqw,36px) 12px;
+  border-bottom:1px solid #365164; background:linear-gradient(105deg,#102736,#081521 48%,#07111d);
+}
+.first-flight-radio[data-cue="dose"],.first-flight-radio[data-cue="delta"] { --signal:#ffda79; }
+.first-flight-preview { width:100%; height:auto; aspect-ratio:3/2; filter:none; }
+.first-flight-message { min-width:0; max-height:100%; overflow:auto; scrollbar-width:thin; }
+.first-flight-station { margin:0 0 3px; color:var(--signal); font:700 .65rem/1.2 'Oxanium',sans-serif; letter-spacing:.13em; text-transform:uppercase; }
+.first-flight-message h2 { margin:0 0 4px; color:#f0f8fc; font:700 clamp(17px,2.05cqw,27px)/1.17 'Oxanium',sans-serif; letter-spacing:0; }
+.first-flight-copy { margin:0; color:#c7d9e6; font:500 clamp(14px,1.35cqw,18px)/1.45 'Chakra Petch',sans-serif; }
+.first-flight-copy kbd { display:inline-block; padding:0 .35em; border:1px solid #416377; border-radius:3px; color:#e4fcff; background:#132c3c; font:700 .88em/1.36 'Oxanium',sans-serif; }
+.first-flight-guide { border:1px solid #36546a; border-radius:3px; padding:7px 10px; background:#0b1d2b; color:#b7d6e4; font:600 .73rem/1.25 'Chakra Petch',sans-serif; letter-spacing:.02em; }
+.first-flight-guide:is(:hover,:focus-visible) { color:white; border-color:var(--signal); }
+.first-flight-progress { position:absolute; bottom:0; left:0; width:100%; height:3px; border:0; appearance:none; background:#1b3446; color:var(--signal); }
+.first-flight-progress::-webkit-progress-bar { background:#1b3446; }
+.first-flight-progress::-webkit-progress-value { background:var(--signal); }
+.first-flight-progress::-moz-progress-bar { background:var(--signal); }
+html[data-ui-text="large"] #game-shell[data-first-flight] { --radio-height:clamp(155px,20vh,192px); }
+html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22px); }
+@container (max-width:670px) {
+  .first-flight-radio { grid-template-columns:minmax(0,1fr); }
+  .first-flight-preview { display:none; }
+  .first-flight-guide { position:absolute; top:6px; right:14px; padding:4px 7px; }
+  .first-flight-station { padding-right:95px; }
+}
+@media(max-width:600px) {
+  #game-shell[data-first-flight] { --radio-height:150px; }
+  html[data-ui-text="large"] #game-shell[data-first-flight] { --radio-height:190px; }
+}
+@media (max-height:540px) and (min-aspect-ratio:2/1) {
+  #game-shell[data-first-flight] { --radio-height:clamp(80px,24vh,110px); width:100vw; }
+  html[data-ui-text="large"] #game-shell[data-first-flight] { --radio-height:clamp(115px,30vh,142px); }
+  .first-flight-radio { grid-template-columns:minmax(0,1fr) auto; padding:5px 14px 8px; gap:12px; }
+  .first-flight-preview { display:none; }
+  .first-flight-message { display:grid; grid-template-columns:minmax(110px,24%) minmax(0,1fr); column-gap:14px; align-content:center; }
+  .first-flight-station { grid-column:1; padding:0; }
+  .first-flight-message h2 { grid-column:1; margin:0; }
+  .first-flight-copy { grid-column:2; grid-row:1 / 3; align-self:center; }
+  .first-flight-guide { position:static; }
+}
+
 /* Field Modules and Doctrine: one effect first, supporting detail on demand. */
 .upgrade-screen .upgrade-brief { max-width:850px; color:#b9cedb; font-size:.82rem; line-height:1.55; letter-spacing:.01em; }
 .upgrade-screen .retrofit-cards { align-items:stretch; gap:.85rem; }
@@ -892,3 +959,54 @@ canvas:focus { outline:0; }
 @media (prefers-reduced-motion: reduce) {
   #menu::before,#flight-deck[open],#controls-dialog[open],#flight-deck[open]::backdrop,#gameover.active > *,.run-complete-screen.active > :not(.completion-seal),.run-complete-screen.active .completion-seal,.upgrade-screen.active .card,#menu.active .menu-topline,#menu.active .menu-bottomline,#menu.active .menu-identity > *,.mission-briefing-screen.active .briefing-content > *,.mission-briefing-screen.active .briefing-visual,.mission-select-screen.active .mission-card,.loot-guide-screen.active .loot-guide-card { animation:none !important; }
 }
+
+/* Encounter telemetry occupies a separate row below the complete 16:9 arena. */
+#game-shell[data-encounter-strip] {
+  --strip-height:clamp(36px,4.8vh,50px);
+  --flight-width:min(100vw,calc((100vh - var(--radio-height,0px) - var(--strip-height)) * 16 / 9));
+  display:grid; width:var(--flight-width); aspect-ratio:auto;
+  grid-template-columns:1fr var(--flight-width) 1fr;
+  grid-template-rows:var(--radio-height,0px) calc(var(--flight-width) * 9 / 16) var(--strip-height);
+  grid-template-areas:"radio radio radio" ". arena ." "readout readout readout";
+}
+#game-shell[data-encounter-strip] > :not(.first-flight-radio,.encounter-strip),
+#game-shell[data-encounter-strip]::after { grid-area:arena; }
+#game-shell[data-encounter-strip] > #game { width:100%; height:auto; aspect-ratio:16/9; }
+#game-shell[data-encounter-strip] > .encounter-strip { grid-area:readout; }
+.encounter-strip {
+  --signal:#b4eafe;
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px 14px;
+  align-content:center; align-items:center; padding:3px clamp(8px,1.5cqw,23px);
+  background:#09131e; border-top:1px solid #354655; color:#ebf5ff;
+  font:600 clamp(11px,.98cqw,16px)/1.12 'Chakra Petch',system-ui,sans-serif;
+}
+.encounter-strip[hidden] { display:none; }
+#encounter-name { font-family:'Oxanium',system-ui,sans-serif; letter-spacing:.035em; }
+#encounter-instruction { color:#d6e3ed; text-align:center; }
+#encounter-value { color:var(--signal); font-variant-numeric:tabular-nums; white-space:nowrap; }
+#encounter-track { position:relative; grid-column:1/-1; height:5px; background:#243343; overflow:hidden; }
+#encounter-track i { display:block; position:absolute; inset:0 auto 0 0; }
+#encounter-trail { background:#df9e68; }
+#encounter-fill { background:var(--signal); }
+.encounter-strip[data-phases] #encounter-track::after {
+  content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(var(--division) - 1px),#09131e calc(var(--division) - 1px) var(--division));
+}
+.encounter-strip[data-phases="2"] { --division:50%; }
+.encounter-strip[data-phases="4"] { --division:25%; }
+html[data-ui-text="large"] .encounter-strip { font-size:clamp(14px,1.22cqw,19px); }
+@media(max-width:760px),(max-height:490px) {
+  #game-shell[data-encounter-strip] { --strip-height:52px; }
+  .encounter-strip { gap:2px 8px; grid-template-columns:minmax(0,1fr) auto; }
+  #encounter-value { grid-area:1/2; }
+  #encounter-instruction { grid-row:2; grid-column:1/-1; text-align:left; }
+}
+@media(max-width:520px),(max-height:490px) {
+  html[data-ui-text="large"] #game-shell[data-encounter-strip] { --strip-height:66px; }
+}
+
+#menu .menu-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#flight-deck.options-view .manual-column { display: none; }
+#flight-deck.options-view .deck-content { display: block; }
+
+.studio-sound-prompt { position:absolute; inset:auto 0 16%; display:flex; justify-content:center; gap:.8rem; flex-wrap:wrap; }
+.studio-sound-prompt button { padding:.75rem 1rem; background:#13151e; color:#fff; border:1px solid #b7a783; cursor:pointer; }

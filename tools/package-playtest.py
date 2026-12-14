@@ -6,7 +6,8 @@ Run tools/build-windows-playtest.py first. Usage:
 The optional JSON file is a list of plain-language browser checks performed on the packaged payload.
 """
 from pathlib import Path
-import hashlib, json, re, shutil, subprocess, sys, zipfile
+import hashlib, json, os, re, shutil, subprocess, sys, zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 r = Path(__file__).resolve().parent.parent
 arg = lambda name, default=None: next((a.split('=', 1)[1] for a in sys.argv if a.startswith(name + '=')), default)
@@ -24,8 +25,22 @@ manifest = json.loads((release / 'build-manifest.json').read_text(encoding='utf-
 assert manifest['build'] == version and manifest['executable'] == exe.name
 assert hashlib.sha256(exe.read_bytes()).hexdigest() == manifest['executableSha256'], 'EXE changed since it was built'
 
+def assert_frozen_sources(stage):
+    # Front-end suites read workspace files. Prove they are the raw sources and
+    # assets frozen into this EXE; sourceHashes override the transformed HTML.
+    for name, digest in manifest['sourceHashes'].items():
+        if name not in ['index.html', 'flight-school.html']:
+            assert manifest['contentHashes'][name] == digest, f'{stage}: source changed during the build: {name}'
+    expected = {**manifest['contentHashes'], **manifest['sourceHashes']}
+    for name, digest in expected.items():
+        source = r / name
+        assert source.is_file() and hashlib.sha256(source.read_bytes()).hexdigest() == digest, f'{stage}: frozen source differs: {name}'
+
+assert_frozen_sources('Before verification')
+
 # 1) Run the packaged EXE's own self-test against a scratch data folder (never the real save location).
 scratch = r / 'artifacts' / f'windows-{version}-selftest'
+assert scratch.resolve().is_relative_to((r / 'artifacts').resolve()) and scratch.name == f'windows-{version}-selftest', 'Self-test scratch must stay inside this workspace artifacts folder'
 if scratch.exists():
     shutil.rmtree(scratch)
 done = subprocess.run([str(exe), '--self-test', '--data-root', str(scratch)], timeout=900)
@@ -36,20 +51,56 @@ shutil.copy2(scratch / 'self-test.json', r / 'artifacts' / f'windows-{version}-s
 shutil.rmtree(scratch)  # the unpacked copy is ~400 MB and is not evidence
 
 # 2) Front-end check suites: exit status decides pass/fail; the count comes from the suite's own summary.
-SUITES = [('game', 'verify-game.cjs'), ('diagnostics', 'verify-diagnostics.cjs'), ('controlsIntegration', 'verify-controls-integration.cjs'),
+SUITES = [('game', 'verify-game.cjs'), ('diagnostics', 'verify-diagnostics.cjs'), ('combatDiagnostics', 'verify-combat-diagnostics-v176.cjs'), ('playtestHooks', 'verify-playtest-hooks-v176.cjs'), ('encyclopedia', 'verify-field-guide.cjs'), ('encyclopediaIntegration', 'verify-field-guide-integration.cjs'), ('rewardPreviews', 'verify-reward-preview-v176.cjs'), ('controlsIntegration', 'verify-controls-integration.cjs'),
           ('trainingController', 'verify-training.cjs'), ('trainingIntegration', 'verify-training-integration.cjs'), ('introBindings', 'verify-intro-bindings-v159.cjs'),
           ('introRecap', 'verify-intro-recap.cjs'), ('garageIntro', 'verify-garage-intro-v159.cjs'), ('retryRefit', 'verify-retry-refit.cjs'), ('lossRetry', 'verify-loss-retry.cjs')]
+if int(version[1:]) >= 178:
+    SUITES += [('coreExposure', 'verify-core-exposure-v178.cjs'), ('coreExposureIntegration', 'verify-core-exposure-integration-v178.cjs'), ('coreMaterial', 'verify-core-material-v178.cjs')]
+if int(version[1:]) >= 179:
+    SUITES += [('forceIdentity', 'verify-force-identity-v179.cjs')]
+if int(version[1:]) >= 180:
+    SUITES += [('enemyRoles', 'verify-enemy-roles-v180.cjs')]
+if int(version[1:]) >= 181:
+    SUITES += [('beamWeapon', 'verify-beam-weapon-v181.cjs')]
+if int(version[1:]) >= 182:
+    SUITES += [('jointCapAlpha', 'verify-joint-cap-alpha-v182.cjs'), ('breakOwnership', 'verify-break-ownership-v182.cjs'), ('bloodstarParts', 'verify-bloodstar-parts-v182.cjs')]
+if int(version[1:]) >= 184:
+    SUITES += [('postBossGarage', 'verify-post-boss-garage-v184.cjs'), ('garageBuild', 'verify-garage-build-v184.cjs')]
+if int(version[1:]) >= 185:
+    SUITES += [('storyExposure', 'verify-story-exposure-v185.cjs')]
+if int(version[1:]) >= 186:
+    SUITES += [('coreApproach', 'verify-core-approach-v186.cjs')]
 frontend, failures = {}, []
-for key, script in SUITES:
-    run = subprocess.run(['node', str(r / 'tools' / script)], cwd=r, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=1800)
+def run_suite(item):
+    key, script = item
+    env = {key: value for key, value in os.environ.items() if key != 'STARFIGHTER_TEST_FILTER'}
+    run = subprocess.run(['node', str(r / 'tools' / script)], cwd=r, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=1800)
     out = run.stdout + run.stderr
     summary = re.search(r'(\d+)\s[^\n]*?passed', out)
-    frontend[key] = int(summary[1]) if summary else len(re.findall(r'^PASS\b', out, re.M))
-    print(f'{key:22s} exit={run.returncode} count={frontend[key]}')
-    if run.returncode != 0:
+    count = int(summary[1]) if summary else len(re.findall(r'^PASS\b', out, re.M))
+    return key, run.returncode, count, out
+
+def collect(result):
+    key, code, count, out = result
+    frontend[key] = count
+    print(f'{key:22s} exit={code} count={count}', flush=True)
+    if code != 0:
         failures.append(key)
+        (r / 'artifacts' / f'package-{version}-{key}-failure.txt').write_text(out, encoding='utf-8')
+
+# The diagnostics microbenchmark measures wall time; run it without competing
+# suites. Other verifiers have independent VM pilots and artifact filenames.
+for item in SUITES:
+    if item[0] == 'diagnostics':
+        collect(run_suite(item))
+with ThreadPoolExecutor(max_workers=3) as pool:
+    pending = [pool.submit(run_suite, item) for item in SUITES if item[0] != 'diagnostics']
+    for future in as_completed(pending):
+        collect(future.result())
+frontend = {key: frontend[key] for key, _ in SUITES}
 if failures:
     raise SystemExit('Front-end suites failed: ' + ', '.join(failures))
+assert_frozen_sources('After verification')
 
 # 3) Verification report (limits are stated, not implied)
 review_path = arg('--browser-review')
@@ -64,6 +115,7 @@ report = {
         'The diagnostics SAVE FILE download was tested with an injected download hook and in-page storage, not clicked in the packaged window.',
     ],
     'frozenSourceHashes': manifest['sourceHashes'],
+    'workspaceMatchesFrozenPayload': True,
 }
 (release / 'VERIFICATION.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 # The shipped roadmap omits the owner-internal Housekeeping section (repository and Git notes).
@@ -76,6 +128,13 @@ if start >= 0:
 
 # 4) ZIP (same layout as v159: one folder containing the files) and its hash
 members = [exe.name, 'READ ME FIRST.txt', 'FEEDBACK.txt', 'SHA256.txt', 'build-manifest.json', 'VERIFICATION.json', 'ROADMAP.md']
+changes = Path(arg('--changes') or r / 'docs' / 'playtest' / f'{version}-changes.txt')
+if changes.exists():
+    change_name = 'WHAT CHANGED SINCE v177.txt' if version in ['v185','v186','v187'] else 'WHAT CHANGED.txt'
+    shutil.copy2(changes, release / change_name)
+    members.insert(1, change_name)
+    report['changeNotes'] = {'file': change_name, 'sha256': hashlib.sha256((release / change_name).read_bytes()).hexdigest()}
+    (release / 'VERIFICATION.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for name in members:
         z.write(release / name, f'Starfighter-Playtest-{version}/{name}')
