@@ -4,4 +4,4 @@
 
 Uncompressed size: 513,409 bytes. SHA256: `171a676cc0f85e284b44bcbe4dcd062bef7bd6e5b150fcb22e9d73793a75f2a5`.
 
-The reference file is kept locally and is not included in this checkout. The historical comparison scripts require a copy here with the checksum above. Playing the game and running `node tools/verify-game.cjs` do not require the reference.
+The consumers verify this hash before using the reference. Keeping it here makes verification reproducible after a fresh checkout without ignored artifacts, release packages, network access or a historical Git checkout. `artifacts/` contains disposable generated reports and review pages.

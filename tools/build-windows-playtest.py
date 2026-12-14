@@ -16,8 +16,9 @@ if with_spotify:entry+=['spotify.js','spotify-callback.html']
 files={p:(r/p).read_bytes() for p in entry}
 for folder in ['assets','music']:
  for p in sorted((r/folder).rglob('*')):
-  if p.is_file() and p.suffix.lower() in (['.mp3','.wav'] if folder=='music' else ['.png','.jpg','.jpeg','.webp','.json','.js','.css','.ttf','.woff2','.wav','.ogg','.txt','.svg']):
-   if p.name=='google-fonts-source.css' or (folder=='music' and p.suffix.lower()=='.wav' and p.with_suffix('.mp3').is_file()):continue
+  if p.is_file() and p.suffix.lower() in (['.mp3','.wav','.ogg'] if folder=='music' else ['.png','.jpg','.jpeg','.webp','.json','.js','.css','.ttf','.woff2','.wav','.ogg','.txt','.svg']):
+   if p.name=='google-fonts-source.css':continue
+   if folder=='music' and p.suffix.lower()=='.wav' and any(p.with_suffix(ext).is_file() for ext in ('.mp3','.ogg')):continue
    files[p.relative_to(r).as_posix()]=p.read_bytes()
 for name in ['index.html','flight-school.html']:
  text=files[name].decode('utf-8').replace('SIGNAL ONLINE',f'PLAYTEST {version}')

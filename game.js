@@ -726,8 +726,14 @@
   }
 
   function nextMusicTrack(kind,source){if(!musicBags[kind].length){const bag=Array.isArray(source)?[...source]:Array.from({length:source},(_,i)=>i+1);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[bag.length-1]===lastMusicTrack[kind])[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];musicBags[kind]=bag}const track=musicBags[kind].pop();lastMusicTrack[kind]=track;return track}
-  function playLevelMusic(){const track=nextMusicTrack('level',10);playMusic(`level-${track}`,`music/level${track}.mp3`)}
-  function playBossMusic(){const track=nextMusicTrack('boss',[1,3,4,9,10,11,12,13,14]);playMusic(`boss-${track}`,`music/bosses/boss${track}.mp3`,!!bossAudioFade)}
+  function playLevelMusic(){
+    const track=nextMusicTrack('level',[1,2,3,4,5,6,7,8,9,10,'galaxy-groove']);
+    playMusic(`level-${track}`,typeof track==='number'?`music/level${track}.mp3`:`music/${track}.ogg`);
+  }
+  function playBossMusic(){
+    const track=nextMusicTrack('boss',[1,3,4,9,10,11,12,13,14,'deep-space-808','galactic-house']);
+    playMusic(`boss-${track}`,typeof track==='number'?`music/bosses/boss${track}.mp3`:`music/bosses/${track}.ogg`,!!bossAudioFade);
+  }
   function playEpicBossMusic(){const track=nextMusicTrack('epic',6);playMusic(`epic-${track}`,`music/epic/epic${track}.mp3`,!!bossAudioFade)}
   function resumeMusic(){
     soundtrack.muted=muted;if(!musicPlaybackAllowed())return;

@@ -1118,7 +1118,7 @@ test('Spotify music: CONNECT loads the module on demand, and Spotify and the gam
   assert.deepEqual(s.log, ['create', 'bind', ['level', .3, false], ['away', false], 'connect']);
   find('#spotify-connect').dispatchEvent({ type: 'click' }); await nextTick(); assert.equal(s.log.filter(item => item === 'create').length, 1, 'The module is created once');
   s.ctl.hold = true; s.changed(); assert.equal(music.paused, true, 'The soundtrack steps aside the moment Spotify plays');
-  api.start('story'); assert.match(music.src, /^music\/(?:level\d+\.mp3|galaxy-groove\.mp3)$/); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
+  api.start('story'); assert.match(music.src, /^music\/(?:level\d+\.mp3|galaxy-groove\.ogg)$/); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
   find('#music-volume').value = 50; find('#music-volume').dispatchEvent({ type: 'input' }); assert.deepEqual(s.log.at(-1), ['level', .5, false], 'The MUSIC slider moves Spotify too');
   find('#sound-btn').onclick(); assert.deepEqual(s.log.at(-1), ['level', .5, true], 'SOUND: OFF mutes Spotify'); find('#sound-btn').onclick();
   const before = s.log.length; api.flushBossArrival();
@@ -1255,11 +1255,11 @@ test('menu intro uses the supplied track and stays continuous through front-end 
 
 test('menu intro yields to gameplay and returns without interfering with pause or Field Modules',()=>{
   const game=createGame(),{api}=game,music=api.soundtrack;
-  api.start('story');assert.match(music.src,/^music\/(?:level\d+\.mp3|galaxy-groove\.mp3)$/);const level=music.src;music.currentTime=18;
+  api.start('story');assert.match(music.src,/^music\/(?:level\d+\.mp3|galaxy-groove\.ogg)$/);const level=music.src;music.currentTime=18;
   api.presentTacticalRetrofit();leaveBossGarage(api);assert.equal(music.src,level);assert.equal(music.paused,false);
   api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.pause();assert.equal(music.paused,true);
   game.sandbox.dispatchEvent({type:'focus'});assert.equal(music.paused,true);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');assert.equal(music.paused,false);
-  api.start('rush');api.flushBossArrival();assert.match(music.src,/^music\/bosses\/(?:boss\d+\.mp3|(?:deep-space-808|galactic-house)\.mp3)$/);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
+  api.start('rush');api.flushBossArrival();assert.match(music.src,/^music\/bosses\/(?:boss\d+\.mp3|(?:deep-space-808|galactic-house)\.ogg)$/);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
 });
 
 test('menu intro retries browser-blocked autoplay on clicks and keyboard input',()=>{
