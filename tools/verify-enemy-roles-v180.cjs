@@ -133,7 +133,25 @@ check('Mission1 authored definitions remain exact against the trackedv177 fixtur
 });
 
 check('all native field clocks remain48/36 seconds and quiet windows admit no catch-up specialists',()=>{
- const sections=[];for(let stage=1;stage<=10;stage++)for(const post of[false,true]){const{api:a}=boot(1103);a.roleFixture(stage,post,0);a.roleAllowSpawns();const duration=post?36:48;let peakRoles=0,peakTells=0;for(let n=0;n<Math.round((duration-DT*2)/DT);n++){a.update(DT);const live=roles(a),tells=live.filter(e=>['windup','commit'].includes(e.roleState?.mode));peakRoles=Math.max(peakRoles,live.length);peakTells=Math.max(peakTells,tells.length);assert.ok(live.length<=(stage===1?0:stage<4?1:2));assert.ok(tells.length<=1)}assert.equal(!!a.miniBoss,false);assert.ok(a.stageApexIntro<0);const births=a.roleProbe.births;sections.push({stage,post,duration,enemies:births.length,totalHp:births.reduce((sum,e)=>sum+e.maxHp,0),shots:a.roleProbe.shots.length,amber:a.roleProbe.shots.filter(b=>b.pressureLance).length,roleBirths:{sentry:births.filter(e=>e.combatRole==='sentry').length,interceptor:births.filter(e=>e.combatRole==='interceptor').length},peakRoles,peakTells});advance(a,DT*4);assert.ok(post?a.stageApexIntro>=0:!!a.miniBoss)}
+ const sections=[];
+ for(let stage=1;stage<=10;stage++)for(const post of[false,true]){
+  const{api:a}=boot(1103);a.roleFixture(stage,post,0);a.roleAllowSpawns();
+  const duration=post?36:48;let peakRoles=0,peakTells=0;
+  for(let n=0;n<Math.round((duration-DT*2)/DT);n++){
+   a.update(DT);
+   const live=roles(a);
+   // Stitchwing counts toward the specialist cap, but its safe heal can overlap one attack.
+   const tells=live.filter(e=>e.combatRole!=='splice-moth'&&['windup','commit','burst'].includes(e.roleState?.mode));
+   peakRoles=Math.max(peakRoles,live.length);peakTells=Math.max(peakTells,tells.length);
+   assert.ok(live.length<=(stage===1?0:stage<4?1:2));
+   assert.equal(new Set(live.map(e=>e.combatRole)).size,live.length,'Each specialist role may appear only once at a time');
+   assert.ok(tells.length<=1,`Mission ${stage} overlapping attacks: ${tells.map(e=>e.combatRole).join(', ')}`);
+  }
+  assert.equal(!!a.miniBoss,false);assert.ok(a.stageApexIntro<0);
+  const births=a.roleProbe.births;
+  sections.push({stage,post,duration,enemies:births.length,totalHp:births.reduce((sum,e)=>sum+e.maxHp,0),shots:a.roleProbe.shots.length,amber:a.roleProbe.shots.filter(b=>b.pressureLance).length,roleBirths:{sentry:births.filter(e=>e.combatRole==='sentry').length,interceptor:births.filter(e=>e.combatRole==='interceptor').length},peakRoles,peakTells});
+  advance(a,DT*4);assert.ok(post?a.stageApexIntro>=0:!!a.miniBoss)
+ }
  const{api:a}=boot();a.roleFixture(4,false,20);a.roleAllowSpawns();advance(a,3.6);assert.equal(a.roleProbe.births.length,0);assert.equal(roles(a).length,0);return{sections,quietBirths:0};
 });
 

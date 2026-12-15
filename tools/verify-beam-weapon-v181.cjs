@@ -54,7 +54,7 @@ check('comparison cannon keeps its charged burst and both real bench buttons use
 check('destructible debris occludes enemies, while a miss does not transfer stored time to a later target',()=>{
  const {api:a}=boot(),enemy=target(450),rock={type:'debris',x:280,y:270,r:20,hp:2,life:10,color:'#aabbcc'};a.enemies.push(enemy);a.stageHazards.push(rock);hold(a,.1);near(rock.hp,1.15);near(enemy.hp,20);a.player.y=100;hold(a,.05);a.player.y=270;hold(a,.05);near(rock.hp,1.15);hold(a,.05);near(rock.hp,.3);
 });
-check('Iris Scarab shell attenuates beam pulses and the exposed hull takes the full pulse',()=>{
+check('Echoshell shell attenuates beam pulses and the exposed hull takes the full pulse',()=>{
  const {api:a}=boot(),scarab={...target(400,270,5),type:'turret',combatRole:'iris-scarab',roleState:{mode:'braced'}};
  a.enemies.push(scarab);hold(a,.1);near(5-scarab.hp,.85/4);
  const before=scarab.hp;a.stopBeamWeapon();scarab.roleState.mode='windup';hold(a,.1);near(before-scarab.hp,.85);

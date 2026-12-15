@@ -10,10 +10,11 @@
   function describe(source={}){
     if(!source||typeof source!=='object')source={};
     if(source.kind==='toxin')return message('toxin','RITUAL TOXIN','Destroy the bright active guardian before the timer expires to protect the next phase.');
-    if(source.kind==='beam')return message('beam','BOSS BEAM','Leave the beam lane during its charge. Hydra’s middle head powers its beam.');
+    if(source.kind==='beam'&&source.refraction)return message('refraction','REFRACTION LANCE','Move off the dashed line as soon as it locks. Stay clear until the beam fades.');
+    if(source.kind==='beam')return message('beam','BOSS BEAM','Dodge the marked lane during the charge. Destroy the middle head to disable the beam.');
     if(source.kind==='contact')return message('contact',source.boss?'BOSS COLLISION':'ENEMY COLLISION','Keep clear of the enemy hull. Use precision flight to move through a clear lane.');
     if(source.kind==='hazard'){
-      if(source.hazardType==='bell-buoy')return message('bell-buoy','BELL TENDER BUOY','Shoot the buoy or pass above or below its three open vanes.');
+      if(source.hazardType==='bell-buoy')return message('bell-buoy','ANGLER BUOY','Shoot the buoy or pass above or below its three open vanes.');
       if(source.hazardType==='well')return message('gravity','GRAVITY WELL','Move around the well’s center and correct your flight as it pulls you.');
       if(source.hazardType==='beam')return message('hazard-beam','ENVIRONMENT BEAM','Leave the marked lane before the beam activates.');
       if(source.hazardType==='gate')return message('gate','SECTOR HAZARD','Move into the opening before the barrier reaches the fighter.');

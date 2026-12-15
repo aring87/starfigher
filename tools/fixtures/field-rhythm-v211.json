@@ -1,0 +1,885 @@
+{
+  "version": 211,
+  "sha256": "e40b36122ca39dc94be8b54bcc7474408ece994b4fb34b7cbb6a6bb4b54c5c6c",
+  "seed": 1103,
+  "sections": [
+    {
+      "stage": 1,
+      "post": false,
+      "seed": 1103,
+      "pilot": "passive",
+      "seconds": 48,
+      "enemyBirths": 81,
+      "shotBirths": 56,
+      "hazardBirths": 8,
+      "peakEnemies": 20,
+      "peakShots": 8,
+      "peakHazards": 4,
+      "enemySeconds": 552.667,
+      "shotSeconds": 107.294,
+      "hazardSeconds": 65.3,
+      "hullContacts": 13,
+      "samples": [
+        {
+          "second": 1,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 0,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 2,
+          "phase": "authored",
+          "enemies": 5,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 0.933,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 3,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 4,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 4,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 5,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 5,
+          "phase": "authored",
+          "enemies": 5,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 6.217,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 6,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 9.217,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 7,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 10,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 8,
+          "phase": "authored",
+          "enemies": 6,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 10.775,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 9,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 14.475,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 10,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 12.3,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 11,
+          "phase": "authored",
+          "enemies": 3,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 11,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 12,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 11.817,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 13,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 10,
+          "visibleShots": 0.508,
+          "visibleHazards": 0
+        },
+        {
+          "second": 14,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 8.358,
+          "visibleShots": 2.658,
+          "visibleHazards": 0
+        },
+        {
+          "second": 15,
+          "phase": "authored",
+          "enemies": 7,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 7.067,
+          "visibleShots": 4.092,
+          "visibleHazards": 0
+        },
+        {
+          "second": 16,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 4,
+          "visibleEnemies": 8.017,
+          "visibleShots": 5.65,
+          "visibleHazards": 0.217
+        },
+        {
+          "second": 17,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 10,
+          "visibleShots": 7.5,
+          "visibleHazards": 1.858
+        },
+        {
+          "second": 18,
+          "phase": "authored",
+          "enemies": 6,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 11.242,
+          "visibleShots": 4.342,
+          "visibleHazards": 3.742
+        },
+        {
+          "second": 19,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 13.417,
+          "visibleShots": 3.558,
+          "visibleHazards": 4
+        },
+        {
+          "second": 20,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 13.542,
+          "visibleShots": 4.192,
+          "visibleHazards": 4
+        },
+        {
+          "second": 21,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 14.475,
+          "visibleShots": 3.375,
+          "visibleHazards": 4
+        },
+        {
+          "second": 22,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 16.683,
+          "visibleShots": 3.492,
+          "visibleHazards": 4
+        },
+        {
+          "second": 23,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 16.75,
+          "visibleShots": 3.55,
+          "visibleHazards": 4
+        },
+        {
+          "second": 24,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 14.267,
+          "visibleShots": 3.467,
+          "visibleHazards": 4
+        },
+        {
+          "second": 25,
+          "phase": "authored",
+          "enemies": 3,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 14.758,
+          "visibleShots": 2.292,
+          "visibleHazards": 2.833
+        },
+        {
+          "second": 26,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 14.317,
+          "visibleShots": 1.275,
+          "visibleHazards": 0
+        },
+        {
+          "second": 27,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 11.192,
+          "visibleShots": 2.392,
+          "visibleHazards": 0
+        },
+        {
+          "second": 28,
+          "phase": "authored",
+          "enemies": 7,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 9.058,
+          "visibleShots": 3.9,
+          "visibleHazards": 0
+        },
+        {
+          "second": 29,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 9.575,
+          "visibleShots": 5.675,
+          "visibleHazards": 0
+        },
+        {
+          "second": 30,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 4,
+          "visibleEnemies": 9.275,
+          "visibleShots": 7,
+          "visibleHazards": 0.692
+        },
+        {
+          "second": 31,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 10,
+          "visibleShots": 4.467,
+          "visibleHazards": 2.725
+        },
+        {
+          "second": 32,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 10.917,
+          "visibleShots": 2.85,
+          "visibleHazards": 4
+        },
+        {
+          "second": 33,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 12.158,
+          "visibleShots": 1.058,
+          "visibleHazards": 4
+        },
+        {
+          "second": 34,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 14.883,
+          "visibleShots": 1.45,
+          "visibleHazards": 4
+        },
+        {
+          "second": 35,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 16.117,
+          "visibleShots": 1.483,
+          "visibleHazards": 4
+        },
+        {
+          "second": 36,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 16.375,
+          "visibleShots": 2.925,
+          "visibleHazards": 4
+        },
+        {
+          "second": 37,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 16.258,
+          "visibleShots": 3.392,
+          "visibleHazards": 4
+        },
+        {
+          "second": 38,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 16.083,
+          "visibleShots": 3.342,
+          "visibleHazards": 4
+        },
+        {
+          "second": 39,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 17.683,
+          "visibleShots": 3.158,
+          "visibleHazards": 1.233
+        },
+        {
+          "second": 40,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 18.233,
+          "visibleShots": 3.05,
+          "visibleHazards": 0
+        },
+        {
+          "second": 41,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 16.925,
+          "visibleShots": 2.342,
+          "visibleHazards": 0
+        },
+        {
+          "second": 42,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 14.633,
+          "visibleShots": 1.117,
+          "visibleHazards": 0
+        },
+        {
+          "second": 43,
+          "phase": "authored",
+          "enemies": 7,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 12.708,
+          "visibleShots": 0.9,
+          "visibleHazards": 0
+        },
+        {
+          "second": 44,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 14.483,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 45,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 12.067,
+          "visibleShots": 0.45,
+          "visibleHazards": 0
+        },
+        {
+          "second": 46,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 10.725,
+          "visibleShots": 1.125,
+          "visibleHazards": 0
+        },
+        {
+          "second": 47,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 7.975,
+          "visibleShots": 2.392,
+          "visibleHazards": 0
+        },
+        {
+          "second": 48,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 6.717,
+          "visibleShots": 2.875,
+          "visibleHazards": 0
+        }
+      ]
+    },
+    {
+      "stage": 1,
+      "post": true,
+      "seed": 1103,
+      "pilot": "passive",
+      "seconds": 36,
+      "enemyBirths": 65,
+      "shotBirths": 43,
+      "hazardBirths": 0,
+      "peakEnemies": 20,
+      "peakShots": 8,
+      "peakHazards": 0,
+      "enemySeconds": 411.961,
+      "shotSeconds": 84.684,
+      "hazardSeconds": 0,
+      "hullContacts": 11,
+      "samples": [
+        {
+          "second": 1,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 0,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 2,
+          "phase": "authored",
+          "enemies": 6,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 1.517,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 3,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 4.642,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 4,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 6,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 5,
+          "phase": "authored",
+          "enemies": 6,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 6.492,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 6,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 10.883,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 7,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 12,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 8,
+          "phase": "authored",
+          "enemies": 3,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 9.125,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 9,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 8.225,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 10,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 9.875,
+          "visibleShots": 0.2,
+          "visibleHazards": 0
+        },
+        {
+          "second": 11,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 8.167,
+          "visibleShots": 2.367,
+          "visibleHazards": 0
+        },
+        {
+          "second": 12,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 6.05,
+          "visibleShots": 3.692,
+          "visibleHazards": 0
+        },
+        {
+          "second": 13,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 6.767,
+          "visibleShots": 5.6,
+          "visibleHazards": 0
+        },
+        {
+          "second": 14,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 9.142,
+          "visibleShots": 7.158,
+          "visibleHazards": 0
+        },
+        {
+          "second": 15,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 11,
+          "visibleShots": 4.55,
+          "visibleHazards": 0
+        },
+        {
+          "second": 16,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 11.9,
+          "visibleShots": 3.533,
+          "visibleHazards": 0
+        },
+        {
+          "second": 17,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 13.158,
+          "visibleShots": 3.258,
+          "visibleHazards": 0
+        },
+        {
+          "second": 18,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 15.883,
+          "visibleShots": 3.633,
+          "visibleHazards": 0
+        },
+        {
+          "second": 19,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 16.108,
+          "visibleShots": 3.017,
+          "visibleHazards": 0
+        },
+        {
+          "second": 20,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 17.708,
+          "visibleShots": 3.458,
+          "visibleHazards": 0
+        },
+        {
+          "second": 21,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 19.075,
+          "visibleShots": 3.417,
+          "visibleHazards": 0
+        },
+        {
+          "second": 22,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 16,
+          "visibleShots": 3.083,
+          "visibleHazards": 0
+        },
+        {
+          "second": 23,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 17.158,
+          "visibleShots": 2.642,
+          "visibleHazards": 0
+        },
+        {
+          "second": 24,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 16.55,
+          "visibleShots": 1.083,
+          "visibleHazards": 0
+        },
+        {
+          "second": 25,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 15.967,
+          "visibleShots": 0.042,
+          "visibleHazards": 0
+        },
+        {
+          "second": 26,
+          "phase": "authored",
+          "enemies": 3,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 13.817,
+          "visibleShots": 0.225,
+          "visibleHazards": 0
+        },
+        {
+          "second": 27,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 14,
+          "visibleShots": 0,
+          "visibleHazards": 0
+        },
+        {
+          "second": 28,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 11.142,
+          "visibleShots": 1.092,
+          "visibleHazards": 0
+        },
+        {
+          "second": 29,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 1,
+          "hazards": 0,
+          "visibleEnemies": 11,
+          "visibleShots": 2.95,
+          "visibleHazards": 0
+        },
+        {
+          "second": 30,
+          "phase": "authored",
+          "enemies": 8,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 11.35,
+          "visibleShots": 4.675,
+          "visibleHazards": 0
+        },
+        {
+          "second": 31,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 11.017,
+          "visibleShots": 6.067,
+          "visibleHazards": 0
+        },
+        {
+          "second": 32,
+          "phase": "authored",
+          "enemies": 7,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 11.392,
+          "visibleShots": 5.792,
+          "visibleHazards": 0
+        },
+        {
+          "second": 33,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 12.717,
+          "visibleShots": 4.142,
+          "visibleHazards": 0
+        },
+        {
+          "second": 34,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 0,
+          "hazards": 0,
+          "visibleEnemies": 14.392,
+          "visibleShots": 2.367,
+          "visibleHazards": 0
+        },
+        {
+          "second": 35,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 3,
+          "hazards": 0,
+          "visibleEnemies": 15.742,
+          "visibleShots": 3.158,
+          "visibleHazards": 0
+        },
+        {
+          "second": 36,
+          "phase": "authored",
+          "enemies": 0,
+          "shots": 2,
+          "hazards": 0,
+          "visibleEnemies": 16,
+          "visibleShots": 3.483,
+          "visibleHazards": 0
+        }
+      ]
+    }
+  ]
+}

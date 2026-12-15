@@ -46,7 +46,7 @@ check('loss descriptions distinguish actionable danger families with a safe unkn
     {kind:'contact',enemyName:'THE BLOODSTAR'},{kind:'toxin'}
   ].map(source=>model.describe(source));
   const buoy=model.describe({kind:'hazard',hazardType:'bell-buoy'});
-  assert.equal(buoy.label,'BELL TENDER BUOY');assert.match(buoy.tip,/open vanes/);
+  assert.equal(buoy.label,'ANGLER BUOY');assert.match(buoy.tip,/open vanes/);
   for(const value of descriptions){assert.equal(typeof value.key,'string');assert.ok(value.key);assert.equal(typeof value.label,'string');assert.equal(typeof value.tip,'string');assert.ok(value.label.length&&value.tip.length)}
   assert.ok(new Set(descriptions.slice(0,4).map(value=>value.key)).size>=3,'Pink, aimed amber, wall and tracking fire should not share one generic response');
   for(const input of[undefined,null,{}, {kind:'unrecognized'}])assert.doesNotThrow(()=>model.describe(input));
@@ -85,6 +85,14 @@ check('native gate collision, boss beam and ritual toxin retain distinct loss ex
     const {api}=game();api.player.hp=1;
     api.stageHazards.push({type:'gate',variant:'metal',x:api.player.x,gapY:api.player.y+180,gap:140,width:52,speed:0,warn:0,life:8,phase:0,color:'#fff'});
     api.update(step);assert.equal(api.state,'gameover');lossIs(api,{kind:'hazard',hazardType:'gate',variant:'metal'});
+  }
+  {
+    const {api}=game();api.setWave(3);api.makeBoss();
+    const beam={x:710,y:api.player.y,angle:0,age:1.4,hit:false,phase:1};
+    Object.assign(api.boss,{intro:0,x:770,y:beam.y,cool:999,refractionLance:beam});
+    api.player.hp=1;api.player.inv=0;api.updateBossFight(api.boss,step);
+    assert.equal(api.state,'gameover');lossIs(api,{kind:'beam',refraction:true});
+    assert.match(api.lastCombatLoss.tip,/dashed line/);
   }
   {
     const {api}=game();api.setWave(9);api.makeBoss();Object.assign(api.boss,{intro:0,phase:2,x:710,y:270,cool:999,laser:{y:api.player.y,t:.65}});

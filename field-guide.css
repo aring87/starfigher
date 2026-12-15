@@ -29,6 +29,17 @@
 .sf-guide-status {margin:17px 0 11px;color:#8ba9bb;font-size:12px;line-height:1.4}
 .sf-guide-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sf-guide-entry {align-self:start;min-width:0;padding:16px 17px;border:1px solid #294b60;background:linear-gradient(135deg,#0d2433,#0b1726);overflow-wrap:anywhere}
+/* Show a single pose from each ship's in-game sprite sheet. */
+.sf-guide-enemy::before {
+  content:"";float:right;width:64px;height:64px;margin:-8px 0 -8px 10px;
+  background-repeat:no-repeat;background-size:200% 100%;pointer-events:none;
+}
+[data-guide-entry="amber-sentry"]::before {background-image:url("assets/combat-sprite-atlas.png");background-size:400% 400%;background-position:0 100%}
+[data-guide-entry="wake-jackal"]::before {background-image:url("assets/enemies/wake-jackal.png")}
+[data-guide-entry="bell-tender"]::before {background-image:url("assets/enemies/bell-tender.png"),url("assets/enemies/bell-tender-buoy.png");background-position:0 -7px,0 12px}
+[data-guide-entry="interceptor-wing"]::before {background-image:url("assets/combat-sprite-atlas.png");background-size:400% 400%;background-position:0 66.667%}
+[data-guide-entry="iris-scarab"]::before {background-image:url("assets/enemies/iris-scarab.png");background-position:right}
+[data-guide-entry="splice-moth"]::before {background-image:url("assets/enemies/splice-moth.png")}
 .sf-guide-entry-category {display:block;margin-bottom:7px;color:#7d9ead;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .sf-guide-entry h3 {margin:0 0 8px;color:#eaf7ff;font-family:'Oxanium',system-ui,sans-serif;font-size:17px;line-height:1.35}
 .sf-guide-summary {margin:0;color:#c6dce9;font-size:15px;line-height:1.6}
@@ -46,3 +57,33 @@
   .sf-guide-entry {padding:14px}.sf-guide-intro {font-size:14px}
 }
 @media(max-height:550px) {#field-guide {max-height:96vh;max-height:96dvh;padding:15px}.sf-guide-intro {margin:10px 0}.sf-guide-tools {padding:10px}}
+
+/* The pilot can open the archive from the briefing without starting a run. */
+.sf-guide-entry[data-rank] {align-self:stretch;border-left:3px solid #65c9d6}
+.sf-guide-entry[data-rank="Apex"] {border-left-color:#f8b378;background:linear-gradient(115deg,#262033,#0b1828)}
+.sf-guide-entry[data-rank="Apex"] small {color:#f8bd95}
+.sf-guide-entry[data-rank="Epic"] {border-left-color:#c69aff}
+.sf-guide-entry[data-rank]::before {
+  content:"";float:right;width:88px;height:88px;margin:0 -4px 0 12px;pointer-events:none;
+  background:url("assets/bosses/field-guide-portraits.png") var(--portrait-x) var(--portrait-y)/500% 500% no-repeat;
+  filter:drop-shadow(0 4px 4px #0009);
+}
+@media(max-width:520px){.sf-guide-entry[data-rank]::before {width:68px;height:68px}}
+#field-guide[data-view="archive"] .sf-guide-header {align-items:flex-start}
+#field-guide[data-view="archive"] .sf-guide-results {grid-template-columns:1fr;gap:16px}
+#field-guide[data-view="archive"] .sf-guide-entry {
+  padding:22px 30% 24px 24px;border:1px solid #304759;border-left:3px solid #66e9e3;
+  background:linear-gradient(90deg,#06131ff5 0%,#081828f0 54%,#07111bd6 71%,#07111b0d 100%),var(--scene) right center/cover;
+}
+#field-guide[data-view="archive"] h3 {font-size:clamp(19px,2.2vw,26px);margin:7px 0 10px;color:#fff}
+#field-guide[data-view="archive"] .sf-guide-entry-category {color:#77eee7}
+#field-guide[data-view="archive"] .sf-guide-summary {font-size:16px;line-height:1.63;color:#d9e6ef}
+[data-guide-entry="story-01"] {--scene:url("assets/levels/level-01-shattered-meridian.png")}
+[data-guide-entry="story-02"] {--scene:url("assets/levels/level-06-hollow-engine.png")}
+[data-guide-entry="story-03"] {--scene:url("assets/menu/menu-key-art.png")}
+[data-guide-entry="story-04"] {--scene:url("assets/levels/level-07-necropolis-relay.png")}
+[data-guide-entry="story-05"] {--scene:url("assets/levels/level-10-last-signal.png")}
+@media(max-width:680px){
+  #field-guide[data-view="archive"] .sf-guide-entry {padding:72px 17px 19px;background:linear-gradient(#07142320,#071423ed 82px,#071423 100%),var(--scene) center top/100% auto no-repeat}
+  #field-guide[data-view="archive"] .sf-guide-summary {font-size:15px}
+}

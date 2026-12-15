@@ -42,7 +42,7 @@ function fixture(options={}){
 }
 
 test('all guide entries have stable unique identities, valid categories and nonempty summaries',()=>{
-  assert.equal(guide.entries.length,70,'Current weapon, enemy, pickup, gear and reward reference coverage');
+  assert.equal(guide.entries.length,94,'Current weapon, enemy, pickup, gear and reward reference coverage');
   assert.equal(new Set(guide.entries.map(item=>item.id)).size,guide.entries.length);
   assert.ok(Object.isFrozen(guide.entries));assert.ok(Object.isFrozen(guide.entries[0].details));
   for(const item of guide.entries){assert.ok(guide.categories.some(category=>category.id===item.category));assert.ok(item.title&&item.summary);assert.ok(Array.isArray(item.details))}
@@ -79,6 +79,60 @@ test('Force descriptions explain roles, bank locations, finite flight and the li
   assert.match(text('blue-force'),/upper and lower arena edges/);assert.match(text('blue-force'),/quicker bank/);assert.match(text('blue-force'),/each shot hits less hard than red/);assert.match(text('blue-force'),/does not automatically reflect hostile bullets/);
   assert.match(text('yellow-force'),/Lower direct output/);assert.match(text('yellow-force'),/rather than guaranteeing hits/);assert.match(text('force-control'),/fade after three seconds/);
 });
+test('Dark Bestias shows all six callsigns and roles, with old names retained only for search',()=>{
+  const roster=[
+    ['amber-sentry','Needle','Armor Piercer'],['wake-jackal','Backbite','Flanking Predator'],
+    ['bell-tender','Angler','Area Denial'],['interceptor-wing','Crosscut','Interceptor'],
+    ['iris-scarab','Echoshell','Armored Marksman'],['splice-moth','Stitchwing','Swarm Healer']
+  ];
+  const f=fixture();f.api.open();f.clickCategory('chorus');
+  const cards=f.walk().filter(item=>item.dataset.guideEntry);
+  assert.deepEqual(cards.map(item=>item.dataset.guideEntry),roster.map(([id])=>id));
+  assert.match(f.byId('field-guide-intro').textContent,/living fleet/);
+  assert.deepEqual(guide.searchEntries({query:'The Chorus'}).map(item=>item.id),roster.map(([id])=>id));
+  for(const [id,title,role] of roster){
+    const card=f.byEntry(id),oldName=id.replace('-',' ');
+    assert.equal(card.children.find(el=>el.tagName==='H3').textContent,title);
+    assert.equal(card.children.find(el=>el.tagName==='SMALL').textContent,'Dark Bestias · '+role);
+    assert.ok(!f.walk(card).some(el=>el.textContent.toLowerCase().includes(oldName)));
+    for(const query of [title.toUpperCase(),role,oldName]){
+      assert.ok(guide.searchEntries({query,category:'chorus'}).some(item=>item.id===id),query);
+    }
+  }
+  f.search('splice moth');assert.ok(f.byEntry('splice-moth'));
+  assert.doesNotMatch(f.byId('field-guide-intro').textContent,/living fleet/);
+});
+test('pilot callsigns, former names, pairings and locked encounters use one catalogue',()=>{
+  const {catalogue}=require('../encounter-tactics.js');
+  const rows=guide.searchEntries({category:'bosses'});
+  assert.equal(rows.length,20);
+  const portraits=guide.searchEntries({category:'bosses',unlocked:true}).map(row=>row.portrait);
+  assert.deepEqual(portraits.sort((a,b)=>a-b),catalogue.map((_,index)=>index));
+  for(let mission=1;mission<=10;mission++){
+    const pair=guide.searchEntries({category:'bosses',query:'Mission '+mission});
+    assert.deepEqual(pair,rows.slice(2*(mission-1),2*mission));
+  }
+  for(const row of catalogue){
+    const lookup=(query,unlocked=false)=>guide.searchEntries({query,category:'bosses',unlocked}).some(item=>item.title===row.title);
+    for(const name of [row.title,row.previous]){
+      assert.equal(lookup(name),!!row.mission);
+      assert.ok(lookup(name,true));
+    }
+    if(row.mission)assert.equal(rows[2*(row.mission-1)+Number(row.kind==='boss')].title.toUpperCase(),row.name);
+  }
+  let unlocked=false;const f=fixture({epicsUnlocked:()=>unlocked});
+  f.api.open({category:'bosses'});assert.equal(f.byEntry('epic-1'),undefined);
+  unlocked=true;f.api.refresh();assert.ok(f.byEntry('epic-1'));
+  f.search('gravebell');assert.equal(f.byEntry('gravebell').children[1].textContent,'Deathknell');
+  f.api.close()
+});
+test('the archive follows the retreat order through the five chapters and preserves the field guide',()=>{
+  const f=fixture();f.api.open({category:'story'});
+  const cards=f.walk().filter(item=>item.dataset.guideEntry);assert.equal(cards.length,5);
+  const story=cards.flatMap(c=>c.children.map(n=>n.textContent)).join(' ');
+  for(const word of ['Federation of Planets','Coalition','Dark Bestias','Peregrine','Triangulam','emitter','retreat','commandeered'])assert.ok(story.includes(word));
+  f.clickCategory('combat');assert.ok(f.byEntry('dose'));f.api.close();assert.equal(f.doc.activeElement,f.trigger);
+});
 test('new enemy topics explain their own cues, saved aim, limits and counterplay without spoilers',()=>{
   const sentry=guide.searchEntries({query:'amber sentry',category:'combat'}).find(item=>item.id==='amber-sentry');
   const interceptor=guide.searchEntries({query:'interceptor wing',category:'combat'}).find(item=>item.id==='interceptor-wing');
@@ -93,12 +147,14 @@ test('new enemy topics explain their own cues, saved aim, limits and counterplay
   assert.match(text(tender),/0\.6 seconds/);assert.match(text(tender),/four starter hits/);
   const moth=guide.searchEntries({query:'splice moth',category:'combat'}).find(item=>item.id==='splice-moth');
   assert.ok(moth);assert.match(text(moth),/1\.1 seconds/);assert.match(text(moth),/two hull points/);
+  assert.match(text(moth),/every wounded enemy ship inside/);assert.match(text(moth),/interrupt the whole pulse/);
+  assert.ok(guide.searchEntries({query:'aoe'}).some(item=>item.id==='splice-moth'));
   const scarab=guide.searchEntries({query:'iris scarab',category:'combat'}).find(item=>item.id==='iris-scarab');
   assert.ok(scarab);assert.match(text(scarab),/quarter of normal/);assert.match(text(scarab),/1\.6 seconds/);assert.match(text(scarab),/two pink shots/);
   assert.match(text(scarab),/0\.5 seconds/);assert.match(text(scarab),/0\.4 seconds/);
   assert.match(text(guide.searchEntries({query:'gravebell'})[0]),/chain weight/);
   assert.match(text(guide.searchEntries({query:'black hole'})[0]),/bright rim/);
-  assert.match(text(sentry),/mission 2/);assert.match(text(sentry),/turret/);assert.match(text(sentry),/muzzle charges for 0\.65 seconds/);assert.match(text(sentry),/one amber piercing shot/);assert.match(text(sentry),/position you occupied when the charge began/);assert.match(text(sentry),/does not follow your later movement/);assert.match(text(sentry),/Move after the charge cue starts, or destroy the sentry before release/);assert.match(text(sentry),/Force and Defense Bits cannot stop/);
+  assert.match(text(sentry),/mission 2/);assert.match(text(sentry),/turret/);assert.match(text(sentry),/muzzle charges for 0\.65 seconds/);assert.match(text(sentry),/one amber piercing shot/);assert.match(text(sentry),/position you occupied when the charge began/);assert.match(text(sentry),/does not follow your later movement/);assert.match(text(sentry),/Move after the charge cue starts, or destroy the Needle before release/);assert.match(text(sentry),/Force and Defense Bits cannot stop/);
   assert.match(text(interceptor),/mission 3/);assert.match(text(interceptor),/fragile formation wing/);assert.match(text(interceptor),/engine-and-wing cue lasts 0\.55 seconds/);assert.match(text(interceptor),/one lane change over 0\.8 seconds/);assert.match(text(interceptor),/at most 96 pixels/);assert.match(text(interceptor),/lane saved when its cue began/);assert.match(text(interceptor),/Move clear after the cue, or destroy the wing early/);assert.match(text(interceptor),/does not track your later movement or add new bullets/);
   assert.doesNotMatch(text(sentry)+' '+text(interceptor),/targeting line|NULL CATHEDRAL|MIASMA THRONE|secret boss/i);
   for(const query of['muzzle tell','saved aim','engine tell','lane change'])assert.ok(guide.searchEntries({query,category:'combat'}).some(item=>item.id==='amber-sentry'||item.id==='interceptor-wing'),query+' finds enemy counterplay');

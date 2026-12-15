@@ -369,6 +369,7 @@ function createGame(options = {}) {
     get bossLabMini(){return bossLabMini}, get bossLab(){return bossLab}, get artInspection(){return artInspection},
     setTime(value){t=value}, setWave(value){wave=value}, setShake(value){shake=value},
     makeBoss,presentBossDoctrine,renderProfileMenu,newGame,normalizeProfile,deleteProfile,activateProfile,damagedSlot,
+    get emittedSignal(){return victoryDelay?.signal},
     flushVictoryDelay(){const saved=victoryDelay;victoryDelay=null;saved?.run()},
     setRunTotals(nextScore,nextKills,nextElapsed){score=nextScore;kills=nextKills;runElapsed=nextElapsed},
   };
@@ -444,7 +445,7 @@ test('startup and campaign launch', () => {
 
 test('Apex order agrees across briefings, Story, Replay, practice and epic replacements',()=>{
   const {api:a,find}=createGame({ruleset:'streamlined-v1'});
-  const names=['THE BLOODSTAR','HELIX CROWN','RIFT WRAITH','IRON BLOOM','TWIN MAW','VOID LEVIATHAN','PRISM WARDEN','GRAVEBELL','SOLAR HYDRA','OMEGA HEART'];
+  const names=['REDLASH','SPINDLE','RAZORGILL','THORNWHEEL','SPLITJAW','UNDERTOW','SHATTERWING','DEATHKNELL','SUNFANG','CONDUCTOR'];
   a.profile.progress.missionsCleared.fill(true);
   for(const [index,name] of names.entries()){
     const mission=index+1;
@@ -462,7 +463,59 @@ test('Apex order agrees across briefings, Story, Replay, practice and epic repla
   }
 });
 
-test('Gravebell locks one marked drop across the flight area and leaves room to dodge',()=>{
+test('Peregrine story link opens the archive over the menu without starting a run',()=>{
+  const studio=introStub();
+  const {api:a}=createGame({ruleset:'streamlined-v1',prepare:s=>{studio.install(s);s.location.search='?v=213&story'}});
+  assert.deepEqual(studio.log,[]);assert.equal(a.fieldGuide.element.dataset.view,'archive');
+  assert.ok(a.fieldGuide.isOpen);assert.equal(a.soundtrack.paused,true);a.fieldGuide.close();
+  assert.equal(a.state,'menu');assert.equal(a.profile.checkpoint,null);
+});
+
+test('Peregrine archive returns to the same briefing without choosing a tutorial or starting a run',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  a.openMissionBriefing('story',1);
+  assert.equal(find('#briefing-log-btn').hidden,false);
+  for(const chosen of [false,true]){
+    if(chosen)find('#briefing-skip-intro-btn').onclick();
+    a.openFieldGuide({category:'story'});assert.ok(a.fieldGuide.isOpen);
+    a.fieldGuide.close();
+    assert.equal(a.state,'briefing');assert.equal(a.profile.checkpoint,null);
+    assert.equal(find('#briefing-depart-btn').disabled,!chosen);
+  }
+  a.openMissionBriefing('rush',1);assert.equal(find('#briefing-log-btn').hidden,true);
+});
+
+test('Peregrine transmits at the final Story victory, including an epic replacement',()=>{
+  for(const epic of [false,true]){
+    const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+    a.start('story');a.setWave(10);
+    if(epic)a.setEpicEncounter({id:0,wave:10,used:false});
+    a.makeBoss();assert.equal(!!a.boss.epic,epic);
+    a.handleBossDefeat(a.boss);assert.equal(a.emittedSignal.x,a.player.x);assert.equal(a.emittedSignal.y,a.player.y);
+    a.update(1/120);a.draw();a.settings.reducedMotion=true;a.draw();
+    a.flushVictoryDelay();leaveBossGarage(a);a.closeSkillTree();
+    assert.equal(a.state,'complete');assert.equal(find('#complete-story').hidden,false);
+    assert.match(find('#complete-story').textContent,/Federation colony/);
+  }
+});
+
+test('Peregrine transmission stays out of practice, earlier sectors, replay and rush',()=>{
+  for(const mode of ['practice','story','replay','rush']){
+    const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+    if(mode==='practice')a.startBossLab(9);
+    else{
+      a.profile.progress.missionsCleared.fill(true);
+      a.start(mode,mode==='replay'?10:1);if(mode==='rush')a.flushBossArrival();
+      a.setWave(mode==='story'?9:10);a.makeBoss();
+    }
+    a.handleBossDefeat(a.boss);assert.equal(a.emittedSignal,undefined,mode);
+    if(mode==='rush'||mode==='replay'){
+      a.completeRun();assert.equal(find('#complete-story').hidden,true);assert.equal(find('#complete-story').textContent,'');
+    }
+  }
+});
+
+test('Deathknell locks one marked drop across the flight area and leaves room to dodge',()=>{
   const {api:a}=createGame({ruleset:'streamlined-v1'});
   a.startBossLab(7);
   const ctx=a.drawingContext,b=a.boss;
@@ -484,7 +537,7 @@ test('Gravebell locks one marked drop across the flight area and leaves room to 
   }
 });
 
-test('Gravebell punishes camping at the back and the marked gap is playable',()=>{
+test('Deathknell punishes camping at the back and the marked gap is playable',()=>{
   for(const dodge of [false,true]){
     const {api:a}=createGame({ruleset:'streamlined-v1'});
     a.startBossLab(7);Object.assign(a.boss,{phase:2,intro:0,cool:0,attackCycle:0,x:730});
@@ -1255,7 +1308,7 @@ test('campaign preloads only the selected stage and encounter artwork', () => {
   assert.ok(!pngs.some(asset => /boss-0[2-9]-|boss-10-|elite-0[2-9]-|level-0[2-9]-/.test(asset)), 'First stage should not fetch later encounters');
 });
 
-test('direct Void Leviathan lab loads both selected phases without Bloodstar layers', () => {
+test('direct Undertow lab loads both selected phases without Bloodstar layers', () => {
   const isolated = createGame(); isolated.api.draw(); isolated.api.startBossLab(5);
   const pngs = isolated.assetRequests.filter(asset => asset.endsWith('.png'));
   for (const phase of [1, 2]) {
@@ -2033,7 +2086,7 @@ function jackalLab(options={}){
   return {...g,jackal:g.a.enemies.find(e=>e.combatRole==='wake-jackal')};
 }
 
-test('Wake Jackal survives a stray hit but two starter taps stop the first volley and award one kill',()=>{
+test('Backbite survives a stray hit but two starter taps stop the first volley and award one kill',()=>{
   const {a,step,until,tap,jackal}=jackalLab();
   assert.equal(a.wave,2);assert.equal(a.enemies.length,1);assert.equal(a.player.pod.owned,false);
   until(()=>jackal.x<920);a.player.y=jackal.y;
@@ -2044,7 +2097,7 @@ test('Wake Jackal survives a stray hit but two starter taps stop the first volle
   assert.equal(a.kills,1);assert.ok(a.enemies.length>0,'The ordinary wave resumes after an early kill');
 });
 
-test('Wake Jackal hook volley opens the front hooks and crosses the marked position at 30, 60 and 120 Hz',()=>{
+test('Backbite hook volley opens the front hooks and crosses the marked position at 30, 60 and 120 Hz',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,jackal}=jackalLab({hz});
     const artFrame=()=>{
@@ -2070,7 +2123,7 @@ test('Wake Jackal hook volley opens the front hooks and crosses the marked posit
   }
 });
 
-test('Wake Jackal banks in view, locks one return row and spaces its two spikes at every tested frame rate',()=>{
+test('Backbite banks in view, locks one return row and spaces its two spikes at every tested frame rate',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,key,jackal}=jackalLab({hz});
     until(()=>jackal.roleState.mode==='windup');a.player.y-=95;
@@ -2092,7 +2145,7 @@ test('Wake Jackal banks in view, locks one return row and spaces its two spikes 
   }
 });
 
-test('Wake Jackal can hit or be blocked from either side and keeps fighting when the pilot hugs either wall',()=>{
+test('Backbite can hit or be blocked from either side and keeps fighting when the pilot hugs either wall',()=>{
   for(const action of ['stay','rear-pod','left-pod','left-dodge','right-wall']){
     const {a,step,until,tap,jackal}=jackalLab({force:action==='left-dodge'?'':'red'});
     const left=action.startsWith('left-'),hp=a.player.hp;
@@ -2120,7 +2173,7 @@ test('Wake Jackal can hit or be blocked from either side and keeps fighting when
   }
 });
 
-test('Wake Jackal can be interrupted on the release frame of either attack or between burst shots',()=>{
+test('Backbite can be interrupted on the release frame of either attack or between burst shots',()=>{
   for(const stage of ['hooks','first-spike','second-spike']){
     const {a,step,until,jackal}=jackalLab();
     until(()=>jackal.roleState.mode==='windup'&&jackal.roleState.attack==='hooks');a.player.y-=100;
@@ -2135,7 +2188,7 @@ test('Wake Jackal can be interrupted on the release frame of either attack or be
   }
 });
 
-test('Wake Jackal paired escort and rear raider take damage from the same keyboard trigger',()=>{
+test('Backbite paired escort and rear raider take damage from the same keyboard trigger',()=>{
   const {a,step,until,key,tap,jackal}=jackalLab({paired:true,force:'red'});
   assert.equal(a.wave,4);until(()=>jackal.roleState.mode==='turn');
   key('keydown','ArrowDown');until(()=>jackal.roleState.mode==='windup');key('keyup','ArrowDown');
@@ -2149,7 +2202,7 @@ test('Wake Jackal paired escort and rear raider take damage from the same keyboa
   until(()=>wing.wakeEscort.fired);assert.ok(a.enemyShots.some(b=>b.vx<0&&b.y===jackal.y&&!b.piercing));step();
 });
 
-test('Wake Jackal appears in Story and Mission Replay after recovery and does not replay a saved pass',()=>{
+test('Backbite appears in Story and Mission Replay after recovery and does not replay a saved pass',()=>{
   for(const [mode,mission] of [['story',2],['replay',4]]){
     const {api:a}=createGame({ruleset:'streamlined-v1'});
     a.profile.progress.missionsCleared[mission-1]=true;a.start(mode,mission);a.setWave(mission);
@@ -2162,7 +2215,7 @@ test('Wake Jackal appears in Story and Mission Replay after recovery and does no
   }
 });
 
-test('Wake Jackal reinforcements recur at varied times in normal waves after the debut',()=>{
+test('Backbite reinforcements recur at varied times in normal waves after the debut',()=>{
   function fly(seed,mission,post=false){
     const {api:a,find}=createGame({ruleset:'streamlined-v1',prepare(sandbox){
       const math=Object.create(Math);
@@ -2203,7 +2256,7 @@ function bellLab(hz=120){
   g.until(()=>g.a.enemies.some(e=>e.combatRole==='bell-tender'));
   return {...g,tender:g.a.enemies.find(e=>e.combatRole==='bell-tender'),buoy:()=>g.a.stageHazards.find(h=>h.type==='bell-buoy'&&!h.dead)};
 }
-test('Bell Tender can be stopped before release, including a lethal hit on the release frame',()=>{
+test('Angler can be stopped before release, including a lethal hit on the release frame',()=>{
   for(const lastFrame of [false,true]){
     const {a,step,until,tap,tender,buoy}=bellLab();
     until(()=>tender.roleState.mode==='windup');assert.equal(tender.hp,4);
@@ -2218,7 +2271,7 @@ test('Bell Tender can be stopped before release, including a lethal hit on the r
     for(let i=0;i<180;i++){step();assert.equal(buoy(),undefined)}
   }
 });
-test('Bell Tender winches its buoy to a locked spot and leaves one stationary three-second contact hazard',()=>{
+test('Angler winches its buoy to a locked spot and leaves one stationary three-second contact hazard',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,tender,buoy}=bellLab(hz);
     function art(){
@@ -2252,7 +2305,7 @@ test('Bell Tender winches its buoy to a locked spot and leaves one stationary th
     assert.equal(seen.size,1);assert.equal(buoy(),undefined);assert.deepEqual([h.x,h.y],anchor);
   }
 });
-test('Bell Tender buoy takes one starter shot before or after arming',()=>{
+test('Angler buoy takes one starter shot before or after arming',()=>{
   for(const armed of [false,true]){
     const {a,step,until,tap,buoy}=bellLab();until(()=>buoy());const h=buoy();
     if(armed)step(100);
@@ -2261,7 +2314,7 @@ test('Bell Tender buoy takes one starter shot before or after arming',()=>{
     assert.equal(a.enemyShots.length,0);step();assert.ok(!a.stageHazards.includes(h));
   }
 });
-test('Bell Tender buoy permits both dodge routes, hits once on exposed vanes and goes safe when folded',()=>{
+test('Angler buoy permits both dodge routes, hits once on exposed vanes and goes safe when folded',()=>{
   for(const route of ['above','below','tip','fold']){
     const {a,step,until,key,buoy}=bellLab();until(()=>buoy());const h=buoy(),hp=a.player.hp;
     a.player.inv=0;
@@ -2278,7 +2331,7 @@ test('Bell Tender buoy permits both dodge routes, hits once on exposed vanes and
     }
   }
 });
-test('Bell Tender marks the reach of one pressure wave and only its passing rim can hit',()=>{
+test('Angler marks the reach of one pressure wave and only its passing rim can hit',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,buoy}=bellLab(hz);until(()=>buoy());const h=buoy(),hp=a.player.hp;
     function arcs(){
@@ -2304,7 +2357,7 @@ test('Bell Tender marks the reach of one pressure wave and only its passing rim 
     assert.equal(pilot.hp,hp,'The cleared space behind the rim is safe outside the vanes');
   }
 });
-test('Bell Tender pressure wave disappears when a starter shot clears the buoy mid-pulse',()=>{
+test('Angler pressure wave disappears when a starter shot clears the buoy mid-pulse',()=>{
   const {a,step,until,tap,buoy}=bellLab();until(()=>buoy());const h=buoy(),hp=a.player.hp;
   a.player.x=h.x-150;a.player.inv=0;until(()=>h.phase>=.96);
   a.player.y=h.y;tap('Space');until(()=>h.dead);
@@ -2312,7 +2365,7 @@ test('Bell Tender pressure wave disappears when a starter shot clears the buoy m
   a.player.x=h.x-85;a.player.y=h.y;step(100);
   assert.equal(a.player.hp,hp);assert.equal(a.kills,0);assert.ok(!a.stageHazards.includes(h));
 });
-test('Bell Tenders recur through combat waves from Mission 3 with one active buoy and intact formation leaders',()=>{
+test('Anglers recur through combat waves from Mission 3 with one active buoy and intact formation leaders',()=>{
   function fly(mission,seed){
     const {api:a}=createGame({prepare(sandbox){
       const math=Object.create(Math);
@@ -2347,7 +2400,7 @@ test('Bell Tenders recur through combat waves from Mission 3 with one active buo
   const late=[17,207,987].map(seed=>fly(8,seed));
   assert.ok(late.flat().length>=5,'Moths and Jackals still leave room for bombers');
 });
-test('Bell Tender debuts in the first Pelagic pressure wave in Story and Replay and clears before the elite',()=>{
+test('Angler debuts in the first Pelagic pressure wave in Story and Replay and clears before the elite',()=>{
   for(const mode of ['story','replay']){
     const {api:a}=createGame({ruleset:'streamlined-v1'});
     a.profile.progress.missionsCleared[2]=true;a.start(mode,3);a.setWave(3);a.player.inv=1e5;
@@ -2370,7 +2423,7 @@ function scarabLab(options={}){
   return {...g,scarab:g.a.enemies.find(e=>e.combatRole==='iris-scarab')};
 }
 
-test('Iris Scarab closed petals take a quarter damage from taps and full charges, and taps alone can finish it',()=>{
+test('Echoshell closed petals take a quarter damage from taps and full charges, and taps alone can finish it',()=>{
   const {a,step,until,key,tap,scarab}=scarabLab();
   assert.equal(a.wave,5);assert.equal(scarab.type,'turret');assert.equal(a.enemies.length,1);assert.equal(scarab.hp,7);
   until(()=>scarab.x<920);tap('Space');
@@ -2386,7 +2439,7 @@ test('Iris Scarab closed petals take a quarter damage from taps and full charges
   assert.equal(run.scarab.roleState.mode,'burst');assert.equal(run.a.kills,1);assert.equal(run.a.enemyShots.length,1);
 });
 
-test('Iris Scarab fires a quick pair while keeping its 1.6 second armor window',()=>{
+test('Echoshell fires a quick pair while keeping its 1.6 second armor window',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,settings,scarab}=scarabLab({hz});
     function pose(){
@@ -2414,7 +2467,7 @@ test('Iris Scarab fires a quick pair while keeping its 1.6 second armor window',
   }
 });
 
-test('Iris Scarab can be killed by charging as it braces, even at the left edge',()=>{
+test('Echoshell can be killed by charging as it braces, even at the left edge',()=>{
   for(const hz of [30,60,120]){
     const {a,step,until,key,scarab}=scarabLab({hz,x:30});
     until(()=>scarab.roleState.mode==='braced');key('keydown','Space');step(Math.ceil(1.25*hz)+1);key('keyup','Space');
@@ -2423,7 +2476,7 @@ test('Iris Scarab can be killed by charging as it braces, even at the left edge'
   }
 });
 
-test('Iris Scarab locks onto an early dodge once, punishing a stop but allowing a second dodge',()=>{
+test('Echoshell locks onto an early dodge once, punishing a stop but allowing a second dodge',()=>{
   for(const hz of [30,60,120])for(const keepMoving of [true,false]){
     const {a,step,until,key,scarab}=scarabLab({hz});
     until(()=>scarab.roleState.mode==='windup');const hp=a.player.hp;
@@ -2438,7 +2491,7 @@ test('Iris Scarab locks onto an early dodge once, punishing a stop but allowing 
   }
 });
 
-test('Iris Scarab shots can be blocked or interrupted on either release frame',()=>{
+test('Echoshell shots can be blocked or interrupted on either release frame',()=>{
   for(const action of ['block','interrupt','interrupt-follow']){
     const {a,step,until,key,scarab}=scarabLab({force:action==='block'?'red':''});
     until(()=>scarab.roleState.mode==='windup');const hp=a.player.hp;
@@ -2458,7 +2511,7 @@ test('Iris Scarab shots can be blocked or interrupted on either release frame',(
   assert.equal(edge.a.enemyShots.length,0);assert.equal(edge.a.player.hp,entryHull);
 });
 
-test('Iris Scarab applies shell and exposed damage to Force contact and stays destructible by Delta',()=>{
+test('Echoshell applies shell and exposed damage to Force contact and stays destructible by Delta',()=>{
   for(const open of [false,true]){
     const {a,step,until,scarab}=scarabLab({force:'red'});
     until(()=>scarab.roleState.mode===(open?'windup':'braced'));a.player.x=scarab.x-50;a.player.y=scarab.y;
@@ -2467,7 +2520,7 @@ test('Iris Scarab applies shell and exposed damage to Force contact and stays de
   }
 });
 
-test('Iris Scarab debuts after the Iron Orchard elite in Story and Replay and respects the checkpoint',()=>{
+test('Echoshell debuts after the Iron Orchard elite in Story and Replay and respects the checkpoint',()=>{
   for(const mode of ['story','replay']){
     const {api:a}=createGame({ruleset:'streamlined-v1'});
     a.profile.progress.missionsCleared[4]=true;a.start(mode,5);a.setWave(5);a.player.inv=1e5;
@@ -2481,7 +2534,7 @@ test('Iris Scarab debuts after the Iron Orchard elite in Story and Replay and re
   }
 });
 
-test('Iris Scarab can recur in ordinary later turret waves within the specialist budget',()=>{
+test('Echoshell can recur in ordinary later turret waves within the specialist budget',()=>{
   let seed=199;
   const {api:a}=createGame({prepare(sandbox){
     const math=Object.create(Math);math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math;
@@ -2502,63 +2555,114 @@ test('Iris Scarab can recur in ordinary later turret waves within the specialist
   assert.ok(seen.size>=2,'Different eligible waves can produce a Scarab');
 });
 
-test('Splice Moth repairs once, caps hull, and accepts an interrupt or escort kill on the release frame',()=>{
-  for(const action of ['repair','cap','interrupt','finish','cross']){
-    const {a,step,until}=fieldEnemyLab('#splice-moth-btn');
-    until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'));
-    const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),ally=moth.roleState.ally;
-    assert.equal(a.wave,7);assert.equal(moth.hp,5);assert.equal(ally.hp,2);assert.equal(a.enemies.length,2);
-    const entered=a.postEliteClock;
+function mothLab(hz=120){
+  const g=fieldEnemyLab('#splice-moth-btn',{hz});
+  g.until(()=>g.a.enemies.some(e=>e.combatRole==='splice-moth'));
+  const moth=g.a.enemies.find(e=>e.combatRole==='splice-moth');
+  return {...g,moth,drones:g.a.enemies.filter(e=>e!==moth)};
+}
+
+test('Stitchwing flies in, holds still, heals the whole group once, then leaves at 30, 60 and 120 Hz',()=>{
+  for(const hz of [30,60,120]){
+    const {a,step,until,moth,drones,settings}=mothLab(hz);
+    settings.reducedMotion=hz===60;settings.clearCombat=hz===30;
+    assert.equal(a.wave,7);assert.equal(moth.hp,5);assert.equal(drones.length,2);
+    assert.ok(drones.every(d=>d.hp===2&&d.maxHp===4));
+    const entryX=moth.x;step(Math.round(.5*hz));
+    assert.ok(moth.x<entryX-100);assert.equal(moth.roleState.mode,'approach');
     until(()=>moth.roleState.mode==='windup');
-    assert.ok(a.postEliteClock-entered<.8&&moth.x<=928,'Start the link as soon as the Moth is visible');
-    if(action==='cap')ally.hp=3.75;
-    if(action==='cross'){
-      a.player.x=(moth.x+ally.x)/2;a.player.y=(moth.y+ally.y)/2;a.player.inv=0;
-      const hp=a.player.hp;step();assert.equal(a.player.hp,hp);a.player.x=145;
+    const {x,y}=moth,ctx=a.drawingContext;
+    assert.ok(x>400&&x<750);assert.ok(!('ally' in moth.roleState));
+    const paint=()=>{
+      const time=moth.roleState.time;ctx.trace=[];a.draw();
+      assert.equal(moth.roleState.time,time);
+      assert.ok(ctx.trace.some(r=>r.op==='arc'&&r.args[2]===180&&r.origin.x===x&&r.origin.y===y));
+      ctx.trace=null;
+    };
+    paint();
+    for(let i=0;i<Math.round(1.1*hz)-1;i++){
+      step();assert.equal(moth.x,x);assert.equal(moth.y,y);
+      assert.ok(drones.every(d=>d.hp===2&&!d.repairFlash));
     }
-    step(action==='cross'?130:131);assert.equal(moth.roleState.mode,'windup');
-    if(action==='interrupt'||action==='finish'){
-      const target=action==='interrupt'?moth:ally;
-      a.shots.push({x:target.x,y:target.y,vx:120,vy:0,r:3,d:action==='finish'?2:1});
-    }
-    step();
-    assert.ok(a.postEliteClock-entered<1.9);
-    if(action==='interrupt'){assert.equal(moth.hp,4);assert.equal(ally.hp,2);assert.equal(moth.roleState.mode,'exit')}
-    else if(action==='finish'){assert.ok(ally.dead);assert.equal(ally.hp,0);assert.equal(moth.roleState.mode,'exit')}
-    else{assert.equal(ally.hp,4);assert.equal(moth.roleState.mode,'recover');ally.hp=2}
-    a.player.y=55;until(()=>!a.enemies.includes(moth));assert.equal(ally.hp,action==='finish'?0:2);
+    step();assert.equal(moth.roleState.mode,'recover');assert.equal(moth.x,x);assert.equal(moth.y,y);
+    assert.ok(drones.every(d=>d.hp===4&&d.repairFlash>0));paint();
+    for(const d of drones)d.hp=1;
+    step(hz/2);assert.equal(moth.roleState.mode,'exit');assert.ok(drones.every(d=>d.hp===1&&d.repairFlash<1e-8));
+    step();assert.ok(moth.x<x);a.player.y=55;until(()=>!a.enemies.includes(moth));
+    assert.ok(drones.every(d=>d.hp===1));
   }
 });
 
-test('Splice Moth allows one aimed starter hit or two quick escort hits during the faster link',()=>{
-  for(const hz of [30,60,120])for(const interrupt of [true,false]){
-    const {a,until,key,step,tap}=fieldEnemyLab('#splice-moth-btn',{hz});
-    until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'&&e.roleState.mode==='windup'));
-    const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),ally=moth.roleState.ally;
-    if(interrupt){key('keydown','ArrowUp');step(Math.round(58/255*hz));key('keyup','ArrowUp')}
-    tap('Space');
-    if(!interrupt){step(Math.ceil(.17*hz));tap('Space')}
-    until(()=>moth.roleState.mode==='exit');
-    assert.equal(moth.hp,interrupt?4:5);assert.equal(ally.hp,interrupt?2:0);
-  }
-});
-
-test('Splice Moth switches from a healthy escort to a wounded ship and heals during a buoy warning',()=>{
-  const {a,step,until}=fieldEnemyLab('#splice-moth-btn');
-  until(()=>a.enemies.some(e=>e.combatRole==='splice-moth'));
-  const moth=a.enemies.find(e=>e.combatRole==='splice-moth'),escort=moth.roleState.ally;
-  escort.hp=escort.maxHp;
-  until(()=>moth.x<915);assert.equal(moth.roleState.mode,'approach');
-  const wounded={...escort,x:moth.x-110,y:moth.y+80,hp:1,maxHp:5,cool:99};
-  a.enemies.push(wounded);
-  a.stageHazards.push({type:'bell-buoy',x:660,y:90,hp:1,phase:.45,life:3,r:16});
+test('Stitchwing checks live positions at release, caps repairs, and never heals itself, the pilot or dead ships',()=>{
+  const {a,step,until,moth,drones}=mothLab();
+  until(()=>moth.roleState.mode==='windup');
+  const [leaving,dying]=drones;
+  const ship=(offset,hp,type='drone')=>({type,x:moth.x+offset,y:moth.y,speed:0,phase:0,cool:99,r:10,hp,maxHp:5});
+  const arriving=ship(210,1),edge=ship(180,4.75),outside=ship(180.1,1,'turret');
+  const healthy=ship(90,5),target=ship(110,1);target.rangeTarget=true;
+  a.enemies.push(arriving,healthy,target);
+  moth.hp=3;
+  a.stageHazards.push({type:'bell-buoy',x:380,y:85,hp:1,phase:.45,life:3,r:16});
+  Object.assign(a.player,{x:moth.x-115,y:moth.y,hp:3,inv:0});
+  step(131);assert.equal(arriving.hp,1);
+  leaving.x=moth.x-190;arriving.type='wing';arriving.x=moth.x+115;
+  a.enemies.push(edge,outside);
+  a.shots.push({x:dying.x,y:dying.y,vx:120,vy:0,r:3,d:2});
   step();
-  assert.equal(moth.roleState.mode,'windup');assert.equal(moth.roleState.ally,wounded);
-  step(131);assert.equal(wounded.hp,1);step();assert.equal(wounded.hp,3);
-  assert.equal(escort.hp,4);assert.equal(moth.roleState.mode,'recover');
+  assert.equal(moth.roleState.mode,'recover');assert.equal(moth.hp,3);assert.equal(a.player.hp,3);
+  assert.equal(arriving.hp,3);assert.equal(edge.hp,5);assert.equal(outside.hp,1);
+  assert.equal(leaving.hp,2);assert.equal(dying.hp,0);assert.ok(dying.dead);
+  assert.equal(healthy.hp,5);assert.equal(target.hp,1);
+  assert.ok([outside,healthy,target,leaving,dying,moth].every(e=>!e.repairFlash));
 });
 
-test('Rift Wraith locks the stage lance, leaves a dodge window and cancels it on a phase break',()=>{
+test('Stitchwing interruption cancels every heal, including a hit on the exact release frame',()=>{
+  for(const hz of [30,60,120])for(const lastFrame of [false,true]){
+    const {step,until,a,key,tap,moth,drones}=mothLab(hz);
+    until(()=>moth.roleState.mode==='windup');
+    if(lastFrame){
+      step(Math.round(1.1*hz)-1);
+      a.shots.push({x:moth.x,y:moth.y,vx:120,vy:0,r:3,d:1});
+      step();
+    }else{
+      key('keydown','ArrowUp');step(Math.round(58/255*hz));key('keyup','ArrowUp');tap('Space');
+      until(()=>moth.roleState.mode!=='windup');
+    }
+    assert.equal(moth.roleState.mode,'exit');assert.equal(moth.hp,4);
+    step(hz);assert.ok(drones.every(d=>d.hp===2&&!d.repairFlash));
+  }
+});
+
+test('Stitchwing debuts with two patients in Mission 7 Story and Replay without repeating after checkpoint reload',()=>{
+  for(const mode of ['story','replay']){
+    const {api:a}=createGame({ruleset:'streamlined-v1'});
+    a.profile.progress.missionsCleared[6]=true;a.start(mode,7);a.setWave(7);a.player.inv=1e5;
+    advanceAudioRun(a,5.5);
+    a.setTime(48);a.makeMiniBoss();a.miniBoss.hp=0;a.update(1/120);a.flushVictoryDelay();leaveBossGarage(a);a.skipRecovery();
+    advanceAudioRun(a,.5);assert.equal(a.enemies.length,3);
+    const moth=a.enemies.find(e=>e.combatRole==='splice-moth');
+    assert.ok(moth?.roleState.authored);
+    advanceAudioRun(a,2.35);assert.equal(moth.roleState.mode,'recover');
+    assert.ok(a.enemies.filter(e=>e!==moth).every(e=>e.hp===4&&e.repairFlash>0));
+    a.saveRunCheckpoint('postElite');a.goMenu();a.loadGame();advanceAudioRun(a,.7);
+    assert.ok(!a.enemies.some(e=>e.combatRole==='splice-moth'&&e.roleState.authored));
+  }
+});
+
+test('Stitchwing can fly ahead of a wounded pack in a later ordinary wave',()=>{
+  const {api:a}=createGame({ruleset:'streamlined-v1',prepare(sandbox){
+    const math=Object.create(Math);math.random=()=>.99;sandbox.Math=math;
+  }});
+  a.startLevelLab(7);a.player.inv=1e5;advanceAudioRun(a,5.5);a.enemies.length=0;
+  const pair=[215,285].map(y=>({type:'drone',x:850,y,speed:110,phase:4,cool:99,r:14,hp:1,maxHp:4}));
+  a.enemies.push(...pair);a.spawnEnemy(false,{kind:'pressure'});
+  const moth=a.enemies.find(e=>e.combatRole==='splice-moth');assert.ok(moth&&!moth.roleState.authored);
+  assert.ok(moth.x>pair[0].x);advanceAudioRun(a,1.3);assert.ok(moth.x<pair[0].x);
+  advanceAudioRun(a,1.1);assert.equal(moth.roleState.mode,'recover');
+  assert.ok(pair.every(e=>e.hp===3));
+});
+
+test('Razorgill locks the stage lance, leaves a dodge window and cancels it on a phase break',()=>{
   const {api:a}=createGame();
   const launch=phase=>{
     a.startBossLab(3);const b=a.boss;
@@ -2730,7 +2834,7 @@ test('briefing: cancellation keeps the selected mission and confirmed departure 
 
 test('briefing: Garage Back restores the Garage and Rush describes its actual starting encounter',()=>{
   const game=createGame(),{api,find}=game;find('#garage-menu-btn').onclick();find('#garage-launch-btn').onclick();assert.equal(api.state,'briefing');find('#briefing-back-btn').onclick();assert.equal(api.state,'garage');
-  api.goMenu();api.selectRunMode('rush');api.launchNewRun();assert.equal(api.state,'briefing');assert.equal(find('#briefing-title').textContent,'THE BLOODSTAR');assert.equal(find('#briefing-elite').textContent,'BYPASSED IN RUSH');assert.equal(find('#briefing-hazard').textContent,'APPROACH BYPASSED');
+  api.goMenu();api.selectRunMode('rush');api.launchNewRun();assert.equal(api.state,'briefing');assert.equal(find('#briefing-title').textContent,'REDLASH');assert.equal(find('#briefing-elite').textContent,'BYPASSED IN RUSH');assert.equal(find('#briefing-hazard').textContent,'APPROACH BYPASSED');
   assert.equal(api.profile.checkpoint,null);find('#briefing-depart-btn').onclick();assert.equal(api.runMode,'rush');assert.equal(api.state,'playing');assert.equal(api.boss,null);api.flushBossArrival();assert.equal(api.boss.type,0);assert.equal(api.miniBoss,null);
 });
 

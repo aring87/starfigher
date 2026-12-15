@@ -1,16 +1,18 @@
 # Starfighter: Last Signal
 
-Starfighter is a side-scrolling arcade shooter you play in a browser. Fly through ten sectors of a living armada, break through boss armor and bring the last signal home. When a raider slips past you, flip your Force Pod to the rear and fire in both directions.
+The Coalition ordered a retreat. You turned around.
 
-[Play on Windows](#play-on-windows) · [Update](#update-the-game) · [First flight](#first-flight) · [Controls](#controls) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v208/title-screen.jpg)
+[Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story](#the-war-so-far) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+
+![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v213/title-screen.jpg)
 
 ## Play on Windows
 
 **Already downloaded the game?** Go straight to [Start the game](#start-the-game) or [Update the game](#update-the-game).
 
-This guide covers **v209**. If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
+This guide covers **v213**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
 
 ### 1. Choose a folder
 
@@ -82,6 +84,16 @@ To check the build you have, run the command below. Look for the number after `g
 Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 ```
 
+## The war so far
+
+When the outer colonies of the Federation of Planets went dark, the first ships sent to reach them carried ambassadors. The Dark Bestias attacked every one. In the Triangulam galaxy, Coalition scientists found something in the interference that followed each attack. They could hear the hive giving orders.
+
+Choose **Story Mode → New Game → Read Story** for the five illustrated chapters, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. The emitter fires automatically after the last Story fight.
+
+| [Your briefing](docs/screenshots/v213/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
+| --- | --- |
+| ![Peregrine test pilot’s account of the retreat order beside the Shattered Meridian briefing](docs/screenshots/v213/briefing.jpg) | ![Opening of the Coalition flight archive with images from the outer colonies](docs/screenshots/v213/story.jpg) |
+
 ## First flight
 
 Choose **Story Mode → New Game → Fly First Flight** to learn the controls on a supply run to the Garage. Each radio tip advances when you complete the action. To head straight into Mission 1, choose **Skip Intro → Depart**. You can revisit any of the eleven **Flight School** lessons without changing your campaign.
@@ -91,14 +103,14 @@ Choose **Story Mode → New Game → Fly First Flight** to learn the controls on
 | **Story Mode** | Ten missions. Fight through the approach, defeat an elite, choose a recovery option and face the sector's apex boss. Clear a mission to unlock its replay in **Mission Select**. |
 | **Rush Mode** | Fight the ten apex bosses back to back. Start with a powered-up fighter and pick a perk between victories. |
 
-| Shattered Meridian · Mission 1 | The Bloodstar · First apex |
+| Shattered Meridian · Mission 1 | Redlash · First apex |
 | --- | --- |
-| ![Fighter and escorting Defense Bits approaching the first waves in Shattered Meridian](docs/screenshots/v208/shattered-meridian.jpg) | ![The Bloodstar facing the player with its phase health below the fight](docs/screenshots/v208/bloodstar.jpg) |
+| ![Fighter and escorting Defense Bits approaching the first waves in Shattered Meridian](docs/screenshots/v208/shattered-meridian.jpg) | ![Redlash facing the player with its phase health below the fight](docs/screenshots/v213/redlash.jpg) |
 | The cyan arcs show your shields. The white pips beneath your fighter show your hull. | Watch for **Weakpoints Exposed** beneath the fight. Aim at a bright core. Armor takes a quarter of normal damage. |
 
 To open a weak spot early, land four quick hits or one fully charged cannon shot on the same sealed spot. After a short flash, you have **1.8 seconds** to hit it for full damage.
 
-The first five standard bosses in Story and Rush are **The Bloodstar → Helix Crown → Rift Wraith → Iron Bloom → Twin Maw**. See the [full mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster) for all ten encounters.
+The first five standard bosses in Story and Rush are **Redlash → Spindle → Razorgill → Thornwheel → Splitjaw**. See the [full mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster) for all ten encounters.
 
 **Load Game** resumes your pilot's last safe checkpoint. Starting a new run replaces that checkpoint when you confirm departure. Your pilot keeps their Garage. For a fresh inventory, create a new pilot under **Profiles**.
 
@@ -120,55 +132,84 @@ Tap Fire for a quick shot. Hold and release for a charged shot. Your first color
 
 Use **Controls** to rebind actions or **Options** to turn on Clear Combat, Reduced Motion or the Collision Guide.
 
+## Flight paths and boss damage
+
+Watch the two green arrows at the edge of each passage. They mark the opening as it moves. In **Cinder Rail**, line up early with the next piston gap. In **Hollow Engine**, the jaws close around the middle of the passage. In **Helios Scar**, keep moving with the gap between the solar fronts. After the elite, the routes reverse vertically.
+
+[See all ten sectors in mission order](docs/screenshots/v212/sector-hazards.jpg) or [read the flight tips](PLAYER_GUIDE.md#mission-and-enemy-roster).
+
+When you break a boss part, follow the flash at the joint. The loose piece carries the boss's momentum and tumbles away. You can fly through it safely. Keep an eye on the surviving parts and their attack cues. **Reduced Motion** stops the spin, and **Clear Combat** cuts down on sparks and smoke.
+
+![Five frames of a part breaking off Redlash, Thornwheel, Deathknell and Hound](docs/screenshots/v212/boss-breaks.jpg)
+
+*Dev Lab captures, read left to right. [Watch Thornwheel's remaining hull come apart frame by frame](docs/screenshots/v212/iron-bloom.jpg).*
+
 ## Enemy encounters
 
-The four specialists below return in later waves. To practice without changing your campaign, open **Dev Lab → Level Approaches** and choose a drill. These combat screenshots use Dev Lab loadouts, so your starting gear in Story may differ.
+Federation pilots give each Dark Bestia a callsign based on its shape or fighting style. **Encyclopedia → Bosses** pairs each mission’s elite and apex with portraits and tactics. Search for a former name like **Gravebell** to find **Deathknell**, or enter a mission number such as **Mission 8**. Secret encounters appear once unlocked.
 
-### Wake Jackal · Mission 2, Cinder Rail
+![Boss portraits and tactics in mission order, starting with Scrapper and Redlash](docs/screenshots/v213/bosses.jpg)
 
-Two starter shots can stop the first Jackal before it fires. If it slips past you, watch for three dashes at its nose. It fires twice down that line, so stay off it until the second spike passes.
+Open **Encyclopedia → Dark Bestias** to match each ship to its callsign and learn how to counter it. Search also recognizes the previous names.
+
+| Callsign | Role | First mission | What to watch for |
+| --- | --- | --- | --- |
+| **Needle** | Armor Piercer | 2 | Move when the muzzle lights up. The amber shot pierces your Force Pod. |
+| **Backbite** | Flanking Predator | 2 | After the crossing shots, watch for a second pass from behind. |
+| **Angler** | Area Denial | 3 | Shoot the buoy to break the pressure wave. |
+| **Crosscut** | Interceptor | 3 | Change rows after the engine flash. It only turns once. |
+| **Echoshell** | Armored Marksman | 5 | The barrel aims again after the first shot. Keep moving. |
+| **Stitchwing** | Swarm Healer | 7 | Hit it when it stops to cancel the group heal. |
+
+[View the illustrated roster](docs/screenshots/v213/dark-bestias.jpg)
+
+To practice without changing your campaign, open **Dev Lab → Level Approaches** and choose a drill. These combat screenshots use Dev Lab loadouts, so your starting gear in Story may differ.
+
+### Backbite · Mission 2, Cinder Rail
+
+Two starter shots can stop the first Backbite before it fires. If it slips past you, watch for three dashes at its nose. It fires twice down that line, so stay off it until the second spike passes.
 
 | Solo Pass · Mission 2 | Same-Row Pair · Mission 4 |
 | --- | --- |
-| ![Pink brackets above the fighter mark where the Jackal's curved shots will cross](docs/screenshots/v208/hook-volley.jpg) | ![The fighter fires a red Force shot at the Jackal behind it and a cannon shot at the escort ahead](docs/screenshots/v208/wake-jackal.jpg) |
+| ![Pink brackets above the fighter mark where the Backbite's curved shots will cross](docs/screenshots/v208/hook-volley.jpg) | ![The fighter fires a red Force shot at the Backbite behind it and a cannon shot at the escort ahead](docs/screenshots/v208/wake-jackal.jpg) |
 | Move out of the pink brackets as soon as they appear. The two curved bolts cross at your old position. | Stay between the two ships. With a red Force Pod, press **V** to switch to the rear mount. Tap Fire to hit both ships. |
 
-### Bell Tender · Mission 3, Pelagic Trench
+### Angler · Mission 3, Pelagic Trench
 
 Start firing while the carrier approaches. It takes four starter hits to bring it down, or five from Mission 7 onward. Once the buoy drops, switch targets.
 
 | Buoy drop | Pressure wave |
 | --- | --- |
-| ![Bell Tender lowering a buoy into the fighter's path on a cable](docs/screenshots/v208/bell-tender.jpg) | ![Fighter outside the expanding orange ring around the anchored buoy](docs/screenshots/v208/bell-pulse.jpg) |
+| ![Angler lowering a buoy into the fighter's path on a cable](docs/screenshots/v208/bell-tender.jpg) | ![Fighter outside the expanding orange ring around the anchored buoy](docs/screenshots/v208/bell-pulse.jpg) |
 | The cable shows where the buoy will land. Three lights come on in sequence before the wave starts. | One shot on the buoy stops the wave, even as it expands. If you dodge instead, move beyond the four arc marks and avoid the open vanes until they fold. |
 
-### Iris Scarab and Splice Moth
+### Echoshell and Stitchwing
 
-The Scarab rewards a charged shot. Against the Moth, a single quick hit can stop a repair.
+The Echoshell rewards a charged shot. One quick hit on the stationary Stitchwing can stop a whole group from healing.
 
-| Iris Scarab · Mission 5, Iron Orchard | Splice Moth · Mission 7, Necropolis Relay |
+| Echoshell · Mission 5, Iron Orchard | Stitchwing · Mission 7, Necropolis Relay |
 | --- | --- |
-| ![The Scarab aims up toward the fighter as the first shot passes below](docs/screenshots/v209/scarab-follow.jpg) | ![A dashed lavender link connects the Splice Moth to a wounded drone](docs/screenshots/v208/splice-moth.jpg) |
-| Start charging as it brakes. The petals stay open for **1.6 seconds**. The first shot comes after **0.5 seconds**. Watch the muzzle and keep moving as it aims the second shot at your new position. | Fly through the lavender link safely. You have **1.1 seconds** to hit the Moth or finish its ally before the pulse restores up to two hull points. |
+| ![The Echoshell aims up toward the fighter as the first shot passes below](docs/screenshots/v209/scarab-follow.jpg) | ![Green crosses mark two drones healed by the Stitchwing’s pulse](docs/screenshots/v211/stitchwing-heal.jpg) |
+| Start charging as it brakes. The petals stay open for **1.6 seconds**. The first shot comes after **0.5 seconds**. Watch the muzzle and keep moving as it aims the second shot at your new position. | When the Stitchwing stops, a [lavender circle](docs/screenshots/v211/stitchwing-charge.jpg) outlines its reach. Hit it within **1.1 seconds** or every wounded enemy inside recovers up to two hull points. The circle is safe to cross. |
 
-### Rift Wraith · Mission 3 boss, Pelagic Trench
+### Razorgill · Mission 3 boss, Pelagic Trench
 
 The **Refraction Lance** locks its aim when the dashed line appears. It can fire diagonally. Move clear of the line during the **1.35-second warning** and stay clear for the **1.25-second blast**. The strip beneath the fight shows the attack, phase and remaining boss health.
 
 | Warning | Refraction Lance |
 | --- | --- |
-| ![The Rift Wraith aims a dashed line through the fighter](docs/screenshots/v209/rift-warning.jpg) | ![The fighter has moved above the beam, which follows the original dashed line](docs/screenshots/v209/refraction-lance.jpg) |
+| ![Razorgill aims a dashed line through the fighter](docs/screenshots/v213/lance-warning.jpg) | ![The fighter has moved above the beam, which follows the original dashed line](docs/screenshots/v213/refraction-lance.jpg) |
 
-### Gravebell and gravity wells
+### Deathknell and gravity wells
 
-| Gravebell · Mission 8, Helios Scar | Gravity wells · Mission 9, Eventide Engine |
+| Deathknell · Mission 8, Helios Scar | Gravity wells · Mission 9, Eventide Engine |
 | --- | --- |
-| ![Pink and white arrows mark the next falling shots while the fighter slips between two drops](docs/screenshots/v209/grave-sweep.jpg) | ![Blue arrows point toward the black hole and its bright orange rim](docs/screenshots/v209/gravity-well.jpg) |
-| Even the back edge gets rain. Slide sideways between the marked lanes. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
+| ![Pink and white arrows mark the next falling shots while the fighter slips between two drops](docs/screenshots/v213/deathknell.jpg) | ![Blue arrows point toward the black hole and its bright orange rim](docs/screenshots/v209/gravity-well.jpg) |
+| Even the back edge gets rain. Slide sideways between the marked lanes. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. It travels all the way past the left edge. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
 
 ## Garage and gear
 
-After an elite fight, choose a recovery option or select **Visit Garage** first. An apex victory opens the **Garage** automatically. Equip your gear there before choosing a run perk and departing for the next sector.
+The Peregrine can turn captured technology into weapons and armor. After an elite fight, choose a recovery option or select **Visit Garage** first. An apex victory opens the **Garage** automatically. Equip your gear there before choosing a run perk and departing for the next sector.
 
 Select **Compare** on a stored item to preview the change. In this example, the **Kestrel Pulse Lens** raises the exposed-core bonus from **4% to 18.8%**, but full charges take longer and the pilot loses **Charged Bastion** and the two-piece **Vanguard** bonus. Select **Equip This Item** to make the swap or **Back to Gear** to keep looking.
 
@@ -189,11 +230,11 @@ The log records performance, gear, shots, damage and encounter timing locally. I
 <details>
 <summary>Jump straight to an enemy or boss for a playtest</summary>
 
-In **Dev Lab**, choose **No gear**, **Standard Cannon**, and **Cannon level 1**. Set Force, missiles and Defense Bits to **Off**. Scroll to **Level Approaches** and try **Wake Jackal / Solo Pass**. For **Same-Row Pair**, switch Force to **Red**.
+In **Dev Lab**, choose **No gear**, **Standard Cannon**, and **Cannon level 1**. Set Force, missiles and Defense Bits to **Off**. Scroll to **Level Approaches** and try **Backbite / Solo Pass**. For **Same-Row Pair**, switch Force to **Red**.
 
-Try **Iris Scarab / Armor Window** to practice the double shot. Under **Standard Apex Bosses**, choose **Test 03 / Rift Wraith** for the beam, **Test 05 / Twin Maw** for the jaw fans or **Test 08 / Gravebell** for the rain.
+Try **Echoshell / Armor Window** to practice the double shot or **Stitchwing / Repair Pulse** to interrupt a group heal. Under **Standard Apex Bosses**, choose **Test 03 / Razorgill** for the beam, **Test 05 / Splitjaw** for the jaw fans or **Test 08 / Deathknell** for the rain.
 
-![Dev Lab showing the five enemy drills and the elite and apex encounter buttons](docs/screenshots/v208/level-approaches.jpg)
+![Dev Lab showing the five enemy drills and the elite and apex encounter buttons](docs/screenshots/v213/level-approaches.jpg)
 
 </details>
 

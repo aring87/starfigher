@@ -5,3 +5,9 @@
 Uncompressed size: 513,409 bytes. SHA256: `171a676cc0f85e284b44bcbe4dcd062bef7bd6e5b150fcb22e9d73793a75f2a5`.
 
 The consumers verify this hash before using the reference. Keeping it here makes verification reproducible after a fresh checkout without ignored artifacts, release packages, network access or a historical Git checkout. `artifacts/` contains disposable generated reports and review pages.
+
+## Stage rhythm references
+
+The stage rhythm tests use the original v148 simulation for the historical field comparison. The compressed source in `field-rhythm-v148.js.gz` has SHA256 `d8c6ed8fa1d649f530bd4d396603ead498f2a131fc92a109ffe0c4b63d34147a` after decompression.
+
+The v211 Mission 1 reference in `field-rhythm-v211.json` records the per-second enemy, projectile and hazard counts and contact totals for both field sections. It was measured before the v212 design pass with a stationary pilot, seed 1103 and 120 simulation steps per second. The JSON includes the source hash. These files are only for offline tests.

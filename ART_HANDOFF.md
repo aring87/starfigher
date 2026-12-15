@@ -28,15 +28,15 @@ Each frame occupies a 256 × 256 cell. Read the two-frame sheets from left to ri
 
 | Asset | First frame | Second frame | PNG |
 | --- | --- | --- | --- |
-| Wake Jackal | Cruise | Rear-shot warning | [Ship](assets/enemies/wake-jackal.png) |
-| Bell Tender | Gripping claws | Open claws | [Carrier](assets/enemies/bell-tender.png) |
-| Bell Tender buoy | Folded | Three vanes deployed | [Buoy](assets/enemies/bell-tender-buoy.png) |
-| Iris Scarab | Closed armor | Petals open, barrel exposed | [Scarab](assets/enemies/iris-scarab.png) |
-| Splice Moth | Dishes spread | Dishes focused for repair | [Moth](assets/enemies/splice-moth.png) |
+| Backbite | Cruise | Rear-shot warning | [Ship](assets/enemies/wake-jackal.png) |
+| Angler | Gripping claws | Open claws | [Carrier](assets/enemies/bell-tender.png) |
+| Angler buoy | Folded | Three vanes deployed | [Buoy](assets/enemies/bell-tender-buoy.png) |
+| Echoshell | Closed armor | Petals open, barrel exposed | [Echoshell](assets/enemies/iris-scarab.png) |
+| Stitchwing | Dishes spread | Dishes focused for repair | [Stitchwing](assets/enemies/splice-moth.png) |
 
-Draw the folded buoy behind the Bell Tender. With the carrier centered at `(128, 128)`, place the buoy’s center at `(128, 204)` in carrier-cell coordinates. At a 64 × 64 draw size this puts the buoy 19 pixels below the carrier. On release, keep the buoy at that world position as the carrier flies on. [Pelagic Trench animation preview](docs/screenshots/bell-tender-release.png)
+Draw the folded buoy behind the Angler. With the carrier centered at `(128, 128)`, place the buoy’s center at `(128, 204)` in carrier-cell coordinates. At a 64 × 64 draw size this puts the buoy 19 pixels below the carrier. On release, keep the buoy at that world position as the carrier flies on. [Pelagic Trench animation preview](docs/screenshots/bell-tender-release.png)
 
-The Scarab opens around two fixed copper hinges. The Moth brings both feed horns together ahead of its nose. The game supplies the outgoing shot and the repair link to the selected ally. [Iron Orchard and Necropolis Relay pose preview](docs/screenshots/scarab-moth-telegraphs.png)
+The Echoshell opens around two fixed copper hinges. The Stitchwing brings both feed horns together ahead of its nose. The game draws the Echoshell’s shots and the Stitchwing’s [charging circle](docs/screenshots/v211/stitchwing-charge.jpg) and [repair pulse](docs/screenshots/v211/stitchwing-heal.jpg).
 
 ## Prepared boss destruction sprites
 

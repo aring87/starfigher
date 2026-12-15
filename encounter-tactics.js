@@ -9,42 +9,70 @@
 })(typeof window==='object'?window:null,function(){
   'use strict';
   const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.values(value).forEach(freeze);Object.freeze(value)}return value};
-  const miniNames=['WRECK REAVER','FORGE GNAWER','ABYSS STALKER','VESPER SHARD','SEED TYRANT','HOLLOW MAW','RELAY WARDEN','CINDER SERAPH','GRAVITY LANCER','SIGNAL EXECUTOR'];
+  const miniNames=[
+    ['Scrapper','Wreck Reaver','Salvage Hunter'],
+    ['Smelter','Forge Gnawer','Furnace Gunner'],
+    ['Hound','Abyss Stalker','Deep Pursuit'],
+    ['Splinter','Vesper Shard','Crystal Skirmisher'],
+    ['Briar','Seed Tyrant','Seed Caster'],
+    ['Gullet','Hollow Maw','Broadside Gunner'],
+    ['Static','Relay Warden','Relay Guard'],
+    ['Torch','Cinder Seraph','Solar Striker'],
+    ['Slingshot','Gravity Lancer','Orbital Gunner'],
+    ['Blackout','Signal Executor','Hive Sentinel']
+  ];
   const miniTactics=[
-    'Block pink fire; break a side assembly to open its firing lane.',
+    'Block pink fire. Break a side assembly to open its firing lane.',
     'Silence a side cannon to remove its fan, then work the center reactor.',
-    'Evade tracking fire; break side fins to reduce pursuit.',
+    'Evade tracking fire. Break side fins to reduce pursuit.',
     'Find a gap in the rotating ring and break a side fin to widen it.',
     'Hold a gap in the seed ring and strip its side assemblies.',
     'Break one side cannon, then cross through its missing salvo.',
-    'Block the fan with Force; break side hardware to weaken support.',
-    'Reposition between spreads; break a wing to thin the next fan.',
-    'Read the ring speed; break a side plate to open a safer arc.',
-    'Block pink fire; evade amber shots and strip the outer weapons.'
+    'Block the fan with Force. Break side hardware to weaken support.',
+    'Reposition between spreads. Break a wing to thin the next fan.',
+    'Read the ring speed. Break a side plate to open a safer arc.',
+    'Block pink fire. Evade amber shots and strip the outer weapons.'
   ];
-  const bossNames=['THE BLOODSTAR','TWIN MAW','HELIX CROWN','RIFT WRAITH','IRON BLOOM','VOID LEVIATHAN','PRISM WARDEN','GRAVEBELL','SOLAR HYDRA','OMEGA HEART'];
+  const bossNames=[
+    ['Redlash','The Bloodstar','Tentacle Barrage'],
+    ['Splitjaw','Twin Maw','Twin Salvos'],
+    ['Spindle','Helix Crown','Rotating Barrage'],
+    ['Razorgill','Rift Wraith','Refraction Lance'],
+    ['Thornwheel','Iron Bloom','Armored Barrage'],
+    ['Undertow','Void Leviathan','Ambush Predator'],
+    ['Shatterwing','Prism Warden','Prism Barrage'],
+    ['Deathknell','Gravebell','Overhead Rain'],
+    ['Sunfang','Solar Hydra','Three-Headed Striker'],
+    ['Conductor','Omega Heart','Command Core']
+  ];
   const bossTactics=[
     'Use Force on aimed fire and break tentacles to open gaps in the rotating barrage.',
     'Silence one jaw to remove its fan and attack through that opening.',
     'Move through rotating gaps and break crown shells to remove their spokes.',
     'Dodge the dashed Refraction Lance after it locks. Break crescent blades to open gaps in the volleys.',
-    'Hold a ring gap and break mandibles to open the bloom\'s barrage.',
+    'Hold a gap in the ring. Break the mandibles to widen that gap.',
     'Evade its lunge and break tails to weaken tracking fire and outer fan lanes.',
     'Read the rotating layers and break crystal fins to open their firing arcs.',
     'Dodge marked drops. Break chain weights to clear lanes and the horn to weaken pursuit.',
-    'Sever a head to stop its fan; the middle head also powers the beam.',
+    'Sever a head to stop its fan. The middle head also powers the beam.',
     'Use Force on pink volleys and destroy tendrils to thin its changing patterns.'
   ];
-  const epicNames=['NULL CATHEDRAL','MIASMA THRONE'];
+  const epicNames=[
+    ['Requiem','Null Cathedral','Ritual Guardian'],
+    ['Blight','Miasma Throne','Toxin Carrier']
+  ];
   const epicTactics=[
     'Dismantle tendrils between rituals, then destroy the active guardian.',
-    'Strip firing heads and rear spines between rituals; defeat the active guardian.'
+    'Strip firing heads and rear spines between rituals. Defeat the active guardian.'
   ];
   const bossCounts=[[8,8],[3,4],[3,4],[3,4],[3,4],[5,6],[3,4],[3,4],[3,4],[3,5]],epicCounts=[[3,4,5,7],[3,4,5,7]];
+  // Campaign order is independent of the permanent art, damage and save IDs.
+  const bossRotation=freeze([0,2,3,4,1,5,6,7,8,9]);
+  const callsign=([title,previous,role])=>({title,previous,role,name:title.toUpperCase()});
   const catalogue=freeze([
-    ...miniNames.map((name,type)=>({id:'mini-'+type,kind:'mini',type,name,tactic:miniTactics[type]})),
-    ...bossNames.map((name,type)=>({id:'boss-'+type,kind:'boss',type,name,tactic:bossTactics[type]})),
-    ...epicNames.map((name,epicId)=>({id:'epic-'+epicId,kind:'boss',type:10+epicId,epicId,name,tactic:epicTactics[epicId]}))
+    ...miniNames.map((row,type)=>({id:'mini-'+type,kind:'mini',type,mission:type+1,...callsign(row),tactic:miniTactics[type]})),
+    ...bossNames.map((row,type)=>({id:'boss-'+type,kind:'boss',type,mission:bossRotation.indexOf(type)+1,...callsign(row),tactic:bossTactics[type]})),
+    ...epicNames.map((row,epicId)=>({id:'epic-'+epicId,kind:'boss',type:10+epicId,epicId,...callsign(row),tactic:epicTactics[epicId]}))
   ]);
   const part=(id,label,...indices)=>({id,label,indices});
   const range=(start,end,make)=>Array.from({length:Math.max(0,end-start)},(_,index)=>make(start+index));
@@ -99,5 +127,5 @@
       destroyed:item.indices.length>0&&item.indices.every(index=>Number.isInteger(index)&&index>=0&&Object.hasOwn(nodes,index)&&nodes[index]?.destroyed===true)
     })));
   }
-  return freeze({version:1,catalogue,describe,status});
+  return freeze({version:1,catalogue,bossRotation,describe,status});
 });

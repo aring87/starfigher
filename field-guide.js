@@ -2,21 +2,49 @@
  * game; this module only explains the current rules and owns its modal UI. */
 (function(root,factory){
   'use strict';
-  const api=factory();
+  const tactics=root?.StarfighterEncounterTactics||(typeof module==='object'&&module.exports?require('./encounter-tactics.js'):null);
+  const api=factory(tactics);
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(root)root.StarfighterFieldGuide=api;
-})(typeof window==='object'?window:null,function(){
+})(typeof window==='object'?window:null,function(tactics){
   'use strict';
   const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.values(value).forEach(freeze);Object.freeze(value)}return value};
   const categories=freeze([
     {id:'combat',name:'Combat basics'},
+    {id:'chorus',name:'Dark Bestias'},
+    {id:'bosses',name:'Bosses'},
+    {id:'story',name:'Story'},
     {id:'force',name:'Force weapons'},
     {id:'pickups',name:'Pickups'},
     {id:'gear',name:'Gear & stats'},
     {id:'rewards',name:'Run rewards'}
   ]);
   const entry=(id,category,title,summary,details=[],keywords='',section='')=>({id,category,title,summary,details,keywords,section});
+  // Dark Bestias links to the six combat cards. Keep the old callsigns as search aliases.
+  const enemy=(id,title,classification,summary,details,keywords)=>({
+    ...entry(id,'combat',title,summary,details,keywords),classification
+  });
+  // Technical part IDs and old callsigns remain stable across pilot saves.
+  function bossEntry(row){
+    const rank=row.epicId!==undefined?'Epic':row.kind==='mini'?'Elite':'Apex';
+    const label=(row.mission?'Mission '+String(row.mission).padStart(2,'0')+' · ':'')+rank+' · '+row.role;
+    const bell=row.id==='boss-7';
+    const summary=bell?'Pink and white arrows mark the incoming drops, even at the back edge. Slide sideways into a gap.':row.tactic;
+    const details=bell?['Watch for a second set of arrows between the first lanes and for sweeps from either side.',
+      'Destroy a chain weight to clear rain lanes on that side. The center drop stays active. Break the horn to reduce homing fire.']:[];
+    const keywords=['boss',row.previous,label,row.mission?'mission '+row.mission:'',bell?'grave bell helios scar chains':''].join(' ');
+    return {...entry(bell?'gravebell':row.id,'bosses',row.title,summary,details,keywords),label,rank,mission:row.mission,portrait:row.kind==='mini'?row.type:10+row.type}
+  }
+  const bosses=tactics.catalogue.filter(row=>row.mission).sort((a,b)=>a.mission-b.mission).map(bossEntry);
+  const epics=freeze(tactics.catalogue.filter(row=>row.epicId!==undefined).map(bossEntry));
+  const chapter=(number,title,text)=>({...entry('story-'+number,'story',title,text),label:'Flight archive / '+number});
   const entries=freeze([
+    chapter('01','The last check-in', 'Humanity crossed the edge of the solar system and settled other worlds. The colonies formed the Federation of Planets to share resources. A discovery on one planet could power a city on another. Then the farthest colonies missed their scheduled check-ins. One by one, whole worlds went dark.'),
+    chapter('02','The Dark Bestias', 'The first images showed what looked like a fleet. Then a hull opened its mouth. Each ship was alive, a fusion of tissue and machinery. The Dark Bestias stripped technology from every world they attacked and absorbed it into their bodies. The Federation sent ambassadors ahead of the fleet, broadcasting offers of peace. The Bestias attacked every ship. The Coalition sent its forces and lost battle after battle.'),
+    chapter('03','Project Peregrine', 'In the nearby Triangulam galaxy, Coalition engineers built a fighter that could turn captured Bestia technology into weapons and armor. The Federation sent its best pilots to test the Peregrine class. You were one of them. In combat trials you could finally hold your own. Each fighter was costly and slow to build. Qualified pilots were scarcer still.'),
+    chapter('04','A language in the static', 'A separate research team listened to the interference that swallowed every distress call. What sounded like static was a command language linking the Bestias in a single hive mind. If someone could disrupt that language at its source, every creature receiving the orders might go still. Their prototype emitter only worked at close range.'),
+    chapter('05','The order', 'The team fitted one Peregrine with the emitter before the Dark Bestias broke into the sector. Coalition Command ordered a retreat. You had lost too many people to run again. You commandeered the prototype and turned into the advancing swarm. Somewhere inside it was the heart of the hive. You had one last signal to send.'),
+    ...bosses,
     entry('dose','combat','DOSE / Delta charge','DOSE is the charge for your Delta Weapon. Fill it to 100%, then press {delta} to use it.',[
       'Delta spends the whole meter to clear hostile bullets, destroy ordinary enemies and damage surviving boss cores. It does not restore hull or shields.',
       'Fill it by destroying enemies, blocking pink shots with the Force, damaging boss cores and collecting equipment. Surplus combat pickups also add charge.',
@@ -65,41 +93,37 @@
       'A larger maximum hull does not mean a live Garage refit heals you. Refit preserves your recorded hull and shields, limited by the new maximum.',
       'Evasion, Ablative Memory and Second Chance are separate equipment or perk protections; read their requirements before relying on them.'
     ],'health hp life damage shield protection refit'),
-    entry('amber-sentry','combat','Amber Sentry','From mission 2, watch this turret’s muzzle charge, then move clear of its saved aim.',[
+    enemy('amber-sentry','Needle','Armor Piercer','From mission 2, dodge when this turret’s muzzle lights up. Its amber shot pierces the Force Pod.',[
       'The muzzle charges for 0.65 seconds, then releases one amber piercing shot toward the position you occupied when the charge began. It does not follow your later movement.',
-      'Move after the charge cue starts, or destroy the sentry before release. Force and Defense Bits cannot stop its amber shot; a shield charge can still absorb a hit.'
+      'Move after the charge cue starts, or destroy the Needle before release. Force and Defense Bits cannot stop its amber shot. A shield charge can still absorb a hit.'
     ],'amber sentry turret piercing charge muzzle tell saved aim locked position dodge enemy'),
-    entry('wake-jackal','combat','Wake Jackal','This hooked courier brakes for a Hook Volley, then banks back for a Wake Burst.',[
-      'When both hooks light up, pink brackets mark your position. The two bolts bow apart and cross at that spot. Change rows when the brackets appear. Two starter cannon hits stop the first Cinder Rail Jackal.',
-      'Follow its turn. A bright nose and three short dashes give you 0.5 seconds before two spikes fire down the same row. Dodge once and stay clear for both, or press {mount} to dock the Force Pod on the firing side. At the left wall it swings out in front.',
-      'Jackals return at random during ordinary waves from Cinder Rail onward. Reinforcements take three starter hits, rising to four in Mission 7. In Crystal Vesper you can hit its front escort and the Jackal with one trigger pull using the forward cannon and a rear-mounted Red Force.'
+    enemy('wake-jackal','Backbite','Flanking Predator','Dodge the crossing shots, then watch your back. This raider banks around for a second attack.',[
+      'During Hook Volley, both hooks light up and pink brackets mark your position. The two bolts bow apart and cross at that spot. Change rows when the brackets appear. Two starter cannon hits stop the first Cinder Rail Backbite.',
+      'Watch for Wake Burst as it turns. A bright nose and three short dashes give you 0.5 seconds before two spikes fire down the same row. Dodge once and stay clear for both, or press {mount} to dock the Force Pod on the firing side. At the left wall it swings out in front.',
+      'Backbites return at random during ordinary waves from Cinder Rail onward. Reinforcements take three starter hits, rising to four in Mission 7. In Crystal Vesper you can hit its front escort and the Backbite with one trigger pull using the forward cannon and a rear-mounted Red Force.'
     ],'wake jackal cinder rail crystal vesper rear pod flip hooks pink block escort same row flank hook volley wake burst'),
-    entry('bell-tender','combat','Bell Tender','This Pelagic Trench minelayer lowers a buoy into your flight path on a winch.',[
-      'The Tender follows your row until its claws open. It lowers the buoy in 0.6 seconds. Destroy the carrier before release with four starter hits, or five from Mission 7 onward.',
+    enemy('bell-tender','Angler','Area Denial','In Pelagic Trench, shoot the buoy this carrier lowers into your path. One hit stops the pressure wave.',[
+      'The Angler follows your row until its claws open. It lowers the buoy in 0.6 seconds. Destroy the carrier before release with four starter hits, or five from Mission 7 onward.',
       'One starter shot clears the buoy and breaks its pressure wave. Its three vanes open after 0.4 seconds. Move as the three lights fill. The coral ring reaches the four arc marks in half a second.',
-      'Fly beyond the marks or cross behind the passing ring. The open vanes hurt on contact for three seconds. Watch the back of formations for another Tender.'
+      'Fly beyond the marks or cross behind the passing ring. The open vanes hurt on contact for three seconds. Watch the back of formations for another Angler.'
     ],'bell tender buoy mine minelayer pelagic trench winch pressure wave coral ring vanes folded carrier contact lane'),
-    entry('splice-moth','combat','Splice Moth','In Necropolis Relay, a twin-dish repair craft trails a wounded escort.',[
-      'A Moth can leave a healthy escort to help a wounded ship. Watch for the dishes to turn inward and a lavender line to fill toward the patient. You can fly through the link.',
-      'You have 1.1 seconds to hit the Moth once or finish its target. A completed pulse restores up to two hull points. Each Moth gets one attempt.'
-    ],'splice moth necropolis relay escort repair pulse dishes interrupt wounded ally'),
-    entry('iris-scarab','combat','Iris Scarab','After the Iron Orchard elite, an olive turret parks in your lane and opens its armored petals.',[
-      'The Scarab follows your row until its petals spread. Closed petals take a quarter of normal weapon damage. Keep tapping {fire} to chip the shell, or hold {fire} as the Scarab comes to a stop.',
-      'The exposed barrel takes full damage for 1.6 seconds. Release a full starter charge into the gap to destroy the Scarab in one hit.',
+    enemy('interceptor-wing','Crosscut','Interceptor','From mission 3, watch for a flash from this fragile formation wing. It cuts into your lane once.',[
+      'An engine-and-wing cue lasts 0.55 seconds. It then makes one lane change over 0.8 seconds, moving at most 96 pixels toward the lane saved when its cue began.',
+      'Move clear after the cue, or destroy the wing early. It does not track your later movement or add new bullets.'
+    ],'interceptor wing formation engine tell lane change saved lane dodge enemy'),
+    enemy('iris-scarab','Echoshell','Armored Marksman','Fire between the open petals in Iron Orchard. Keep moving after the first shot. The turret takes aim again.',[
+      'After the Iron Orchard elite, the Echoshell follows your row until its petals spread. Closed petals take a quarter of normal weapon damage. Keep tapping {fire} to chip the shell, or hold {fire} as the Echoshell comes to a stop.',
+      'The exposed barrel takes full damage for 1.6 seconds. Release a full starter charge into the gap to destroy the Echoshell in one hit.',
       'Watch for two pink shots. The first flies straight down the row 0.5 seconds after the petals open. The barrel then aims at your new position and fires again 0.4 seconds after the first shot. Keep moving until you clear both, or block them with the Force Pod.'
     ],'iris scarab iron orchard armored petals shell turret armor window chip damage charged shot exposed barrel pink follow up'),
-    entry('gravebell','combat','Gravebell','The Mission 8 boss marks incoming drops with pink and white arrows, even at the back edge.',[
-      'Slide sideways into a gap. Watch for a second set of arrows between the first lanes and for sweeps from either side.',
-      'Destroy a chain weight to clear rain lanes on that side. The center drop stays active. Break the horn to reduce homing fire.'
-    ],'grave bell gravebell helios scar boss rain overhead drops chains'),
+    enemy('splice-moth','Stitchwing','Swarm Healer','In Necropolis Relay, hit the healer when it stops. One shot interrupts the group heal.',[
+      'The Stitchwing flies ahead of two wounded drones. The lavender circle marks the repair area. You can fly through it safely. Hit the stationary Stitchwing once during its 1.1 seconds of charging to interrupt the whole pulse.',
+      'When the circle turns green, every wounded enemy ship inside recovers up to two hull points. Green crosses show which ships healed. Each Stitchwing gets one attempt.'
+    ],'splice moth necropolis relay escort repair pulse dishes interrupt wounded ally group healing aoe area of effect'),
     entry('gravity-well','combat','Gravity wells','In Mission 9, a warning at the right edge marks the height of the next black hole.',[
       'The bright rim surrounds the damaging core. You can cross the thin outer disk safely.',
       'Blue arrows show which way the well pulls your ship. Steer against them to keep your distance. Nearby enemy shots can curve too.'
     ],'gravity well eventide engine singularity black hole pull arrows rim'),
-    entry('interceptor-wing','combat','Interceptor Wing','From mission 3, this fragile formation wing warns before changing toward your saved lane.',[
-      'An engine-and-wing cue lasts 0.55 seconds. It then makes one lane change over 0.8 seconds, moving at most 96 pixels toward the lane saved when its cue began.',
-      'Move clear after the cue, or destroy the wing early. It does not track your later movement or add new bullets.'
-    ],'interceptor wing formation engine tell lane change saved lane dodge enemy'),
     entry('force-control','force','The detachable Force gun','Your first colored crystal equips the Force. It fires with you, blocks pink shots and damages enemies by contact.',[
       'Press {force} to deploy or recall it. Deployment places it ahead of the fighter while you steer.',
       'Press {mount} to select front or rear mounting. A rear-docked Force fires backward; a deployed Force fires forward.',
@@ -305,21 +329,29 @@
   ]);
   const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const defaultBindings={delta:'your Delta control',fire:'your fire control',precision:'your precision control',force:'your deploy/recall control',mount:'your mount control',tree:'your run-build control'};
-  function resolveEntries(formatBinding){
+  function resolveEntries(formatBinding,unlocked=false){
     const replace=text=>String(text).replace(/\{(delta|fire|precision|force|mount|tree)\}/g,(_,action)=>{
       let label;try{label=formatBinding?.(action)}catch{}
       return typeof label==='string'&&label.trim()?label:defaultBindings[action];
     });
-    return entries.map(item=>({...item,title:replace(item.title),summary:replace(item.summary),details:item.details.map(replace)}));
+    return (unlocked?entries.concat(epics):entries).map(item=>({...item,title:replace(item.title),summary:replace(item.summary),details:item.details.map(replace)}));
   }
-  function searchEntries({query='',category='all',formatBinding}={}){
-    const normalized=normalize(query),catalog=resolveEntries(formatBinding);
+  const enemyLabel=item=>item.classification?`Dark Bestias · ${item.classification}`:'';
+  function searchEntries({query='',category='all',formatBinding,unlocked=false}={}){
+    const normalized=normalize(query),catalog=resolveEntries(formatBinding,unlocked);
     if(category==='gear'&&normalized){
       const section=catalog.filter(item=>item.category===category&&normalize(item.section)===normalized);
       if(section.length)return section;
     }
     const terms=normalized.split(/\s+/).filter(Boolean);
-    return catalog.filter(item=>(category==='all'||item.category===category)&&terms.every(term=>normalize([item.title,item.summary,...item.details,item.keywords].join(' ')).includes(term)));
+    const mission=normalized.match(/\bmission\s+(\d+)\b/);
+    return catalog.filter(item=>{
+      if(category!=='all'&&category!==item.category&&!(category==='chorus'&&item.classification)&&!(category==='combat'&&item.id==='gravebell'))return false;
+      if(!terms.length)return true;
+      if(mission&&item.category==='bosses'&&item.mission!==Number(mission[1]))return false;
+      const text=normalize([enemyLabel(item),item.classification?'the chorus':'',item.title,item.summary,...item.details,item.keywords].join(' '));
+      return terms.every(term=>text.includes(term));
+    });
   }
   function currentKit(context={}){
     if(context.weaponStudy)return context.weaponVariant==='beam'?'WEAPON BENCH // PRISM BEAM · HOLD FIRE; RELEASE TO COOL · SUPPORT FIRE OFF':'WEAPON BENCH // STANDARD CANNON · TAP OR CHARGE · SUPPORT FIRE OFF';
@@ -336,9 +368,10 @@
     const dialog=add(host,'dialog','sf-field-guide');dialog.id='field-guide';dialog.setAttribute('aria-labelledby','field-guide-title');dialog.setAttribute('aria-describedby','field-guide-intro');
     const header=add(dialog,'header','sf-guide-header'),heading=add(header,'div');add(heading,'p','sf-guide-eyebrow','PILOT REFERENCE');const title=add(heading,'h2','','Field Guide');title.id='field-guide-title';
     const closeButton=add(header,'button','sf-guide-close','CLOSE');closeButton.type='button';closeButton.setAttribute('aria-label','Close Field Guide');
-    const intro=add(dialog,'p','sf-guide-intro','Look up a term, compare weapon patterns, or check what an equipment effect actually does.');intro.id='field-guide-intro';
+    const guideIntro='Look up a term, compare weapon patterns, or check what an equipment effect actually does.';
+    const intro=add(dialog,'p','sf-guide-intro',guideIntro);intro.id='field-guide-intro';
     const tools=add(dialog,'div','sf-guide-tools'),label=add(tools,'label','sf-guide-search-label','SEARCH THE GUIDE');label.setAttribute('for','field-guide-search');
-    const searchRow=add(tools,'div','sf-guide-search-row'),input=add(searchRow,'input','sf-guide-search');input.id='field-guide-search';input.type='search';input.maxLength=100;input.autocomplete='off';input.spellcheck=false;input.placeholder='DOSE, blue laser, core damage…';input.setAttribute('aria-controls','field-guide-results');
+    const searchRow=add(tools,'div','sf-guide-search-row'),input=add(searchRow,'input','sf-guide-search');input.id='field-guide-search';input.type='search';input.maxLength=100;input.autocomplete='off';input.spellcheck=false;input.placeholder='DOSE, blue laser, Deathknell, Peregrine…';input.setAttribute('aria-controls','field-guide-results');
     const clearButton=add(searchRow,'button','sf-guide-clear','CLEAR');clearButton.type='button';clearButton.setAttribute('aria-label','Clear guide search');clearButton.hidden=true;
     const nav=add(dialog,'nav','sf-guide-categories');nav.setAttribute('aria-label','Field Guide categories');
     const categoryButtons=[];
@@ -358,17 +391,31 @@
         if(doc.activeElement===item.summary)focus={id:item.id,paragraph:-1};
         const index=item.paragraphs.indexOf(doc.activeElement);if(index>=0)focus={id:item.id,paragraph:index};
       }
+      const reading=category==='story'&&!input.value;
+      dialog.dataset.view=reading?'archive':category;
+      title.textContent=reading?'The war so far':'Field Guide';
+      intro.textContent=category==='chorus'?'The Dark Bestias are a living fleet. Pilots name each threat for the way it hunts.':
+        category==='bosses'?'Federation pilots give the largest Dark Bestias callsigns. Search by callsign, former name or mission.':
+        reading?'Federation of Planets  /  Coalition flight archive  /  Triangulam':guideIntro;
+      tools.hidden=reading;status.hidden=reading;
       lastQuery=String(input.value||'').slice(0,100);clearButton.hidden=!lastQuery;
       for(const button of categoryButtons)button.setAttribute('aria-pressed',String(button.dataset.guideCategory===category));
-      const state=context();kit.textContent=currentKit(state);kit.hidden=state.forceLevel==null&&state.forceColor==null;
-      const found=searchEntries({query:lastQuery,category,formatBinding:options.formatBinding});results.replaceChildren();rendered=[];
+      const state=context();kit.textContent=currentKit(state);kit.hidden=reading||(state.forceLevel==null&&state.forceColor==null);
+      const found=searchEntries({query:lastQuery,category,unlocked:!!options.epicsUnlocked?.(),formatBinding:options.formatBinding});results.replaceChildren();rendered=[];
       const scope=categories.find(item=>item.id===category)?.name||'All topics';status.textContent=`${found.length} ${found.length===1?'entry':'entries'} · ${scope}${lastQuery?' · Matching “'+lastQuery+'”':''}`;
       if(!found.length){const empty=add(results,'div','sf-guide-empty');add(empty,'h3','','No matching entries');add(empty,'p','','Try a shorter term or choose All topics. Example: “DOSE”, “shield” or “blue”.');return;}
       let section='';
       for(const item of found){
         if(category==='gear'&&item.section!==section){section=item.section;add(results,'h3','sf-guide-section-title',section);}
-        const card=add(results,'article','sf-guide-entry');card.dataset.guideEntry=item.id;card.dataset.guideCategory=item.category;
-        add(card,'small','sf-guide-entry-category',categories.find(group=>group.id===item.category)?.name||'Reference');add(card,'h3','',item.title);add(card,'p','sf-guide-summary',item.summary);
+        const card=add(results,'article',item.classification?'sf-guide-entry sf-guide-enemy':'sf-guide-entry');card.dataset.guideEntry=item.id;card.dataset.guideCategory=item.category;
+        if(item.rank){
+          card.dataset.rank=item.rank;
+          // Five columns, in art order. Campaign order can change independently.
+          card.style?.setProperty('--portrait-x',(item.portrait%5)*25+'%');
+          card.style?.setProperty('--portrait-y',Math.floor(item.portrait/5)*25+'%');
+        }
+        if(item.category==='story'||item.category==='bosses'){card.tabIndex=0;card.dataset.guideReadStop=item.id}
+        add(card,'small','sf-guide-entry-category',item.label||enemyLabel(item)||categories.find(group=>group.id===item.category)?.name||'Reference');add(card,'h3','',item.title);add(card,'p','sf-guide-summary',item.summary);
         const row={id:item.id,card,details:null,summary:null,paragraphs:[]};rendered.push(row);
         if(item.details.length){
           row.details=add(card,'details','sf-guide-details');row.details.open=expanded.has(item.id);row.summary=add(row.details,'summary','','More details');row.summary.setAttribute('aria-label','More details about '+item.title);
@@ -390,7 +437,8 @@
       if(!opened){returnFocus=doc.activeElement;options.onOpen?.();}
       category=config.category==='all'||categories.some(item=>item.id===config.category)?config.category:config.query?'all':'combat';input.value=String(config.query||'').slice(0,100);render();
       if(!opened){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');opened=true;}
-      input.focus({preventScroll:true});return true;
+      dialog.scrollTop=0;
+      (category==='story'?closeButton:input).focus({preventScroll:true});return true;
     }
     input.addEventListener('input',()=>{category='all';render();});
     clearButton.addEventListener('click',()=>{input.value='';category='combat';render();input.focus({preventScroll:true});});

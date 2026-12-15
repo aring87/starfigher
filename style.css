@@ -1010,3 +1010,20 @@ html[data-ui-text="large"] .encounter-strip { font-size:clamp(14px,1.22cqw,19px)
 
 .studio-sound-prompt { position:absolute; inset:auto 0 16%; display:flex; justify-content:center; gap:.8rem; flex-wrap:wrap; }
 .studio-sound-prompt button { padding:.75rem 1rem; background:#13151e; color:#fff; border:1px solid #b7a783; cursor:pointer; }
+
+#briefing-log-btn {border-color:#54848d;color:#acf6ee;white-space:nowrap}
+#briefing-log-btn[hidden],#complete-story[hidden] {display:none}
+#complete-story {margin:1cqw auto .25cqw;max-width:min(66cqw,56ch);font-size:clamp(.83rem,1.35cqw,1.4rem);line-height:1.6;color:#dbfff8}
+.mission-briefing-screen #briefing-record {color:#c0d8e3;font-size:clamp(.74rem,1.02cqw,1.13rem);line-height:1.5}
+.mission-briefing-screen #briefing-headline {font-size:2.14cqw}
+.briefing-actions {flex-wrap:wrap;gap:1cqw}
+@media(max-width:760px){
+  .mission-briefing-screen #briefing-record {font-size:clamp(.65rem,1.45cqw,.95rem)}
+  .mission-briefing-screen #briefing-headline {font-size:2.7cqw}
+  .briefing-intro-choice > b,.briefing-intro-choice > p {display:none}
+  .briefing-intro-actions .secondary {font-size:1.6cqw}
+}
+@media(max-width:540px){
+  .briefing-intro-actions .secondary {font-size:2cqw;padding:1cqw 1.6cqw}
+  .briefing-actions .secondary {padding:1.2cqw 2cqw;font-size:2cqw}
+}

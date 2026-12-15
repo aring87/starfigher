@@ -1,8 +1,8 @@
 # Starfighter: Last Signal — Player Guide
 
-You pilot one fighter through a living armada to carry humanity's last signal home. Your ship's firing kit grows during a run; recovered equipment and cleared missions belong to your pilot profile.
+You’re a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
 
-[Play local v187](http://127.0.0.1:8765/?v=187). New campaigns use a small three-slot run-perk track. Random gear rolls, Signal Power, current gear sets and intrinsic pairs remain part of your build. The previous friend ZIP is v177; the updated v186 package is being verified.
+[Play local v213](http://127.0.0.1:8765/?v=213). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
 
 After a main boss, the Garage now opens first: **compare and equip gear → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on equipment.
 
@@ -17,12 +17,13 @@ After a main boss, the Garage now opens first: **compare and equip gear → choo
 | Garage | Equip recovered gear, protect favorites, dismantle unwanted items and customize your bay. Launch with Loadout opens the selected mode's briefing. Ordinary menu changes apply to new runs; a checkpoint keeps its recorded build unless you commit a between-round refit. |
 | Mission Select | Choose a completed mission to review its briefing, then DEPART to replay that full level. The replay ends after its apex. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
 | Profiles | Three independent pilot slots, each with its own Garage, progress, checkpoint and history. New Pilot creates a separate profile. |
+| Encyclopedia | Read the five story chapters, identify a Dark Bestia, or look up a boss by mission, callsign or former name. |
 | Loot Guide | Shows the eleven actual pickup appearances and their functions. |
 | Flight School | Optional eleven-lesson practice, including advanced weapons, gear and synergies. Replay any lesson without changing your campaign or Garage. |
 | Flight Manual | Controls, arsenal, boss exposure windows, display options and fullscreen. |
 | Dev Lab | Direct encounter/level tests. Test rewards, skips and clears do not count toward normal progression. |
 
-The current violet-eclipse title menu stays as it is. Its former right-hand mission card returns on a separate pre-launch briefing, beside the chosen mission's name, sector, description, hazard, elite, and **Expected Apex**. Rush bypasses the approach and elite. Review the plan and select **DEPART** when ready. **Back** or **Escape** returns to the menu, Garage, or mission archive that opened it. Viewing or leaving a briefing does not replace a checkpoint; replacing an existing run asks for confirmation only on departure. Load Game and Retry keep their direct resume/restart behavior.
+The briefing shows the sector, hazard, elite and **Expected Apex**. In Story, **Read Story** opens the flight archive. You can read before or after choosing **Fly First Flight** or **Skip Intro**. Select **Depart** when ready. Only departure can replace a saved run. **Back** or **Escape** returns to the screen that opened the briefing. Rush skips the approach and elite.
 
 Load Game is a safe-checkpoint system, not a recording of every projectile. Checkpoints cover mission starts, the post-elite stretch, pending recovery/perk choices, and boss approaches. The same perk offer returns after loading; committed loot, services and rewards cannot be claimed twice. Older classic checkpoints retain their Field Modules and Doctrine rather than converting mid-run. Closing or leaving an unfinished run can be resumed from its existing checkpoint. Saves are local to the browser and pilot slot; the session-only badge warns if browser storage is unavailable.
 
@@ -31,6 +32,36 @@ After defeat, the loss screen identifies the final hit and suggests one response
 You can also choose **Open Garage** after a loss. Equip recovered items, then choose **Apply & Retry Checkpoint** to use that loadout at the same checkpoint. It keeps checkpoint hull, shields, arsenal, run perks and spent guard charges; lowering maximum hull clamps the recorded hull. It grants no free healing or starting shields. **Back to Flight Report**, Escape or controller B returns to the same loss report. From there, ordinary **Retry Checkpoint** still uses the recorded build; changing Garage equipment alone does not apply it to the retry.
 
 In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or **Large**. Large increases menu copy, gear details and DOM HUD labels by 20%, with scrolling where needed; the fighter and gameplay space stay the same size. The preference is independent of pilot slots and also applies in isolated Flight School. A storage-status message tells you whether the preference was saved or is active only for this session.
+
+## The war so far
+
+[Open the flight archive locally](http://127.0.0.1:8765/?v=213&story) or choose **Story Mode → New Game → Read Story**. You can also open **Encyclopedia → Story** from the menu.
+
+### 01 · The last check-in
+
+Humanity crossed the edge of the solar system and settled other worlds. The colonies formed the Federation of Planets to share resources. A discovery on one planet could power a city on another. Then the farthest colonies missed their scheduled check-ins. One by one, whole worlds went dark.
+
+### 02 · The Dark Bestias
+
+The first images showed what looked like a fleet. Then a hull opened its mouth. Each ship was alive, a fusion of tissue and machinery. The Dark Bestias stripped technology from every world they attacked and absorbed it into their bodies. The Federation sent ambassadors ahead of the fleet, broadcasting offers of peace. The Bestias attacked every ship. The Coalition sent its forces and lost battle after battle.
+
+### 03 · Project Peregrine
+
+In the nearby Triangulam galaxy, Coalition engineers built a fighter that could turn captured Bestia technology into weapons and armor. The Federation sent its best pilots to test the Peregrine class. You were one of them. In combat trials you could finally hold your own. Each fighter was costly and slow to build. Qualified pilots were scarcer still.
+
+### 04 · A language in the static
+
+A separate research team listened to the interference that swallowed every distress call. What sounded like static was a command language linking the Bestias in a single hive mind. If someone could disrupt that language at its source, every creature receiving the orders might go still. Their prototype emitter only worked at close range.
+
+### 05 · The order
+
+The team fitted one Peregrine with the emitter before the Dark Bestias broke into the sector. Coalition Command ordered a retreat. You had lost too many people to run again. You commandeered the prototype and turned into the advancing swarm. Somewhere inside it was the heart of the hive. You had one last signal to send.
+
+[View the final three archive entries](docs/screenshots/v213/story-peregrine.jpg)
+
+### During the campaign
+
+Watch the radio line beneath each sector’s hazard warning. After you clear the final Story encounter, the Peregrine sends the signal automatically. Finish your last Garage visit and continue to the results to read the reply.
 
 ## Learn before departure
 
@@ -79,13 +110,13 @@ Shield impacts read cyan, guard protection reads gold, and lost hull reads pink.
 
 Boss body hits now deal 25% shot damage; the former rule that armor takes no damage has been removed. Shoot exposed cores for full damage and your weak-point bonuses. Body hits and core hits reduce the same phase health pool, so you can finish a boss without chasing a tiny surviving rear weak point. Protected entry, phase transitions and epic rituals still prevent damage. Each core has its own health, and a broken core stays destroyed for that phase. Normal apex bosses have two phases. Their readouts show actual current / maximum HP, including fractional damage, so small hits remain visible.
 
-Wreck Reaver's three weak points follow its native power seams and cylindrical reactor slots, warming to gold while exposed. They stay open for 3.2 seconds; other elites retain their 2.35-second windows. Bloodstar has larger core hit areas, with 3.2-second openings in phase one and 2.8 seconds in phase two. Its energy changes from native red through yellow to bright yellow. Other enemies expose their own authored vents, crystals, veins or reactor bars; surrounding armor and grooves stay visible.
+Scrapper's three weak points follow its native power seams and cylindrical reactor slots, warming to gold while exposed. They stay open for 3.2 seconds; other elites retain their 2.35-second windows. Redlash has larger core hit areas, with 3.2-second openings in phase one and 2.8 seconds in phase two. Its energy changes from native red through yellow to bright yellow. Other enemies expose their own authored vents, crystals, veins or reactor bars; surrounding armor and grooves stay visible.
 
-Individual cores show damage and signal when they open. Aim four quick shots or one fully charged cannon shot at the same sealed weak spot. After a short tell, that spot opens for 1.8 seconds. Keep firing there for full damage. Cores also open on their normal cycle. One early opening can run at a time on each enemy. Gun damage rolls leave the required hit count unchanged. Bits, Delta and contact damage do not prime a weak spot. Arrivals, phase transitions and guardian rituals stay protected. These rules apply in First Flight’s target range, Story, replay, Rush and normal boss practice. The dedicated Iron Bloom precision study uses its single-beak experiment. Distinct attacks include lunges, warps and interruptible weapon patterns.
+Individual cores show damage and signal when they open. Aim four quick shots or one fully charged cannon shot at the same sealed weak spot. After a short tell, that spot opens for 1.8 seconds. Keep firing there for full damage. Cores also open on their normal cycle. One early opening can run at a time on each enemy. Gun damage rolls leave the required hit count unchanged. Bits, Delta and contact damage do not prime a weak spot. Arrivals, phase transitions and guardian rituals stay protected. These rules apply in First Flight’s target range, Story, replay, Rush and normal boss practice. The dedicated Thornwheel precision study uses its single-beak experiment. Distinct attacks include lunges, warps and interruptible weapon patterns.
 
-All ten minibosses, ten main bosses and both secret bosses now lose actual outer fins, jaw blades, wings or pods from their own sprite art. Limbs separate at their joints, fall, spin and trail smoke; the broken silhouette stays visible as the body animates. Central reactor housings stay solid and scorched rather than opening a hole through the body. Some larger limbs detach only after every supporting core has broken. Bloodstar keeps its existing authored tentacle breakaways. Surviving weak points remain attached to the moving body, and later phases use their own intact parts.
+All ten minibosses, ten main bosses and both secret bosses now lose actual outer fins, jaw blades, wings or pods from their own sprite art. Limbs separate at their joints, fall, spin and trail smoke; the broken silhouette stays visible as the body animates. Central reactor housings stay solid and scorched rather than opening a hole through the body. Some larger limbs detach only after every supporting core has broken. Redlash keeps its existing authored tentacle breakaways. Surviving weak points remain attached to the moving body, and later phases use their own intact parts.
 
-Part breaks now change attacks. A destroyed side cannon or jaw stops its assigned salvo; other outer assemblies remove lanes from their fans, rings, homing groups, walls or rain. Twin Maw's phase-two jaws each need two supporting cores destroyed. Hydra's middle head can stop its beam, even after charging begins. Gravebell's chain weights clear part of the rain band. A short **DISABLED** message names a weapon that has shut down. Shots already in flight continue, and new phases restore their own intact weapons. See [Boss tactics](BOSS_TACTICS.md) for the full roster.
+Part breaks now change attacks. A destroyed side cannon or jaw stops its assigned salvo; other outer assemblies remove lanes from their fans, rings, homing groups, walls or rain. Splitjaw's phase-two jaws each need two supporting cores destroyed. Sunfang’s middle head can stop its beam, even after charging begins. Deathknell's chain weights clear part of the rain band. A short **DISABLED** message names a weapon that has shut down. Shots already in flight continue, and new phases restore their own intact weapons. See [Boss tactics](BOSS_TACTICS.md) for the full roster.
 
 Damage smoke builds gradually as regular enemies and individual boss sections lose health. Critical sections produce denser, larger rolling smoke; a severed limb vents smoke from the joint left on the body. Shots stay above these cosmetic effects, and Clear Combat reduces their opacity.
 
@@ -193,47 +224,49 @@ Equipment changes made through the ordinary menu Garage still apply to new runs.
 
 ## Mission and enemy roster
 
-The standard bosses follow the same order in Story, Rush and Dev Lab. Once you unlock epic bosses, each new Story run has a 10% chance to replace one randomly selected apex encounter with an epic.
+Open **Encyclopedia → Bosses** for [portraits and tactics](docs/screenshots/v213/bosses.jpg). The standard bosses follow the same order in Story, Rush and Dev Lab. Once you unlock epic bosses, each new Story run has a 10% chance to replace one randomly selected apex encounter with an epic.
 
-| Mission | Elite | Main boss |
-| --- | --- | --- |
-| 01 · Shattered Meridian | Wreck Reaver | The Bloodstar |
-| 02 · Cinder Rail | Forge Gnawer | Helix Crown |
-| 03 · Pelagic Trench | Abyss Stalker | Rift Wraith |
-| 04 · Crystal Vesper | Vesper Shard | Iron Bloom |
-| 05 · Iron Orchard | Seed Tyrant | Twin Maw |
-| 06 · Hollow Engine | Hollow Maw | Void Leviathan |
-| 07 · Necropolis Relay | Relay Warden | Prism Warden |
-| 08 · Helios Scar | Cinder Seraph | Gravebell |
-| 09 · Eventide Engine | Gravity Lancer | Solar Hydra |
-| 10 · Last Signal | Signal Executor | Omega Heart |
+| Mission | Elite | Main boss | Approach |
+| --- | --- | --- | --- |
+| 01 · Shattered Meridian | Scrapper | Redlash | Shoot through the drifting wreckage or let your Force Pod break it. |
+| 02 · Cinder Rail | Smelter | Spindle | Line up with the green arrows. Each new piston opens at a different height. |
+| 03 · Pelagic Trench | Hound | Razorgill | Steer against the current. Shoot a mine to widen the channel. |
+| 04 · Crystal Vesper | Splinter | Thornwheel | Move outside both guide rails. The prism fires along that line after 1.35 seconds. |
+| 05 · Iron Orchard | Briar | Splitjaw | Follow the bend in the cables. The gap changes direction as it crosses the screen. |
+| 06 · Hollow Engine | Gullet | Undertow | Stay near the center of the opening while the jaws close. |
+| 07 · Necropolis Relay | Static | Shatterwing | Each relay shifts once. Follow the arrows into the new lane. |
+| 08 · Helios Scar | Torch | Deathknell | Match the rise or fall of the gap between the solar fronts. |
+| 09 · Eventide Engine | Slingshot | Sunfang | Watch the right edge for the next well. Its core travels past the left edge. |
+| 10 · Last Signal | Blackout | Conductor | Fly through the gate, clear the wreckage, then dodge the locked beam. |
 
-**Mission 8** — Gravebell marks its drops with downward arrows. One lane lines up with your ship, even at the far left. Move into a gap and watch for the second beat. Breaking a chain weight clears lanes on its side.
+[See all ten approach hazards in mission order](docs/screenshots/v212/sector-hazards.jpg).
 
-**Mission 9** — A right-edge warning marks the height of an incoming black hole. Steer against the blue arrows to resist the pull. The bright circular rim marks the damaging core. The thin outer disk is safe to cross.
+**Mission 8** - Deathknell marks its drops with downward arrows. One lane lines up with your ship, even at the far left. Move into a gap and watch for the second beat. Breaking a chain weight clears lanes on its side.
 
-The stages introduce debris, crushers, currents, beams, cable growth, living gates, EMP echoes, solar fronts, gravity wells and a final collapsing-beacon combination. Approaches build pressure gradually through more mixed formations, tighter lanes and faster fire. Ordinary shots and regular-enemy contact still deal one damage; later missions no longer suddenly double that damage. Boss and miniboss health budgets are unchanged by this pass.
+**Mission 9** - Steer against the blue arrows to resist the pull. The bright circular rim marks the damaging core. The thin outer disk is safe to cross.
 
-Every Story mission and Mission Replay has 48 seconds of field combat before the elite, then a fresh 36-second field run after the recovery choice (or a classic Field Module). Shattered Meridian keeps the timing you approved; later missions now have comparable length with their own enemy formations and hazards. The elite fight and time spent choosing upgrades, pausing or visiting the Garage do not eat into the post-elite run. Boss fights and protected arrival sequences add their own time.
+**Flying through debris** - Wreckage on the approach can damage you. Parts that you knock off an enemy or boss are harmless. The glow marks the cut, then cools as the piece drifts away. Turn on Reduced Motion to stop the spin.
+
+Each Story mission and Mission Replay gives you 48 seconds of field combat before the elite and 36 seconds after recovery. The elite fight, upgrades, pause screen and Garage take no time away from that second stretch. After the elite, the lane patterns flip vertically. Use the lull between waves to find your next opening.
 
 Wings weave within bounded stage-specific lanes, drones make deliberate transfers and steady their aim tells, and turrets hold a stable firing platform. The ten elites use individual lane sequences. Main bosses and secret epics keep their own authored paths, preserving path continuity when phase speed changes; their restrained banking follows actual movement. Each main boss keeps its attack patterns and two-phase artwork.
 
-### Reading the new enemy roles
+### Recognizing the Dark Bestias
 
-- **Amber Sentry, mission 2 onward:** a turret charges its muzzle for 0.65 seconds, then fires one amber piercing shot at the player position saved when the charge began. Move after the tell or destroy it before release. Force and Bits cannot block amber; a shield charge can still absorb a hit. Watch the muzzle glow.
-- **Wake Jackal** debuts alone after the Cinder Rail elite. When its hooks light up, two pink bolts curve apart and cross at the brackets marking your last position. Move as soon as the mark appears or shoot the Jackal during its approach. The first takes two starter hits. Returning Jackals take three hits, rising to four in Mission 7.
-- Watch where it banks after the volley. Three dashes at its nose give you half a second before it fires two spikes down the same row, 0.2 seconds apart. Dodge and hold the new row, or dock your Force Pod on the firing side. It usually shoots from behind. If you hug the left wall, it swings out in front. After the Crystal Vesper elite, an ordinary wing joins from the right. Stay between the ships and a single tap fires the cannon at the wing and a rear-mounted Red Force at the Jackal.
-- **Bell Tender** appears early in Mission 3, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 7 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
+- **Needle · Armor Piercer** appears from Mission 2 onward. The turret locks onto your position when its muzzle starts glowing. You have 0.65 seconds to move or destroy it. The amber shot pierces the Force Pod and Defense Bits. A shield charge absorbs the hit.
+- **Backbite · Flanking Predator** debuts alone after the Cinder Rail elite. When its hooks light up, two pink bolts curve apart and cross at the brackets marking your last position. Move as soon as the mark appears or shoot the Backbite during its approach. The first takes two starter hits. Returning Backbites take three hits, rising to four in Mission 7.
+- Watch where it banks after the volley. Three dashes at its nose give you half a second before it fires two spikes down the same row, 0.2 seconds apart. Dodge and hold the new row, or dock your Force Pod on the firing side. It usually shoots from behind. If you hug the left wall, it swings out in front. After the Crystal Vesper elite, an ordinary wing joins from the right. Stay between the ships and a single tap fires the cannon at the wing and a rear-mounted Red Force at the Backbite.
+- **Angler · Area Denial** appears early in Mission 3, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 7 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
 - The buoy anchors in place. After 0.4 seconds its three vanes open. Three lights fill, then a coral ring expands to the four arc marks in half a second. Fly beyond the marks or cross behind the passing ring. Give the open vanes room until they fold three seconds after arming.
-- **Splice Moth** enters after the Mission 7 elite with a wounded drone. Watch for the lavender link to a damaged ship. You have 1.1 seconds to hit the Moth once or finish its ally before the pulse restores up to two hull points. The link is safe to fly through. Each Moth gets one attempt.
-- **Iris Scarab** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The first shot flies straight after 0.5 seconds. The muzzle turns toward your new position for a second shot 0.4 seconds later. Keep moving or block both with a front Force Pod. The barrel stays open for 1.6 seconds in total.
-- **Interceptor Wing, mission 3 onward:** a fragile formation wing gives a 0.55-second engine-and-wing cue, then makes one lane change over 0.8 seconds, capped at 96 pixels toward your saved lane. Move clear or kill it early. It does not follow your later movement or introduce new bullets.
+- **Crosscut · Interceptor** joins formations from Mission 3 onward. Its wings and engine flash for 0.55 seconds before it cuts toward your lane. Move after the flash or destroy the wing early. It travels up to 96 pixels over 0.8 seconds and cannot follow a second dodge.
+- **Echoshell · Armored Marksman** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The first shot flies straight after 0.5 seconds. The muzzle turns toward your new position for a second shot 0.4 seconds later. Keep moving or block both with a front Force Pod. The barrel stays open for 1.6 seconds in total.
+- **Stitchwing · Swarm Healer** flies ahead of two wounded drones after the Mission 7 elite. When it stops, the dashed lavender circle shows which ships are in range. Hit the Stitchwing once during its 1.1-second charge to cancel the pulse. Otherwise every wounded enemy ship inside at release recovers up to two hull points. Green crosses show which ships healed. The field is safe to cross. Each Stitchwing gets one attempt.
 
-Search an enemy’s name in the **Field Guide** for its cues and counterplay. Under **Dev Lab → Level Approaches**, select **Wake Jackal / Solo Pass**, **Wake Jackal / Same-Row Pair**, **Bell Tender / Buoy Drop**, **Iris Scarab / Armor Window**, or **Splice Moth / Repair Pulse** to practice with your chosen loadout.
+Open **Encyclopedia → Dark Bestias** to see all six ships. Search by callsign, role or former name to find a specific enemy. Under **Dev Lab → Level Approaches**, select **Backbite / Solo Pass**, **Backbite / Same-Row Pair**, **Angler / Buoy Drop**, **Echoshell / Armor Window**, or **Stitchwing / Repair Pulse** to practice with your chosen loadout.
 
 ## Secrets and hidden encounters — spoilers
 
-The two coded secret bosses are **Null Cathedral** and **Miasma Throne**.
+The two secret bosses are **Requiem** and **Blight**.
 
 - Defeat all ten different main bosses on the same pilot profile to unlock secret encounters. Rush victories count toward those apex records, while full-mission replay unlocks remain separate.
 - After unlocking them, each new Story run has a 10% chance to schedule one secret epic. Each epic accounts for 5% of new runs. The selected epic replaces one randomly chosen mission's apex; this is not a separate 10% roll at every level.
@@ -246,6 +279,6 @@ Dev Lab exposes both epics for development testing even before normal unlocks, b
 
 ## This polish pass
 
-All ten elites, ten main bosses and both secret epics were reviewed. Their vulnerability lighting now selectively relights native colored energy, preserving neutral armor, shadows and source opacity. Bloodstar keeps its approved red-to-yellow progression. Ritual guardians use authored enemy art instead of the former rotating cross shape.
+All ten elites, ten main bosses and both secret epics were reviewed. Their vulnerability lighting now selectively relights native colored energy, preserving neutral armor, shadows and source opacity. Redlash keeps its approved red-to-yellow progression. Ritual guardians use authored enemy art instead of the former rotating cross shape.
 
 The start menu uses the supplied violet-eclipse artwork as its full background, with controls on the left so the fighter and eclipse remain visible. The supplied **Space Blaster** theme repeats while you browse menus and switches to the level or boss music when you launch. Music volume and mute apply to the intro too. If it is quiet on first load, click or press a key in the menu to allow browser playback. See [Art handoff](G:/starfighter/ART_HANDOFF.md) for the installed artwork and music details.

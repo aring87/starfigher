@@ -12,17 +12,18 @@ const crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..');
 const arg=(name,fallback)=>process.argv.find(value=>value.startsWith('--'+name+'='))?.slice(name.length+3)||fallback;
 const seeds=arg('quick','no')==='yes'?[1103]:[1103,2026,7349];
-const baselineFile=path.join(root,'artifacts','rhythm-v148-baseline-game.js');
+const baselineFile=path.join(__dirname,'fixtures','field-rhythm-v148.js.gz');
 const productionFile=path.join(root,'game.js');
-const baselineSource=fs.readFileSync(baselineFile,'utf8');
+const baselineSource=require('node:zlib').gunzipSync(fs.readFileSync(baselineFile)).toString('utf8');
 const productionSource=fs.readFileSync(productionFile,'utf8');
 // The historical v148 field comparison predates later combat fixes. Keep it
 // for rhythm diagnostics, but compare exact random-stream pressure against
 // the immediately preceding release when checking this pass's preservation.
-const previousReleaseFile=path.join(root,'artifacts','field-clarity-v155-baseline-game.js');
-const previousReleaseSource=fs.readFileSync(previousReleaseFile,'utf8');
+const previousReleaseFile=path.join(__dirname,'fixtures','field-rhythm-v211.json');
+const reference=JSON.parse(fs.readFileSync(previousReleaseFile,'utf8'));
 const rhythmSource=fs.readFileSync(path.join(root,'stage-rhythm.js'),'utf8');
 const hash=source=>crypto.createHash('sha256').update(source).digest('hex');
+assert.equal(hash(baselineSource),'d8c6ed8fa1d649f530bd4d396603ead498f2a131fc92a109ffe0c4b63d34147a');
 const step=1/120;
 const round=n=>Math.round(n*1000)/1000;
 function random(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
@@ -37,6 +38,19 @@ function factory(source,label){
   support=support.slice(0,support.indexOf('\ntest('));
   const sourceHook="const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');";
   assert.ok(support.includes(sourceHook),'Shared harness source hook remains available');
+  // Archived runtimes predate the encyclopedia and other modern harness hooks.
+  // Expose only the native simulation functions used by their field comparison.
+  if(label!=='production'){
+    const a=support.indexOf('  globalThis.__gameTest = {'),b=support.indexOf('  };',a);
+    assert.ok(a>0&&b>a);
+    support=support.slice(0,a)+`  globalThis.__gameTest = {
+      start,update,makeBoss,makeMiniBoss,sectorThreat,keys,releaseCharge,
+      spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,
+      get logicalSize(){return[W,H]},get garage(){return garage},get player(){return player},
+      get enemies(){return enemies},get enemyShots(){return enemyShots},get stageHazards(){return stageHazards},
+      get stageApexIntro(){return stageApexIntro},get miniBoss(){return miniBoss},get boss(){return boss},
+`+support.slice(b);
+  }
   support=support.replace(sourceHook,'const source='+JSON.stringify(instrumented)+';');
   const definitions=`
     let rhythmProbe={enemyBirths:0,shotBirths:0,hazardBirths:0};
@@ -80,7 +94,6 @@ function factory(source,label){
 
 const baseline=factory(baselineSource,'baseline');
 const production=factory(productionSource,'production');
-const previousRelease=factory(previousReleaseSource,'previous v154 release');
 const modelContext=vm.createContext({});modelContext.window=modelContext;
 vm.runInContext(rhythmSource,modelContext,{filename:'stage-rhythm.js'});
 const rhythm=modelContext.StarfighterStageRhythm;
@@ -139,17 +152,30 @@ check('pure phase boundaries cover precisely48/36 seconds and repeat across late
   }
 });
 
-check('mission1 authored budgets stay identical to v148 and native pressure stays identical to v154',()=>{
+check('mission1 authored budgets stay identical to v148 and native pressure stays identical to v211',()=>{
   const before=baseline(1103).api,after=production(1103).api;
-  assert.equal(JSON.stringify(after.levelOneTimeline),JSON.stringify(before.levelOneTimeline));
-  assert.equal(JSON.stringify(after.levelOnePostMiniTimeline),JSON.stringify(before.levelOnePostMiniTimeline));
-  assert.equal(after.makeMiniBoss.toString(),before.makeMiniBoss.toString());
-  assert.equal(after.makeBoss.toString(),before.makeBoss.toString());
+  // Map only the three renamed radio cues to their v148 equivalents.
+  // Keep timings, formations and every other cue under exact comparison.
+  const oldCues={'SCRAPPER ESCORT':'REAVER ESCORT','SCRAPPER INBOUND':'WRECK REAVER INBOUND','REDLASH VANGUARD':'BLOODSTAR VANGUARD'};
+  const original=timeline=>JSON.stringify(timeline,(key,value)=>['kicker','text'].includes(key)?oldCues[value]??value:value);
+  assert.equal(original(after.levelOneTimeline),JSON.stringify(before.levelOneTimeline));
+  assert.equal(original(after.levelOnePostMiniTimeline),JSON.stringify(before.levelOnePostMiniTimeline));
+  // Diagnostics and the new boss rotation changed the function bodies.
+  // Compare what Mission 1 actually spawns, including initial encounter timing.
+  const encounter=api=>{
+    api.rhythmSetup(1,false,48);api.makeMiniBoss();
+    const aliases={SCRAPPER:'WRECK REAVER',REDLASH:'THE BLOODSTAR'};
+    const stats=e=>[e.type,aliases[e.def.name]??e.def.name,e.max,e.hp,e.intro,e.cool,e.r];
+    const elite=stats(api.miniBoss);
+    api.rhythmSetup(1,true,36);api.makeBoss();
+    return [elite,stats(api.boss)];
+  };
+  assert.deepEqual(encounter(after),encounter(before));
   for(let stage=1;stage<=10;stage++)assert.equal(JSON.stringify(after.sectorThreat(stage)),JSON.stringify(before.sectorThreat(stage)));
   for(const post of[false,true]){
     const options={stage:1,post,seed:1103,pilot:'passive'};
-    const oldField=field(previousRelease,options),newField=field(production,options);
-    assert.deepEqual(newField,oldField,'Native mission1 emissions and per-second pressure stay unchanged from v154');
+    const oldField=reference.sections[Number(post)],newField=field(production,options);
+    assert.deepEqual(newField,oldField,'Native mission1 emissions and per-second pressure stay unchanged from v211');
   }
 });
 
@@ -208,7 +234,7 @@ check('pause, restored checkpoints and round Garage preserve field clocks',()=>{
 });
 
 const report={baseline:{path:path.relative(root,baselineFile),sha256:hash(baselineSource)},production:{path:'game.js',sha256:hash(productionSource)},
-  preservationBaseline:{path:path.relative(root,previousReleaseFile),sha256:hash(previousReleaseSource),scope:'Exact native Mission 1 pressure preservation only; v148 remains the rhythm diagnostic baseline.'},
+  preservationBaseline:{path:path.relative(root,previousReleaseFile),sha256:reference.sha256,scope:'Exact native Mission 1 pressure preservation only; v148 remains the rhythm diagnostic baseline.'},
   policy:{path:'stage-rhythm.js',sha256:hash(rhythmSource),schedules:JSON.parse(JSON.stringify(rhythm.schedules))},
   assumptions:{ruleset:'streamlined-v1',simulationHz:120,seeds,
     saves:'Private fresh VM storage; no real browser profile is opened or modified.',
@@ -237,6 +263,7 @@ check('regroup tails reduce actual live enemy occupancy after pressure',()=>{
 });
 report.checks=checks;
 const out=path.join(root,'artifacts',arg('label','stage-rhythm-v155-diagnostics')+'.json');
+fs.mkdirSync(path.dirname(out),{recursive:true});
 fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
 const totals=key=>report.cases.reduce((sum,item)=>sum+item[key].enemyBirths,0);
 console.log(`${checks} checks passed; ${report.cases.length} paired native-field probes. Enemy births ${totals('before')} -> ${totals('after')}.`);

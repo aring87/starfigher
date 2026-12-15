@@ -1,10 +1,10 @@
 # Original polish roadmap
 
-The next campaign pass introduces four ordinary enemy types, starting with the Wake Jackal in Cinder Rail. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
+The v213 campaign follows a Peregrine test pilot into the Dark Bestia hive. [Read the flight archive](PLAYER_GUIDE.md#the-war-so-far) or [review the mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster). The campaign features six specialist enemies. Open **Encyclopedia → Dark Bestias** to see each ship, its role and how to counter it. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
 
 Veteran Campaign is deferred until this roadmap is finished. Gear levels, additional modes and elemental status effects are not part of the current readability pass.
 
-## Current checkpoint — v187, November 27, 2026
+## Previous checkpoint — v187, November 27, 2026
 
 Local development **v187** adds authored **relay → different core** circuits to Story, replay, Rush and normal boss practice across all 22 encounters and 38 phases. Read the boss’s named route, hit its warm relay with four spaced quick shots or one full charged fighter shot, then switch aim to the different core it opens. A 0.32-second tell leads to a 1.8-second local opening. Bloodstar’s upper face relay opens its lower face core; miniboss upper weapon relays open their reactor cores. Other cores keep their normal cycles. Only one forced window runs per enemy, with recovery before another attempt. Arrivals, phase transitions and secret guardian rituals remain protected.
 
