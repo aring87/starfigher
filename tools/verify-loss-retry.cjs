@@ -172,6 +172,17 @@ check('developer deaths cannot replace a real campaign checkpoint or offer its d
   api.restartCurrentRun();assert.equal(api.bossLab,true);assert.equal(api.boss.type,4);assert.equal(api.state,'playing');
 });
 
+check('full restart from a report requires confirmation and moving focus disarms it',()=>{
+  const {api,find}=game();
+  api.saveRunCheckpoint('postElite');fatal(api);
+  const restart=find('#restart-run-btn'),point=api.retryPoint;
+  assert.equal(restart.hidden,false);
+  restart.onclick();assert.equal(restart.dataset.armed,'true');assert.equal(api.state,'gameover');
+  restart.onblur();assert.equal(restart.dataset.armed,'false');assert.equal(api.retryPoint,point);
+  restart.onclick();assert.equal(api.state,'gameover');
+  restart.onclick();assert.equal(api.state,'playing');assert.equal(api.wave,1);
+});
+
 check('explicit full restart retains the ruleset while beginning a new campaign build',()=>{
   for(const ruleset of['streamlined-v1','classic-v1']){
     const {api}=game(ruleset);assert.equal(typeof api.restartRunFromStart,'function');if(ruleset==='streamlined-v1')api.installPerks(['precisionRelay']);api.saveRunCheckpoint('postElite');fatal(api);api.restartRunFromStart();

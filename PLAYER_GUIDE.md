@@ -2,7 +2,7 @@
 
 You’re a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
 
-[Play local v215](http://127.0.0.1:8765/?v=215). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
+[Play local v216](http://127.0.0.1:8765/?v=216). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
 
 After a main boss, the Garage now opens first: **compare and equip gear → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on equipment.
 
@@ -28,15 +28,25 @@ The briefing shows the sector, hazard, elite and **Expected Apex**. In Story, **
 
 Load Game is a safe-checkpoint system, not a recording of every projectile. Checkpoints cover mission starts, the post-elite stretch, pending recovery/perk choices, and boss approaches. The same perk offer returns after loading; committed loot, services and rewards cannot be claimed twice. Older classic checkpoints retain their Field Modules and Doctrine rather than converting mid-run. Closing or leaving an unfinished run can be resumed from its existing checkpoint. Saves are local to the browser and pilot slot; the session-only badge warns if browser storage is unavailable.
 
-After defeat, the loss screen identifies the final hit and suggests one response. **Retry Checkpoint** restores the recorded mission, build, arsenal, hull and run perks. A checkpoint labeled **Apex Approach** returns directly to that boss arrival. Attempt score and combat counters start over because the failed attempt has already been recorded; recovered gear stays banked. Used guard charges remain in their checkpoint state. The immediate retry copy belongs to this pilot and browser session; defeat clears the normal persistent checkpoint until you choose retry. **Restart Campaign** starts a fresh campaign instead. DEV retry restarts only its selected study and never uses a pilot checkpoint.
+## Flight recorder
+
+After a defeat, the report opens paused at impact. Select **Replay** to watch the last two seconds of available flight at half speed. Drag the timeline, or focus it and press Left or Right to step one recorded frame at a time. **Escape** or controller **Back** from the replay controls returns focus to Retry.
+
+Cyan brackets follow your fighter. If a projectile caused the loss, an amber trace follows that round from the moment it enters the recording. The trace color identifies the final shot regardless of whether it could be blocked. For a beam, collision, hazard or toxin, look at the brackets and the **Final Hit** advice. Very short encounters may have just one frame.
+
+Only the playfield is buffered in memory. Clips have no audio and stay out of pilot saves. A retry, new mission or return to the main menu clears the recording. You can try it in **Dev Lab** without using your campaign checkpoint.
+
+**Retry Checkpoint** restores the recorded mission, build, arsenal, hull and run perks. A checkpoint labeled **Apex Approach** returns directly to that boss arrival. Attempt score and combat counters start over because the failed attempt has already been recorded; recovered gear stays banked. Used guard charges remain in their checkpoint state. The immediate retry copy belongs to this pilot and browser session; defeat clears the normal persistent checkpoint until you choose retry. To start over, choose **Restart Campaign** and then **Confirm Restart**. Moving focus away cancels the confirmation. DEV retry restarts only its selected study and never uses a pilot checkpoint.
 
 You can also choose **Open Garage** after a loss. Equip recovered items, then choose **Apply & Retry Checkpoint** to use that loadout at the same checkpoint. It keeps checkpoint hull, shields, arsenal, run perks and spent guard charges; lowering maximum hull clamps the recorded hull. It grants no free healing or starting shields. **Back to Flight Report**, Escape or controller B returns to the same loss report. From there, ordinary **Retry Checkpoint** still uses the recorded build; changing Garage equipment alone does not apply it to the retry.
+
+## Display settings
 
 In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or **Large**. Large increases menu copy, gear details and DOM HUD labels by 20%, with scrolling where needed; the fighter and gameplay space stay the same size. The preference is independent of pilot slots and also applies in isolated Flight School. A storage-status message tells you whether the preference was saved or is active only for this session.
 
 ## Story Theater
 
-[Open Story Theater](http://127.0.0.1:8765/?v=215&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=215&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 2 minutes and 43 seconds.
+[Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 2 minutes and 43 seconds.
 
 | Scene | When it plays in Story Mode |
 | --- | --- |
@@ -55,7 +65,7 @@ Three campaign shots wait for you to act. Choose the gold prompt or press **Ente
 
 ## The war so far
 
-[Open the flight archive locally](http://127.0.0.1:8765/?v=215&story) or choose **Story Mode → New Game → Read Story**. You can also open **Encyclopedia → Story** from the menu.
+[Open the flight archive locally](http://127.0.0.1:8765/?v=216&story) or choose **Story Mode → New Game → Read Story**. You can also open **Encyclopedia → Story** from the menu.
 
 ### 01 · The last check-in
 
@@ -98,6 +108,8 @@ The white mark on the cannon meter shows the minimum charge for a powered shot. 
 Before an Apex arrives, the scanner shows its portrait and a tip for the encounter. Open **Pause** to see that tip again, along with your sector, hull, shields, Delta charge and flight time. To start over, choose **Restart Run** and then **Confirm Restart**. Moving focus to another button cancels the confirmation.
 
 The engine trail and banking turn off during precision flight and when **Reduced Motion** or **Clear Combat** is enabled. The fighter’s collision area stays the same.
+
+After a hit, watch the short line just below your hull plates. It drains as the hit protection expires. Cyan means a shield took the hit, coral means you lost hull and gold means a guard absorbed the damage. A brief spark on the incoming side points back along the shot’s path. Precision flight, Reduced Motion and Clear Combat suppress that directional effect and keep the timer.
 
 Scenery stays behind the fighter, live hazards and bullets, including near the top and bottom edges. Round pink bullets can be blocked by Force or Bits; angular amber shots pierce them. Dark outlines and bright rims help distinguish threats against every environment. Smoke thins around the fighter and exposed cores without changing hitboxes or enemy damage. Invulnerability keeps the ship visible; Reduced Motion uses steady visibility. Clear Combat further dims scenery and smoke.
 
@@ -192,8 +204,8 @@ Collecting equipment grants 6 / 9 / 13 / 18 / 25% DOSE by rarity and a four-seco
 ## Four kinds of progression
 
 1. Combat pickups build the current run's Force, missiles, Bits and shields.
-2. A miniboss offers recovery: repair one hull, add one shield up to four, or add up to 12% DOSE up to 100%. Choose one service or skip it. Full reserves disable that option. Music continues while you choose; combat freezes.
-3. A nonfinal apex offers three unowned run perks. Keep up to three unique perks; once full, replace one or keep your current build. There are no ranks or prerequisites, and perks reset on a new run.
+2. After a miniboss, solid bars show your reserves and stripes show the gain. Choose one free service or skip it. Repair one hull, add a shield (maximum four) or gain 12 percentage points of Delta charge (maximum 100%). Full reserves disable that option. Combat pauses while the music continues.
+3. A nonfinal Apex offers three unowned run perks. Select one to fill an open slot and depart. If all three slots are full, compare the gains and losses for each replacement. Choose **Back to Perk Choices**, press **Escape** or use controller **Back** to cancel the comparison. **Depart With Current Build** skips the reward. Perks reset on a new run.
 4. Asterprint equipment persists in the Garage. The four slots are weapon, armor, engine and Force Pod. Rarity, Signal Power, random stat rolls, intrinsic perks and resonance define the build.
 
 | Run perk | Exact effect |
@@ -201,7 +213,7 @@ Collecting equipment grants 6 / 9 / 13 / 18 / 25% DOSE by rarity and a four-seco
 | Precision Relay | Breaking a boss core generates 6% DOSE. |
 | Core Surge | Breaking a boss core grants a four-second Surge: +6% movement and charge speed. |
 | Bit Reclaimer | Each hostile shot blocked by a defense Bit generates 0.4% DOSE. |
-| Second Chance | Once each mission, survive a lethal ordinary hull hit with one hull. |
+| Second Chance | Once per mission, survive a lethal hit with one hull left. Toxin bypasses this perk. |
 | Field Nanites | After defeating an apex, repair one hull, up to maximum hull. |
 | Delta Reserve | Surplus kit pickups generate 5% DOSE instead of 2%. |
 

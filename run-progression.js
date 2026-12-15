@@ -12,12 +12,12 @@
   const ruleset='streamlined-v1';
   const policy=freeze({version:1,maxPerks:3,offerSize:3,maxWave:10,maxRewards:30});
   const catalogue=freeze([
-    {id:'precisionRelay',name:'Precision Relay',description:'Breaking a boss core generates 6% DOSE.'},
-    {id:'coreSurge',name:'Core Surge',description:'Breaking a boss core grants a four-second Surge: +6% movement and charge speed.'},
-    {id:'bitReclaimer',name:'Bit Reclaimer',description:'Each hostile shot blocked by a defense Bit generates 0.4% DOSE.'},
-    {id:'secondChance',name:'Second Chance',description:'Once each mission, survive a lethal ordinary hull hit with one hull.'},
-    {id:'fieldNanites',name:'Field Nanites',description:'After defeating an apex, repair one hull, up to maximum hull.'},
-    {id:'deltaReserve',name:'Delta Reserve',description:'Surplus kit pickups generate 5% DOSE instead of 2%.'}
+    {id:'precisionRelay',name:'Precision Relay',description:'Break a boss core to gain 6% Delta charge.'},
+    {id:'coreSurge',name:'Core Surge',description:'Break a boss core to fly and charge 6% faster for four seconds.'},
+    {id:'bitReclaimer',name:'Bit Reclaimer',description:'Each shot a Defense Bit blocks adds 0.4% Delta charge.'},
+    {id:'secondChance',name:'Second Chance',description:'Once per mission, survive a lethal hit with one hull left. Toxin bypasses this perk.'},
+    {id:'fieldNanites',name:'Field Nanites',description:'Defeat an Apex to repair one missing hull.'},
+    {id:'deltaReserve',name:'Delta Reserve',description:'Surplus kit pickups give 5% Delta charge instead of 2%.'}
   ]);
   const known=new Set(catalogue.map(perk=>perk.id));
   const fields=['version','perks','offer','pending','pendingWave','rewards'];

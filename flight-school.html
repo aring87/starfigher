@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#060914" />
   <title>Flight School · Starfighter: Last Signal</title>
   <link rel="preload" as="image" href="assets/menu/menu-key-art.png" />
-  <link rel="stylesheet" href="style.css?v=215" />
-  <link rel="stylesheet" href="field-guide.css?v=215" />
+  <link rel="stylesheet" href="style.css?v=216" />
+  <link rel="stylesheet" href="field-guide.css?v=216" />
   <link rel="stylesheet" href="controls-ui.css?v=187" />
-  <link rel="stylesheet" href="run-rewards-ui.css?v=187" />
+  <link rel="stylesheet" href="run-rewards-ui.css?v=216" />
   <link rel="stylesheet" href="ui-text.css?v=187" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
-  <link rel="stylesheet" href="assets/story/theater.css?v=215" />
+  <link rel="stylesheet" href="assets/story/theater.css?v=216" />
 </head>
 <body>
   <script src="flight-school-boot.js?v=187"></script>
@@ -219,20 +219,32 @@
       </div>
     </section>
 
-    <section id="gameover" class="panel screen compact loss-screen">
-      <p class="eyebrow">SIGNAL LOST</p>
-      <h2>MISSION OVER</h2>
+    <section id="gameover" class="panel screen loss-screen" aria-labelledby="loss-title">
+      <p id="loss-sector" class="eyebrow"></p>
+      <h2 id="loss-title">SIGNAL LOST</h2>
       <p id="final-score" class="final-score">0</p>
-      <p id="final-stats" class="tagline"></p>
-      <div class="loss-brief" aria-label="Final hit and flight advice">
-        <span>FINAL HIT</span><p id="loss-cause">HULL DAMAGE</p>
-        <p id="loss-tip">Use precision flight for small corrections and watch for an open lane.</p>
-      </div>
+      <p id="final-stats"></p>
       <button id="retry-btn" class="primary">RETRY CHECKPOINT</button>
       <p id="retry-details" class="retry-details"></p>
-      <button id="restart-run-btn" class="secondary">RESTART CAMPAIGN</button>
       <button id="garage-btn" class="secondary">OPEN GARAGE</button>
+      <button id="restart-run-btn" class="secondary">RESTART CAMPAIGN</button>
       <button id="menu-btn" class="secondary">MAIN MENU</button>
+      <article class="flight-report" aria-label="Final hit and flight advice">
+        <div id="loss-recording" hidden>
+          <div class="recorder-heading"><b>FLIGHT RECORDER</b><span id="recorder-legend"></span></div>
+          <canvas id="recorder-view" width="960" height="540" aria-label="Recorded playfield before impact. Cyan brackets mark your ship."></canvas>
+          <div class="recorder-controls">
+            <button id="recorder-play" type="button">REPLAY</button>
+            <small>0.5×</small>
+            <input id="recorder-position" type="range" min="0" max="24" step="1" aria-label="Frames before impact">
+            <output id="recorder-stamp" aria-live="off">IMPACT</output>
+          </div>
+        </div>
+        <div class="loss-brief">
+          <span>FINAL HIT</span><b id="loss-cause">HULL DAMAGE</b>
+          <p id="loss-tip">Use precision flight for small corrections and watch for an open lane.</p>
+        </div>
+      </article>
     </section>
 
     <section id="garage" class="panel screen garage-screen">
@@ -373,7 +385,7 @@
       </div>
     </dialog>
   </main>
-  <script src="levels.js?v=215"></script>
+  <script src="levels.js?v=216"></script>
   <script src="systems.js?v=2"></script>
   <script src="assets/destruction/manifest.js?v=187"></script>
   <script src="assets/destruction/joint-caps.js?v=187"></script>
@@ -383,21 +395,22 @@
   <script src="input-bindings.js?v=187"></script>
   <script src="gamepad.js?v=187"></script>
   <script src="controls-ui.js?v=187"></script>
-  <script src="run-progression.js?v=187"></script>
-  <script src="run-rewards-ui.js?v=187"></script>
-  <script src="encounter-tactics.js?v=215"></script>
+  <script src="run-progression.js?v=216"></script>
+  <script src="run-rewards-ui.js?v=216"></script>
+  <script src="encounter-tactics.js?v=216"></script>
   <script src="stage-rhythm.js?v=187"></script>
-  <script src="combat-loss.js?v=215"></script>
+  <script src="combat-loss.js?v=216"></script>
   <script src="ui-text.js?v=187"></script>
   <script src="sfx-samples.js?v=187"></script>
   <script src="diagnostics.js?v=200"></script>
   <script src="studio-intro.js?v=201"></script>
-  <script src="field-guide.js?v=215"></script>
+  <script src="field-guide.js?v=216"></script>
   <script src="core-exposure.js?v=187"></script>
   <script src="beam-weapon.js?v=187"></script>
-  <script src="assets/story/scenes.js?v=215"></script>
-  <script src="assets/story/score.js?v=215"></script>
-  <script src="assets/story/theater.js?v=215"></script>
-  <script src="game.js?v=215"></script>
+  <script src="assets/story/scenes.js?v=216"></script>
+  <script src="assets/story/score.js?v=216"></script>
+  <script src="assets/story/theater.js?v=216"></script>
+  <script src="flight-recorder.js?v=216"></script>
+  <script src="game.js?v=216"></script>
 </body>
 </html>

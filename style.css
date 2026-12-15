@@ -845,17 +845,63 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .garage-screen .gear-set-effects > small { color:#91adbe; font-size:.64rem; line-height:1.4; display:block; }
 
 /* A short explanation and direct retry keep a loss useful without another menu. */
-#gameover.loss-screen { overflow-y:auto; justify-content:safe center; padding:2.4% 5%; }
-.loss-screen h2 { font-size:clamp(1.6rem,3.5cqw,3rem); }
-.loss-screen .final-score { margin:.3rem 0; font-size:clamp(1.3rem,2.8cqw,2.4rem); }
-.loss-screen #final-stats { max-width:65ch; margin:.5rem 0 .9rem; font-size:clamp(.65rem,.9cqw,.9rem); line-height:1.5; }
-.loss-brief { width:min(610px,94%); padding:.8rem 1rem; margin:0 0 .8rem; border:1px solid #614153; border-left:2px solid #ee8cac; background:#160f1cdd; text-align:left; }
-.loss-brief > span { color:#b48a9b; font-size:.6rem; letter-spacing:.12em; }
-.loss-brief #loss-cause { margin:.35rem 0 .4rem; color:#ffd6e3; font-weight:800; font-size:clamp(.85rem,1.2cqw,1.1rem); letter-spacing:.06em; }
-.loss-brief #loss-tip { margin:0; color:#c4bdcd; font-size:clamp(.75rem,1cqw,.95rem); line-height:1.5; letter-spacing:.01em; }
-.loss-screen #retry-btn { margin:.1rem 0 0; }
-.loss-screen .retry-details { max-width:70ch; margin:.65rem 0 .35rem; color:#91b0c2; font-size:clamp(.62rem,.85cqw,.82rem); line-height:1.5; letter-spacing:.02em; }
-.loss-screen .secondary { padding:.6rem 1rem; margin-top:.2rem; font-size:.7rem; }
+/* A two-second review of the pilot's last pass. Keep Retry first in both
+   the focus order and the action column, independent of the recording. */
+#gameover.loss-screen {
+  --alert:#ff9c7d;
+  grid-template-columns:31cqw 52cqw;grid-template-rows:repeat(9,auto);gap:0 5.8cqw;
+  align-content:safe center;justify-content:center;justify-items:stretch;text-align:left;
+  padding:3cqw 0;overflow-y:auto;scrollbar-width:thin;backdrop-filter:none;
+  background:linear-gradient(100deg,#030916 6%,#040b17ed 47%,#080f1edb),
+    var(--sector-art) center / cover no-repeat #040913;
+}
+#gameover > :not(.flight-report){grid-column:1;align-self:center}
+#gameover [hidden]{display:none}
+#gameover .eyebrow{margin:0;color:var(--alert);font-size:.94cqw;letter-spacing:.12em;line-height:1.35}
+#gameover h2{margin:.55cqw 0 0;font-size:4.35cqw;letter-spacing:-.025em;line-height:1.08}
+#gameover #final-score{margin:1.15cqw 0 .2cqw;font:700 1.85cqw/1.2 'Oxanium',sans-serif;letter-spacing:.06em;color:#fff}
+#gameover #final-score::before{content:"SCORE";font-size:.9cqw;color:#aac1d5;letter-spacing:.11em;margin-right:1cqw;vertical-align:middle}
+#gameover #final-stats{text-wrap:balance;margin:0;font:600 .87cqw/1.5 'Oxanium',sans-serif;letter-spacing:.05em;color:#c5d3de}
+#gameover :is(.primary,.secondary){margin:0;text-align:left;min-width:0;font-size:1.1cqw;letter-spacing:.055em;padding:.89cqw 1.3cqw;line-height:1.3}
+#gameover #retry-btn{background:#a2f8ef;color:#061626;box-shadow:none;border:0;margin-top:1.6cqw;padding:1.13cqw 1.3cqw}
+#gameover #retry-btn::after{content:"↗";float:right}
+#gameover #retry-btn:hover{background:white}
+#gameover .retry-details{margin:.7cqw 0 .9cqw;padding-bottom:1cqw;border-bottom:1px solid #839ab644;color:#b5c5d9;line-height:1.5;font-size:1cqw;letter-spacing:0;white-space:pre-line}
+#gameover .secondary{color:#c2d1df;border:0}
+#gameover .secondary:hover,#gameover .secondary:focus-visible{background:#a0e6ff19;color:white}
+#gameover .flight-report{grid-area:1/2/-1/3;align-self:center;background:#081525ed;border:1px solid #789bb349;box-shadow:0 2cqw 6cqw #01030a8c;min-width:0}
+.recorder-heading,.recorder-controls{display:flex;gap:1.2cqw;align-items:center;padding:.86cqw 1.36cqw;letter-spacing:.1em;font:700 .87cqw/1.2 'Oxanium',sans-serif}
+.recorder-heading{color:#d6f4ff;justify-content:space-between;border-bottom:1px solid #859bb330}
+.recorder-heading b::before{content:"";display:inline-block;width:.52cqw;height:.52cqw;margin-right:.65cqw;border-radius:100%;background:var(--alert);box-shadow:0 0 .6cqw #ffa27096}
+#recorder-legend{color:#c3d2df;font-size:.78cqw;letter-spacing:.075em}
+#recorder-view{aspect-ratio:16/9;height:auto;filter:none}
+.recorder-controls{border-block:1px solid #738eac30;background:#091220;padding-block:.5cqw;gap:.85cqw}
+#recorder-play{background:#102d3d;border:1px solid #4f838b;color:#acfff7;letter-spacing:.08em;font-size:.87cqw;min-width:6.3cqw;margin:0;padding:.52cqw}
+#recorder-play:hover:enabled{background:#a2f8ef;color:#061626}
+#recorder-play:disabled{opacity:.5}
+.recorder-controls small{font-size:.85cqw;color:#a6bdd2}
+#recorder-stamp{color:var(--alert);text-align:right;min-width:5cqw;font-variant-numeric:tabular-nums}
+#recorder-position{
+  flex:1;min-width:0;height:2.25cqw;cursor:pointer;appearance:none;border:0;padding:0;margin:0;accent-color:#a2f8ef;
+  background:linear-gradient(90deg,#8dcfcf var(--elapsed),#3f586f var(--elapsed)) center/100% 3px no-repeat;
+}
+#recorder-position::-webkit-slider-thumb{appearance:none;background:#e0fffe;border:1px solid #183553;width:.64cqw;height:1.32cqw;border-radius:.1cqw}
+#recorder-position:focus-visible{outline:2px solid #b5fffb;outline-offset:2px}
+.loss-brief{padding:1.15cqw 1.5cqw 1.3cqw;text-align:left;line-height:1.35}
+.loss-brief > span{font:700 .83cqw 'Oxanium',sans-serif;color:var(--alert);letter-spacing:.13em;padding-right:1cqw;border-right:1px solid #638099}
+#loss-cause{font:700 1.24cqw 'Oxanium',sans-serif;color:#f4fbff;letter-spacing:.04em;margin-left:.9cqw}
+#loss-tip{font-size:1.14cqw;line-height:1.34;color:#bfcede;margin:.4cqw 0 0;letter-spacing:.005em}
+#game-shell #gameover.active ~ :is(.audio,.sound,.mouse){display:none}
+@container(max-width:900px){
+  #gameover.loss-screen{grid-template-columns:33cqw 55cqw;gap:0 4cqw}
+  #gameover .eyebrow,#gameover #final-stats,#gameover .retry-details{font-size:1.2cqw}
+  #gameover :is(.primary,.secondary),#loss-tip{font-size:1.42cqw}
+  #recorder-play,.recorder-heading,#recorder-stamp,.recorder-controls small,.loss-brief > span{font-size:1.16cqw}
+  #recorder-legend{font-size:1.02cqw}
+  #recorder-play{min-width:8.25cqw}
+  #loss-cause{font-size:1.52cqw}
+  #recorder-stamp{min-width:6.7cqw}
+}
 @media(max-width:650px) { .garage-screen .gear-set-strip { grid-template-columns:1fr; } }
 
 /* Adapt to the playable shell, including wide windows with little height. */
@@ -1011,7 +1057,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 #pause .secondary {color:#ccdde6;border-left:2px solid transparent}
 #pause .secondary:is(:focus-visible,:hover) {background:#143142;color:white;border-color:#87efe8}
 #pause #restart-btn {color:#ffc382}
-#pause #restart-btn[data-armed="true"] {color:#110801;background:#ffbb73}
+#gameover #restart-run-btn[data-armed="true"],#pause #restart-btn[data-armed="true"] {color:#110801;background:#ffbb73}
 #pause .pause-save-note {grid-area:save;max-width:100%;color:#abbfce;font-size:.98cqw;margin:.4cqw 0 0;padding-top:1cqw;border-top:1px solid #61869d55}
 #pause.active ~ .audio {right:max(12%,calc(3% + 11ch + 1.4rem))}
 #pause-scene {grid-area:scene;align-self:center;background:#071625de;border:1px solid #97bfce44;box-shadow:0 2cqw 7cqw #0006}

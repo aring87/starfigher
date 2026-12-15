@@ -4,9 +4,29 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[What’s new in v215](#whats-new-in-v215) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[What’s new in v216](#whats-new-in-v216) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
-![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v215/title-screen.jpg)
+![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
+
+## What's new in v216
+
+**See the shot that got you.** The flight report opens on the moment of impact. Choose **Replay** to watch up to two seconds at half speed, or drag the timeline to find the opening you missed. Cyan brackets follow the Peregrine. An amber line traces the exact projectile that hit you, even through a crossing volley.
+
+**Retry Checkpoint** is available immediately. You can also check your loadout in the Garage and come back to the same frame. To try the recorder without risking your campaign checkpoint, open **Dev Lab**, pick a boss and let the encounter end in defeat.
+
+| [Before impact](docs/screenshots/v216/scrub.jpg) | [Final hit](docs/screenshots/v216/record.jpg) |
+| --- | --- |
+| ![An incoming shot marked among four others in Helios Scar](docs/screenshots/v216/scrub.jpg) | ![The traced shot reaches the Peregrine and the report explains how to dodge it](docs/screenshots/v216/record.jpg) |
+
+**In flight**, a brief flash shows which side a shot came from. The line under the hull plates shrinks as your protection runs out. **Reduced Motion** and **Clear Combat** keep the timer and suppress the flash.
+
+**Between fights**, striped segments show how much each recovery choice would restore. After an Apex, check the next sector and hazard above the perk cards. When all three slots are full, compare what you’ll gain and give up side by side. Back out of the comparison to see the offers again.
+
+| [Field recovery](docs/screenshots/v216/damaged.jpg) | [Run perks](docs/screenshots/v216/perks.jpg) |
+| --- | --- |
+| ![Three free services with the number of charges each would restore](docs/screenshots/v216/damaged.jpg) | ![Three perk choices before Cinder Rail](docs/screenshots/v216/perks.jpg) |
+
+[Compare three possible swaps for Core Surge](docs/screenshots/v216/swap.jpg) · [Flight recorder controls](PLAYER_GUIDE.md#flight-recorder)
 
 ## What's new in v215
 
@@ -26,7 +46,7 @@ The Garage puts the latest boss drop first. Use **Compare Drop** to see what cha
 
 **Already downloaded the game?** Go straight to [Start the game](#start-the-game) or [Update the game](#update-the-game).
 
-This guide covers **v215**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
+This guide covers **v216**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
 
 ### 1. Choose a folder
 
@@ -106,7 +126,7 @@ Open **Story Theater** at the lower right of the title screen. Choose **Play sce
 
 [Download the eight-page storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) for the complete dialogue, shot timing, player prompts and scene directions. It includes the ending.
 
-With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=215&theater) or [browse the storyboard](http://127.0.0.1:8765/?v=215&storyboards).
+With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=216&theater) or [browse the storyboard](http://127.0.0.1:8765/?v=216&storyboards).
 
 | [Story Theater](docs/screenshots/v214/theater.jpg) | [Night Shift storyboard](docs/screenshots/v214/storyboards.jpg) |
 | --- | --- |

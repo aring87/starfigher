@@ -39,7 +39,14 @@ check('DEV pickup data never enters a real Garage when returning to Menu',()=>{
  const g=boot(),a=g.api;a.saveProfile();const before=plain(a.garage),stored=g.storage.get('starfighterProfileSlot1');a.startBossLab(0);a.collectGear(piece(a,'dev-only',4));a.goMenu();assert.deepEqual(plain(a.garage),before);assert.equal(g.storage.get('starfighterProfileSlot1'),stored);assert.equal(a.runLoot.length,0);
 });
 check('explicit campaign restart secures field gear before resetting the attempt and changes no lifetime totals',()=>{
- const g=boot(),a=g.api;pickup(g,piece(a,'restart-pickup'));const life=plain(a.profile.lifetime);a.pause();g.find('#restart-btn').onclick();assert.equal(a.state,'playing');assert.equal(a.garage.inventory.filter(x=>x.id==='restart-pickup').length,1);assert.equal(a.runLoot.length,0);assert.equal(a.runStats.gearCollected,0);assert.equal(a.wave,1);assert.equal(a.time,0);assert.deepEqual(plain(a.profile.lifetime),life);const b=reload(g).api;assert.equal(b.garage.inventory.filter(x=>x.id==='restart-pickup').length,1);return{restart:'native pause action',extraFinalizations:0};
+ const g=boot(),a=g.api;pickup(g,piece(a,'restart-pickup'));const life=plain(a.profile.lifetime);
+ a.pause();
+ const restart=g.find('#restart-btn'),pending=plain(a.runLoot),inventory=plain(a.garage.inventory);
+ restart.onclick();
+ assert.equal(a.state,'paused');assert.equal(restart.dataset.armed,'true');
+ assert.deepEqual(plain(a.runLoot),pending);assert.deepEqual(plain(a.garage.inventory),inventory);
+ restart.onclick();
+ assert.equal(a.state,'playing');assert.equal(a.garage.inventory.filter(x=>x.id==='restart-pickup').length,1);assert.equal(a.runLoot.length,0);assert.equal(a.runStats.gearCollected,0);assert.equal(a.wave,1);assert.equal(a.time,0);assert.deepEqual(plain(a.profile.lifetime),life);const b=reload(g).api;assert.equal(b.garage.inventory.filter(x=>x.id==='restart-pickup').length,1);return{restart:'native pause action',extraFinalizations:0};
 });
 check('pagehide secures field gear without advancing the checkpoint or resuming paused simulation',()=>{
  const g=boot(),a=g.api;pickup(g,piece(a,'pagehide-pickup'));const checkpoint=JSON.stringify(a.profile.checkpoint),life=plain(a.profile.lifetime),clock=a.time;g.sandbox.dispatchEvent({type:'pagehide'});assert.equal(a.state,'paused');assert.equal(a.time,clock);assert.equal(a.runLoot.length,0);assert.equal(a.garage.inventory.filter(x=>x.id==='pagehide-pickup').length,1);assert.equal(JSON.stringify(a.profile.checkpoint),checkpoint);assert.deepEqual(plain(a.profile.lifetime),life);const b=reload(g).api;assert.equal(b.garage.inventory.filter(x=>x.id==='pagehide-pickup').length,1);assert.equal(JSON.stringify(b.profile.checkpoint),checkpoint);

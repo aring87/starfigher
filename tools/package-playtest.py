@@ -70,6 +70,8 @@ if int(version[1:]) >= 185:
     SUITES += [('storyExposure', 'verify-story-exposure-v185.cjs')]
 if int(version[1:]) >= 186:
     SUITES += [('coreApproach', 'verify-core-approach-v186.cjs')]
+if int(version[1:]) >= 216:
+    SUITES += [('flightRecorder', 'verify-flight-recorder.cjs'), ('uiPolish', 'verify-ui-polish.cjs')]
 frontend, failures = {}, []
 def run_suite(item):
     key, script = item

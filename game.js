@@ -30,6 +30,7 @@
   const uiText=window.StarfighterUiText.create({document,storage:window.STARFIGHTER_TRAINING_SANDBOX?{getItem:key=>controlsStorage.getItem(key),setItem(key,value){controlsStorage.setItem(key,value);return false}}:controlsStorage,
     onChange(value,{persist}){if(persist&&window.STARFIGHTER_TRAINING_SANDBOX)window.parent?.postMessage?.({type:'starfighter-ui-text-changed',value},window.location.origin)}});
   const releaseNumber=(document.querySelector?.('script[src*="game.js"]')?.src||'').match(/[?&]v=(\d+)/)?.[1];
+  const recorder=window.STARFIGHTER_TRAINING_SANDBOX?null:window.StarfighterRecorder?.create({document,canvas,width:W,height:H});
   const releaseTag=releaseNumber?'v'+releaseNumber:'dev';
   $('#release-number').textContent=releaseTag;
   // Opt-in local performance log (see diagnostics.js). Uses the raw browser store, never the game's save wrapper,
@@ -653,7 +654,7 @@
     $('#garage-run-stats').innerHTML=lastRun?`<b>LAST RUN</b> - WAVE ${lastRun.wave} // SCORE ${lastRun.score} // ${lastRun.kills} KILLS // ${lastRun.normalBosses} BOSSES // ${lastRun.epicBosses} EPIC // ${lastRun.miniBosses} MINI-BOSSES<br><b>COMBAT</b> - ${lastRun.shotsFired} SHOTS // ${lastRun.chargedShots} CHARGED // ${lastRun.damageDealt} DAMAGE DEALT // ${lastRun.damageTaken} HULL DAMAGE // ${lastRun.shieldsLost} SHIELDS LOST // ${lastRun.evades} EVADES // ${lastRun.weakspotsDestroyed} WEAKSPOTS<br><b>ASTERPRINTS</b> - ${lastRun.gearCollected} TOTAL // ${lastRun.commonDrops||0} COMMON // ${lastRun.uncommonDrops||0} UNCOMMON // ${lastRun.rareDrops||0} RARE // ${lastRun.superDrops||0} SUPER RARE // ${lastRun.exoticDrops||0} EXOTIC`:'<b>LAST RUN</b> - NO SAVED COMBAT RECORD YET';
     restoreGarageView(view);renderGarageIntro();if(validGarageIntro()){$('#garage-launch-btn').textContent=overCapacity?'GARAGE OVER CAPACITY':'RETURN TO BRIEFING';$('#garage-back-btn').textContent='SKIP GUIDE & RETURN'}if(garage.inventory.length)requestOnboarding('gear');if(gearComboStates().some(combo=>combo.active))requestOnboarding('synergy')
   }
-  function goMenu(){diagnosticAbandon();stopBeamWeapon();weaponStudy=null;clearGarageIntro();lossGarageContext=null;if(trainingSession){finishTrainingPractice({completed:false});return}securePendingRunLoot();onboardingController?.close();trainingController?.close();garageRunContext=null;pendingBriefing=null;artInspection=null;bossLabMini=false;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';state='menu';wave=1;t=0;scroll=0;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;upgradeOpensTree=false;mouse.firing=false;sfx.stopCharge();boss=miniBoss=null;victoryDelay=pendingUpgrade=null;runLoot=[];if(shots)shots.length=0;if(enemyShots)enemyShots.length=0;if(enemies)enemies.length=0;$('#hud').classList.add('hidden');show('menu');renderProfileMenu()}
+  function goMenu(){recorder?.reset();diagnosticAbandon();stopBeamWeapon();weaponStudy=null;clearGarageIntro();lossGarageContext=null;if(trainingSession){finishTrainingPractice({completed:false});return}securePendingRunLoot();onboardingController?.close();trainingController?.close();garageRunContext=null;pendingBriefing=null;artInspection=null;bossLabMini=false;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';state='menu';wave=1;t=0;scroll=0;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;upgradeOpensTree=false;mouse.firing=false;sfx.stopCharge();boss=miniBoss=null;victoryDelay=pendingUpgrade=null;runLoot=[];if(shots)shots.length=0;if(enemyShots)enemyShots.length=0;if(enemies)enemies.length=0;$('#hud').classList.add('hidden');show('menu');renderProfileMenu()}
   function runLoadoutKey(){return JSON.stringify(gearSlots.map(slot=>{const item=equippedGear(slot);return item?[item.id,item.power,item.alignment,item.gunVariant,item.trait,item.stats]:null}))}
   function roundGarageNextLabel(){
     if(garageRunContext?.state==='upgrade')return streamlined()?'NEXT: CHOOSE RECOVERY':'NEXT: CHOOSE FIELD MODULE';
@@ -750,7 +751,7 @@
   const sweptHit=(shot,target)=>{const x0=shot.px??shot.x,y0=shot.py??shot.y,turn=shot.surfaceTurn;return turn?sweptLineHit(x0,y0,turn.x,turn.y,shot.r,target)||sweptLineHit(turn.x,turn.y,shot.x,shot.y,shot.r,target):sweptLineHit(x0,y0,shot.x,shot.y,shot.r,target)};
   function clearInput(){resetMenuNavigation();keys.clear();padFrame=gamepadController?.requireNeutral()||emptyPadFrame();mouse.firing=false;mouse.inside=false;const pointerId=mouse.pointerId;mouse.pointerId=null;if(pointerId!=null&&canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);if(player){player.charge=0;player.focus=false}sfx.stopCharge();stopBeamWeapon()}
   function musicPlaybackAllowed(){return!trainingFrame&&!spotifyHeld&&!introActive&&!theater?.active&&(menuMusicStates.has(state)||state==='playing'||state==='upgrade')&&!document.hidden&&!$('#flight-deck')?.open&&!fieldGuide?.isOpen}
-  function show(id){if(id&&id!=='pause')setEncounterStripVisible(false);if(['menu','gameover','complete','bosslab'].includes(state))runActive=false;clearInput();sfx.setMuted(muted||document.hidden);if(!musicPlaybackAllowed())pauseMusic();screens.forEach(s=>s.classList.toggle('active',s.id===id));syncRoundGarageButtons();if(menuMusicStates.has(state))resumeMusic();if(state==='playing'){canvas.focus?.({preventScroll:true});$('#audio-mixer')?.classList.remove('open')}else focusMenuControl();onboardingController?.tick(0)}
+  function show(id){if(id!=='gameover')recorder?.pause();if(id&&id!=='pause')setEncounterStripVisible(false);if(['menu','gameover','complete','bosslab'].includes(state))runActive=false;clearInput();sfx.setMuted(muted||document.hidden);if(!musicPlaybackAllowed())pauseMusic();screens.forEach(s=>s.classList.toggle('active',s.id===id));syncRoundGarageButtons();if(menuMusicStates.has(state))resumeMusic();if(state==='playing'){canvas.focus?.({preventScroll:true});$('#audio-mixer')?.classList.remove('open')}else focusMenuControl();onboardingController?.tick(0)}
   function pauseMusic(){soundtrack.pause()}
   function cancelBossMusicFade(){bossAudioFade=null;soundtrack.volume=musicVolume;spotifyCtl?.setLevel(musicVolume,muted)}
   function applyMusicVolume(){const fade=bossAudioFade,factor=!fade?1:fade.phase==='out'?1-clamp(fade.elapsed/4.2,0,1):clamp(fade.elapsed/.65,0,1);soundtrack.volume=musicVolume*factor;spotifyCtl?.setLevel(musicVolume*factor,muted)}
@@ -777,7 +778,7 @@
     if(soundtrack.paused)soundtrack.play().catch(()=>{})
   }
 
-  function reset(ruleset=DEFAULT_RUN_RULESET,progression=null,neutralLoadout=false){encounterReward=null;stopBeamWeapon();weaponStudy=null;enemyRoleHints.clear();diagnosticAbandon();diagnosticEncounter='';clearGarageIntro();runEpoch++;lossGarageContext=null;lastCombatLoss=null;retryPoint=null;runRuleset=ruleset===CLASSIC_RULESET?CLASSIC_RULESET:runRewards.ruleset;runProgression=runRewards.validate(progression)||runRewards.fresh();onboardingController?.close();garageRunContext=null;cancelBossMusicFade();pendingBriefing=null;bossLabMini=false;artInspection=null;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';t=score=kills=scroll=shake=0;wave=1;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;bossLabIndex=0;upgradeOpensTree=false;boss=miniBoss=null;miniBossSpawned=false;pendingUpgrade=victoryDelay=null;runLoot=[];lootToastTimer=0;$('#loot-toast').className='loot-toast';shots=[];enemies=[];enemyShots=[];particles=[];debris=[];bossFragments=[];pickups=[];spawn=.8;stars=Array.from({length:150},()=>({x:rand(0,W),y:rand(0,H),z:rand(.04,.95),warm:Math.random()<.12}));depthRocks=Array.from({length:20},(_,i)=>({x:rand(0,W+260),y:rand(70,H-70),z:rand(.12,.62),r:rand(7,30),rot:rand(0,Math.PI*2),shape:5+i%4}));depthDust=Array.from({length:38},()=>({x:rand(0,W),y:rand(35,H-35),z:rand(.65,1.35),r:rand(.7,2.4)}));player={x:145,y:H/2,r:12,hp:3,maxHp:3,speed:255,rate:.16,gun:1,damage:1,chargeDamage:1,critChance:0,chargeSpeed:1,podDamage:1,weakDamage:1,evade:0,repairOnVictory:0,repairOnApex:0,podAuto:false,podAutoTimer:0,rank:1,skillPoints:0,skillsSpent:0,skillCap:10,skills:{},upgrades:{},retrofits:{},fire:0,charge:0,shield:0,shieldWake:0,shieldHit:0,hullHit:0,inv:.8,laserColor:null,laserLevel:0,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,missileLevel:0,missileTimer:0,missileDamage:1,missileGuidance:1,bits:0,bitDose:0,podBlockDose:0,shieldDose:0,dose:0,doseGain:1,deltaFlash:0,podMove:1,rearForce:1,signalPower:100,resonance:'NONE',gearMagnet:210,lootSurge:0,lootSurgePower:.06,lootInvulnerability:0,salvageRepair:false,salvageRepairStage:-1,ablativeOwned:false,ablativeReady:false,weakBreakDose:0,weakOverdrive:0,surplusDose:2,lootSurgeStrength:.06,secondChance:false,secondChanceReady:false,pod:{owned:false,mode:'docked',dockSide:'front',returnSide:'front',x:195,y:H/2,r:13,phase:0}};if(neutralLoadout)diagnosticLoadout={equipment:[],sets:[],pairs:[]};else applyLoadout();applyRunPerks();beginStage(false);hud();updateControlHints()}
+  function reset(ruleset=DEFAULT_RUN_RULESET,progression=null,neutralLoadout=false){recorder?.reset();impactCue=null;encounterReward=null;stopBeamWeapon();weaponStudy=null;enemyRoleHints.clear();diagnosticAbandon();diagnosticEncounter='';clearGarageIntro();runEpoch++;lossGarageContext=null;lastCombatLoss=null;retryPoint=null;runRuleset=ruleset===CLASSIC_RULESET?CLASSIC_RULESET:runRewards.ruleset;runProgression=runRewards.validate(progression)||runRewards.fresh();onboardingController?.close();garageRunContext=null;cancelBossMusicFade();pendingBriefing=null;bossLabMini=false;artInspection=null;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';t=score=kills=scroll=shake=0;wave=1;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;bossLabIndex=0;upgradeOpensTree=false;boss=miniBoss=null;miniBossSpawned=false;pendingUpgrade=victoryDelay=null;runLoot=[];lootToastTimer=0;$('#loot-toast').className='loot-toast';shots=[];enemies=[];enemyShots=[];particles=[];debris=[];bossFragments=[];pickups=[];spawn=.8;stars=Array.from({length:150},()=>({x:rand(0,W),y:rand(0,H),z:rand(.04,.95),warm:Math.random()<.12}));depthRocks=Array.from({length:20},(_,i)=>({x:rand(0,W+260),y:rand(70,H-70),z:rand(.12,.62),r:rand(7,30),rot:rand(0,Math.PI*2),shape:5+i%4}));depthDust=Array.from({length:38},()=>({x:rand(0,W),y:rand(35,H-35),z:rand(.65,1.35),r:rand(.7,2.4)}));player={x:145,y:H/2,r:12,hp:3,maxHp:3,speed:255,rate:.16,gun:1,damage:1,chargeDamage:1,critChance:0,chargeSpeed:1,podDamage:1,weakDamage:1,evade:0,repairOnVictory:0,repairOnApex:0,podAuto:false,podAutoTimer:0,rank:1,skillPoints:0,skillsSpent:0,skillCap:10,skills:{},upgrades:{},retrofits:{},fire:0,charge:0,shield:0,shieldWake:0,shieldHit:0,hullHit:0,inv:.8,laserColor:null,laserLevel:0,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,missileLevel:0,missileTimer:0,missileDamage:1,missileGuidance:1,bits:0,bitDose:0,podBlockDose:0,shieldDose:0,dose:0,doseGain:1,deltaFlash:0,podMove:1,rearForce:1,signalPower:100,resonance:'NONE',gearMagnet:210,lootSurge:0,lootSurgePower:.06,lootInvulnerability:0,salvageRepair:false,salvageRepairStage:-1,ablativeOwned:false,ablativeReady:false,weakBreakDose:0,weakOverdrive:0,surplusDose:2,lootSurgeStrength:.06,secondChance:false,secondChanceReady:false,pod:{owned:false,mode:'docked',dockSide:'front',returnSide:'front',x:195,y:H/2,r:13,phase:0}};if(neutralLoadout)diagnosticLoadout={equipment:[],sets:[],pairs:[]};else applyLoadout();applyRunPerks();beginStage(false);hud();updateControlHints()}
   function rollEpicEncounter(){if(!profile.progress.epicUnlocked)return null;const roll=Math.random();if(roll>=.1)return null;return{id:roll<.05?0:1,wave:1+Math.floor(Math.random()*10)}}
   function runModeName(mode=runMode){return mode==='rush'?'BOSS RUSH':mode==='replay'?'MISSION REPLAY':'STORY'}
   function checkpointLabel(saved){const modern=saved.ruleset===runRewards.ruleset,segment=saved.segment==='postElite'&&saved.postEliteClock>=STAGE_POST_ELITE_TIME?'APEX APPROACH':{mission:'MISSION START',postElite:'POST-ELITE',apex:'APEX START',module:modern?'RECOVERY SERVICE':'FIELD MODULE',doctrine:modern?(saved.mode==='replay'||saved.wave===10?'FINAL BUILD':'RUN PERK'):'DOCTRINE'}[saved.segment];return`${runModeName(saved.mode)} · ${String(saved.wave).padStart(2,'0')} ${stageDefs[saved.wave-1].name} · ${segment}`}
@@ -884,11 +885,23 @@
     profile.checkpoint=saved;saveProfile('CHECKPOINT RETRY READY');loadGame();return true;
   }
   function renderCombatLoss(){
+    const stage=currentStage();
+    $('#gameover').style.setProperty('--sector-art','url("'+stage.art+'")');
+    $('#loss-sector').textContent=(bossLab?'DEV LAB':runModeName())+'   /   '+String(wave).padStart(2,'0')+'   /   '+stage.name;
+    $('#loss-title').textContent=bossLab?'TEST ENDED':'SIGNAL LOST';
+    $('#gameover').scrollTop=0;
     const loss=lastCombatLoss||window.StarfighterCombatLoss.describe();$('#loss-cause').textContent=loss.label;$('#loss-tip').textContent=loss.tip;
     const point=retryPoint,canRetry=!!(point&&point.profile===profile&&point.slot===activeProfileSlot&&point.epoch===runEpoch);
     $('#retry-btn').textContent=canRetry?'RETRY CHECKPOINT':bossLab?'RETRY ENCOUNTER':'RELAUNCH';
-    $('#retry-details').textContent=canRetry?`${checkpointLabel(point.saved)}. Restore checkpoint build and hull; attempt score resets.`:bossLab?'Restart this study. Test data is not saved.':'Start another run with your Garage loadout.';
-    const restart=$('#restart-run-btn');restart.hidden=!canRetry;restart.textContent=runMode==='rush'?'RESTART BOSS RUSH':runMode==='replay'?'RESTART MISSION':'RESTART CAMPAIGN';
+    const saved=canRetry?point.saved:null;
+    const destination=saved&&(saved.segment==='apex'||saved.segment==='postElite'&&saved.postEliteClock>=STAGE_POST_ELITE_TIME?'Apex approach':saved.segment==='postElite'?'After the elite':'Mission start');
+    $('#retry-details').textContent=saved?
+      destination+'  ·  Hull '+saved.player.hp+'/'+saved.player.maxHp+'  ·  Shields '+(saved.player.shield||0)+'\nCheckpoint loadout restored. Attempt score resets.':
+      bossLab?'Restart this study. Test data stays out of your campaign.':'Start another run with your Garage loadout.';
+    $('#restart-run-btn').hidden=!canRetry;resetLossRestart();
+  }
+  function resetLossRestart(){
+    const restart=$('#restart-run-btn');restart.dataset.armed='false';restart.textContent=runMode==='rush'?'RESTART BOSS RUSH':runMode==='replay'?'RESTART MISSION':'RESTART CAMPAIGN';
   }
   function launchNewRun(){if(trainingSession){finishTrainingPractice({completed:false});return}openMissionBriefing(selectedMode,1,state==='garage'?'garage':'menu')}
   function openMissionBriefing(mode,mission,origin='menu'){
@@ -1191,7 +1204,7 @@
     particles.length=0;
     shake=0;
   }
-  function beginStage(prefetchEncounter=true,refreshGuards=true){clearEncounterEffects();window.StarfighterDestruction?.begin?.(null);stageHazards=[];stageIntro=bossLab&&!bossLabLevel?0:5.2;stageHazardClock=5.4;stageFlash=0;stageEvent=0;stageEncounterCursor=0;wakeJackalWait=null;nextBellTenderAt=0;stageCue=null;stagePostEliteClock=-1;stageApexIntro=-1;if(player){player.forceFireTimer=0;player.forcePendingCharge=0;enforceCombatProgression();if(refreshGuards){player.ablativeReady=player.ablativeOwned;player.secondChanceReady=player.secondChance}}prefetchStageAssets(prefetchEncounter)}
+  function beginStage(prefetchEncounter=true,refreshGuards=true){recorder?.reset();impactCue=null;clearEncounterEffects();window.StarfighterDestruction?.begin?.(null);stageHazards=[];stageIntro=bossLab&&!bossLabLevel?0:5.2;stageHazardClock=5.4;stageFlash=0;stageEvent=0;stageEncounterCursor=0;wakeJackalWait=null;nextBellTenderAt=0;stageCue=null;stagePostEliteClock=-1;stageApexIntro=-1;if(player){player.forceFireTimer=0;player.forcePendingCharge=0;enforceCombatProgression();if(refreshGuards){player.ablativeReady=player.ablativeOwned;player.secondChanceReady=player.secondChance}}prefetchStageAssets(prefetchEncounter)}
   // Each route describes the center of a viable flight lane, in arena-height
   // fractions. Mirror the route on the return leg after the elite.
   function sectorLane(stage,ordinal=stageEvent){
@@ -1718,10 +1731,23 @@
       if(u.key==='salvagePulse'&&player.lootSurgeDuration>4)return `Your equipment Surge lasts ${player.lootSurgeDuration} seconds.`;
       return ''
     }
+  function rewardBackdrop(screen,stage){
+    screen.style.setProperty('--reward-art','url("'+stage.art+'")');
+    screen.scrollTop=0;
+  }
   function renderRunService(){
-    const epoch=runEpoch,mission=wave,pilot=profile;$('#upgrade-kicker').textContent='ELITE SALVAGE SECURED';$('#upgrade-title').textContent='CHOOSE A RECOVERY SERVICE';
-    $('#upgrade-brief').textContent=`Hull ${player.hp}/${player.maxHp} · Shields ${player.shield}/4 · Delta charge ${Math.round(player.dose)}%. Choose one free recovery, then resume this mission. You can skip if you do not need it.`;
-    $('#upgrade-cards').classList.remove('retrofit-cards');window.StarfighterRunRewardsUI.renderService({container:$('#upgrade-cards'),player,onChoose:choice=>chooseRunService(choice,epoch,mission,pilot),onSkip:()=>chooseRunService('skip',epoch,mission,pilot)});
+    const epoch=runEpoch,mission=wave,pilot=profile;
+    const stage=currentStage();
+    rewardBackdrop($('#upgrade'),stage);
+    $('#upgrade-kicker').textContent='ELITE CLEARED   /   '+stage.name;
+    $('#upgrade-title').textContent='FIELD RECOVERY';
+    const container=$('#upgrade-cards');
+    container.scrollTop=0;
+    const {allFull}=window.StarfighterRunRewardsUI.renderService({
+      container,player,onChoose:choice=>chooseRunService(choice,epoch,mission,pilot),
+      onSkip:()=>chooseRunService('skip',epoch,mission,pilot)
+    });
+    $('#upgrade-brief').textContent=allFull?'Resume the mission when you’re ready to face the Apex.':'Choose one free service to resume the mission. Your next target is the Apex.';
   }
   function chooseRunService(choice,epoch=runEpoch,mission=wave,pilot=profile){
     if(!streamlined()||state!=='upgrade'||epoch!==runEpoch||mission!==wave||pilot!==profile||runProgression.pending!=='service'||runProgression.pendingWave!==wave)return;
@@ -1731,10 +1757,25 @@
   }
   function renderRunPerks(){
     const epoch=runEpoch,mission=wave,pilot=profile,offering=runProgression.pending==='perk',final=!!pendingUpgrade&&runSegment==='doctrine'&&!offering;
-    $('#tree-kicker').textContent=offering?'APEX CLEARED // RUN BUILD':final?'FINAL BUILD':'CURRENT RUN BUILD';$('#tree-title').textContent=offering?'CHOOSE ONE RUN PERK':final?'MISSION COMPLETE':'YOUR ACTIVE PERKS';
-    $('#skill-points').textContent=final?`${runProgression.perks.length}/3 ACTIVE · Run complete. Recovered gear stays in the Garage.`:`${runProgression.perks.length}/3 ACTIVE · Perks last for this run. New choices replace a perk when all three slots are filled.`;
+    const stage=offering?stageDefs[wave]:currentStage();
+    rewardBackdrop($('#skill-tree'),stage);
+    $('#skill-paths').scrollTop=0;
+    const route=runMode==='rush'?'NEXT APEX   /   '+bossTypes[bossTypeForWave(wave+1)].name:
+      'NEXT   /   '+String(wave+1).padStart(2,'0')+'   '+stage.name+'   /   '+stage.hazardLabel;
+    $('#tree-kicker').textContent=offering?route:final?'FINAL BUILD   /   '+stage.name:'RUN BUILD   /   '+stage.name;
+    $('#tree-title').textContent=offering?'CHOOSE ONE RUN PERK':final?'MISSION COMPLETE':'YOUR ACTIVE PERKS';
+    $('#skill-points').textContent=final?'Recovered gear stays in your Garage.':offering?
+      (runProgression.perks.length===3?'Select a perk to compare replacements. You can back out before the swap.':'Select a perk to add it and depart. Perks last for this run.'):'Perks last for this run. Three can be active at once.';
     $('#tree-continue').textContent=offering?'DEPART WITH CURRENT BUILD':final?'FINISH RUN':pendingUpgrade?'DEPART FOR NEXT MISSION':'RETURN TO FLIGHT';
-    window.StarfighterRunRewardsUI.renderPerks({container:$('#skill-paths'),progress:runProgression,player,inspect:!offering,final,onChoose:(id,replaced)=>chooseRunPerk(id,replaced,epoch,mission,pilot)});
+    const title=$('#tree-title').textContent,tip=$('#skill-points').textContent;
+    window.StarfighterRunRewardsUI.renderPerks({
+      container:$('#skill-paths'),progress:runProgression,player,inspect:!offering,final,
+      onCompare:name=>{
+        $('#tree-title').textContent=name?'CHOOSE A PERK TO REPLACE':title;
+        $('#skill-points').textContent=name?'Pick a perk to give up for '+name+'. Back returns to the offers.':tip;
+      },
+      onChoose:(id,replaced)=>chooseRunPerk(id,replaced,epoch,mission,pilot)
+    });
   }
   function chooseRunPerk(id,replaced,epoch=runEpoch,mission=wave,pilot=profile){
     if(!streamlined()||state!=='skilltree'||epoch!==runEpoch||mission!==wave||pilot!==profile||runProgression.pending!=='perk'||runProgression.pendingWave!==wave)return;
@@ -1785,6 +1826,11 @@
   }
   function learnSkill(node){if(streamlined())return;if(player.skillPoints<1||player.skillsSpent>=player.skillCap||player.skills[node.id])return;acknowledgeOnboarding('doctrine');player.skillPoints--;player.skillsSpent++;player.skills[node.id]=true;node.apply();diagnostics.captureBuild?.('reward');score+=150;renderSkillTree();hud();if(runSegment==='doctrine')saveRunCheckpoint('doctrine');sfx.skill()}
   function resumeRun(){state='playing';show('');const resume=pendingUpgrade;pendingUpgrade=null;upgradeOpensTree=false;if(resume)resume();if(state==='playing')resumeMusic();hud()}
+  function backFromPerks(){
+    const cancel=streamlined()&&runProgression.pending==='perk'&&$('#skill-paths').querySelector('[data-cancel-replacement]');
+    if(cancel){cancel.click();return}
+    closeSkillTree()
+  }
   function closeSkillTree(){if(state!=='skilltree')return;if(streamlined()&&runProgression.pending==='perk'){runProgression=runRewards.skipPerk(runProgression,wave);acknowledgeOnboarding('doctrine')}resumeRun()}
   // Sector pressure rises through authored approaches rather than damage spikes.
   // Keep one-hit damage and readable tells; later sectors mix tighter formations.
@@ -3543,12 +3589,12 @@
     if(b.phase===1&&b.hp<=b.max*.5){diagnostics.finishTarget?.(b,'phase-clear');b.phase=2;b.weakOpen=false;b.weakTelegraph=0;b.weakTimer=1;b.cool=1.3;b.phaseTransition=b.type===0?1.55:0;b.phaseFlash=2.2;b.attackAngle=0;b.attackCycle=0;b.queuedAttack=null;b.refractionLance=null;b.attackCue=0;b.mawRecoil=b.type===1?1.4:0;b.helixRecoil=b.type===2?1.5:0;b.riftRecoil=b.type===3?1.6:0;b.riftWarp=b.type===3?1:0;b.riftWarpDir=b.type===3?-1:b.riftWarpDir;b.ironRecoil=b.type===4?1.6:0;b.ironCycle=0;b.prismRecoil=b.type===6?1.6:0;b.gravebellRecoil=b.type===7?1.8:0;b.solarHydraRecoil=b.type===8?1.8:0;b.omegaHeartRecoil=b.type===9?2:0;b.laser=null;enemyShots.length=0;shake=24;ruptureSparks(b.x,b.y,-1,0,fragmentCarry(b),1.5);debrisAt(b.x,b.y,b.def.c2,11,1.15);sfx.phase()}
     if(b.hp<=0)handleBossDefeat(b)
   }
-  function damage(amount=1){
+  function damage(amount=1,source,projectile){
     if(state!=='playing'||player.hp<=0||player.inv>0)return;
     if(trainingSession&&player.shield<=0){player.inv=.4;return}
     if(player.evade&&Math.random()<player.evade){diagnostics.event?.('evade',{});if(runStats&&!bossLab)runStats.evades++;player.inv=.35;particlesAt(player.x,player.y,'#4ef5ff',12,170);sfx.evade();return}
-    const beforeHp=player.hp;let color='#ffd166',count=8,kick=3;
-    if(player.shield>0){diagnostics.event?.('shield-hit',{amount:1,source:arguments[1]?.kind||'unknown'});if(runStats&&!bossLab)runStats.shieldsLost++;player.shield--;trainingNote('shieldHit');player.shieldHit=.28;player.inv=.5;color='#78edff';count=8;kick=4;sfx.shield()}
+    const beforeHp=player.hp,shielded=player.shield>0;let color='#ffd166',count=8,kick=3;
+    if(player.shield>0){diagnostics.event?.('shield-hit',{amount:1,source:source?.kind||'unknown'});if(runStats&&!bossLab)runStats.shieldsLost++;player.shield--;trainingNote('shieldHit');player.shieldHit=.28;player.inv=.5;color='#78edff';count=8;kick=4;sfx.shield()}
     else{
       if(player.ablativeReady){diagnostics.event?.('guard',{source:'ablative'});player.ablativeReady=false;amount=Math.max(0,amount-1)}
       if(amount<=0){player.inv=.7;sfx.shield()}
@@ -3556,11 +3602,23 @@
       else{player.hp=Math.max(0,player.hp-amount);player.inv=1.2;sfx.hurt()}
     }
     const hullLost=beforeHp-player.hp;
-    if(hullLost>0){diagnostics.event?.('player-damage',{amount:hullLost,source:arguments[1]?.kind||'unknown'});noteCombatLoss(arguments[1]);if(runStats&&!bossLab)runStats.damageTaken+=hullLost;player.hullHit=.28;color='#ff3d81';count=18;kick=12}
-    shake=Math.max(shake,kick);particlesAt(player.x,player.y,color,count,hullLost>0?190:110);if(player.hp<=0){if(trainingSession){player.hp=player.maxHp;systemToast('PRACTICE HULL RESTORED','#4ef5ff')}else over()}hud()
+    if(hullLost>0){diagnostics.event?.('player-damage',{amount:hullLost,source:source?.kind||'unknown'});noteCombatLoss(source);if(runStats&&!bossLab)runStats.damageTaken+=hullLost;player.hullHit=.28;color='#ff3d81';count=18;kick=12}
+    if(player.hp>0){
+      const vx=projectile?.vx,vy=projectile?.vy;
+      const angle=Number.isFinite(vx)&&Number.isFinite(vy)&&(vx||vy)?Math.atan2(-vy,-vx):null;
+      impactCue={owner:player,at:t,span:player.inv,angle,shielded,tint:shielded?'#81f3ff':hullLost?'#ff8b71':'#ffdf96'};
+    }
+    shake=Math.max(shake,kick);particlesAt(player.x,player.y,color,count,hullLost>0?190:110);if(player.hp<=0){if(trainingSession){player.hp=player.maxHp;systemToast('PRACTICE HULL RESTORED','#4ef5ff')}else over(projectile)}hud()
   }
 
-  function over(){if(state==='gameover')return;diagnostics.event?.('run-end',{reason:'death'});diagnostics.captureBuild?.('death');diagnosticAbandon();captureRetryPoint();state='gameover';mouse.firing=false;sfx.gameover();pauseMusic();$('#loot-toast').classList.remove('show');const secured=runLoot.length;if(bossLab)runLoot=[];else{runActive=false;runOutcome='lost';clearRunCheckpoint();bankRunLoot();best=Math.max(best,score|0);finalizeRunProfile()}const labTotal=bossLabLevel?stageDefs.length:bossLabEpic?epicBossTypes.length:bossTypes.length,labName=bossLabLevel?'LEVEL LAB':bossLabEpic?'EPIC BOSS LAB':'BOSS LAB';$('#final-score').textContent=(score|0).toString().padStart(6,'0');$('#final-stats').textContent=bossLab?`${labName} ${bossLabIndex+1} / ${labTotal}  •  TEST DATA NOT SAVED`:`${runModeName()} · MISSION ${wave}  •  ${kills} DESTROYED  •  ${runStats?.normalBosses||0} APEX  •  ${runStats?.epicBosses||0} EPIC  •  ${secured} GEAR`;$('#hud').classList.add('hidden');renderCombatLoss();show('gameover');renderRunMenu()}
+  function over(projectile){
+    if(state==='gameover')return;
+    recorder?.finish(projectile);
+    diagnostics.event?.('run-end',{reason:'death'});diagnostics.captureBuild?.('death');diagnosticAbandon();captureRetryPoint();state='gameover';mouse.firing=false;sfx.gameover();pauseMusic();$('#loot-toast').classList.remove('show');const secured=runLoot.length;if(bossLab)runLoot=[];else{runActive=false;runOutcome='lost';clearRunCheckpoint();bankRunLoot();best=Math.max(best,score|0);finalizeRunProfile()}
+    $('#final-score').textContent=(score|0).toString().padStart(6,'0');
+    const contact=boss||miniBoss;
+    $('#final-stats').textContent=[contact?.def.name,flightTime(bossLab?t:runElapsed)+' FLIGHT',kills+' DESTROYED',bossLab?'DEV LAB':secured+' GEAR'].filter(Boolean).join('  /  ');
+    $('#hud').classList.add('hidden');renderCombatLoss();show('gameover');renderRunMenu()}
   function firstSupportDrop(e){
     // Existing formation leaders carry a missing first support weapon. Saved
     // kit state supplies the guard; upgrades retain their ordinary random roll.
@@ -3739,7 +3797,7 @@
     if(chargingJackal&&!chargingJackal.dead&&chargingJackal.hp>0)releaseJackalAttack(chargingJackal);
     if(scarabReadyToFire&&!scarabReadyToFire.dead&&scarabReadyToFire.hp>0)fireIrisScarab(scarabReadyToFire);
     if(repairingMoth)resolveMothRepair(repairingMoth);
-    for(const b of enemyShots)if(!b.dead&&!(b.warn>0)){const bit=!b.piercing&&bitPositions().find(bit=>sweptHit(b,bit));if(bit){b.dead=true;diagnostics.event?.('bit-block',{});trainingNote('bitBlock');if(player.bitDose)addDose(player.bitDose);particlesAt(bit.x,bit.y,'#d9f8ff',5,80);sfx.podBlock()}else if(!b.piercing&&pod.owned&&sweptHit(b,pod)){b.dead=true;diagnostics.event?.('force-block',{});trainingNote('podBlock');addDose(2.5+player.podBlockDose);particlesAt(b.x,b.y,forceColors[player.laserColor]||'#4ef5ff',7,95);sfx.podBlock()}else if(sweptHit(b,player)){b.dead=true;damage(b.damage||1,{kind:'projectile',piercing:!!b.piercing,pressureLance:!!b.pressureLance,wall:!!b.wall,homing:!!b.homing});if(state!=='playing')return}}
+    for(const b of enemyShots)if(!b.dead&&!(b.warn>0)){const bit=!b.piercing&&bitPositions().find(bit=>sweptHit(b,bit));if(bit){b.dead=true;diagnostics.event?.('bit-block',{});trainingNote('bitBlock');if(player.bitDose)addDose(player.bitDose);particlesAt(bit.x,bit.y,'#d9f8ff',5,80);sfx.podBlock()}else if(!b.piercing&&pod.owned&&sweptHit(b,pod)){b.dead=true;diagnostics.event?.('force-block',{});trainingNote('podBlock');addDose(2.5+player.podBlockDose);particlesAt(b.x,b.y,forceColors[player.laserColor]||'#4ef5ff',7,95);sfx.podBlock()}else if(sweptHit(b,player)){b.dead=true;damage(b.damage||1,{kind:'projectile',piercing:!!b.piercing,pressureLance:!!b.pressureLance,wall:!!b.wall,homing:!!b.homing},b);if(state!=='playing')return}}
     for(const p of pickups){
       p.spin+=dt;
       if(p.flightAssistAfter&&p.spin>p.flightAssistAfter){
@@ -4832,6 +4890,35 @@
     [[-3,-28],[-11,-31],[-22,-30]],
     [[-28,-27],[-34,-18],[-38,-13]]
   ];
+  // Render-only hit feedback. The thin line under the hull plates follows the
+  // existing immunity clock. Spawn and cinematic protection never start it.
+  let impactCue=null;
+  function drawImpactCue(){
+    const hit=impactCue;
+    if(!hit||hit.owner!==player||player.hp<=0||player.inv<=0)return;
+    const age=t-hit.at;
+    if(age<0||age>=hit.span||player.inv>hit.span)return;
+    ctx.save();ctx.translate(player.x,player.y);
+    const half=16*player.inv/hit.span;
+    ctx.fillStyle='#040918e6';ctx.fillRect(-20,21,34,4.5);
+    ctx.fillStyle=hit.tint;ctx.fillRect(-3-half,22,2*half,2.5);
+    // Only a moving projectile gives us a reliable incoming direction.
+    if(hit.angle!==null&&age<.29&&!settings.clearCombat&&!settings.reducedMotion&&!player.focus){
+      const q=age/.29,travel=1-(1-q)**3;
+      ctx.rotate(hit.angle);
+      ctx.translate((hit.shielded?40:30)+travel*16,0);
+      ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.shadowColor=hit.tint;ctx.shadowBlur=8;
+      for(const i of [-1,0,1]){
+        ctx.save();ctx.translate(-Math.abs(i)*3,i*(12+travel*5));ctx.rotate(i*(.38+q*.44));
+        ctx.beginPath();ctx.moveTo(-2,-5);ctx.lineTo(1,0);ctx.lineTo(-2,5);
+        ctx.globalAlpha=(1-q)*.95;ctx.lineWidth=3;ctx.strokeStyle=hit.tint;ctx.stroke();
+        ctx.lineWidth=1.2;ctx.strokeStyle='#fff';ctx.stroke();
+        ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(6+(i?10:16)*(1-q),0);ctx.strokeStyle=hit.tint;ctx.stroke();ctx.restore();
+      }
+    }
+    ctx.restore()
+  }
   function drawHullPlates(){
     if(!player||player.hp<=0)return;
     const max=Math.max(1,player.maxHp),slots=Math.min(max,8),filled=clamp(player.hp/max,0,1)*slots;
@@ -5651,7 +5738,9 @@
       drawStageTitle();drawStageCue();drawClearCall();
       if(boss&&!boss.hidden)drawBossTransition(boss)
     }
-    const cameraShake=settings.reducedMotion||state!=='playing'?0:Math.min(shake,10);ctx.save();ctx.translate(rand(-cameraShake,cameraShake),rand(-cameraShake,cameraShake));drawDeltaEffect();drawStageHazards();drawEliteIntro();drawCollapse();if(!studio)drawFighterWake();
+    const cameraShake=settings.reducedMotion||state!=='playing'?0:Math.min(shake,10);
+    const cameraX=rand(-cameraShake,cameraShake),cameraY=rand(-cameraShake,cameraShake);
+    ctx.save();ctx.translate(cameraX,cameraY);drawDeltaEffect();drawStageHazards();drawEliteIntro();drawCollapse();if(!studio)drawFighterWake();
     for(const e of enemies)if(e.combatRole==='splice-moth'&&!e.dead)drawMothField(e);
     bossFragments.forEach(drawBossFragment);
     enemies.forEach(drawEnemySprite);
@@ -5689,8 +5778,11 @@
       else{ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s)}
     });
     ctx.globalAlpha=1;pickups.forEach(p=>drawPickupSprite(p));shots.forEach(drawPlayerShot);ctx.shadowBlur=0;drawBeamWeapon();drawWallWarnings();enemyShots.forEach(drawHostileShot);
-    if(!studio){drawPlayerAndPod();drawCollisionGuide();enemyShots.forEach(drawHostileWarning)}
-    ctx.restore();if(studio)drawBossStatus();else drawForeground()
+    if(!studio){drawPlayerAndPod();drawImpactCue();drawCollisionGuide();enemyShots.forEach(drawHostileWarning)}
+    ctx.restore();if(studio)drawBossStatus();else drawForeground();
+    if(recorder&&!trainingSession&&(state==='gameover'||state==='playing'&&!victoryDelay&&stageApexIntro<0)){
+      recorder.sample(t,player,enemyShots,cameraX,cameraY,state==='gameover')
+    }
   }
   function stageCountdown(stage){const first=stage.id===1&&wave===1;return stagePostEliteClock>=0?`${Math.max(0,Math.ceil((first?LEVEL_ONE_POST_TIME:STAGE_POST_ELITE_TIME)-stagePostEliteClock))}s POST-ELITE RUN`:`${Math.max(0,Math.ceil((first?LEVEL_ONE_ELITE_TIME:STAGE_ELITE_TIME)-t))}s TO ELITE`}
   function inspectionFrame(e){
@@ -5829,7 +5921,7 @@
     const root=controllerMenuRoot();if(!root)return;
     if(!visibleMenuControl(preferred,root)){
       if(visibleMenuControl(document.activeElement,root))return;
-      const choices=state==='skilltree'?['[data-perk]:not(:disabled)','[data-node]:not(:disabled)']:state==='profiles'?['.profile-slot.active']:state==='briefing'?['#briefing-training-btn','#briefing-depart-btn']:[];
+      const choices=state==='upgrade'?['[data-service]:not(:disabled)']:state==='skilltree'?['[data-replace-perk]:not(:disabled)','[data-perk]:not(:disabled)','[data-node]:not(:disabled)']:state==='profiles'?['.profile-slot.active']:state==='briefing'?['#briefing-training-btn','#briefing-depart-btn']:[];
       preferred=choices.map(selector=>root.querySelector(selector)).find(element=>visibleMenuControl(element,root));
     }
     if(preferred){preferred.focus({preventScroll:true});preferred.scrollIntoView?.({block:'nearest',inline:'nearest'})}
@@ -5843,7 +5935,10 @@
     if(fieldGuide?.isOpen){fieldGuide.close();return}
     if($('#controls-dialog')?.open){controlsUI.close();return}if($('#flight-deck')?.open){$('#flight-deck').close();return}
     if($('#audio-mixer')?.classList.contains('open')){$('#audio-mixer').classList.remove('open');resetMenuNavigation();focusMenuControl(null,true);return}
-    if(state==='art')closeArtInspection();else if(state==='playing'||state==='paused')pause();else if(state==='skilltree')closeSkillTree();else if(state==='briefing')closeMissionBriefing();else if(state==='garage'&&garageIntroContext)finishGarageIntro();else if(state==='garage'&&lossGarageContext)leaveGarage();else if(state==='garage'&&garageRunContext)finishRoundGarage();else if(state!=='menu')goMenu();
+    if(state==='gameover'&&recorder&&(recorder.playing||$('#loss-recording').contains(document.activeElement))){
+      recorder.pause();focusMenuControl($('#retry-btn'),true);return
+    }
+    if(state==='art')closeArtInspection();else if(state==='playing'||state==='paused')pause();else if(state==='skilltree')backFromPerks();else if(state==='briefing')closeMissionBriefing();else if(state==='garage'&&garageIntroContext)finishGarageIntro();else if(state==='garage'&&lossGarageContext)leaveGarage();else if(state==='garage'&&garageRunContext)finishRoundGarage();else if(state!=='menu')goMenu();
   }
   function controllerMenuRoot(){
     if(theater?.active)return theater.element;
@@ -5897,7 +5992,8 @@
       const playing=state==='playing'||state==='paused'||state==='skilltree';
       if($('#game-shell').dataset.playing!==String(playing))$('#game-shell').dataset.playing=String(playing);
       const diagnosticsMid=diagnosticsOn?performance.now():0;
-      if(state==='playing'||state==='art'||n-lastIdleRender>=100){draw();lastIdleRender=n}
+      if(state==='gameover')recorder?.tick(elapsed);
+      if(state==='playing'||state==='art'||(state==='gameover'&&recorder&&!recorder.frozen)||n-lastIdleRender>=100){draw();lastIdleRender=n}
       if(diagnosticsOn&&state==='playing')diagnostics.frame(n,diagnosticsMid-diagnosticsStart,performance.now()-diagnosticsMid);else diagnostics.idle();
     }catch(error){
       console.error('Game loop stopped after an error:',error);clearInput();pauseMusic();
@@ -5955,6 +6051,12 @@
     }else if(state==='paused'&&!document.hidden){
       state='playing';show('');resumeMusic()
     }
+  }
+  function restartFromLoss(){
+    if(state!=='gameover'||!canRetryPoint())return;
+    const restart=$('#restart-run-btn');
+    if(restart.dataset.armed==='true'){restartRunFromStart();return}
+    restart.dataset.armed='true';restart.textContent='CONFIRM RESTART';
   }
   function restartFromPause(){
     if(state!=='paused')return;
@@ -6192,13 +6294,14 @@
     if(actions.includes('pause')&&['playing','paused'].includes(state)){e.preventDefault();pause();return}
     if(actions.includes('force'))togglePod();if(actions.includes('mount'))togglePodMount();if(actions.includes('delta'))activateDelta();if(actions.includes('mouse'))toggleMouse();
     if(e.code==='KeyN'&&!actions.length&&bossLab&&!trainingSession&&state==='playing')skipBossLabSegment();
-    if(actions.includes('tree')&&!trainingSession){if(state==='playing')openSkillTree();else if(state==='skilltree')closeSkillTree()}
+    if(actions.includes('tree')&&!trainingSession){if(state==='playing')openSkillTree();else if(state==='skilltree')backFromPerks()}
   });
   addEventListener('keyup',e=>{const wasHeld=keys.delete(e.code);if(wasHeld&&controlBindings.keyboard.fire.includes(e.code)&&!chargeKeyHeld()&&!mouse.firing)releaseCharge()});
   $('#pause-btn').onclick=pause;
   $('#story-mode-btn').onclick=()=>selectRunMode('story');$('#rush-mode-btn').onclick=()=>selectRunMode('rush');$('#load-game-btn').onclick=loadGame;$('#missions-menu-btn').onclick=openMissionSelect;$('#mission-back-btn').onclick=goMenu;$('#complete-retry-btn').onclick=()=>start(runMode,runStartWave,runRuleset);$('#complete-menu-btn').onclick=goMenu;
-  $('#start-btn').onclick=start;$('#profiles-menu-btn').onclick=openProfiles;$('#profiles-back-btn').onclick=goMenu;$('#new-game-btn').onclick=newGame;$('#retry-btn').onclick=restartCurrentRun;$('#restart-run-btn').onclick=restartRunFromStart;$('#resume-btn').onclick=pause;$('#restart-btn').onclick=restartFromPause;
-  $('#restart-btn').onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()};
+  $('#start-btn').onclick=start;$('#profiles-menu-btn').onclick=openProfiles;$('#profiles-back-btn').onclick=goMenu;$('#new-game-btn').onclick=newGame;$('#retry-btn').onclick=restartCurrentRun;$('#restart-run-btn').onclick=restartFromLoss;$('#resume-btn').onclick=pause;$('#restart-btn').onclick=restartFromPause;
+  $('#restart-run-btn').onblur=resetLossRestart;
+  $('#restart-run-btn').onkeydown=$('#restart-btn').onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()};
   $('#restart-btn').onblur=()=>{if(state==='paused'&&$('#restart-btn').dataset.armed==='true')renderPause()};$('#pause-menu-btn').onclick=goMenu;$('#menu-btn').onclick=goMenu;$('#garage-menu-btn').onclick=openGarage;$('#garage-btn').onclick=openGarage;$('#garage-launch-btn').onclick=start;$('#garage-back-btn').onclick=leaveGarage;$('#boss-lab-menu-btn').onclick=()=>openBossLab();$('#boss-lab-all-btn').onclick=()=>startBossLab(0,true);$('#boss-lab-breach-btn').onclick=startPrecisionBreachLab;
   $('#jackal-solo-btn').onclick=()=>startCounterattackLab(2);$('#jackal-pair-btn').onclick=()=>startCounterattackLab(4);
   $('#bell-tender-btn').onclick=startBellTenderLab;$('#iris-scarab-btn').onclick=()=>startCounterattackLab(5);

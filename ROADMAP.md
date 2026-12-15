@@ -1,8 +1,14 @@
 # Original polish roadmap
 
-The v215 campaign follows a Peregrine test pilot into the Dark Bestia hive. [Read the flight archive](PLAYER_GUIDE.md#the-war-so-far) or [review the mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster). The campaign features six specialist enemies. Open **Encyclopedia → Dark Bestias** to see each ship, its role and how to counter it. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
+The v216 campaign follows a Peregrine test pilot into the Dark Bestia hive. [Read the flight archive](PLAYER_GUIDE.md#the-war-so-far) or [review the mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster). The campaign features six specialist enemies. Open **Encyclopedia → Dark Bestias** to see each ship, its role and how to counter it. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
 
 Veteran Campaign is deferred until this roadmap is finished. Gear levels, additional modes and elemental status effects are not part of the current readability pass.
+
+## v216 · Flight recorder and recovery
+
+The [flight recorder](README.md#whats-new-in-v216) preserves up to two seconds of the playfield, identifies the final projectile and opens paused at impact. A hit indicator and protection timer use the existing collision and damage rules. Recovery cards show how much each service restores, and perk swaps show both sides of the trade. Checkpoint retry stays immediate. Restarting from the report takes a second press.
+
+Next playtest focus is whether pilots can identify a missed dodge in Helios Scar and predict when the fighter is vulnerable again. Check the recorder’s frame pacing on lower-powered hardware during heavy volleys.
 
 ## v215 · Flight and encounters
 
