@@ -1,0 +1,290 @@
+/* Story theater and in-run cinematics. The campaign supplies a single completion
+   callback. Replays never call campaign functions or read a pilot profile. */
+(function(root){
+  'use strict';
+  const {chapters,frames,duration}=root.StarfighterStory;
+  const pad=n=>String(n).padStart(2,'0');
+  const clock=sec=>Math.floor(sec/60)+':'+pad(Math.floor(sec%60));
+  const total=chapters.reduce((sum,c)=>sum+duration(c),0);
+  const button=(act,text,cls='')=>`<button type="button" data-film="${act}" class="${cls}">${text}</button>`;
+  const playIcon='<i class="ls-play" aria-hidden="true"></i>';
+  const plate=(key,alt='')=>`<span class="ls-art" data-frame="${key}"><img src="${frames[key].src}" class="half-${frames[key].half}" alt="${alt}" draggable="false"></span>`;
+  const mark='<span class="ls-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+  function create(options){
+    const dialog=document.createElement('dialog');
+    if(!dialog.showModal)return null;
+    dialog.id='ls-film';
+    dialog.setAttribute('aria-label','Last Signal story theater');
+    options.host.appendChild(dialog);
+    const score=root.StarfighterScore?.create();
+    const find=q=>dialog.querySelector(q), control=key=>find('[data-film="'+key+'"]');
+    let view='',chapter=0,index=0,elapsed=0,paused=false,all=false,awaiting=false,muted=false;
+    let callback=null,returnTo='',trigger=null,last=0,raf=0;
+    const shot=()=>chapters[chapter].shots[index];
+    const playing=()=>view==='film';
+    const isStory=()=>!!callback;
+    function focus(el){el?.focus({preventScroll:true})}
+    function enter(){
+      if(dialog.open)return;
+      trigger=document.activeElement;muted=options.muted();
+      dialog.dataset.calm=String(options.calm());
+      dialog.showModal();options.enter();
+    }
+    function freeze(){
+      cancelAnimationFrame(raf);raf=0;last=0;score?.stop();
+    }
+    function close(){
+      if(!dialog.open)return;
+      freeze();
+      const done=callback,previous=trigger;
+      callback=trigger=null;returnTo=view='';paused=awaiting=false;
+      dialog.close();dialog.replaceChildren();
+      if(!done)focus(previous);
+      options.leave();
+      done?.();
+    }
+    function back(){
+      if(playing()&&returnTo==='board')return board(chapter,index);
+      if(view==='board'||playing()&&returnTo==='library')return library(chapter);
+      close();
+    }
+    function setView(mode){
+      freeze();enter();view=mode;dialog.dataset.view=mode;
+      dialog.scrollTop=0;
+    }
+    function header(label,backLabel){
+      return `<header class="ls-header"><div>${mark} <span>LAST SIGNAL</span><b>${label}</b></div>${button('back',backLabel+' &nbsp; ×','ls-close')}</header>`;
+    }
+    function library(which=0){
+      if(callback)return;
+      setView('library');chapter=which;
+      dialog.innerHTML=header('Story Theater','Close')+`
+        <section class="ls-feature">
+          <div class="ls-cover"></div>
+          <div class="ls-description">
+            <div class="ls-small ls-chapter"></div><h2></h2><p></p>
+            <div class="ls-actions">${button('play',playIcon+'Play scene','ls-main')}${button('board','Storyboard')}</div>
+          </div>
+        </section>
+        <div class="ls-row"><strong>Campaign scenes</strong>${button('all',playIcon+'Play all &nbsp; · &nbsp; '+clock(total),'ls-link')}</div>
+        <nav class="ls-list" aria-label="Choose a scene">${chapters.map((c,i)=>button('select-'+i,plate(c.cover)+`<small>${pad(i+1)} &nbsp; / &nbsp; ${c.when}</small><strong>${c.title}</strong>`,'ls-card')).join('')}</nav>
+        <div class="ls-note">Includes the ending &nbsp; · &nbsp; Replays leave your campaign save untouched</div>`;
+      select(which);focus(control('play'));
+    }
+    function select(i){
+      chapter=i;
+      const c=chapters[i];
+      find('.ls-cover').innerHTML=plate(c.cover);
+      find('.ls-description h2').textContent=c.title;
+      find('.ls-description p').textContent=c.logline;
+      find('.ls-chapter').textContent='Scene '+pad(i+1)+'   /   '+c.when+'   /   '+clock(duration(c));
+      dialog.querySelectorAll('.ls-card').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+    }
+    function board(which,at=0){
+      if(callback)return;
+      setView('board');chapter=which;
+      const c=chapters[which];
+      let time=0;
+      dialog.innerHTML=header('Storyboard','Scenes')+`
+        <div class="ls-board-heading"><div><div class="ls-small">Scene ${pad(which+1)} &nbsp; / &nbsp; ${c.when}</div><h2>${c.title}</h2></div>
+        <div class="ls-actions">${button('prev-chapter','‹ Prev')}${button('next-chapter','Next ›')}${button('play',playIcon+'Play','ls-main')}</div></div>
+        <div class="ls-board">${c.shots.map((s,n)=>{
+          const stamp=clock(time);time+=s.seconds;
+          return button('cue-'+n,plate(s.art)+`<span class="ls-stamp">${pad(n+1)} &nbsp; / &nbsp; ${stamp}</span><small>${s.speaker}</small><span class="ls-line">${s.line}</span>`,'ls-panel');
+        }).join('')}</div>`;
+      control('prev-chapter').disabled=which===0;control('next-chapter').disabled=which===chapters.length-1;
+      const selected=control('cue-'+at);focus(selected);selected.scrollIntoView({block:'nearest'});
+    }
+    function play(which,from=0,continuous=false,done=null){
+      if(callback)return;
+      returnTo=view;callback=done;chapter=which;index=from;all=continuous;
+      setView('film');
+      dialog.innerHTML=`
+        <div class="ls-top"><div>${mark}<strong class="ls-now"></strong></div><span class="ls-number"></span></div>
+        <div class="ls-image"><div class="ls-still"></div><canvas aria-hidden="true" width="1400" height="560"></canvas><div class="ls-location"></div></div>
+        <div class="ls-caption" aria-live="polite" aria-atomic="true"><div><strong class="ls-speaker"></strong><span class="ls-taps" aria-hidden="true"></span></div><p></p></div>
+        <div class="ls-controls"><div class="ls-timeline" aria-hidden="true"></div>
+          <div class="ls-buttons"><div class="ls-transport">${button('prev','‹ <span>Prev</span>')}${button('pause','Pause')}${button('next','<span>Next</span> ›')}
+          <span class="ls-runtime"></span></div>
+          <div class="ls-extra">${button('sound','Sound')}${button('back',done?'Skip scene':returnTo?'Back':'Close','ls-exit')}</div></div>
+        </div>`;
+      control('prev').setAttribute('aria-label','Previous shot');control('next').setAttribute('aria-label','Next shot');
+      paused=false;loadShot();focus(dialog);
+    }
+    function startBefore(mission,done){
+      const i=chapters.findIndex(c=>c.before===mission);
+      if(i<0||dialog.open||!done)return false;
+      play(i,0,false,done);return true;
+    }
+    function playCue(){
+      score?.stop();
+      if(muted||paused||awaiting||!playing())return;
+      try{score?.play(options.audio(),chapter,index,shot(),elapsed)}catch{score?.stop()}
+    }
+    function updateButtons(){
+      dialog.dataset.paused=String(paused||awaiting);
+      const next=control('next');
+      next.classList.toggle('ls-act',awaiting);
+      if(awaiting)next.textContent=shot().action+'  ›';
+      else next.innerHTML=index===chapters[chapter].shots.length-1&&(!all||chapter===chapters.length-1)?'Finish ›':'Next ›';
+      next.setAttribute('aria-label',awaiting?shot().action:next.textContent);
+      control('pause').textContent=paused?'Play':'Pause';control('pause').hidden=awaiting;
+      control('prev').disabled=index===0&&(!all||!chapter);
+      control('sound').textContent=muted?'Sound off':'Sound on';
+      control('sound').setAttribute('aria-pressed',String(!muted));
+    }
+    function loadShot(){
+      freeze();elapsed=0;awaiting=false;
+      const c=chapters[chapter],s=shot();
+      dialog.dataset.shot=s.art;
+      find('.ls-now').textContent=pad(chapter+1)+'   /   '+c.title;
+      find('.ls-number').textContent=c.when+'   ·   '+pad(index+1)+' / '+pad(c.shots.length);
+      const existing=find('.ls-still img'),same=existing?.parentElement.dataset.frame===s.art;
+      if(!same)find('.ls-still').innerHTML=plate(s.art);
+      find('.ls-location').innerHTML=s.place?`<strong>${s.place}</strong><span>${s.time}</span>`:'';
+      find('.ls-caption p').textContent=s.line;
+      find('.ls-speaker').textContent=s.speaker;
+      const hits=root.StarfighterScore?.taps[s.cue]||[];
+      find('.ls-taps').innerHTML='<i></i>'.repeat(hits.length);
+      find('.ls-timeline').innerHTML=c.shots.map((v,i)=>`<i style="flex:${v.seconds}" class="${i<index?'played':i===index?'current':''}"></i>`).join('');
+      dialog.dataset.cue=s.cue;
+      const next=c.shots[index+1]||(all?chapters[chapter+1]?.shots[0]:null);
+      if(next){const pre=new Image();pre.src=frames[next.art].src}
+      updateButtons();render();
+      if(!paused){playCue();raf=requestAnimationFrame(tick)}
+    }
+    function move(step){
+      if(step<0){
+        if(index>0)index--;
+        else if(all&&chapter>0){chapter--;index=chapters[chapter].shots.length-1}
+        else return;
+      }else if(index+1<chapters[chapter].shots.length)index++;
+      else if(all&&chapter+1<chapters.length){chapter++;index=0}
+      else return back();
+      loadShot();
+    }
+    function pause(value=!paused){
+      if(!playing()||awaiting||value===paused)return;
+      freeze();paused=value;updateButtons();
+      if(!paused){playCue();raf=requestAnimationFrame(tick)}
+    }
+    function toggleSound(){
+      muted=!muted;options.mute(muted);updateButtons();playCue();
+    }
+    function tick(now){
+      if(!playing()||paused||awaiting)return;
+      const s=shot();
+      if(last)elapsed+=Math.min(.15,(now-last)/1000);
+      last=now;
+      if(elapsed>=s.seconds){
+        if(s.action&&isStory()){
+          elapsed=s.seconds;awaiting=true;freeze();render();updateButtons();focus(control('next'));return;
+        }
+        return move(1);
+      }
+      render();raf=requestAnimationFrame(tick);
+    }
+    // Lights live at authored positions on the 1400 x 560 film aperture.
+    // The paintings remain intact. Dust, signal lights and mist are separate.
+    const lamps={
+      station:[914,9,'255,92,39'],mara:[119,229,'255,166,66'],shadow:[1108,345,'250,70,27'],
+      cup:[1203,214,'255,42,10'],envoy:[1060,240,'255,38,117'],wreck:[510,302,'255,157,43'],
+      sen:[340,287,'232,27,178'],emitter:[569,264,'255,62,162'],hangar:[108,240,'255,153,44'],
+      turn:[965,246,'57,222,255'],radio:[572,361,'255,160,38'],ribs:[370,390,'103,230,221'],
+      heart:[864,211,'255,36,131'],wave:[747,275,'88,234,255'],adrift:[1290,143,'255,206,139'],
+      relief:[198,257,'107,224,255'],dawn:[769,283,'255,198,113'],
+      approach:[837,162,'255,34,114'],smile:[1233,325,'255,163,55']
+    };
+    function glow(ctx,x,y,r,color,intensity){
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'rgba('+color+','+intensity+')');g.addColorStop(1,'rgba('+color+',0)');
+      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    function effects(s,t,hits){
+      const ctx=find('canvas').getContext('2d');
+      if(!ctx)return;
+      ctx.clearRect(0,0,1400,560);
+      if(dialog.dataset.calm==='true')return;
+      const lamp=lamps[s.art],pulse=Math.pow(Math.max(0,Math.cos(t*3.6)),8);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      if(lamp){
+        const [x,y,color]=lamp;
+        glow(ctx,x,y,95+24*pulse,color,.06+.28*pulse);
+        if(s.art==='wave'||s.art==='wreck'){
+          const u=s.art==='wave'?t/3.9:(t%1.75)/1.75;
+          ctx.strokeStyle='rgba('+color+','+(.48*(1-u))+')';ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(x,y,12+u*(s.art==='wave'?820:88),0,Math.PI*2);ctx.stroke();
+        }
+      }
+      for(const [i,hit] of hits.entries()){
+        const d=t-hit;
+        if(d>=0&&d<.3&&s.art==='radio')glow(ctx,182+i*96,266,70,'50,244,255',.64*(1-d/.3));
+      }
+      const drift=s.art==='turn'?220:s.art==='ribs'?25:6;
+      for(let i=1;i<=80;i++){
+        const depth=(i*13%31)/31,x=(i*1117.3+t*drift*(.3+depth))%1460-30;
+        const y=(i*139.1+600-t*(depth*depth*12+3))%600-20;
+        ctx.globalAlpha=(.12+.22*depth)*(.6+.4*Math.sin(i+t));ctx.fillStyle='#d9efff';
+        ctx.fillRect(x,y,depth*(s.art==='turn'?14:2)+.6,depth*1.6+.5);
+      }
+      ctx.restore();
+    }
+    function render(){
+      const c=chapters[chapter],s=shot(),d=duration(c);
+      const time=c.shots.slice(0,index).reduce((v,x)=>v+x.seconds,elapsed);
+      const runtime=clock(time)+'  /  '+clock(d);
+      if(find('.ls-runtime').textContent!==runtime)find('.ls-runtime').textContent=runtime;
+      find('.ls-timeline .current').style.setProperty('--played',Math.min(100,100*elapsed/s.seconds)+'%');
+      const hits=root.StarfighterScore?.taps[s.cue]||[];
+      find('.ls-taps').querySelectorAll('i').forEach((node,i)=>node.classList.toggle('lit',elapsed>=hits[i]));
+      effects(s,elapsed,hits);
+    }
+    dialog.addEventListener('click',e=>{
+      const node=e.target.closest('button[data-film]');
+      if(!node||node.disabled)return;
+      const [act,id]=node.dataset.film.split('-');
+      if(act==='select')select(Number(id));
+      else if(act==='cue')play(chapter,Number(id));
+      else if(act==='prev'&&id==='chapter')board(chapter-1);
+      else if(act==='next'&&id==='chapter')board(chapter+1);
+      else if(act==='play')play(chapter);
+      else if(act==='all')play(0,0,true);
+      else if(act==='board')board(chapter);
+      else if(act==='back')back();
+      else if(act==='prev')move(-1);
+      else if(act==='next')move(1);
+      else if(act==='pause')pause();
+      else if(act==='sound')toggleSound();
+    });
+    dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
+    dialog.addEventListener('keydown',e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
+      const k=e.code;
+      if(k==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)back();return}
+      if(!playing())return;
+      if(!['KeyM','KeyP','ArrowLeft','ArrowRight','Space','Enter'].includes(k))return;
+      if(k==='Enter'&&e.target.closest('button'))return;
+      e.preventDefault();e.stopPropagation();if(e.repeat)return;
+      if(k==='KeyM')toggleSound();
+      else if(k==='ArrowLeft')move(-1);
+      else if(k==='ArrowRight'||k==='Enter'||awaiting)move(1);
+      else pause();
+    });
+    const away=()=>pause(true);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
+    root.addEventListener('blur',away);
+    return {
+      get active(){return dialog.open},get element(){return dialog},
+      library,board,play,startBefore,back,
+      controller(frame){
+        if(!playing())return false;
+        if(frame.pressed.back)back();
+        else if(frame.pressed.menuPause||frame.pressed.pause)pause();
+        else if(frame.pressed.confirm&&(!dialog.contains(document.activeElement)||document.activeElement===dialog))move(1);
+        else return false;
+        return true;
+      }
+    }
+  }
+  root.StarfighterTheater={create};
+})(window);

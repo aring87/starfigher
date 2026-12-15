@@ -443,6 +443,60 @@ test('startup and campaign launch', () => {
   assert.equal(api.player.hp, api.player.maxHp);
 });
 
+test('Flight polish keeps charge and Delta prompts on the usable side of their thresholds',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  a.start('story');
+  a.player.charge=.239;a.player.dose=99.9;a.hud();
+  assert.match(find('#charge-label').textContent,/HOLD/);
+  assert.equal(find('#dose-label').textContent,'DELTA CHARGE 99%');
+  a.player.charge=.24;a.player.dose=100;a.hud();
+  assert.match(find('#charge-label').textContent,/24% \/ RELEASE/);
+  assert.match(find('#dose-label').textContent,/DELTA READY/);
+  a.makeBoss();a.hud();
+  assert.equal(find('#dose-label').textContent,'DELTA FULL / STANDBY');
+  a.activateDelta();assert.equal(a.player.dose,100);
+  a.boss.intro=0;a.hud();assert.match(find('#dose-label').textContent,/DELTA READY/);
+  a.activateDelta();assert.equal(a.player.dose,0);
+});
+
+test('Flight polish previews the approaching boss and follows it through to the pause card',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  for(const epicId of [null,0,1]){
+    a.start('rush');
+    if(epicId!==null)a.setEpicEncounter({id:epicId,wave:1,used:false});
+    a.update(1/60);a.draw();a.pause();
+    const name=find('#pause-contact').textContent;
+    assert.match(name,epicId===null?/^APEX +\/ +REDLASH$/:/^EPIC +\//);
+    assert.ok(find('#pause-guidance').textContent.length>12);
+    a.pause();a.flushBossArrival();assert.ok(name.endsWith(a.boss.def.name));
+  }
+});
+
+test('Flight polish requires a deliberate restart and cancels confirmation on blur',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  a.start('story');a.player.hp=1;a.pause();
+  assert.equal(find('#pause-hull').textContent,'1 / '+a.player.maxHp);
+  const button=find('#restart-btn');button.onclick();assert.equal(a.state,'paused');
+  assert.equal(button.dataset.armed,'true');
+  button.onblur();assert.equal(button.dataset.armed,'false');
+  button.onclick();assert.equal(a.state,'paused');
+  button.onclick();assert.equal(a.state,'playing');assert.equal(a.player.hp,a.player.maxHp);
+});
+
+test('Flight polish offers the actual boss drop for comparison only during its own refit',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1'});
+  a.start('story');a.makeBoss();a.handleBossDefeat(a.boss);a.flushVictoryDelay();
+  assert.equal(a.state,'garage');assert.equal(find('#refit-reward').hidden,false);
+  assert.match(find('#refit-origin').textContent,/REDLASH/);
+  assert.equal(a.garage.inventory.length,1);
+  const drop=a.garage.inventory[0];
+  assert.ok(find('#refit-power').textContent.includes(String(drop.power)));
+  find('#refit-compare-btn').onclick();
+  assert.equal(find('#garage-compare-equip').dataset.gearId,drop.id);
+  a.finishRoundGarage();a.goMenu();a.renderGarage();
+  assert.equal(find('#refit-reward').hidden,true);
+});
+
 test('Apex order agrees across briefings, Story, Replay, practice and epic replacements',()=>{
   const {api:a,find}=createGame({ruleset:'streamlined-v1'});
   const names=['REDLASH','SPINDLE','RAZORGILL','THORNWHEEL','SPLITJAW','UNDERTOW','SHATTERWING','DEATHKNELL','SUNFANG','CONDUCTOR'];
@@ -483,6 +537,73 @@ test('Peregrine archive returns to the same briefing without choosing a tutorial
     assert.equal(find('#briefing-depart-btn').disabled,!chosen);
   }
   a.openMissionBriefing('rush',1);assert.equal(find('#briefing-log-btn').hidden,true);
+});
+
+test('Story Theater has timed, illustrated shots and a visible cue for each radio response',()=>{
+  const {chapters,frames,duration}=require('../assets/story/scenes.js');
+  assert.deepEqual(chapters.map(c=>c.before),[1,4,7,10,11]);
+  const shots=chapters.flatMap(c=>c.shots);
+  assert.equal(shots.filter(s=>s.action).length,3);
+  assert.deepEqual(shots.map(s=>s.cue).filter(c=>['three','two','five'].includes(c)),['three','two','five','three','two']);
+  for(const c of chapters){
+    assert.ok(frames[c.cover]&&duration(c)>0,c.title);
+    for(const s of c.shots){
+      const frame=frames[s.art];
+      assert.ok(s.seconds>0&&s.line&&s.speaker&&frame,s.art);
+      assert.ok(fs.existsSync(path.join(root,frame.src)),frame.src);
+      assert.ok([0,1].includes(frame.half));
+    }
+  }
+});
+
+function cinematicGame(){
+  const story=require('../assets/story/scenes.js'),seen=[];
+  let finish;
+  const game=createGame({ruleset:'streamlined-v1',prepare(s){
+    s.StarfighterStory=story;
+    s.StarfighterTheater={create(options){
+      return {
+        get active(){return !!finish},
+        startBefore(wave,done){
+          if(!story.chapters.some(c=>c.before===wave))return false;
+          assert.ok(!finish);seen.push(wave);options.enter();
+          finish=()=>{finish=null;options.leave();done()};
+          return true;
+        },
+        play(index,from,all,done){this.startBefore(story.chapters[index].before,done)}
+      };
+    }};
+  }});
+  return {...game,seen,finishFilm(){assert.ok(finish);finish()}};
+}
+
+test('Story Theater waits to launch, saves the next mission first and grants the final reward once',()=>{
+  const {api:a,find,seen,finishFilm}=cinematicGame();
+  a.openMissionBriefing('story',1);find('#briefing-skip-intro-btn').onclick();a.departMission();
+  assert.equal(a.state,'briefing');assert.equal(a.profile.checkpoint,null);
+  finishFilm();assert.equal(a.state,'playing');
+  for(const wave of [2,4,7,10]){
+    a.advanceAfterApex(wave);
+    assert.equal(a.profile.checkpoint.wave,wave);
+    if(wave!==2)finishFilm();
+  }
+  a.makeBoss();a.handleBossDefeat(a.boss);a.flushVictoryDelay();
+  const rank=a.player.rank,gear=a.profile.garage.inventory.length;
+  assert.equal(a.profile.checkpoint.segment,'doctrine');
+  finishFilm();leaveBossGarage(a);a.closeSkillTree();
+  assert.equal(a.state,'complete');assert.equal(a.profile.checkpoint,null);
+  assert.equal(a.player.rank,rank);assert.equal(a.profile.garage.inventory.length,gear);
+  assert.deepEqual(seen,[1,4,7,10,11]);
+});
+
+test('Story Theater preview counts once for this briefing and Rush skips all films',()=>{
+  const {api:a,find,seen,finishFilm}=cinematicGame();
+  a.openMissionBriefing('story',1);find('#briefing-film').onclick();finishFilm();
+  assert.equal(a.state,'briefing');assert.equal(a.profile.checkpoint,null);
+  find('#briefing-skip-intro-btn').onclick();a.departMission();
+  assert.equal(a.state,'playing');
+  a.start('rush');a.advanceAfterApex(4);a.completeRun();
+  assert.deepEqual(seen,[1]);
 });
 
 test('Peregrine transmits at the final Story victory, including an epic replacement',()=>{

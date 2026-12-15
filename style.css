@@ -279,6 +279,7 @@ canvas:focus { outline:0; }
 .menu-topline,.menu-bottomline { position:absolute; left:6%; right:6%; display:flex; align-items:center; justify-content:space-between; }
 .menu-topline { top:6%; padding-bottom:1.1%; border-bottom:1px solid #91b9d92d; font:600 .7cqw 'Oxanium',sans-serif; letter-spacing:.19em; color:#869db5; }
 .signal-status { display:flex; align-items:center; gap:.55rem; color:#9df2e9; }
+#release-number {padding-left:.85em;border-left:1px solid #9fd1db77;color:#bdcedd;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 .signal-status::before { content:''; width:6px; height:6px; border-radius:50%; background:#80e8d6; box-shadow:0 0 12px #80e8d680; }
 .menu-command { width:100%; display:grid; grid-template-columns:1.5fr 1fr; gap:7%; text-align:left; align-items:center; }
 .menu-identity .eyebrow { margin-bottom:1.6rem; font-size:.66cqw; letter-spacing:.22em; color:#9ab9ca; }
@@ -505,11 +506,8 @@ canvas:focus { outline:0; }
 .mission-card:disabled .mission-state { color:#4e677b; }
 .archive-back { justify-self:start; margin-top:1.4cqw; padding:.7cqw 0; font-size:clamp(.6rem,.8cqw,.98rem); color:#a6c4d4; }
 .run-complete-screen { background:radial-gradient(ellipse at 50% 24%,#154351dc,#071422e8 56%,#040a16f5); }
-.completion-seal { display:grid; place-items:center; width:7.4cqw; height:7.4cqw; margin-bottom:1.9cqw; border:1px solid #78dbe650; transform:rotate(45deg); background:linear-gradient(135deg,#183b49,#0a1c2d); box-shadow:0 0 60px #4ef5ff15,inset 0 0 28px #4ef5ff13; }
-.completion-seal span { transform:rotate(-45deg); font-size:3.4cqw; color:#b2f3f5; text-shadow:0 0 20px #68d6e5; }
 .run-complete-screen .eyebrow { margin-bottom:1cqw; font-size:clamp(.65rem,.9cqw,1.1rem); }
 .run-complete-screen h2 { max-width:80cqw; margin:0; font-size:4.3cqw; line-height:1.2; letter-spacing:.035em; }
-.complete-stats { margin:1.5cqw 0 2cqw; color:#a9c3d2; font-size:clamp(.7rem,1.05cqw,1.25rem); line-height:1.7; white-space:pre-line; }
 .complete-actions { display:flex; align-items:center; gap:2cqw; }
 .complete-actions .primary { padding:1.1cqw 2cqw; font-size:clamp(.67rem,.9cqw,1.1rem); }
 .complete-actions .secondary { margin:0; font-size:clamp(.6rem,.8cqw,1rem); }
@@ -878,6 +876,186 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
  .garage-screen .gear-buttons { flex-wrap:wrap; }
  .profile-strip { flex-wrap:wrap; }
 }
+/* Flight instruments are a single shallow band. A low pass along the ceiling
+   must keep the fighter and the projectile silhouettes readable. */
+#hud {
+  align-items:start; padding:1.05cqw 2.7cqw 1.6cqw;
+  background:linear-gradient(#020611ed,#020918c9 50%,#02081572 74%,transparent);
+  text-shadow:0 1px 3px #01030a; transition:opacity .14s ease-out;
+  font-variant-numeric:tabular-nums;
+}
+#hud.edge-flight {
+  opacity:.74;transition-duration:.04s;
+  mask-image:linear-gradient(90deg,#000 calc(var(--pilot-x) - 17%),#0002 calc(var(--pilot-x) - 6%),#0002 calc(var(--pilot-x) + 6%),#000 calc(var(--pilot-x) + 17%));
+}
+#hud small {color:#b3c9d8;font-size:.8cqw;line-height:1.16;letter-spacing:.085em}
+#hud strong {font-size:1.54cqw;line-height:1.27;letter-spacing:.055em}
+#hud > div:first-child {padding-left:.9cqw;border-left:2px solid #70eaf0}
+#hud > .right {padding-right:.9cqw;border-right:2px solid #a8d6ff}
+#hud #health {font-size:1.17cqw;line-height:1.62;letter-spacing:.12em}
+#hud #shield-status {color:#8fdefb;margin:0}
+#hud.hull-alert .right {border-color:#ff885a;background:linear-gradient(90deg,transparent,#9b321b55)}
+#hud.hull-alert #hull-label {color:#ffbc91;font-weight:700}
+#hud > :is(div:first-child,.right) {width:16%;min-width:0}
+#hud .center-hud {
+  width:67%;display:grid;grid-template-columns:1fr 1.82fr 1fr;align-items:center;
+  gap:.27cqw 1.6cqw;
+}
+#hud #level {grid-area:1/2;font-size:1cqw;color:#f5fcff;font-weight:700;letter-spacing:.065em;line-height:1.1}
+#hud #mission-status {grid-area:2/2;color:#a5ccda;font-size:.8cqw;line-height:1.2;letter-spacing:.06em;text-wrap:balance}
+#hud .hud-meter {grid-row:1/3;margin:0}
+#hud .charge-meter {grid-column:1}
+#hud .dose-meter {grid-column:3;text-align:right}
+#hud .hud-meter small {font-weight:700;color:#a6f7ff;letter-spacing:.065em}
+#hud .dose-meter small {color:#f7d698}
+#hud .hud-meter .bar {height:.51cqw;margin-top:.45cqw;position:relative;background:#24384b;overflow:visible}
+#hud .bar i {box-shadow:none;background:linear-gradient(90deg,#30aaba,#99fcff)}
+#hud .dose-meter i {background:linear-gradient(90deg,#ee843c,#ffea92)}
+#hud .bar::after {content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#050a18af calc(10% - 1px) 10%)}
+#hud:not(.beam-equipped) .charge-meter .bar::before {
+  content:"";position:absolute;left:24%;inset-block:-.14cqw;width:2px;background:#e7fbff;box-shadow:0 0 0 1px #0e2138;
+}
+#hud .hud-meter.ready small {color:#fff8d0}
+#hud .hud-meter.ready i {box-shadow:0 0 .72cqw #81ebff78}
+#hud .dose-meter.ready i {box-shadow:0 0 .72cqw #ffad4d70}
+#hud.delta-held .dose-meter :is(small,i) {opacity:.7}
+#hud #combat-loadout {grid-area:3/1/4/-1;margin:.18cqw 0 0;font-size:.74cqw;letter-spacing:.095em;color:#afbecd}
+#game-shell[data-playing="true"] #combat-hint {font-size:.72cqw;letter-spacing:.08em;color:#adc1d1;bottom:5.55%}
+#game-shell[data-playing="true"] :is(.mouse,.tree-toggle,.pause-control,.sound,.audio,.art-inspect-control) {
+  font-size:.76cqw;letter-spacing:.08em;bottom:1.4%;padding:.52cqw;color:#bbccda;
+}
+#game-shell[data-playing="true"] :is(.mouse,.tree-toggle,.pause-control,.sound,.audio,.art-inspect-control):hover {color:#94fff9}
+#game-shell .screen.active ~ :is(.tree-toggle,.pause-control,.art-inspect-control,#combat-hint),
+#game-shell :is(#garage,#skill-tree,#upgrade,#run-complete).active ~ :is(.mouse,.audio,.sound) {display:none}
+#encounter-strip {background:linear-gradient(110deg,#10202e,#071120);border-top-color:#344258}
+#encounter-strip #encounter-name {color:var(--signal);letter-spacing:.085em}
+#encounter-strip #encounter-instruction {font-family:'Oxanium',sans-serif;font-weight:700;letter-spacing:.038em}
+#encounter-strip[data-exposure="open"] #encounter-instruction {color:#95ffe1}
+#encounter-strip[data-exposure="opening"] #encounter-instruction {color:#ffcf8d}
+#encounter-strip[data-exposure="guarded"] #encounter-instruction {color:#adbed0}
+#encounter-fill {background:linear-gradient(90deg,color-mix(in srgb,var(--signal) 65%,#151b28),var(--signal))}
+#encounter-track {height:6px}
+#encounter-strip[data-phases] #encounter-track::after {
+  background:repeating-linear-gradient(90deg,transparent 0 calc(var(--division) - 3px),#08111c calc(var(--division) - 3px) var(--division));
+}
+@container (max-width:960px){
+  #hud .center-hud {gap:.35cqw 1cqw}
+  #hud small,#hud #mission-status {font-size:.99cqw;letter-spacing:.035em}
+  #hud #level {font-size:1.15cqw} #hud #combat-loadout {font-size:.93cqw}
+  #hud .hud-meter .bar {height:.65cqw}
+  #game-shell[data-playing="true"] :is(.mouse,.tree-toggle,.pause-control,.sound,.audio,.art-inspect-control){font-size:.95cqw}
+}
+
+/* Keep the next action and the drop that caused the refit within reach. */
+#garage {scroll-padding-block:10px 84px;overscroll-behavior:contain;padding-bottom:0}
+#garage .garage-actions {
+  z-index:4;position:sticky;bottom:0;width:min(100%,1120px);margin:12px auto 0;
+  padding:10px 12px;display:flex;align-items:center;gap:8px;justify-content:flex-start;
+  background:#06111f;border:1px solid #335164;border-top-color:var(--garage-accent);
+  box-shadow:0 8px 0 12px var(--garage-deep),0 -8px 22px #020811aa;
+}
+#garage .garage-actions button {margin:0;font-size:clamp(11px,.89cqw,16px);padding:1em 1.25em;letter-spacing:.06em}
+#garage .garage-actions .secondary {color:#b8ccdc}
+#garage .garage-actions .secondary:hover {color:white}
+#garage .garage-actions .primary:enabled {background:var(--garage-accent);color:#061222;border:0;box-shadow:none}
+#garage .garage-actions .primary:enabled:hover {background:#efffff}
+#garage-back-btn {margin-left:auto!important}
+#garage.in-run {padding-top:1.65cqw}
+#garage.in-run > .eyebrow,#garage.in-run .garage-run-stats {display:none}
+#garage.in-run h2 {font-size:2.25cqw;line-height:1.1}
+#garage.in-run #garage-summary {font-size:clamp(10px,.84cqw,16px);color:#a6bbcd}
+#garage.in-run #garage-return-note {color:#cfdee9;background:transparent;padding:7px 0 11px;border:0;outline:none;margin:0;font-size:clamp(11px,.95cqw,16px)}
+#refit-reward {
+  display:flex;position:relative;isolation:isolate;align-items:center;gap:1.8cqw;
+  text-align:left;padding:1.1cqw 1.6cqw;margin:0 0 9px;width:min(100%,1120px);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--drop) 21%,#081326),#091423 65%);
+  border:1px solid color-mix(in srgb,var(--drop) 40%,#152435);border-left:3px solid var(--drop);
+}
+#refit-reward [hidden],#refit-reward[hidden] {display:none}
+#refit-reward small,#refit-power {font:700 clamp(10px,.85cqw,16px) 'Oxanium',sans-serif;letter-spacing:.07em}
+#refit-reward small {color:color-mix(in srgb,var(--drop) 65%,white)}
+#refit-gear {display:block;margin-top:.38cqw;font:700 clamp(15px,1.45cqw,23px) 'Oxanium',sans-serif;color:white}
+#refit-power {margin-left:auto;color:#f0ebfc}
+#refit-compare-btn {flex:none;color:white;background:#06101bc7;border:1px solid var(--drop);padding:1em 1.45em;letter-spacing:.05em;font-size:clamp(11px,.9cqw,15px)}
+#refit-compare-btn:hover {background:var(--drop);color:#031021}
+@container (max-width:760px) {
+  #garage .garage-actions {padding:5px;gap:3px;flex-wrap:wrap}
+  #garage .garage-actions button {padding:.78em .65em;font-size:clamp(9px,1.38cqw,12px);min-width:0}
+  #refit-reward {flex-wrap:wrap;gap:6px 14px;padding:9px}
+  #refit-reward > div {flex:1 0 60%}
+  #refit-power {order:2;width:100%}
+  #refit-compare-btn {padding:.65em}
+}
+@media (prefers-reduced-motion:reduce){
+  #hud,#pause .pause-actions button {transition:none}
+}
+
+/* Pause retains the sector and the live encounter's authored tactic. */
+#pause {
+  grid-template-areas:"title scene" "actions scene" "save scene";grid-template-columns:26cqw 48cqw;
+  grid-template-rows:auto auto auto;gap:1cqw 7cqw;
+  justify-items:stretch;align-items:start;text-align:left;
+  background:linear-gradient(100deg,#020914fc 5%,#040d1aea 40%,#040e1acc);backdrop-filter:blur(6px);
+  overflow-y:auto;align-content:safe center;
+}
+.pause-heading {grid-area:title}
+.pause-heading .eyebrow {font-size:.9cqw;letter-spacing:.21em;margin:0 0 .5cqw;color:#85fff7}
+#pause h2 {font-size:4.6cqw;letter-spacing:.02em;line-height:1.08;margin:0 0 .85cqw}
+#pause .pause-actions {grid-area:actions;display:grid;grid-template-columns:minmax(0,1fr);gap:.18cqw;align-items:stretch}
+#pause .pause-actions button {
+  padding:.93cqw 1.36cqw;font-size:1.05cqw;letter-spacing:.095em;min-width:0;line-height:1.45;
+  text-align:left;margin:0;transition:background-color .15s,color .15s;
+}
+#pause .primary {background:#92efe8;color:#041d26;border:0;box-shadow:none;margin-bottom:.48cqw!important}
+#pause .primary:hover {background:#d6fffc}
+#pause .secondary {color:#ccdde6;border-left:2px solid transparent}
+#pause .secondary:is(:focus-visible,:hover) {background:#143142;color:white;border-color:#87efe8}
+#pause #restart-btn {color:#ffc382}
+#pause #restart-btn[data-armed="true"] {color:#110801;background:#ffbb73}
+#pause .pause-save-note {grid-area:save;max-width:100%;color:#abbfce;font-size:.98cqw;margin:.4cqw 0 0;padding-top:1cqw;border-top:1px solid #61869d55}
+#pause.active ~ .audio {right:max(12%,calc(3% + 11ch + 1.4rem))}
+#pause-scene {grid-area:scene;align-self:center;background:#071625de;border:1px solid #97bfce44;box-shadow:0 2cqw 7cqw #0006}
+.pause-picture {
+  display:flex;flex-direction:column;justify-content:end;align-items:start;height:20.6cqw;
+  padding:1.9cqw 2.2cqw;text-shadow:0 1px 8px #000;
+  background:linear-gradient(0deg,#061523 0%,#071126b8 18%,transparent 63%),var(--sector) center/cover;
+}
+.pause-picture small,#pause-contact {font:700 .91cqw/1.15 'Oxanium',sans-serif;letter-spacing:.13em;color:var(--accent)}
+.pause-picture h3 {font:700 2.4cqw/1.1 'Oxanium',sans-serif;letter-spacing:-.015em;margin:.5cqw 0 0;color:white}
+.pause-data,.result-stats {display:flex;align-items:start;justify-content:space-between;padding:1.6cqw 0;margin:0 2.2cqw;border-block:1px solid #86b0c333;font-family:'Oxanium',sans-serif}
+:is(.pause-data,.result-stats) dt {font-size:.82cqw;line-height:1.2;font-weight:700;color:#99b7c9;letter-spacing:.1em}
+:is(.pause-data,.result-stats) dd {font-weight:700;font-size:1.65cqw;margin:.4cqw 0 0;line-height:1.1;color:white;font-variant-numeric:tabular-nums}
+.pause-advice {padding:1.6cqw 2.2cqw 1.85cqw}
+.pause-advice p {margin:.48cqw 0 0;font-size:1.2cqw;color:#d7e5ec;line-height:1.46;font-weight:500}
+#pause-contact {color:#ffcc89}
+#pause [hidden] {display:none}
+@container (max-width:880px){
+  #pause {grid-template-columns:30cqw 52cqw;gap:1cqw 4cqw}
+  #pause .pause-actions button,.pause-advice p {font-size:1.42cqw}
+  #pause .pause-save-note,.pause-picture small,#pause-contact,.pause-data dt {font-size:1.14cqw}
+  .pause-data dd {font-size:2cqw}
+  #pause .pause-actions button {padding:.88cqw 1.1cqw}
+}
+/* The final location remains visible on the flight report. */
+#run-complete {
+  --view:var(--last-sector) center / cover;isolation:isolate;overflow:auto;justify-items:start;align-content:safe center;
+  text-align:left;padding:4cqw 7cqw;
+  grid-template-columns:1fr;background:linear-gradient(90deg,#020914fc 0%,#040d1af0 18%,#071023bc 45%,#06121f21 85%),
+    linear-gradient(0deg,#050915e6,transparent 60%),var(--view);
+}
+#run-complete[data-mode="story"] {--view:url('assets/story/answer.png') 81% 100% / auto 204% no-repeat}
+#run-complete .eyebrow {color:#96fff0;letter-spacing:.17em;font-size:1.04cqw}
+#run-complete h2 {font-size:4.22cqw;letter-spacing:.015em;line-height:1.1;text-shadow:0 2px 14px #020510}
+#run-complete #complete-story {margin:1.6cqw 0 .1cqw;padding-left:1.6cqw;border-left:2px solid #ffbf77;font-size:1.45cqw;max-width:42cqw;line-height:1.54;text-wrap:balance}
+#run-complete .result-stats {width:47cqw;margin:3.1cqw 0 2cqw;gap:1.5cqw;border-color:#9dc8e046}
+.result-stats dd {font-size:1.83cqw}
+.result-stats div:first-child dd {color:#a6fff6}
+#run-complete .complete-actions {gap:.85cqw;margin:0}
+#run-complete .complete-actions button {min-width:0;font-size:1.03cqw;letter-spacing:.08em;padding:1.1cqw 2.1cqw;margin:0;color:white}
+#run-complete .complete-actions .primary {background:#9df7ea;color:#052532;box-shadow:none;border-color:#9df7ea}
+#run-complete .complete-actions .secondary {background:#071524cc;border:1px solid #9db5c864}
+#run-complete .complete-actions .secondary:hover {border-color:#9df7ea}
+
 /* v173 UI motion polish. Presentation only: no gameplay, balance, timing or saved data is touched. All of it is switched off by the
    global .reduced-motion rule above and by prefers-reduced-motion below. Only transform and opacity are animated. */
 #menu::before { content:""; position:absolute; inset:0; z-index:-2; background:var(--menu-art) center/cover no-repeat; transform-origin:68% 52%; animation:menuArtDrift 48s ease-in-out infinite alternate; will-change:transform; }
@@ -931,8 +1109,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .primary:active:not(:disabled) { transform:translateY(0) scale(.985); box-shadow:0 0 14px #4ef5ff66; transition-duration:.06s; }
 .mode-card:active { transform:scale(.992); }
 .secondary:hover:not(:disabled) { text-shadow:0 0 12px #4ef5ff55; }
-@keyframes uiPop { from { opacity:0; transform:scale(.6); } }
-#gameover.active > *,.run-complete-screen.active > :not(.completion-seal),.upgrade-screen.active .card { animation:uiRise .48s cubic-bezier(.2,.75,.25,1) backwards; }
+#gameover.active > *,.run-complete-screen.active > *,.upgrade-screen.active .card { animation:uiRise .48s cubic-bezier(.2,.75,.25,1) backwards; }
 #gameover.active > :nth-child(1) { animation-delay:0.05s; }
 #gameover.active > :nth-child(2) { animation-delay:0.10s; }
 #gameover.active > :nth-child(3) { animation-delay:0.15s; }
@@ -943,21 +1120,21 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 #gameover.active > :nth-child(8) { animation-delay:0.40s; }
 #gameover.active > :nth-child(9) { animation-delay:0.45s; }
 #gameover.active > :nth-child(10) { animation-delay:0.50s; }
-.run-complete-screen.active > :nth-child(2) { animation-delay:0.25s; }
-.run-complete-screen.active > :nth-child(3) { animation-delay:0.32s; }
-.run-complete-screen.active > :nth-child(4) { animation-delay:0.39s; }
-.run-complete-screen.active > :nth-child(5) { animation-delay:0.46s; }
+.run-complete-screen.active > :nth-child(1) { animation-delay:0.08s; }
+.run-complete-screen.active > :nth-child(2) { animation-delay:0.16s; }
+.run-complete-screen.active > :nth-child(3) { animation-delay:0.24s; }
+.run-complete-screen.active > :nth-child(4) { animation-delay:0.32s; }
+.run-complete-screen.active > :nth-child(5) { animation-delay:0.40s; }
 .upgrade-screen.active .card:nth-child(1) { animation-delay:0.18s; }
 .upgrade-screen.active .card:nth-child(2) { animation-delay:0.26s; }
 .upgrade-screen.active .card:nth-child(3) { animation-delay:0.34s; }
 .upgrade-screen.active .card:nth-child(4) { animation-delay:0.42s; }
-.run-complete-screen.active .completion-seal { animation:uiPop .6s cubic-bezier(.2,1.2,.3,1) .05s backwards; }
 @keyframes uiDialogIn { from { opacity:0; transform:translate3d(0,12px,0) scale(.985); } }
 #flight-deck[open],#controls-dialog[open] { animation:uiDialogIn .26s cubic-bezier(.2,.75,.25,1) backwards; }
 #flight-deck[open]::backdrop { animation:uiFade .26s ease-out backwards; }
 .reduced-motion #flight-deck::backdrop { animation:none !important; }
 @media (prefers-reduced-motion: reduce) {
-  #menu::before,#flight-deck[open],#controls-dialog[open],#flight-deck[open]::backdrop,#gameover.active > *,.run-complete-screen.active > :not(.completion-seal),.run-complete-screen.active .completion-seal,.upgrade-screen.active .card,#menu.active .menu-topline,#menu.active .menu-bottomline,#menu.active .menu-identity > *,.mission-briefing-screen.active .briefing-content > *,.mission-briefing-screen.active .briefing-visual,.mission-select-screen.active .mission-card,.loot-guide-screen.active .loot-guide-card { animation:none !important; }
+  #menu::before,#flight-deck[open],#controls-dialog[open],#flight-deck[open]::backdrop,#gameover.active > *,.run-complete-screen.active > *,.upgrade-screen.active .card,#menu.active .menu-topline,#menu.active .menu-bottomline,#menu.active .menu-identity > *,.mission-briefing-screen.active .briefing-content > *,.mission-briefing-screen.active .briefing-visual,.mission-select-screen.active .mission-card,.loot-guide-screen.active .loot-guide-card { animation:none !important; }
 }
 
 /* Encounter telemetry occupies a separate row below the complete 16:9 arena. */

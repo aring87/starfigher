@@ -4,15 +4,29 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story](#the-war-so-far) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[What’s new in v215](#whats-new-in-v215) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
-![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v213/title-screen.jpg)
+![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v215/title-screen.jpg)
+
+## What's new in v215
+
+The Peregrine banks into climbs and dives, leaving a short engine trail. Fly along the ceiling and the instruments nearest your ship fade away. The opening transmission sits behind the action, so you can see incoming fire while Dr. Sen is still talking.
+
+To see the new boss introductions, choose **Rush Mode → New Game → Depart**. Use a spare pilot slot if you want to keep your current checkpoint. Each scan shows the incoming ship and a tactic you can use in the fight. Pause to read that advice again. When you break the hull, the shockwave and secondary explosions play during the existing victory sequence.
+
+| [Redlash on approach](docs/screenshots/v215/contact.jpg) | [Hull breakup](docs/screenshots/v215/shatter.jpg) |
+| --- | --- |
+| ![Redlash and a tip for opening gaps in its barrage](docs/screenshots/v215/contact.jpg) | ![The last pieces of Redlash separate around its core](docs/screenshots/v215/shatter.jpg) |
+| [Mission 8 on pause](docs/screenshots/v215/boss-pause.jpg) | [The first refit](docs/screenshots/v215/debrief.jpg) |
+| ![Helios Scar, current hull and how to break Deathknell’s chains](docs/screenshots/v215/boss-pause.jpg) | ![Recovered armor, its power gain and the next run perk button](docs/screenshots/v215/debrief.jpg) |
+
+The Garage puts the latest boss drop first. Use **Compare Drop** to see what changes before equipping it. The next step stays at the bottom of the screen while you browse. Restarting an active run from Pause now asks for confirmation.
 
 ## Play on Windows
 
 **Already downloaded the game?** Go straight to [Start the game](#start-the-game) or [Update the game](#update-the-game).
 
-This guide covers **v213**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
+This guide covers **v215**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
 
 ### 1. Choose a folder
 
@@ -78,25 +92,45 @@ git pull
 
 If Git says `Already up to date.`, you have the latest version on that branch. [Start the game](#start-the-game) again and press **Ctrl+F5** if the old menu still appears.
 
-To check the build you have, run the command below. Look for the number after `game.js?v=`.
+The title screen shows the loaded version beside **Signal Online**. To check your files on disk, run the command below and look for the number after `game.js?v=`.
 
 ```powershell
 Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 ```
 
+## Story Theater
+
+Three knocks meant “You awake?” When they were children, the pilot’s sister Mara always answered with two. Five months have gone by since the last reply from Kite Station.
+
+Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. **Play all** runs for 2 minutes and 43 seconds and includes the ending. Replays leave your pilot, equipment and checkpoint alone.
+
+[Download the eight-page storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) for the complete dialogue, shot timing, player prompts and scene directions. It includes the ending.
+
+With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=215&theater) or [browse the storyboard](http://127.0.0.1:8765/?v=215&storyboards).
+
+| [Story Theater](docs/screenshots/v214/theater.jpg) | [Night Shift storyboard](docs/screenshots/v214/storyboards.jpg) |
+| --- | --- |
+| ![Five campaign scenes with Mara at Kite Station](docs/screenshots/v214/theater.jpg) | ![The sisters’ radio code and the night the station fell](docs/screenshots/v214/storyboards.jpg) |
+
+In **Story Mode**, the prologue plays at departure. Scenes follow Missions 3, 6, 9 and 10. The game waits for the pilot at three moments. Press the gold button to act, or **Skip scene** to continue. [See the playback controls](PLAYER_GUIDE.md#story-theater).
+
+| [The retreat order](docs/screenshots/v214/pilot.jpg) | [Mission 1 transmission](docs/screenshots/v215/launch.jpg) |
+| --- | --- |
+| ![The pilot has to decide when to turn toward the hive](docs/screenshots/v214/pilot.jpg) | ![Dr. Sen calls the Peregrine over Shattered Meridian](docs/screenshots/v215/launch.jpg) |
+
 ## The war so far
 
 When the outer colonies of the Federation of Planets went dark, the first ships sent to reach them carried ambassadors. The Dark Bestias attacked every one. In the Triangulam galaxy, Coalition scientists found something in the interference that followed each attack. They could hear the hive giving orders.
 
-Choose **Story Mode → New Game → Read Story** for the five illustrated chapters, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. The emitter fires automatically after the last Story fight.
+Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. The emitter fires automatically after the last Story fight.
 
-| [Your briefing](docs/screenshots/v213/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
+| [Your briefing](docs/screenshots/v215/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
 | --- | --- |
-| ![Peregrine test pilot’s account of the retreat order beside the Shattered Meridian briefing](docs/screenshots/v213/briefing.jpg) | ![Opening of the Coalition flight archive with images from the outer colonies](docs/screenshots/v213/story.jpg) |
+| ![Peregrine test pilot’s account of the retreat order beside the Shattered Meridian briefing](docs/screenshots/v215/briefing.jpg) | ![Opening of the Coalition flight archive with images from the outer colonies](docs/screenshots/v213/story.jpg) |
 
 ## First flight
 
-Choose **Story Mode → New Game → Fly First Flight** to learn the controls on a supply run to the Garage. Each radio tip advances when you complete the action. To head straight into Mission 1, choose **Skip Intro → Depart**. You can revisit any of the eleven **Flight School** lessons without changing your campaign.
+Choose **Story Mode → New Game → Fly First Flight** to learn the controls on a supply run to the Garage. Each radio tip advances when you complete the action. Choose **Skip Training → Depart** to skip training. Use **Skip scene** during the prologue to fly immediately. You can revisit any of the eleven **Flight School** lessons without changing your campaign.
 
 | Mode | What you'll fly |
 | --- | --- |
@@ -105,7 +139,7 @@ Choose **Story Mode → New Game → Fly First Flight** to learn the controls on
 
 | Shattered Meridian · Mission 1 | Redlash · First apex |
 | --- | --- |
-| ![Fighter and escorting Defense Bits approaching the first waves in Shattered Meridian](docs/screenshots/v208/shattered-meridian.jpg) | ![Redlash facing the player with its phase health below the fight](docs/screenshots/v213/redlash.jpg) |
+| ![Peregrine banking above the first formation with a charged shot ready](docs/screenshots/v215/flight.jpg) | ![Redlash facing the player with its phase health below the fight](docs/screenshots/v215/bloodstar.jpg) |
 | The cyan arcs show your shields. The white pips beneath your fighter show your hull. | Watch for **Weakpoints Exposed** beneath the fight. Aim at a bright core. Armor takes a quarter of normal damage. |
 
 To open a weak spot early, land four quick hits or one fully charged cannon shot on the same sealed spot. After a short flash, you have **1.8 seconds** to hit it for full damage.

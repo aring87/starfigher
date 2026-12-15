@@ -1,0 +1,2 @@
+# Preserve embedded artwork and byte offsets on Windows checkouts.
+docs/*.pdf binary

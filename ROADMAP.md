@@ -1,8 +1,12 @@
 # Original polish roadmap
 
-The v213 campaign follows a Peregrine test pilot into the Dark Bestia hive. [Read the flight archive](PLAYER_GUIDE.md#the-war-so-far) or [review the mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster). The campaign features six specialist enemies. Open **Encyclopedia → Dark Bestias** to see each ship, its role and how to counter it. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
+The v215 campaign follows a Peregrine test pilot into the Dark Bestia hive. [Read the flight archive](PLAYER_GUIDE.md#the-war-so-far) or [review the mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster). The campaign features six specialist enemies. Open **Encyclopedia → Dark Bestias** to see each ship, its role and how to counter it. [Enemy roster roadmap](ENEMY_ROADMAP.md) · [Enemy sprite prompts](ENEMY_ART_PROMPTS.md)
 
 Veteran Campaign is deferred until this roadmap is finished. Gear levels, additional modes and elemental status effects are not part of the current readability pass.
+
+## v215 · Flight and encounters
+
+The [five illustrated chapters](README.md#story-theater) now lead into a [clearer flight display](README.md#whats-new-in-v215). Players can see an incoming boss and its tactic, review it on Pause and compare the drop during their refit. The victory sequence uses the existing delay, and the sensor display follows the same charge thresholds as the controls.
 
 ## Previous checkpoint — v187, November 27, 2026
 

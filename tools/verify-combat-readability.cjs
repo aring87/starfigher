@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),filename=path.join(__dirname,'verify-game.cjs');
 let support=fs.readFileSync(filename,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const injected=`
-  for(const name of ['drawCombatBackdrop','drawStageForeground','drawStageHazards','drawEnemySprite','drawHostileShot','drawPlayerAndPod','drawForeground','drawBossStatus','drawStageTitle','drawDamageSmoke']){
+  for(const name of ['drawCombatBackdrop','drawStageForeground','drawStageHazards','drawEnemySprite','drawHostileShot','drawPlayerAndPod','drawForeground','drawBossStatus','drawStageTitle','drawStageCue','drawStageWarning','drawDamageSmoke']){
     const original=eval(name);eval(name+'=function(...args){if(Array.isArray(ctx.trace))ctx.trace.push({op:"layer",args:["'+name+'"],alpha:ctx.globalAlpha,point:args[0]&&{x:args[0].x,y:args[0].y}});return original(...args)}');
   }
   for(const name of ['fill','stroke','fillRect','drawImage']){
@@ -35,7 +35,10 @@ check('decorative edge scenery stays beneath combat at both flight boundaries in
   const trace=paint(g),scenery=layer(trace,'drawStageForeground'),hazard=layer(trace,'drawStageHazards'),enemy=layer(trace,'drawEnemySprite'),shot=layer(trace,'drawHostileShot'),fighter=layer(trace,'drawPlayerAndPod'),hud=layer(trace,'drawForeground');
   assert.ok(scenery>=0&&scenery<hazard&&hazard<enemy&&enemy<shot&&shot<fighter&&fighter<hud,`Stage${stage+1} ${edge}: scenery cannot cover a collision object`);
   assert.equal(trace.filter(r=>r.op==='layer'&&r.args[0]==='drawStageForeground').length,1,'Scenery must not be repainted over gameplay');
-  assert.ok(layer(trace,'drawBossStatus')>fighter);assert.ok(layer(trace,'drawStageTitle')>fighter);frames++;
+  for(const painter of ['drawStageTitle','drawStageCue']){
+    assert.ok(layer(trace,painter)>scenery&&layer(trace,painter)<hazard,painter+' must stay behind the ship, hazards and projectiles');
+  }
+  assert.ok(layer(trace,'drawBossStatus')>fighter);assert.ok(layer(trace,'drawStageWarning')>fighter);frames++;
  }return{environmentBoundaryFrames:frames};
 });
 

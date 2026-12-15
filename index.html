@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#060914" />
   <title>Starfighter: Last Signal</title>
   <link rel="preload" as="image" href="assets/menu/menu-key-art.png" />
-  <link rel="stylesheet" href="style.css?v=213" />
-  <link rel="stylesheet" href="field-guide.css?v=213" />
+  <link rel="stylesheet" href="style.css?v=215" />
+  <link rel="stylesheet" href="field-guide.css?v=215" />
   <link rel="stylesheet" href="controls-ui.css?v=187" />
   <link rel="stylesheet" href="run-rewards-ui.css?v=187" />
   <link rel="stylesheet" href="ui-text.css?v=187" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
+  <link rel="stylesheet" href="assets/story/theater.css?v=215" />
 </head>
 <body>
   <div id="studio-intro" class="studio-intro" aria-hidden="true"></div>
@@ -20,7 +21,7 @@
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Starfighter: Last Signal game canvas. WASD to move, Z to fire, Shift for precision flight, Escape to pause."></canvas>
 
     <section id="menu" class="panel screen active">
-      <div class="menu-topline"><span class="signal-status">SIGNAL ONLINE</span><div class="menu-top-actions"><span id="menu-progress">0 / 10 MISSIONS CLEARED</span><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
+      <div class="menu-topline"><span class="signal-status">SIGNAL ONLINE<span id="release-number"></span></span><div class="menu-top-actions"><span id="menu-progress">0 / 10 MISSIONS CLEARED</span><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
       <div class="menu-command">
         <div class="menu-identity">
           <p class="eyebrow">ONE FIGHTER. ONE LAST TRANSMISSION.</p>
@@ -40,6 +41,10 @@
           </div>
         </div>
       </div>
+      <button id="theater-btn" class="ls-ticket" hidden>
+        <span class="ls-photo" aria-hidden="true"><span class="ls-art"><img src="assets/story/kite.png" class="half-1" alt=""></span><i class="ls-play"></i></span>
+        <span><strong>STORY THEATER</strong><small>5 SCENES &nbsp; / &nbsp; STORYBOARDS</small></span>
+      </button>
       <div class="menu-bottomline"><div class="menu-utilities"><div class="menu-intro"><button id="training-menu-btn" class="secondary" aria-describedby="intro-help">FLIGHT SCHOOL</button><span id="intro-help" class="intro-help" role="tooltip"><b>FLIGHT SCHOOL</b>Optional practice for flight, weapons, gear and builds. Your campaign save stays safe.</span></div><button class="secondary" data-flight-deck>FLIGHT MANUAL</button><button id="controls-menu-btn" class="secondary">CONTROLS</button><button class="secondary" data-field-guide="combat">ENCYCLOPEDIA</button><button id="loot-guide-menu-btn" class="secondary">LOOT GUIDE</button><button id="boss-lab-menu-btn" class="secondary dev-button">DEV LAB</button></div><p id="best-menu" class="best">BEST: 0</p></div>
     </section>
 
@@ -55,11 +60,13 @@
             <div class="briefing-encounter"><dt>ELITE SIGNATURE</dt><dd id="briefing-elite">SCRAPPER</dd></div>
             <div class="briefing-encounter"><dt>EXPECTED APEX</dt><dd id="briefing-apex">REDLASH</dd></div>
           </dl>
-          <div id="briefing-intro-choice" class="briefing-intro-choice" role="group" aria-label="Choose whether to fly First Flight" hidden><b>FIRST FLIGHT</b><p>Fly a supply route to the Garage. Try your guns, Force Pod and first Delta blast. Each action brings up the next radio tip.</p><div class="briefing-intro-actions"><button id="briefing-training-btn" class="secondary">FLY FIRST FLIGHT</button><button id="briefing-skip-intro-btn" class="secondary">SKIP INTRO</button></div></div>
+          <div id="briefing-intro-choice" class="briefing-intro-choice" role="group" aria-label="Choose whether to fly First Flight" hidden><b>FIRST FLIGHT</b><p>Fly a supply route to the Garage. Try your guns, Force Pod and first Delta blast. Each action brings up the next radio tip.</p><div class="briefing-intro-actions"><button id="briefing-training-btn" class="secondary">FLY FIRST FLIGHT</button><button id="briefing-skip-intro-btn" class="secondary">SKIP TRAINING</button></div></div>
           <div class="briefing-actions"><button id="briefing-depart-btn" class="primary">DEPART <span aria-hidden="true">↗</span></button><button id="briefing-log-btn" class="secondary" data-field-guide="story">READ STORY</button><button id="briefing-back-btn" class="secondary">BACK</button></div>
         </div>
         <aside class="mission-preview briefing-visual" aria-label="Mission departure card">
-          <div id="briefing-art" class="mission-art" role="img" aria-label="Shattered Meridian mission artwork"><span id="briefing-card-label">MISSION 01 / 10</span></div>
+          <div class="briefing-reel"><div id="briefing-art" class="mission-art" role="img" aria-label="Shattered Meridian mission artwork"><span id="briefing-card-label">MISSION 01 / 10</span></div>
+            <button id="briefing-film" hidden><i class="ls-play" aria-hidden="true"></i> WATCH PROLOGUE</button>
+          </div>
           <div class="mission-brief">
             <p id="briefing-voice" class="eyebrow">PEREGRINE // TEST PILOT</p>
             <h3 id="briefing-headline">I HEARD THE ORDER.</h3>
@@ -78,11 +85,16 @@
     </section>
 
     <section id="run-complete" class="panel screen run-complete-screen">
-      <div class="completion-seal" aria-hidden="true"><span>✦</span></div>
       <p id="complete-subtitle" class="eyebrow">PEREGRINE // HIVE COMMAND DISRUPTED</p>
       <h2 id="complete-title">LAST SIGNAL SENT</h2>
       <p id="complete-story" hidden></p>
-      <p id="complete-stats" class="complete-stats"></p>
+      <dl class="result-stats">
+        <div><dt>SCORE</dt><dd id="result-score"></dd></div>
+        <div><dt>APEX</dt><dd id="result-apex"></dd></div>
+        <div><dt>ELITES</dt><dd id="result-elites"></dd></div>
+        <div><dt>DESTROYED</dt><dd id="result-kills"></dd></div>
+        <div><dt>FLIGHT TIME</dt><dd id="result-time"></dd></div>
+      </dl>
       <div class="complete-actions"><button id="complete-retry-btn" class="primary">PLAY AGAIN</button><button id="complete-garage-btn" class="secondary">GARAGE</button><button id="complete-menu-btn" class="secondary">MAIN MENU</button></div>
     </section>
 
@@ -183,9 +195,19 @@
     </section>
 
     <section id="pause" class="panel screen compact">
-      <p class="eyebrow">TRANSMISSION SUSPENDED</p>
-      <h2>PAUSED</h2>
-      <p id="pause-save-note" class="pause-save-note">Collected gear stays in your Garage. Main Menu keeps your last checkpoint. Restart Run begins again.</p>
+      <div class="pause-heading">
+        <p class="eyebrow">FLIGHT SUSPENDED</p>
+        <h2>PAUSED</h2>
+      </div>
+      <aside id="pause-scene" aria-label="Mission status">
+        <div class="pause-picture"><small id="pause-sector"></small><h3 id="pause-location"></h3></div>
+        <dl class="pause-data">
+          <div><dt>HULL</dt><dd id="pause-hull"></dd></div><div><dt>SHIELDS</dt><dd id="pause-shields"></dd></div>
+          <div><dt>DELTA</dt><dd id="pause-delta"></dd></div><div><dt>FLIGHT TIME</dt><dd id="pause-time"></dd></div>
+        </dl>
+        <div class="pause-advice"><strong id="pause-contact"></strong><p id="pause-guidance"></p></div>
+      </aside>
+      <p id="pause-save-note" class="pause-save-note" role="status"></p>
       <div class="pause-actions">
         <button id="resume-btn" class="primary">RETURN TO GAME</button>
         <button class="secondary" data-field-guide="combat">ENCYCLOPEDIA</button>
@@ -217,6 +239,11 @@
       <h2>STARFIGHTER GARAGE</h2>
       <div id="garage-summary" class="garage-summary"></div>
       <p id="garage-return-note" class="garage-return-note" hidden>ROUND SECURED // Change equipment, then return to your run.</p>
+      <aside id="refit-reward" aria-label="Encounter reward" hidden>
+        <div><small id="refit-origin"></small><strong id="refit-gear"></strong></div>
+        <span id="refit-power"></span>
+        <button id="refit-compare-btn" type="button">COMPARE DROP</button>
+      </aside>
       <section id="garage-build-panel" class="garage-build-panel" aria-label="Selected loadout and equipment comparison" tabindex="-1"></section>
       <aside id="garage-intro-guide" class="garage-intro-guide" aria-labelledby="garage-intro-title" hidden>
         <div class="garage-intro-heading"><span id="garage-intro-progress" class="eyebrow">FIRST FLIGHT / GARAGE</span><span>YOUR REAL PILOT GARAGE</span></div>
@@ -345,7 +372,7 @@
       </div>
     </dialog>
   </main>
-  <script src="levels.js?v=213"></script>
+  <script src="levels.js?v=215"></script>
   <script src="systems.js?v=2"></script>
   <script src="assets/destruction/manifest.js?v=187"></script>
   <script src="assets/destruction/joint-caps.js?v=187"></script>
@@ -357,16 +384,19 @@
   <script src="controls-ui.js?v=187"></script>
   <script src="run-progression.js?v=187"></script>
   <script src="run-rewards-ui.js?v=187"></script>
-  <script src="encounter-tactics.js?v=213"></script>
+  <script src="encounter-tactics.js?v=215"></script>
   <script src="stage-rhythm.js?v=187"></script>
-  <script src="combat-loss.js?v=213"></script>
+  <script src="combat-loss.js?v=215"></script>
   <script src="ui-text.js?v=187"></script>
   <script src="sfx-samples.js?v=187"></script>
   <script src="diagnostics.js?v=200"></script>
   <script src="studio-intro.js?v=201"></script>
-  <script src="field-guide.js?v=213"></script>
+  <script src="field-guide.js?v=215"></script>
   <script src="core-exposure.js?v=187"></script>
   <script src="beam-weapon.js?v=187"></script>
-  <script src="game.js?v=213"></script>
+  <script src="assets/story/scenes.js?v=215"></script>
+  <script src="assets/story/score.js?v=215"></script>
+  <script src="assets/story/theater.js?v=215"></script>
+  <script src="game.js?v=215"></script>
 </body>
 </html>

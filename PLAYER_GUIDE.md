@@ -2,7 +2,7 @@
 
 You’re a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
 
-[Play local v213](http://127.0.0.1:8765/?v=213). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
+[Play local v215](http://127.0.0.1:8765/?v=215). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
 
 After a main boss, the Garage now opens first: **compare and equip gear → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on equipment.
 
@@ -17,13 +17,14 @@ After a main boss, the Garage now opens first: **compare and equip gear → choo
 | Garage | Equip recovered gear, protect favorites, dismantle unwanted items and customize your bay. Launch with Loadout opens the selected mode's briefing. Ordinary menu changes apply to new runs; a checkpoint keeps its recorded build unless you commit a between-round refit. |
 | Mission Select | Choose a completed mission to review its briefing, then DEPART to replay that full level. The replay ends after its apex. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
 | Profiles | Three independent pilot slots, each with its own Garage, progress, checkpoint and history. New Pilot creates a separate profile. |
+| Story Theater | Replay all five cinematic scenes, step through 37 shots or open a single storyboard. Includes the ending. |
 | Encyclopedia | Read the five story chapters, identify a Dark Bestia, or look up a boss by mission, callsign or former name. |
 | Loot Guide | Shows the eleven actual pickup appearances and their functions. |
 | Flight School | Optional eleven-lesson practice, including advanced weapons, gear and synergies. Replay any lesson without changing your campaign or Garage. |
 | Flight Manual | Controls, arsenal, boss exposure windows, display options and fullscreen. |
 | Dev Lab | Direct encounter/level tests. Test rewards, skips and clears do not count toward normal progression. |
 
-The briefing shows the sector, hazard, elite and **Expected Apex**. In Story, **Read Story** opens the flight archive. You can read before or after choosing **Fly First Flight** or **Skip Intro**. Select **Depart** when ready. Only departure can replace a saved run. **Back** or **Escape** returns to the screen that opened the briefing. Rush skips the approach and elite.
+The briefing shows the sector, hazard, elite and **Expected Apex**. In Story, **Read Story** opens the flight archive. You can read before or after choosing **Fly First Flight** or **Skip Training**. Select **Depart** when ready. Only departure can replace a saved run. **Back** or **Escape** returns to the screen that opened the briefing. Rush skips the approach and elite.
 
 Load Game is a safe-checkpoint system, not a recording of every projectile. Checkpoints cover mission starts, the post-elite stretch, pending recovery/perk choices, and boss approaches. The same perk offer returns after loading; committed loot, services and rewards cannot be claimed twice. Older classic checkpoints retain their Field Modules and Doctrine rather than converting mid-run. Closing or leaving an unfinished run can be resumed from its existing checkpoint. Saves are local to the browser and pilot slot; the session-only badge warns if browser storage is unavailable.
 
@@ -33,9 +34,28 @@ You can also choose **Open Garage** after a loss. Equip recovered items, then ch
 
 In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or **Large**. Large increases menu copy, gear details and DOM HUD labels by 20%, with scrolling where needed; the fighter and gameplay space stay the same size. The preference is independent of pilot slots and also applies in isolated Flight School. A storage-status message tells you whether the preference was saved or is active only for this session.
 
+## Story Theater
+
+[Open Story Theater](http://127.0.0.1:8765/?v=215&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=215&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 2 minutes and 43 seconds.
+
+| Scene | When it plays in Story Mode |
+| --- | --- |
+| Night Shift | On departure for Mission 1. **Watch Prologue** in the briefing lets you see it early without starting the run. |
+| Open Channel | After Mission 3, before the next approach |
+| The Greenhouse | After Mission 6, inside the dreadnought |
+| Borrowed Wings | After Mission 9, on approach to Beacon Zero |
+| Two Back | After the final signal, before the final Garage visit |
+
+Three campaign shots wait for you to act. Choose the gold prompt or press **Enter** to continue. Theater replays advance automatically. They leave your save untouched. Rush, Mission Select replays, Flight School and Dev Lab skip the cinematics.
+
+- **Space** or **P** pauses and resumes. **Left** and **Right** step through shots, including while paused.
+- **M** toggles game sound. Lit dots beside a speaker show the timing of the knocks even with sound off.
+- **Esc** goes back in the theater or skips the current campaign scene.
+- **Skip Training** in the briefing skips the training flight. **Skip scene** skips a cinematic.
+
 ## The war so far
 
-[Open the flight archive locally](http://127.0.0.1:8765/?v=213&story) or choose **Story Mode → New Game → Read Story**. You can also open **Encyclopedia → Story** from the menu.
+[Open the flight archive locally](http://127.0.0.1:8765/?v=215&story) or choose **Story Mode → New Game → Read Story**. You can also open **Encyclopedia → Story** from the menu.
 
 ### 01 · The last check-in
 
@@ -65,13 +85,19 @@ Watch the radio line beneath each sector’s hazard warning. After you clear the
 
 ## Learn before departure
 
-Choose **New Game → Fly First Flight** for a supply run to the Garage. Each radio tip advances as soon as you try its actions. If you miss one, the flight carries on automatically. Steer and fire while range control introduces the cannon, Force colors and mounts, missiles, Bits and shields. Try an Arc Splitter, collect a gear crate, spend a full DOSE meter on a drone formation and practice on an armored target. The radio follows your current controls. Pause to read, or open its **Field guide** for more detail. On the hangar approach, tap fire to dock immediately and open your Garage walkthrough. Select **Depart** in the briefing when you’re ready for Story. **Skip Intro** takes you straight to that briefing.
+Choose **New Game → Fly First Flight** for a supply run to the Garage. Each radio tip advances as soon as you try its actions. If you miss one, the flight carries on automatically. Steer and fire while range control introduces the cannon, Force colors and mounts, missiles, Bits and shields. Try an Arc Splitter, collect a gear crate, spend a full DOSE meter on a drone formation and practice on an armored target. The radio follows your current controls. Pause to read, or open its **Field guide** for more detail. On the hangar approach, tap fire to dock immediately and open your Garage walkthrough. Select **Depart** in the briefing when you’re ready for Story. Choose **Skip Training** and then **Depart** in the briefing to go straight to the prologue.
 
 The main-menu **Flight School** keeps all eleven optional lessons, including rear mounting, weapon colors, missiles, Bits, shields, Delta, equipment and synergies. Its replay menu lets you revisit a specific lesson. Practice uses an isolated simulator: rewards, equipment and progress stay out of your real Garage and checkpoint.
 
 During Story, short notes explain newly earned support weapons and Delta at safe field moments. Recovery and run-perk screens show their exact effects, and Flight School teaches which rewards go where. Gear is explained when you visit the Garage, and an active equipment pair introduces synergies. Classic runs keep their Module/Doctrine guidance. Notes appear one at a time and are remembered per pilot. **Got it** dismisses a note; pausing hides it and preserves its remaining time. Decision notes stay beside their relevant screen until acknowledged or committed.
 
 ## Flight and combat
+
+The white mark on the cannon meter shows the minimum charge for a powered shot. Release when the prompt changes to **RELEASE**. At full DOSE, **DELTA FULL / STANDBY** means the boss is protected or a transition is still running. You keep the charge. Wait for **DELTA READY** before pressing your Delta control.
+
+Before an Apex arrives, the scanner shows its portrait and a tip for the encounter. Open **Pause** to see that tip again, along with your sector, hull, shields, Delta charge and flight time. To start over, choose **Restart Run** and then **Confirm Restart**. Moving focus to another button cancels the confirmation.
+
+The engine trail and banking turn off during precision flight and when **Reduced Motion** or **Clear Combat** is enabled. The fighter’s collision area stays the same.
 
 Scenery stays behind the fighter, live hazards and bullets, including near the top and bottom edges. Round pink bullets can be blocked by Force or Bits; angular amber shots pierce them. Dark outlines and bright rims help distinguish threats against every environment. Smoke thins around the fighter and exposed cores without changing hitboxes or enemy damage. Invulnerability keeps the ship visible; Reduced Motion uses steady visibility. Clear Combat further dims scenery and smoke.
 
@@ -214,6 +240,8 @@ For a blocking build, combine **Absorption Circuit** with Aegis gear and conside
 
 ## Refitting between rounds
 
+On the first visit after a kill, look for the defeated enemy’s name above the new item. **Compare Drop** opens its build preview. The power difference is relative to the item in that slot. Check the stat changes and any lost set bonuses before choosing **Equip This Item**. If a full inventory sends the drop to salvage, the card shows the Alloy received. The bottom buttons stay visible as you scroll.
+
 The Garage opens automatically after main/apex and epic victories in Story, Rush and Mission Replay, including the final boss. Minibosses go straight to recovery; use **VISIT GARAGE** there if you want to compare and equip gear. Loading a pending reward keeps this distinction. Combat stays paused during review. Bay cosmetics are hidden during these visits and remain available from the main menu Garage.
 
 After an apex, **NEXT: CHOOSE RUN PERK** applies selected equipment and leads to your perk choice, then departure for the next mission. The final victory uses **NEXT: FINISH RUN** and your final build. An optional miniboss Garage visit uses **NEXT: CHOOSE RECOVERY**, returning to the same service choice; choose or skip to resume the mission. Classic runs return to their recorded Module/Doctrine reward. If you choose **MAIN MENU** from this Garage, your selected build is committed to the safe checkpoint. **LOAD GAME** restores the pending reward route without awarding loot or recovery again.
@@ -277,8 +305,8 @@ The two secret bosses are **Requiem** and **Blight**.
 
 Dev Lab exposes both epics for development testing even before normal unlocks, but this does not unlock them or grant their rewards. There are currently no additional coded cheat sequences, hidden mission entrances or collectible Easter eggs. Those can be designed deliberately later rather than being implied by decorative background art.
 
-## This polish pass
+## Art and music
 
 All ten elites, ten main bosses and both secret epics were reviewed. Their vulnerability lighting now selectively relights native colored energy, preserving neutral armor, shadows and source opacity. Redlash keeps its approved red-to-yellow progression. Ritual guardians use authored enemy art instead of the former rotating cross shape.
 
-The start menu uses the supplied violet-eclipse artwork as its full background, with controls on the left so the fighter and eclipse remain visible. The supplied **Space Blaster** theme repeats while you browse menus and switches to the level or boss music when you launch. Music volume and mute apply to the intro too. If it is quiet on first load, click or press a key in the menu to allow browser playback. See [Art handoff](G:/starfighter/ART_HANDOFF.md) for the installed artwork and music details.
+The start menu uses the supplied violet-eclipse artwork as its full background, with controls on the left so the fighter and eclipse remain visible. The supplied **Space Blaster** theme repeats while you browse menus and switches to the level or boss music when you launch. Music volume and mute apply to the intro too. If it is quiet on first load, click or press a key in the menu to allow browser playback. See [Art handoff](ART_HANDOFF.md) for the installed artwork and music details.

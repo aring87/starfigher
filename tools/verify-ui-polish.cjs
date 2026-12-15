@@ -42,7 +42,7 @@ test('the drift never uncovers an edge of the picture and runs on the compositor
 });
 
 test('every new animation changes only transform or opacity', () => {
-  for (const name of ['menuArtDrift', 'uiRise', 'uiSlideIn', 'uiFade', 'uiPop', 'uiDialogIn']) {
+  for (const name of ['menuArtDrift', 'uiRise', 'uiSlideIn', 'uiFade', 'uiDialogIn']) {
     const props = [...keyframes(name).matchAll(/([a-z-]+):/g)].map(m => m[1]); assert.ok(props.length && props.every(p => ['opacity', 'transform'].includes(p)), `${name}: ${props}`);
   }
   assert.equal([...polish.matchAll(/will-change:([^;]+)/g)].map(m => m[1]).join(), 'transform', 'will-change appears once, on the drifting art');
@@ -57,8 +57,8 @@ test('entrances are short: the menu settles inside 1.1 s and every other screen 
   assert.ok(settle('.mission-select-screen.active .mission-card', 10, duration) <= 1.0); assert.ok(settle('.loot-guide-screen.active .loot-guide-card', 11, duration) <= 1.0);
   assert.match(polish, /#menu\.active \.menu-topline,#menu\.active \.menu-bottomline \{ animation:uiFade \.6s ease-out \.45s backwards; \}/);
   const later = (selector, nth, first, step) => { const delays = nth.map(i => Number(polish.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:nth-child\\(${i}\\) \\{ animation-delay:([\\d.]+)s; \\}`))[1])); assert.deepEqual(delays, delays.map((_, k) => Number((first + step * k).toFixed(2)))); return delays.at(-1) + duration; };
-  assert.ok(later('#gameover.active > ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], .05, .05) <= 1.0, 'Loss screen'); assert.ok(later('.run-complete-screen.active > ', [2, 3, 4, 5], .25, .07) <= 1.0, 'Campaign complete'); assert.ok(later('.upgrade-screen.active .card', [1, 2, 3, 4], .18, .08) <= 1.0, 'Perk and retrofit choices');
-  assert.match(polish, /\.run-complete-screen\.active \.completion-seal \{ animation:uiPop \.6s cubic-bezier\(\.2,1\.2,\.3,1\) \.05s backwards; \}/);
+  assert.ok(later('#gameover.active > ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], .05, .05) <= 1.0, 'Loss screen'); assert.ok(later('.run-complete-screen.active > ', [1, 2, 3, 4, 5], .08, .08) <= 1.0, 'Campaign complete'); assert.ok(later('.upgrade-screen.active .card', [1, 2, 3, 4], .18, .08) <= 1.0, 'Perk and retrofit choices');
+  assert.match(polish, /\.run-complete-screen\.active > \*,\.upgrade-screen\.active \.card \{ animation:uiRise \.48s [^}]+ backwards; \}/);
 });
 
 test('the staggers cover every real child of their containers, and only `backwards` fill is used so hover transforms are never overridden', () => {
@@ -67,14 +67,14 @@ test('the staggers cover every real child of their containers, and only `backwar
     for (let m; (m = tag.exec(html));) { if (m[1]) { if (depth === 0) break; depth--; } else if (!m[3] && !selfClosing.test(m[2])) { if (depth === 0) count++; depth++; } else if (depth === 0) count++; }
     return count; };
   assert.equal(children('<div class="menu-identity">'), 8, 'The menu stagger lists 8 items'); assert.equal(children('<div class="briefing-content">'), 8, 'The briefing stagger lists 8 items');
-  assert.equal(children('<section id="gameover"'), 10, 'The loss screen stagger lists 10 items'); assert.equal(children('<section id="run-complete"'), 5, 'The campaign-complete stagger covers the seal and 4 items');
-  assert.ok(!/animation:[^;}]*\b(both|forwards)\b/.test(polish), 'No forwards fill'); const declared = [...polish.matchAll(/animation:(ui\w+)([^;}]*)/g)]; assert.equal(declared.length, 7, 'Fade, two rise groups, slide, pop, dialog and backdrop fade'); for (const [, name, rest] of declared) assert.ok(/\bbackwards$/.test(rest.trim()), `${name} uses a backwards fill`);
+  assert.equal(children('<section id="gameover"'), 10, 'The loss screen stagger lists 10 items'); assert.equal(children('<section id="run-complete"'), 5, 'The flight report staggers subtitle, title, transmission, stats and actions');
+  assert.ok(!/animation:[^;}]*\b(both|forwards)\b/.test(polish), 'No forwards fill'); const declared = [...polish.matchAll(/animation:(ui\w+)([^;}]*)/g)]; assert.equal(declared.length, 6, 'Fade, two rise groups, slide, dialog and backdrop fade'); for (const [, name, rest] of declared) assert.ok(/\bbackwards$/.test(rest.trim()), `${name} uses a backwards fill`);
   assert.match(polish, /\.loot-guide-card \{ transition:transform \.18s ease,box-shadow \.18s ease; \}/); assert.match(polish, /\.loot-guide-card:hover \{ transform:translateY/);
 });
 
 test('reduced motion switches every new animation off, both through the game setting and the system preference', () => {
   assert.match(css, /\.reduced-motion \*, \.reduced-motion \*::before,\.reduced-motion \*::after \{ animation:none !important; transition:none !important;/, 'The existing global rule, which also reaches the pseudo-element');
-  const animated = [...polish.matchAll(/([^\n{}]+) \{ animation:(?:menuArtDrift|uiRise|uiSlideIn|uiFade|uiPop|uiDialogIn)\b/g)].flatMap(m => m[1].split(',')).map(s => s.trim());
+  const animated = [...polish.matchAll(/([^\n{}]+) \{ animation:(?:menuArtDrift|uiRise|uiSlideIn|uiFade|uiDialogIn)\b/g)].flatMap(m => m[1].split(',')).map(s => s.trim());
   const media = polish.match(/@media \(prefers-reduced-motion: reduce\) \{\n([^\n]+) \{ animation:none !important; \}/); assert.ok(media, 'A prefers-reduced-motion block');
   const covered = media[1].split(',').map(s => s.trim());
   for (const selector of new Set([...animated, '#menu::before'])) assert.ok(covered.includes(selector), 'Reduced motion covers ' + selector);
@@ -87,7 +87,14 @@ test('press feedback exists for the primary buttons and mode cards and never fir
 });
 
 test('the shipped page points at this stylesheet version', () => {
-  assert.match(html, /style\.css\?v=37"/); const tags = new Set([...html.matchAll(/(?:src|href)="[^"?]+\.(?:js|css)\?v=(\d+)"/g)].map(m => m[1]).filter(v => v !== '37' && v !== '1' && v !== '33')); assert.deepEqual([...tags], ['178']);
+  const files=['style.css','levels.js','game.js','encounter-tactics.js','field-guide.js','field-guide.css','combat-loss.js',
+    'assets/story/theater.css','assets/story/scenes.js','assets/story/score.js','assets/story/theater.js'];
+  const release=html.match(/src="game\.js\?v=(\d+)"/)?.[1];
+  assert.ok(Number(release)>=215,'Use the release that includes the flight report');
+  for(const page of [html,fs.readFileSync(path.join(root,'flight-school.html'),'utf8')]){
+    const tags=new Map([...page.matchAll(/(?:src|href)="([^"?]+\.(?:js|css))\?v=(\d+)"/g)].map(m=>[m[1],m[2]]));
+    for(const file of files)assert.equal(tags.get(file),release,file+' must ship with the current release');
+  }
 });
 
 (async () => {
