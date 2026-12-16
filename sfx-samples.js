@@ -7,12 +7,12 @@
 })(typeof window==='object'?window:null,function(browser){
   'use strict';
   const manifest=Object.freeze({
-    'hull-hit':'assets/audio/sfx/hull-hit.wav',
-    'shield-hit':'assets/audio/sfx/shield-hit.wav',
-    'force-block':'assets/audio/sfx/force-block.wav',
-    'armor-hit':'assets/audio/sfx/armor-hit.wav',
-    'core-hit':'assets/audio/sfx/core-hit.wav',
-    'core-break':'assets/audio/sfx/core-break.wav',
+    'hull-hit':'assets/audio/sfx/hull-hit-004.mp3',
+    'shield-hit':'assets/audio/sfx/shield-hit-003.mp3',
+    'force-block':'assets/audio/sfx/force-block-004.mp3',
+    'armor-hit':'assets/audio/sfx/armor-hit-009.mp3',
+    'core-hit':'assets/audio/sfx/core-hit-004.mp3',
+    'core-break':'assets/audio/sfx/core-break-004.mp3',
     'pickup-confirm':'assets/audio/sfx/pickup-confirm.wav'
   });
   const keys=Object.keys(manifest);

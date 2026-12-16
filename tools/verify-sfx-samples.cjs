@@ -13,7 +13,7 @@ function fixture({fetcher,decoder,callback=false}={}){
   const requests=[],decodes=[],nodes=[];
   const bank=Samples.create({fetcher:fetcher||((url)=>{
     requests.push(url);
-    return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new Uint8Array([keys.indexOf(path.basename(url,'.wav'))+1,2,3,4]).buffer)});
+    return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new Uint8Array([keys.indexOf(path.parse(url).name.replace(/-\d+$/, ''))+1,2,3,4]).buffer)});
   })});
   const context={currentTime:4,state:'running',decodeAudioData(bytes,success,failure){
     decodes.push(bytes);
@@ -36,7 +36,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
 (async()=>{
   await test('manifest is fixed, local and available in the browser without AudioContext',async()=>{
     assert.equal(keys.length,7);
-    for(const key of keys)assert.equal(Samples.manifest[key],`assets/audio/sfx/${key}.wav`);
+    for(const key of keys)assert.match(Samples.manifest[key],new RegExp(`^assets/audio/sfx/${key}(?:-\\d+)?\\.(?:wav|mp3)$`));
     assert.ok(Object.isFrozen(Samples.manifest));
     let contextCreations=0;
     const sandbox={window:{AudioContext(){contextCreations++;throw Error('No device allowed')}},Promise,Map,Set,WeakMap};

@@ -1,0 +1,40 @@
+{
+  "assets": {
+    "armor-hit": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\armor-hit\\armor-hit-009.mp3",
+      "output": "assets/audio/sfx/armor-hit-009.mp3",
+      "bytes": 8820,
+      "sha256": "eaaf659589c0dfa5fb39b76de2127684d16767d5c2473623c8120a331797bbb1"
+    },
+    "core-break": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\core-break\\core-break-004.mp3",
+      "output": "assets/audio/sfx/core-break-004.mp3",
+      "bytes": 8820,
+      "sha256": "23a2e8c99d17a1d18f698cc028f006cad0379c8388542ca8727dea6f1eaf5417"
+    },
+    "core-hit": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\core-hit\\core-hit-004.mp3",
+      "output": "assets/audio/sfx/core-hit-004.mp3",
+      "bytes": 8820,
+      "sha256": "edb7f54bd73fc8fdeb41f5dd4beb9fe5bc15d784a8f401f5cc2840e8c04046e7"
+    },
+    "force-block": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\force-block\\force-block-004.mp3",
+      "output": "assets/audio/sfx/force-block-004.mp3",
+      "bytes": 8820,
+      "sha256": "f9cb2beb28a02902c181123d148f8ce679d090f78a91200254ceeeb4e95d94da"
+    },
+    "hull-hit": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\hull-hit\\hull-hit-004.mp3",
+      "output": "assets/audio/sfx/hull-hit-004.mp3",
+      "bytes": 8820,
+      "sha256": "57dc25844b56a86e6a9bc02a44a95e4f1aa08ae28cd7abf871a5e613d76725f2"
+    },
+    "shield-hit": {
+      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\shield-hit\\shield-hit-003.mp3",
+      "output": "assets/audio/sfx/shield-hit-003.mp3",
+      "bytes": 8820,
+      "sha256": "874c1b52ab8d748a47fb0cb57e69abc33289a2599f5dfa330b7446009849ea2a"
+    }
+  }
+}

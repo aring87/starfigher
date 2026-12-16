@@ -1,3 +1,22 @@
+# Final gameplay sound effects
+
+The six final selections from `C:\Users\aring\Starfighter-SFX\Previews` are installed unchanged as MP3s. The runtime manifest maps each effect to its matching gameplay event. The existing pickup confirmation remains installed.
+
+| Event | Final file |
+| --- | --- |
+| Armor hit | armor-hit-009.mp3 |
+| Core break | core-break-004.mp3 |
+| Core hit | core-hit-004.mp3 |
+| Force block | force-block-004.mp3 |
+| Hull hit | hull-hit-004.mp3 |
+| Shield hit | shield-hit-003.mp3 |
+
+[Final asset hashes](artifacts/final-sfx-assets.json) record the installed selections. These files are copied byte for byte, with no trimming, normalization or pitch changes. Web Audio decodes them through the existing sample bank, retaining volume, mute, cooldowns, voice limits and procedural fallback. Both game entry pages use this bank.
+
+The older WAV assets and builder below describe the previous sound set. Rebuilding those WAVs does not replace the final MP3 selections in the runtime manifest. The graph integration suite checks shipped hashes, routing and fallback; its MP3 decoder is a mock and does not establish listening quality.
+
+## Previous WAV preparation reference
+
 # Supplied gameplay sounds — v151
 
 All seven supplied WAVs are installed. Downloads are unchanged; matching source masters are retained under `assets/audio/source/`. Playback uses prepared 48 kHz mono PCM16 WAVs under `assets/audio/sfx/`, with the existing SFX volume, mute and mix buses. No new sound generation was needed.

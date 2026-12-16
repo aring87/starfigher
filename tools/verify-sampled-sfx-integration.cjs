@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 'use strict';
 // Exercise the actual production SFX class with the actual sample bank and
-// shipped WAV bytes. Recording nodes prove scheduling/routing, not audition quality.
+// shipped sample bytes. Recording nodes prove scheduling/routing, not audition quality.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),Samples=require('../sfx-samples.js');
 const assetReport=JSON.parse(fs.readFileSync(path.join(root,'artifacts/game-sfx-assets-v151.json'),'utf8'));
+Object.assign(assetReport.assets,JSON.parse(fs.readFileSync(path.join(root,'artifacts/final-sfx-assets.json'),'utf8')).assets);
 const keys=Object.keys(Samples.manifest),files=new Map();
 for(const key of keys)files.set(key,fs.readFileSync(path.join(root,Samples.manifest[key])));
 
 function decodeWav(bytes){
   const data=Buffer.from(bytes);
+  const mp3Key=keys.find(name=>Samples.manifest[name].endsWith('.mp3')&&files.get(name).equals(data));
+  if(mp3Key){assert.ok(data.toString('ascii',0,3)==='ID3'||(data[0]===255&&(data[1]&224)===224),'MP3 header exists');return {key:mp3Key};} // Graph fixture only; browser performs actual MP3 decoding.
   assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WAVE');
   let format,pcm;
   for(let at=12;at+8<=data.length;){
@@ -72,12 +75,13 @@ let passed=0;
 async function test(name,work){await work();passed++;console.log('PASS '+name)}
 
 (async()=>{
-  await test('all seven shipped WAVs match the edit report and prefetch defers device/decode work',async()=>{
+  await test('all seven shipped samples match their asset reports and prefetch defers device/decode work',async()=>{
     assert.equal(keys.length,7);assert.equal(Object.keys(assetReport.assets).length,7);
     for(const key of keys){
       const bytes=files.get(key),record=assetReport.assets[key],decoded=decodeWav(bytes);
       assert.equal(record.output,Samples.manifest[key]);assert.equal(record.bytes,bytes.length);
       assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),record.sha256);
+      if(Samples.manifest[key].endsWith('.mp3'))continue;
       assert.equal(decoded.numberOfChannels,1);assert.equal(decoded.sampleRate,48000);
       assert.equal(decoded.length,record.outputInfo.frames);assert.equal(decoded.duration,record.outputInfo.duration);
     }
@@ -207,5 +211,5 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
   });
 
   console.log(`${passed} sampled SFX integration checks passed, 0 failed.`);
-  console.log('Scope: native game/class and bank with shipped WAV bytes and recording nodes; browser decoding and listening are separate checks.');
+  console.log('Scope: native game/class and bank with shipped sample bytes and recording nodes; browser decoding and listening are separate checks.');
 })().catch(error=>{console.error(error);process.exitCode=1});
