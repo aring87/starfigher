@@ -1,18 +1,18 @@
 # Sound prompts — exactly 500 words each
 
+For the current game, use the [complete sound effects and music prompts](AUDIO_PROMPTS.md). This page covers the earlier six-effect pass.
+
 **Reference briefs only:** these exceed ElevenLabs' 500-character field. Use the [500-character prompts](AUDIO_PROMPTS_500_CHARACTERS.md) for that input.
 
-All six prompt bodies below contain **exactly 500 words each**. The headings, duration notes and file names are outside that count. Counts use whitespace-separated words. Each linked plain text file contains only its 500-word prompt, ready to copy.
+All six prompt bodies below contain **exactly 500 words each**. The headings, duration notes and file names are outside that count. Counts use whitespace-separated words.
 
-These are earlier reference briefs. Supplied effects are installed in v151; see [Sound assets](SOUND_ASSETS.md). Durations describe the desired audible event, not a guaranteed generator clip length. Longer silent tails can be trimmed.
+These are earlier reference briefs. See [Sound assets](SOUND_ASSETS.md) for the current recordings. Durations describe the desired audible event, not a guaranteed generator clip length. Longer silent tails can be trimmed.
 
-Other versions: [short prompts](AUDIO_PROMPTS.md) · [original detailed prompts](AUDIO_PROMPTS_DETAILED.md).
+Other versions: [short prompts](AUDIO_PROMPTS_SHORT.md) · [original detailed prompts](AUDIO_PROMPTS_DETAILED.md).
 
 ## 1. Hull hit
 
 Target event: **0.30–0.40 seconds** · Intended audio file: `player-hull-hit.wav`
-
-[Copy the 500-word prompt](artifacts/audio-prompts-500/hull-hit.txt).
 
 Create one original, premium science fiction spacecraft hull damage sound for Starfighter Last Signal. This optional combat asset marks a loss of hull integrity after an enemy weapon penetrates protection. Make the consequence unmistakable: a compact metallic crack attached to a deep descending electronic thud. The ship remains alive and maneuverable. Deliver one isolated event lasting between 0.30 and 0.40 seconds, with immediate onset and a short tail.
 
@@ -34,8 +34,6 @@ End with a rapidly damped trace of strained metal and cooling circuitry, disappe
 
 Target event: **0.20–0.28 seconds** · Intended audio file: `player-shield-hit.wav`
 
-[Copy the 500-word prompt](artifacts/audio-prompts-500/shield-hit.txt).
-
 Create one original, premium science fiction spacecraft shield impact sound for Starfighter Last Signal. This combat asset communicates that an energy field has absorbed an enemy hit and continues protecting the ship. Build one rounded energy impact followed by a delicate upward glasslike shimmer. Deliver a single isolated event lasting between 0.20 and 0.28 seconds, with immediate onset, substantial body, and a clean short tail.
 
 Open with a soft edged but decisive electronic contact, as if a dense transparent membrane briefly flexes under pressure. Give the transient enough definition to register among weapon sounds while avoiding a sharp metallic crack or aggressive snap. A tightly shaped low midrange pulse should supply physical weight. Wrap its leading edge in a brief smooth electrical texture, suggesting force spread across a stable surface rather than contact with exposed armor.
@@ -55,8 +53,6 @@ Remove all projectile travel, weapon firing, ship engines, alarms, voice, speech
 ## 3. Force Pod / Defense Bit block
 
 Target event: **0.05–0.09 seconds** · Intended audio file: `force-block.wav`
-
-[Copy the 500-word prompt](artifacts/audio-prompts-500/force-block.txt).
 
 Create one isolated defensive contact sound for a small personal protective energy field in a premium space shooter. Its complete audible duration must fall between 0.05 and 0.09 seconds. Begin immediately with a tiny, soft electric tick, followed by an airy flick that vanishes almost as soon as it appears.
 
@@ -82,8 +78,6 @@ Deliver a tightly trimmed sound effect with an immediate onset and a short, dry 
 
 Target event: **0.04–0.08 seconds** · Intended audio file: `boss-armor-hit.wav`
 
-[Copy the 500-word prompt](artifacts/audio-prompts-500/armor-hit.txt).
-
 Create one isolated armor impact for an alien spacecraft in a premium space shooter. Keep the complete audible event between 0.04 and 0.08 seconds, starting immediately. A projectile has connected with protective plating and caused reduced damage. The sound must confirm a real hit while suggesting dense material absorbing force.
 
 Lead with a small, dull tap rather than a bright clang. Imagine compact, dense alien metal struck across a textured outer plate. The attack should have a slightly blunt edge and a close, tactile character. Avoid a powerful explosive onset, hard ricochet ping, exaggerated shield bounce, or hollow industrial boom.
@@ -108,8 +102,6 @@ Deliver a trimmed, immediate armor contact with a dull dense tap, a trace of gri
 
 Target event: **0.05–0.10 seconds** · Intended audio file: `boss-core-hit.wav`
 
-[Copy the 500-word prompt](artifacts/audio-prompts-500/core-hit.txt).
-
 Create one original exposed core hit sound for Starfighter Last Signal, a space shooter. Target total audible duration between 0.05 and 0.10 seconds, including the decay. Communicate immediate, effective weak point contact with a crisp electronic impact and a tiny rising energy glint. Keep the response compact, precise, and repeatable.
 
 Begin directly at contact, with no anticipatory swell, silence, reverse suction, or preparatory click. Build the leading transient from a gated electrical tick layered with a microscopic crystalline tap. The attack should feel sharper than an armored hull strike, but less abrasive than a broad shield discharge or tearing metal.
@@ -133,8 +125,6 @@ For variation, consider differences in contact sharpness, crystalline density, o
 ## 6. Boss core / weapon assembly break
 
 Target event: **0.28–0.40 seconds** · Intended audio file: `boss-core-break.wav`
-
-[Copy the 500-word prompt](artifacts/audio-prompts-500/core-break.txt).
 
 Create one original weapon assembly break sound for Starfighter Last Signal, a space shooter. Target an audible duration between 0.28 and 0.40 seconds. Express a vulnerable core or attached weapon mechanism becoming disabled through a metal crystal snap, brief pressurized energy burst, deep descending resonance, and small rising energy glint.
 

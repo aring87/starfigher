@@ -1,6 +1,8 @@
 # Final gameplay sound effects
 
-The six final selections from `C:\Users\aring\Starfighter-SFX\Previews` are installed unchanged as MP3s. The runtime manifest maps each effect to its matching gameplay event. The existing pickup confirmation remains installed.
+[All effects and music prompts](AUDIO_PROMPTS.md) · [Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
+
+The [sample bank](sfx-samples.js) plays the six selected MP3s from Starfighter Sound Studio and the earlier gear confirmation. The same files serve both the main game and Flight School.
 
 | Event | Final file |
 | --- | --- |
@@ -10,16 +12,28 @@ The six final selections from `C:\Users\aring\Starfighter-SFX\Previews` are inst
 | Force block | force-block-004.mp3 |
 | Hull hit | hull-hit-004.mp3 |
 | Shield hit | shield-hit-003.mp3 |
+| Gear received | pickup-confirm.wav |
 
-[Final asset hashes](artifacts/final-sfx-assets.json) record the installed selections. These files are copied byte for byte, with no trimming, normalization or pitch changes. Web Audio decodes them through the existing sample bank, retaining volume, mute, cooldowns, voice limits and procedural fallback. Both game entry pages use this bank.
+[Final asset hashes](artifacts/final-sfx-assets.json) record the installed selections. The six MP3s are copied byte for byte, with no trimming, normalization or pitch changes. Web Audio decodes them through the existing sample bank, retaining volume, mute, cooldowns, voice limits and procedural fallback. Both game entry pages use this bank.
 
-The older WAV assets and builder below describe the previous sound set. Rebuilding those WAVs does not replace the final MP3 selections in the runtime manifest. The graph integration suite checks shipped hashes, routing and fallback; its MP3 decoder is a mock and does not establish listening quality.
+## Compare effects
 
-## Previous WAV preparation reference
+Run `python tools/build-sfx-audition.py` from the game folder. With [the local game server](README.md#start-the-game) running, open `/artifacts/installed-sfx-preview.html` on the same port as the game. The preview uses the game’s sound code without opening a pilot save.
 
-# Supplied gameplay sounds — v151
+- **Core hit** plays `core-hit-004.mp3` through the quieter effects channel when the exposed core survives damage.
+- **Core break** plays `core-break-004.mp3` through the main channel when the part breaks. Other routine sounds briefly get quieter. Both break methods use this same recording.
+- The original clip players bypass the game mix. **Render 8.5 seconds** checks a combat sequence. Expect 16 sampled cues, zero fallbacks and zero clipped samples.
 
-All seven supplied WAVs are installed. Downloads are unchanged; matching source masters are retained under `assets/audio/source/`. Playback uses prepared 48 kHz mono PCM16 WAVs under `assets/audio/sfx/`, with the existing SFX volume, mute and mix buses. No new sound generation was needed.
+Run `node tools/verify-sfx-samples.cjs` and `node tools/verify-sampled-sfx-integration.cjs` to check caching, file hashes, gameplay triggers and fallback. These tests use a simulated decoder. Use the browser preview to confirm decoding and listen to the mix.
+
+## Earlier WAV preparation
+
+The following v151 notes describe the previous set. Only the gear confirmation WAV is still selected. Rebuilding the old WAVs does not replace the six MP3s.
+
+<details>
+<summary>Original edits and measurements</summary>
+
+The v151 build used seven prepared WAVs. Downloads are unchanged; matching source masters are retained under `assets/audio/source/`. Playback uses prepared 48 kHz mono PCM16 WAVs under `assets/audio/sfx/`, with the existing SFX volume, mute and mix buses. No new sound generation was needed.
 
 | Supplied file | Game event | Prepared length |
 | --- | --- | ---: |
@@ -52,15 +66,6 @@ Other hit masters had their main attacks around 0.35 seconds into the file. Thei
 
 Core, armor and block playback retain their existing cooldowns. Foreground hull, shield and part-break cues still reduce routine details briefly. Each sample has a fixed overlap limit; muting stops active sampled voices, and hidden pages cannot start new ones. Sample gains are staged separately from source normalization, before the shared limiter. Shots, charging, supplied intro music and the music-only boss transition retain their previous sound designs.
 
-## Rebuild and review
+The original builder is `python tools/build-game-sfx.py`. It writes its local measurement report to `artifacts/game-sfx-assets-v151.json`.
 
-- `python tools/build-game-sfx.py` rebuilds all prepared effects from workspace source masters. It checks format, onset, headroom and clean endpoints.
-- [Asset edits and measurements](artifacts/game-sfx-assets-v151.json) record source/output hashes, trims, fades and WAV metadata.
-- [Original waveform audit](artifacts/new-sfx-audit.md) explains the source material and placement decisions.
-- `node tools/verify-sfx-samples.cjs` checks caching, decoding, failure handling and overlap limits.
-- `node tools/verify-sampled-sfx-integration.cjs` checks actual class/bank routing, fallback, mute, gain, cooldowns and gameplay event placement.
-- `python tools/build-sfx-audition.py` builds [the native audition page](http://127.0.0.1:8765/artifacts/installed-sfx-preview.html?v=151), with separate cue buttons and original/edited core-break players. This page never opens a pilot save.
-
-The browser rendered [an 8.5-second combat mix](artifacts/installed-sfx-v151.wav): 16 sampled cue starts, zero synthesis fallbacks for those mapped cues, peak 0.2572 and zero clipped samples. [Native result](artifacts/native-sfx-v151.json). Its ordered cue list is on the audition page. Playback quality and final loudness should still be judged by listening on the intended speakers or headphones.
-
-For future sound requests, continue supplying [prompts within the 500-character field](AUDIO_PROMPTS_500_CHARACTERS.md), counting spaces and punctuation. The existing prompts remain useful for variants; this pass edited and installed the files the user supplied.
+</details>

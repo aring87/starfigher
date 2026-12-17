@@ -1,6 +1,8 @@
 # Original detailed sound prompts — Starfighter: Last Signal
 
-These are the original six detailed prompts. The [short versions](AUDIO_PROMPTS.md) remain available separately. Durations are usable event targets; any longer generated tail can be trimmed. These are earlier creation briefs. Supplied effects are installed in v151; see [Sound assets](SOUND_ASSETS.md).
+For the current game, use the [complete sound effects and music prompts](AUDIO_PROMPTS.md). This page covers the earlier six-effect pass.
+
+These are the original six detailed prompts. The [short versions](AUDIO_PROMPTS_SHORT.md) remain available separately. Durations are usable event targets; any longer generated tail can be trimmed. These are earlier creation briefs. See [Sound assets](SOUND_ASSETS.md) for the current recordings.
 
 The [500-word versions](AUDIO_PROMPTS_500_WORDS.md) are a separate expanded set.
 

@@ -4,7 +4,7 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[What’s new in v216](#whats-new-in-v216) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[What’s new in v216](#whats-new-in-v216) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
 ![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
 
@@ -117,6 +117,16 @@ The title screen shows the loaded version beside **Signal Online**. To check you
 ```powershell
 Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 ```
+
+## Sound and music
+
+[Browse all audio prompts](AUDIO_PROMPTS.md) · [14 original effects](AUDIO_PROMPTS.md#original-effects) · [3 original music briefs](AUDIO_PROMPTS.md#original-music) · [6 Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
+
+The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. Sound Studio has six presets for the installed MP3s. Gear pickup uses a seventh recording. The game synthesizes other cues such as cannon fire, charging, the beam and menu clicks.
+
+**Listen for the difference.** Striking an exposed core plays the core hit if it survives. Destroying the part plays the core break. If you had the game open before updating, press **Ctrl+F5** on the title screen. Use the audio mixer to turn down music while comparing. The [sound check](SOUND_ASSETS.md#compare-effects) lets you play the clips separately.
+
+The title uses **Space Blaster**. The game shuffles 11 sector tracks, 11 Apex tracks and six epic slots independently. Music continues through recovery. At an Apex arrival, the previous theme fades down for 4.2 seconds and the next fades in over 0.65 seconds.
 
 ## Story Theater
 

@@ -5,8 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),Samples=require('../sfx-samples.js');
-const assetReport=JSON.parse(fs.readFileSync(path.join(root,'artifacts/game-sfx-assets-v151.json'),'utf8'));
-Object.assign(assetReport.assets,JSON.parse(fs.readFileSync(path.join(root,'artifacts/final-sfx-assets.json'),'utf8')).assets);
+const assetReport=JSON.parse(fs.readFileSync(path.join(root,'artifacts/final-sfx-assets.json'),'utf8'));
 const keys=Object.keys(Samples.manifest),files=new Map();
 for(const key of keys)files.set(key,fs.readFileSync(path.join(root,Samples.manifest[key])));
 
@@ -75,7 +74,7 @@ let passed=0;
 async function test(name,work){await work();passed++;console.log('PASS '+name)}
 
 (async()=>{
-  await test('all seven shipped samples match their asset reports and prefetch defers device/decode work',async()=>{
+  await test('all seven shipped samples match the asset report and prefetch defers device/decode work',async()=>{
     assert.equal(keys.length,7);assert.equal(Object.keys(assetReport.assets).length,7);
     for(const key of keys){
       const bytes=files.get(key),record=assetReport.assets[key],decoded=decodeWav(bytes);

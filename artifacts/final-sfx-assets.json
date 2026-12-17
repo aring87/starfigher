@@ -30,6 +30,13 @@
       "bytes": 8820,
       "sha256": "57dc25844b56a86e6a9bc02a44a95e4f1aa08ae28cd7abf871a5e613d76725f2"
     },
+    "pickup-confirm": {
+      "source": "assets/audio/source/pickup-confirm.wav",
+      "output": "assets/audio/sfx/pickup-confirm.wav",
+      "outputInfo": { "frames": 4512, "duration": 0.094 },
+      "bytes": 9068,
+      "sha256": "bc0711c92fecd2c383a83cfa84e1178d1873ed01ced4f731c26b4f57d369126d"
+    },
     "shield-hit": {
       "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\shield-hit\\shield-hit-003.mp3",
       "output": "assets/audio/sfx/shield-hit-003.mp3",
