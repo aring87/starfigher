@@ -1,34 +1,50 @@
-# Final gameplay sound effects
+# Gameplay sound effects
 
 [All effects and music prompts](AUDIO_PROMPTS.md) · [Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
 
-The [sample bank](sfx-samples.js) plays the six selected MP3s from Starfighter Sound Studio and the earlier gear confirmation. The same files serve both the main game and Flight School.
+The [sample bank](sfx-samples.js) loads seven MP3s and eight WAVs. The main game and Flight School share the bank.
 
-| Event | Final file |
+| Event | Active file |
 | --- | --- |
-| Armor hit | armor-hit-009.mp3 |
-| Core break | core-break-004.mp3 |
-| Core hit | core-hit-004.mp3 |
-| Force block | force-block-004.mp3 |
-| Hull hit | hull-hit-004.mp3 |
-| Shield hit | shield-hit-003.mp3 |
+| Armor hit · Heavy Slate | armor-hit-heavy-slate.wav |
+| Core or attached part breaks | core-break.wav |
+| Exposed core hit · Clear Quartz | core-hit-clear-quartz.wav |
+| Delta activation · Depth Charge | delta-activation-depth-charge.wav |
+| Force or Bit block | force-block-004.mp3 |
+| Force Pod detaches · Deadbolt | pod-detach-deadbolt.wav |
+| Force Pod recall · Deadbolt | pod-recall-deadbolt.wav |
+| Force Pod locks onto the ship · Deadbolt | pod-attach-deadbolt.wav |
+| Player loses hull | player-hull-damage-005.mp3 |
+| Shield or guard absorbs damage | player-shield-hit-002.mp3 |
+| Hold the cannon trigger | cannon-charging-004.mp3 |
+| Release at 24% charge or higher | charged-cannon-discharge-005.mp3 |
+| Elite, Apex or epic boss destroyed | boss-destruction-004.mp3 |
+| Story completion after the ending | last-signal-003.mp3 |
 | Gear received | pickup-confirm.wav |
 
-[Final asset hashes](artifacts/final-sfx-assets.json) record the installed selections. The six MP3s are copied byte for byte, with no trimming, normalization or pitch changes. Web Audio decodes them through the existing sample bank, retaining volume, mute, cooldowns, voice limits and procedural fallback. Both game entry pages use this bank.
+[Asset hashes](artifacts/final-sfx-assets.json) record the current selections. The six new MP3s match the files marked `(pick)` byte for byte. The earlier hull, shield and break takes remain on disk.
+
+The cannon reaches full charge in 1.25 seconds by default. After decoding take 004, the game crossfades short sections of the four-second recording into a rise of that length and loops a steady portion until release. Charge upgrades and speed bonuses adjust the rate. Taps keep the standard shot. The ending uses the combined radio exchange on **Last Signal Sent**. Story Theater keeps the individual taps in time with the captions.
 
 ## Compare effects
 
-Run `python tools/build-sfx-audition.py` from the game folder. With [the local game server](README.md#start-the-game) running, open `/artifacts/installed-sfx-preview.html` on the same port as the game. The preview uses the game’s sound code without opening a pilot save.
+Run `python tools/build-sfx-audition.py` from the game folder and open `artifacts/Starfighter-Sound-Test.html` directly. To test the assets on [the local game server](README.md#start-the-game), open `/artifacts/installed-sfx-preview.html` on the same port as the game. Both previews use the game’s sound code without opening a pilot save.
 
-- **Core hit** plays `core-hit-004.mp3` through the quieter effects channel when the exposed core survives damage.
-- **Core break** plays `core-break-004.mp3` through the main channel when the part breaks. Other routine sounds briefly get quieter. Both break methods use this same recording.
-- The original clip players bypass the game mix. **Render 8.5 seconds** checks a combat sequence. Expect 16 sampled cues, zero fallbacks and zero clipped samples.
+- **Armor hit** plays Heavy Slate, the 175 ms stereo mix of stone contact, a low thud and a short steel ring. Try the sealed target in Flight School lesson 8.
+- **Delta** plays Depth Charge, the 1.54 s stereo blast from round 2, option D. Press **Q** at 100% DOSE in Flight School lesson 7. Routine effects get quieter for the first 320 ms. Boss transitions keep their synthesized sound, which also serves as Delta’s fallback.
+- **Core hit** plays Clear Quartz, the 185 ms stereo crystal tap from take A, when the exposed core survives damage. In Flight School lesson 8, wait for the target to open before firing.
+- **Core break** plays the original `core-break.wav` through the main channel when the part breaks. Other routine sounds briefly get quieter. Both break methods use this same recording.
+- **Charge and fire** demonstrates a full charge, a short hold and a charged shot. In the game, use Flight School lesson 2 to control the timing yourself.
+- **Combat mix** plays a 17-second stereo sequence at the game defaults of 30% music and 82% effects. Choose **Galaxy Groove**, **Deep Space 808**, **Galactic House** or **Effects only** under **Soundtrack**. Each choice reuses the same combat sounds. **Download WAV** saves the selected mix.
+- **Force Pod · Deadbolt** plays the detach and return sounds. The hiss lasts 320 ms on release and 205 ms on return. In play, the locking click follows contact with the ship.
+- Open **Timing and sound check** for the cue list and render details. Listen for Heavy Slate at 1.0 s, Clear Quartz at 1.8 s, Deadbolt at 2.35 s and 3.60 s, and Delta at 10.3 s. Expect 24 sampled cues, zero fallbacks and zero clipped samples.
+- The original clip players bypass the game mix and include earlier hull, shield and core hits.
 
 Run `node tools/verify-sfx-samples.cjs` and `node tools/verify-sampled-sfx-integration.cjs` to check caching, file hashes, gameplay triggers and fallback. These tests use a simulated decoder. Use the browser preview to confirm decoding and listen to the mix.
 
 ## Earlier WAV preparation
 
-The following v151 notes describe the previous set. Only the gear confirmation WAV is still selected. Rebuilding the old WAVs does not replace the six MP3s.
+The following v151 notes describe the original set. The game currently uses the core break and gear confirmation from this set. Rebuilding the WAVs leaves the MP3s intact.
 
 <details>
 <summary>Original edits and measurements</summary>

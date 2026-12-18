@@ -4,9 +4,13 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[What’s new in v216](#whats-new-in-v216) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[What’s new in v219](#sound-test-in-v219) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
 ![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
+
+## Sound test in v219
+
+Try **Flight School → Lesson 2** to hear the cannon charge and fire. The cannon charge is 2 dB quieter than in v218. The shot and music levels are unchanged. The build also includes new hull, shield, boss destruction and final radio sounds. Breaking off an individual part keeps the original recording. [Compare the sounds](SOUND_ASSETS.md#compare-effects) without opening a pilot save.
 
 ## What's new in v216
 
@@ -46,7 +50,7 @@ The Garage puts the latest boss drop first. Use **Compare Drop** to see what cha
 
 **Already downloaded the game?** Go straight to [Start the game](#start-the-game) or [Update the game](#update-the-game).
 
-This guide covers **v216**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
+This guide covers **v219**. [Read the story](PLAYER_GUIDE.md#the-war-so-far) or [meet the bosses](#enemy-encounters). If your game looks different, [check your build number](#update-the-game) against the version published on [GitHub](https://github.com/aring87/starfigher).
 
 ### 1. Choose a folder
 
@@ -95,6 +99,8 @@ Start-Process msedge.exe "--app=http://127.0.0.1:8765/"
 
 You can close PowerShell once the game opens. **To keep your saves together, use the same browser, profile and local address each time.** Chrome and Edge keep separate sets of pilots.
 
+The studio intro plays straight through. If the browser blocks the sound, click anywhere or press **Space** during the logo to hear it. Press **Esc** to skip. The Windows playtest launcher requests automatic playback in its own game profile and keeps separate saves.
+
 <details>
 <summary>Other systems or a manual launch</summary>
 
@@ -122,7 +128,7 @@ Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 
 [Browse all audio prompts](AUDIO_PROMPTS.md) · [14 original effects](AUDIO_PROMPTS.md#original-effects) · [3 original music briefs](AUDIO_PROMPTS.md#original-music) · [6 Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
 
-The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. Sound Studio has six presets for the installed MP3s. Gear pickup uses a seventh recording. The game synthesizes other cues such as cannon fire, charging, the beam and menu clicks.
+The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. The game uses seven MP3s and eight WAVs. Deploy and recall the Force Pod to hear **Deadbolt** release and lock back into place. In **Flight School → Lesson 7**, press **Q** at 100% DOSE to hear **Depth Charge** when Delta fires. In **Lesson 8**, shoot the sealed target to hear **Heavy Slate**, then hit the exposed core to hear **Clear Quartz**. Breaking parts and picking up gear still use their original recordings. The game synthesizes other cues such as quick shots, the charge-ready tone, the beam and menu clicks.
 
 **Listen for the difference.** Striking an exposed core plays the core hit if it survives. Destroying the part plays the core break. If you had the game open before updating, press **Ctrl+F5** on the title screen. Use the audio mixer to turn down music while comparing. The [sound check](SOUND_ASSETS.md#compare-effects) lets you play the clips separately.
 

@@ -4,7 +4,7 @@
 
 Copy one block at a time. Each prompt stands on its own. The 92 entries include alternatives for the same events. You can play the game with the audio already installed.
 
-- **ElevenLabs** · 56 effects prompts. All fit the local Sound Studio limit of 450 characters, including punctuation and spaces. The app lists six presets at 0.5 seconds each. Use the individual prompts directly in ElevenLabs for other lengths and loops. Treat the timings as editing targets.
+- **ElevenLabs** · 56 effects prompts. All fit the local Sound Studio limit of 450 characters, including punctuation and spaces. Sound Studio 4.0 includes all 56 effect prompts. The six presets from version 3.1 are preserved below. Treat the timings as editing targets.
 - **Suno** · 36 instrumental prompts. The three earlier ideas are preserved below. The remaining music briefs are new suggestions for the current track list and story. The exact generation text for the existing recordings was unavailable.
 - **Where to start** · For a new set, try the primary cannon, charged shot and Force Pod recall. For a clearer contrast between hits, keep the armor tap dull, let the exposed core chirp upward, and save the low falling fracture for a break. The pilot and Mara share a musical idea throughout the story. Three notes ask a question and two answer.
 
@@ -16,11 +16,11 @@ Copy one block at a time. Each prompt stands on its own. The 92 entries include 
 | [Installed sounds and playback](SOUND_ASSETS.md) | [Epic music](#epic-music) |
 | [Earlier short variants](AUDIO_PROMPTS_SHORT.md) | [Story Theater music](#story-theater-music) |
 
-**How the game uses audio.** Seven recorded effects play through the [sample bank](sfx-samples.js). The [game](game.js) synthesizes the remaining gameplay cues, including the fire, charge and beam sounds. Installing recordings for those cues needs a code change. Missiles and Force laser colors have no separate firing samples. The menu, sectors, bosses and epic encounters use 29 music files. The studio logo and Story Theater are separate. Titles, instruments and tempos in the new briefs are creative suggestions.
+**How the game uses audio.** Eleven recorded effects play through the [sample bank](sfx-samples.js). The [game](game.js) synthesizes the remaining gameplay cues, including quick shots, the charge-ready tone and the beam. Installing recordings for those cues needs a code change. Missiles and Force laser colors have no separate firing samples. The menu, sectors, bosses and epic encounters use 29 music files. The studio logo and Story Theater are separate. Titles, instruments and tempos in the new briefs are creative suggestions.
 
 ## Original effects
 
-These are the 14 prompts from the earlier sound-design session. Six describe events that already have your new recordings. Their exact Sound Studio defaults are in [Sound Studio presets](#sound-studio-presets).
+These 14 earlier prompts include the new cannon, player damage, boss destruction and final radio recordings. The six earlier Sound Studio presets are below.
 
 ### Primary cannon
 
@@ -32,7 +32,7 @@ One isolated compact starfighter cannon shot. An immediate precise electromagnet
 
 ### Cannon charging
 
-**ElevenLabs · 3–5 s source** · The game changes the pitch while you hold fire. Leave the release out of the recording.
+**ElevenLabs · 3–5 s source** · Installed · `cannon-charging-004.mp3` rises with the charge meter and sustains until release.
 
 ```text
 A compact starfighter electromagnetic cannon charging. Begin with a restrained low electrical vibration, steadily tightening into a dense focused harmonic whine with fine mechanical tension. Increasing stored energy, controlled and precise. Smooth continuous rise with no rhythmic pulses or sudden jumps. Isolated dry sound. End under tension without firing. No music, voice, alarm or explosion.
@@ -48,7 +48,7 @@ One short confirmation that a starfighter cannon has reached full charge. A tiny
 
 ### Charged cannon discharge
 
-**ElevenLabs · 0.5–0.8 s** · The game synthesizes this on release.
+**ElevenLabs · 0.5–0.8 s** · Installed · `charged-cannon-discharge-005.mp3` plays when you release a charged shot.
 
 ```text
 One fully charged starfighter cannon discharge. Immediate heavy electromagnetic crack, dense compressed energy punch and a descending ionized-air tear. A brief mechanical recoil gives physical weight. Clearly stronger than ordinary gunfire, with controlled bass and a clean short tail. Centered attack with slight stereo expansion in the decay. No charging lead-in, target impact, repeated shots, music or voice.
@@ -56,7 +56,7 @@ One fully charged starfighter cannon discharge. Immediate heavy electromagnetic 
 
 ### Force Pod deployment
 
-**ElevenLabs · 0.4–0.6 s** · The game synthesizes the outward motion. Recall has a separate sound.
+**ElevenLabs · 0.4–0.6 s** · The installed Deadbolt mix uses a metal click and a short air release. On recall, the locking click plays when the pod reaches its mount.
 
 ```text
 One advanced starfighter defense pod detaching from its magnetic mount. A tactile alloy latch releases, followed by a compact pneumatic push and a smooth energized glide outward. Finish with a subtle stable electrical hum that quickly fades. Precise, expensive machinery with satisfying physical movement. Dry close perspective. No explosion, alarm, music, voice or repeated mechanism.
@@ -72,7 +72,7 @@ One tiny projectile intercepted by a compact energy defense pod. A soft precise 
 
 ### Armor hit
 
-**ElevenLabs · 0.1–0.2 s** · Installed · `armor-hit-009.mp3`
+**ElevenLabs · 0.1–0.2 s** · Earlier prompt. The game now plays **Heavy Slate** (`armor-hit-heavy-slate.wav`), a 175 ms mix of stone contact, a low thud and a short steel ring.
 
 ```text
 One small projectile striking thick alien armor. A muted dense metal tick with a gritty ceramic scrape and an extremely short dull decay. Suggest resistant layered plating that absorbs most of the attack. Compact and understated, clearly less rewarding than hitting exposed machinery. Immediate onset, dry close perspective. No ricochet whistle, musical tone, explosion, voice or repeated impacts.
@@ -80,7 +80,7 @@ One small projectile striking thick alien armor. A muted dense metal tick with a
 
 ### Exposed core hit
 
-**ElevenLabs · 0.1–0.2 s** · Installed · `core-hit-004.mp3` plays when an exposed core survives a hit.
+**ElevenLabs · 0.1–0.2 s** · Earlier prompt. The game now plays **A — Clear Quartz** (`core-hit-clear-quartz.wav`), a 185 ms crystal tap with a short ring, when an exposed core survives a hit.
 
 ```text
 One projectile striking an exposed alien reactor. A crisp conductive crack with a tiny bright energy chirp and a brief sizzling fracture. Viscerally satisfying confirmation of effective damage. Brighter and more responsive than an armor hit, with smooth treble and restrained bass. Immediate onset, compact dry decay. No reward melody, explosion, alarm, music, voice or repeated hits.
@@ -88,7 +88,7 @@ One projectile striking an exposed alien reactor. A crisp conductive crack with 
 
 ### Player shield hit
 
-**ElevenLabs · 0.25–0.35 s** · Installed · `shield-hit-003.mp3`
+**ElevenLabs · 0.25–0.35 s** · Installed · `player-shield-hit-002.mp3`
 
 ```text
 One starfighter energy shield absorbing a dangerous impact. A rounded electrical punch followed by a luminous glassy ripple that rapidly contracts. Protective but strained, with a clear immediate attack and a short smooth decay. Fuller than a tiny projectile interception. Centered and dry, controlled bass. No glass breaking, metal damage, alarm, music, voice or second impact.
@@ -96,7 +96,7 @@ One starfighter energy shield absorbing a dangerous impact. A rounded electrical
 
 ### Player hull damage
 
-**ElevenLabs · 0.3–0.45 s** · Installed · `hull-hit-004.mp3`
+**ElevenLabs · 0.3–0.45 s** · Installed · `player-hull-damage-005.mp3`
 
 ```text
 One damaging impact on a small starfighter hull. A sharp close alloy crack, a dense low mechanical thud and a brief strained structural vibration. Urgent and physical, immediately distinguishable from a shield impact. The ship remains intact. Fast attack, controlled bass and short dry decay. No complete explosion, prolonged debris, alarm, music, voice or repeated hits.
@@ -104,7 +104,7 @@ One damaging impact on a small starfighter hull. A sharp close alloy crack, a de
 
 ### Boss weapon severed
 
-**ElevenLabs · 0.5–0.8 s** · Installed · `core-break-004.mp3` plays when a core or attached part breaks.
+**ElevenLabs · 0.5–0.8 s** · The original `core-break.wav` plays when a core or attached part breaks.
 
 ```text
 One large alien weapon assembly tearing free at its joint. An immediate brittle mineral-metal fracture, a thick cable snap and a brief pressurized reactor vent, followed by a heavy descending resonance. A decisive structural failure while the main creature survives. Keep the opening crack clear and the tail compact. No full ship explosion, repeated impacts, music, voice or long reverb.
@@ -112,7 +112,7 @@ One large alien weapon assembly tearing free at its joint. An immediate brittle 
 
 ### Delta activation
 
-**ElevenLabs · 1.5–2 s** · Delta currently shares the phase change sound. This is a proposed dedicated take.
+**ElevenLabs · 1.5–2 s** · Earlier prompt. The game now plays **D — Depth Charge** (`delta-activation-depth-charge.wav`), a 1.54 s stereo blast that spreads outward.
 
 ```text
 One overwhelming starfighter energy release. An immediate magnetic snap opens into a massive outward plasma shockwave, with a dense electrical roar and a deep controlled pressure hit. Fine crystalline energy tears spread outward as the body rapidly decays. Precise and triumphant through physical force. No charging lead-in, musical chord, choir, voice, alarm or repeated explosions.
@@ -120,7 +120,7 @@ One overwhelming starfighter energy release. An immediate magnetic snap opens in
 
 ### Boss destruction
 
-**ElevenLabs · 1–1.5 s** · The game uses the heavy destruction sound for elites and bosses. Keep the victory notes separate.
+**ElevenLabs · 1–1.5 s** · Installed · `boss-destruction-004.mp3` plays for elites and bosses. The victory notes stay separate.
 
 ```text
 One colossal alien warship reactor rupture. Immediate catastrophic mineral-metal crack layered with a dense low pressure impact, followed by tearing internal machinery and a broad turbulent energy decay. Enormous scale with a readable initial transient and controlled sub bass. One main event, ending naturally. No preliminary warning, explosion sequence, music, voice or cinematic brass.
@@ -128,7 +128,7 @@ One colossal alien warship reactor rupture. Immediate catastrophic mineral-metal
 
 ### Last Signal
 
-**ElevenLabs · 2–3 s** · A combined version for auditioning. Story Theater times the question and reply in separate shots.
+**ElevenLabs · 2–3 s** · Installed · `last-signal-003.mp3` plays on the Story completion screen. Story Theater keeps its separately timed taps.
 
 ```text
 One intimate radio signal in deep space. Three soft tactile electronic pulses, a brief pause, then two answering pulses with a warmer fragile tone. Narrow-band transmission texture, faint electrical instability and delicate decaying resonance. The answer feels distant but unmistakably present. Sparse and emotionally restrained. No Morse message, speech, music, alarm or heavy static.
@@ -164,11 +164,11 @@ Instrumental science-fiction hangar music, 82 BPM. Warm restrained analog synthe
 
 ## Sound Studio presets
 
-These are the six prompts in Starfighter Sound Studio 3.1. The app requests 0.5 seconds per take and accepts up to 450 characters. The selected files are in `assets/audio/sfx/`. The numbers in their filenames are take numbers.
+These are the six prompts in Starfighter Sound Studio 3.1. Version 3.1 requested 0.5 seconds per take and accepted up to 450 characters. The selected files are in `assets/audio/sfx/`. The numbers in their filenames are take numbers.
 
 ### Hull hit
 
-**ElevenLabs · 0.5 s** · Installed · `hull-hit-004.mp3`
+**ElevenLabs · 0.5 s** · Earlier take · `hull-hit-004.mp3`
 
 ```text
 One starfighter hull impact. Start instantly with a sharp metal crack, then a low descending thud and a short alloy vibration. Close, dry, heavy and controlled. The ship stays intact. No voices, music, alarms, explosion or echo.
@@ -176,7 +176,7 @@ One starfighter hull impact. Start instantly with a sharp metal crack, then a lo
 
 ### Shield hit
 
-**ElevenLabs · 0.5 s** · Installed · `shield-hit-003.mp3`
+**ElevenLabs · 0.5 s** · Earlier take · `shield-hit-003.mp3`
 
 ```text
 One energy shield catching a hit. A rounded electric pop blooms into a bright glassy shimmer, then fades quickly into silence. Soft, protective and centered. No metal, glass breaking, music, alarms or extra hits.
@@ -192,7 +192,7 @@ One tiny defensive shield block, a crisp synthetic tick followed by an airy flic
 
 ### Armor hit
 
-**ElevenLabs · 0.5 s** · Installed · `armor-hit-009.mp3`
+**ElevenLabs · 0.5 s** · Earlier preset. The game now plays **Heavy Slate** (`armor-hit-heavy-slate.wav`).
 
 ```text
 A single glancing impact on dense alien armor. A very short muted metal tap with a gritty mineral scrape, then silence. Close and understated. No bright ring, heavy bass, voices, melody or explosion.
@@ -200,7 +200,7 @@ A single glancing impact on dense alien armor. A very short muted metal tap with
 
 ### Exposed core hit
 
-**ElevenLabs · 0.5 s** · Installed · `core-hit-004.mp3`
+**ElevenLabs · 0.5 s** · Earlier preset. The game now plays **Clear Quartz** (`core-hit-clear-quartz.wav`).
 
 ```text
 One precise strike on an exposed alien reactor. A small bright electronic click with an upward energy glint and fast dry decay. Smooth treble, minimal bass. No reward melody, explosion, echo, repeated hits or voice.
@@ -208,7 +208,7 @@ One precise strike on an exposed alien reactor. A small bright electronic click 
 
 ### Core / weapon break
 
-**ElevenLabs · 0.5 s** · Installed · `core-break-004.mp3`
+**ElevenLabs · 0.5 s** · Alternate take · `core-break-004.mp3` is saved for comparison. The game uses `core-break.wav`.
 
 ```text
 One alien machine part snapping away. A crisp metal fracture, crystalline snap, brief pressurized hiss and falling resonance. Strong attack with a short dry finish. No full explosion, music, voice or debris cascade.
@@ -316,7 +316,7 @@ One enemy energy lance opening into a continuous sweep. A narrow electric whine 
 
 ### Boss phase change
 
-**ElevenLabs · 0.8–1 s** · Also used for Delta and epic ritual transitions.
+**ElevenLabs · 0.8–1 s** · Also used for epic ritual transitions. Delta uses the phase sound only if Depth Charge is unavailable.
 
 ```text
 One huge alien mechanism changing state. A low joint shifts, a rising band of rough harmonic energy opens up, then the shell clamps shut on a descending pressure wave. Make the two motions read as a single transformation. Clear middle frequencies, contained low end. No siren, countdown, voice, music or debris barrage.

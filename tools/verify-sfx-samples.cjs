@@ -13,7 +13,7 @@ function fixture({fetcher,decoder,callback=false}={}){
   const requests=[],decodes=[],nodes=[];
   const bank=Samples.create({fetcher:fetcher||((url)=>{
     requests.push(url);
-    return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new Uint8Array([keys.indexOf(path.parse(url).name.replace(/-\d+$/, ''))+1,2,3,4]).buffer)});
+    return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new Uint8Array([Object.values(Samples.manifest).indexOf(url)+1,2,3,4]).buffer)});
   })});
   const context={currentTime:4,state:'running',decodeAudioData(bytes,success,failure){
     decodes.push(bytes);
@@ -24,7 +24,7 @@ function fixture({fetcher,decoder,callback=false}={}){
   },createBufferSource(){return make('source')},createGain(){return make('gain')}};
   function make(kind){
     const node={kind,context,connections:[],starts:[],stops:[],disconnects:0,gain:{value:1,setValueAtTime(value,time){this.value=value;this.time=time}},
-      connect(output){this.connections.push(output);return output},disconnect(){this.disconnects++},start(time){this.starts.push(time)},stop(time){this.stops.push(time)}};
+      connect(output){this.connections.push(output);return output},disconnect(){this.disconnects++},start(time,offset=0){this.starts.push(time);this.offset=offset},stop(time){this.stops.push(time)}};
     nodes.push(node);
     return node;
   }
@@ -35,8 +35,14 @@ let passed=0;
 async function test(name,work){await work();passed++;console.log('PASS '+name)}
 (async()=>{
   await test('manifest is fixed, local and available in the browser without AudioContext',async()=>{
-    assert.equal(keys.length,7);
-    for(const key of keys)assert.match(Samples.manifest[key],new RegExp(`^assets/audio/sfx/${key}(?:-\\d+)?\\.(?:wav|mp3)$`));
+    assert.equal(keys.length,15);
+    const filenames={'hull-hit':'player-hull-damage','shield-hit':'player-shield-hit','armor-hit':'armor-hit-heavy-slate','core-hit':'core-hit-clear-quartz','delta-activation':'delta-activation-depth-charge',
+      'pod-detach':'pod-detach-deadbolt','pod-recall':'pod-recall-deadbolt','pod-attach':'pod-attach-deadbolt'};
+    for(const key of keys)assert.match(Samples.manifest[key],new RegExp(`^assets/audio/sfx/${filenames[key]||key}(?:-\\d+)?\\.(?:wav|mp3)$`));
+    assert.equal(Samples.manifest['armor-hit'],'assets/audio/sfx/armor-hit-heavy-slate.wav');
+    assert.equal(Samples.manifest['core-hit'],'assets/audio/sfx/core-hit-clear-quartz.wav');
+    assert.equal(Samples.manifest['delta-activation'],'assets/audio/sfx/delta-activation-depth-charge.wav');
+    assert.equal(Samples.manifest['core-break'],'assets/audio/sfx/core-break.wav');
     assert.ok(Object.isFrozen(Samples.manifest));
     let contextCreations=0;
     const sandbox={window:{AudioContext(){contextCreations++;throw Error('No device allowed')}},Promise,Map,Set,WeakMap};
@@ -47,17 +53,17 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     assert.equal(bank.play('hull-hit'),false);
     assert.equal(contextCreations,0);
   });
-  await test('startup caches seven encoded requests and defers decoding until a caller context exists',async()=>{
+  await test('startup caches every encoded request and defers decoding until a caller context exists',async()=>{
     const f=fixture();
     assert.equal(await f.bank.prefetch(),true);
-    assert.equal(f.requests.length,7);
+    assert.equal(f.requests.length,keys.length);
     assert.equal(f.decodes.length,0);
     assert.equal(f.nodes.length,0);
     await Promise.all([f.bank.prefetch(),f.bank.prepare(f.context),f.bank.prepare(f.context)]);
-    assert.equal(f.requests.length,7);
-    assert.equal(f.decodes.length,7);
+    assert.equal(f.requests.length,keys.length);
+    assert.equal(f.decodes.length,keys.length);
     await f.bank.prepare(f.context);
-    assert.equal(f.decodes.length,7,'Decode only once per asset and context');
+    assert.equal(f.decodes.length,keys.length,'Decode only once per asset and context');
   });
   await test('a loading or decoding cue falls back immediately and never replays later',async()=>{
     const bytes=deferred(),decoded=deferred();
@@ -77,11 +83,12 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const f=fixture();await f.bank.prepare(f.context);
     assert.equal(f.bank.play('core-hit',{context:f.context,output:f.output,gain:.37}),true);
     const [source,gain]=f.nodes;
-    assert.equal(source.buffer.id,5);
+    assert.equal(source.buffer.id,keys.indexOf('core-hit')+1);
     assert.equal(source.connections[0],gain);
     assert.equal(gain.connections[0],f.output);
     assert.equal(gain.gain.value,.37);
     assert.deepEqual(source.starts,[4]);
+    assert.equal(source.offset,0);
     source.onended();
     assert.equal(source.disconnects,1);
     assert.equal(gain.disconnects,1);
@@ -91,6 +98,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const f=fixture();await f.bank.prepare(f.context);
     for(let i=0;i<12;i++)assert.equal(f.bank.play('force-block',{context:f.context,output:f.output}),true);
     const routine=f.sources();
+    assert.ok(routine.every(source=>source.offset===.085),'Each Force/Bit block skips the quiet lead-in of take 004');
     assert.equal(routine.filter(source=>!source.stops.length).length,2);
     assert.ok(routine.slice(0,-2).every(source=>source.stops.length===1&&source.disconnects===1&&source.onended===null));
     for(let i=0;i<7;i++)f.bank.play('core-break',{context:f.context,output:f.output});
@@ -104,7 +112,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const urls=[];
     const f=fixture({fetcher:url=>{
       urls.push(url);
-      if(url.includes('hull-hit'))throw Error('offline');
+      if(url===Samples.manifest['hull-hit'])throw Error('offline');
       if(url.includes('shield-hit'))return Promise.resolve({ok:false,arrayBuffer(){throw Error('404')}});
       return Promise.resolve({ok:true,arrayBuffer:()=>Promise.resolve(new Uint8Array([url.includes('armor-hit')?9:1,2]).buffer)});
     },decoder:bytes=>new Uint8Array(bytes)[0]===9?Promise.reject(Error('bad WAV')):Promise.resolve({duration:.2})});
@@ -112,16 +120,16 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     for(const key of ['hull-hit','shield-hit','armor-hit'])assert.equal(f.bank.play(key,{context:f.context,output:f.output}),false);
     assert.equal(f.bank.play('pickup-confirm',{context:f.context,output:f.output}),true);
     const count=f.decodes.length;await f.bank.prepare(f.context);
-    assert.equal(urls.length,7);
+    assert.equal(urls.length,keys.length);
     assert.equal(f.decodes.length,count,'Failed assets do not decode repeatedly during combat');
   });
   await test('callback decoders work and new contexts decode preserved encoded bytes once',async()=>{
     const f=fixture({callback:true});await f.bank.prepare(f.context);
     const other={...f.context};await f.bank.prepare(other);
-    assert.equal(f.requests.length,7);
-    assert.equal(f.decodes.length,14);
-    assert.notEqual(f.decodes[0],f.decodes[7]);
-    assert.deepEqual(new Uint8Array(f.decodes[0]),new Uint8Array(f.decodes[7]));
+    assert.equal(f.requests.length,keys.length);
+    assert.equal(f.decodes.length,keys.length*2);
+    assert.notEqual(f.decodes[0],f.decodes[keys.length]);
+    assert.deepEqual(new Uint8Array(f.decodes[0]),new Uint8Array(f.decodes[keys.length]));
     assert.equal(f.bank.play('hull-hit',{context:other,output:{context:other}}),true);
   });
   await test('suspended, closed, invalid and zero-gain requests create no queued nodes',async()=>{

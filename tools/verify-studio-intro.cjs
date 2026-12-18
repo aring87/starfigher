@@ -85,7 +85,17 @@ function rig(options = {}) {
   const intro = Intro.create({ window: win, document: doc, cover, base: 'assets/studio/', onDone: () => done.push(1), calm: options.calm, volume: () => volume,
     timers: { set: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clear: id => { if (timers[id - 1]) timers[id - 1].fn = null; } },
     loadImage: name => options.failImages ? Promise.reject(new Error('missing')) : options.hangImages ? new Promise(() => {}) : Promise.resolve(name.includes('wordmark') ? WORD : RING),
-    makeAudio: src => { const a = { src, volume: 0, plays: 0, paused: false, play() { a.plays++; return options.blockAudio && a.plays===1 ? Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'})) : Promise.resolve(); }, pause() { a.paused = true; } }; audio.push(a); return a; } });
+    makeAudio: src => {
+      const a = { src, volume: 0, plays: 0, paused: true, ended: false, duration: 4, currentTime: 0,
+        play() {
+          a.plays++;
+          if (a.plays <= (options.blockedPlays || 0)) return Promise.reject(Object.assign(new Error('blocked'), { name: 'NotAllowedError' }));
+          a.paused = false;
+          return Promise.resolve();
+        },
+        pause() { a.paused = true; } };
+      audio.push(a); return a;
+    } });
   // Run frames of 1/60 s until `until()` is true or `limit` frames have passed.
   let now = 1000; const frames = (n) => { for (let i = 0; i < n && queue.length; i++) { now += 1000 / 60; queue.shift()(now); } };
   const fire = (type, extra = {}) => { const event = { type, stopped: false, stopImmediatePropagation() { event.stopped = true; }, ...extra }; for (const l of [...(winListeners[type] || [])]) l.fn(event); return event; };
@@ -106,17 +116,19 @@ test('it waits for the pictures, then plays about six seconds and ends exactly o
   assert.equal(Object.values(r.winListeners).flat().length + Object.values(r.docListeners).flat().length, 0, 'Every listener is removed'); r.intro.finish(); assert.equal(r.done.length, 1);
 });
 
-test('any key, click or touch belongs to the card: it is kept from the menu behind and skips after 0.3 s', async () => {
+test('an early gesture starts the sound in sync, a second skips, and neither reaches the menu', async () => {
   const r = rig(); r.intro.start(); await flush();
   for (const type of ['keydown', 'pointerdown', 'mousedown', 'touchstart', 'click']) assert.ok((r.winListeners[type] || []).some(l => l.capture), type + ' is caught before the game sees it');
-  r.frames(6); const early = r.fire('keydown'); assert.equal(early.stopped, true, 'Swallowed even this early'); assert.ok(r.intro.time < T.OUT, 'Too early to skip (the first 0.3 s)');
-  r.frames(30); r.fire('pointerdown'); assert.ok(r.intro.time >= T.OUT, 'The card jumps to its fade-out'); r.frames(60);
+  r.frames(6); const early = r.fire('keydown', {key:'Enter'}); assert.equal(early.stopped, true);
+  assert.equal(r.audio[0].plays,1); assert.equal(r.intro.time,T.SETTLE-T.STING_LAND);
+  r.frames(30); r.fire('keydown',{key:'Enter',repeat:true}); assert.ok(r.intro.time<T.OUT);
+  r.fire('pointerdown'); r.fire('click'); assert.ok(r.intro.time >= T.OUT, 'The card jumps to its fade-out'); r.frames(60);
   assert.equal(r.intro.finished, true); assert.equal(r.done.length, 1); assert.ok(r.intro.time < T.DONE + .1);
   assert.equal(r.fire('keydown').stopped, false, 'After it ends, keys go to the game again');
 });
 
-test('a press while the pictures are still loading skips straight to the game', async () => {
-  const r = rig({ hangImages: true }); r.intro.start(); r.fire('keydown'); assert.equal(r.intro.finished, true); assert.equal(r.done.length, 1); assert.equal(r.cover.hidden, true);
+test('Escape while the pictures are still loading skips straight to the game', async () => {
+  const r = rig({ hangImages: true }); r.intro.start(); r.fire('keydown',{key:'Escape'}); assert.equal(r.intro.finished, true); assert.equal(r.done.length, 1); assert.equal(r.cover.hidden, true);
 });
 
 test('a controller button skips, but a button already held when the card appears must be released first', async () => {
@@ -137,17 +149,50 @@ test('the sting starts as the ring is about to land, respects SFX volume and mut
   r.frames(20); assert.equal(r.audio.length, 1); assert.equal(r.audio[0].src, 'assets/studio/sting_one_ring.ogg'); assert.equal(r.audio[0].plays, 1); assert.ok(Math.abs(r.audio[0].volume - .4) < 1e-9); assert.ok(r.intro.time >= T.SETTLE - T.STING_LAND);
   r.frames(60); assert.equal(r.audio.length, 1, 'Started once'); const before = r.audio[0].volume; r.frames(400); assert.ok(r.audio[0].volume < before, 'It fades out with the picture'); assert.equal(r.audio[0].paused, true, 'Stopped at the end');
   const muted = rig({ volume: 0 }); muted.intro.start(); await flush(); muted.frames(400); assert.equal(muted.audio.length, 0, 'SOUND: OFF means no sting'); assert.equal(muted.done.length, 1);
-  const early = rig(); early.intro.start(); await flush(); early.frames(35); early.fire('keydown'); early.frames(300); assert.equal(early.audio.length, 0, 'A card skipped before 1.0 s never plays the sting');
-  const blocked = rig({ blockAudio: true }); blocked.intro.start(); await flush(); blocked.frames(100); await flush();
-  const prompt=blocked.cover.children[1],play=prompt.children[0],at=blocked.intro.time;
-  assert.equal(play.textContent,'PLAY INTRO WITH SOUND'); blocked.frames(60); assert.equal(blocked.intro.time,at);
-  play.onclick();await flush();assert.equal(blocked.audio[0].plays,2);assert.ok(prompt.removed);
-  blocked.frames(400);assert.equal(blocked.done.length,1);assert.deepEqual(unhandled,[]);
+  const early = rig(); early.intro.start(); await flush(); early.frames(35); early.fire('keydown',{key:'Escape'}); early.frames(300); assert.equal(early.audio.length, 0, 'A card skipped before 1.0 s never plays the sting');
+});
+
+async function blockedIntro(blockedPlays = 1) {
+  const r = rig({blockedPlays}); r.intro.start(); await flush(); r.frames(90); await flush();
+  assert.equal(r.audio[0].plays,1); assert.equal(r.audio[0].paused,true);
+  return r;
+}
+
+test('blocked autoplay never freezes the ring, creates buttons or waits for input',async()=>{
+  const r=await blockedIntro(),hint=r.cover.children[1],at=r.intro.time;
+  assert.match(hint.textContent,/for sound/); assert.equal(hint.children.length,0); assert.ok(!hint.focused);
+  assert.notEqual(r.cover.style.animation,'none','The CSS fail-safe remains active');
+  r.frames(60); assert.ok(r.intro.time>at+.9);
+  r.frames(240); assert.equal(r.done.length,1); assert.ok(hint.removed); assert.equal(r.audio[0].plays,1);
+});
+
+test('a single tap anywhere after a denial unlocks the full sting without skipping or restarting the ring',async()=>{
+  const r=await blockedIntro(); r.frames(140); const at=r.intro.time;
+  for(const type of ['pointerdown','touchstart','mousedown','click']) assert.ok(r.fire(type).stopped);
+  assert.equal(r.audio[0].plays,2,'Retry during the gesture'); await flush();
+  assert.ok(r.cover.children[1].removed); assert.equal(r.audio[0].paused,false); assert.equal(r.intro.time,at);
+  r.frames(220); assert.equal(r.done.length,0,'Even a late gesture gets four seconds of sound');
+  r.frames(80); assert.equal(r.done.length,1); assert.equal(r.audio[0].paused,true);
+});
+
+test('a key retries, a held key never skips and repeated denials cannot trap the player',async()=>{
+  const r=await blockedIntro(2); r.fire('keydown',{key:' '}); await flush();
+  assert.equal(r.audio[0].plays,2); assert.ok(r.cover.children[1].removed);
+  r.fire('keydown',{key:' ',repeat:true}); assert.equal(r.audio[0].plays,2);
+  r.fire('keydown',{key:'Enter'}); await flush(); assert.equal(r.audio[0].plays,3); assert.ok(r.intro.time<T.OUT);
+  r.fire('keydown',{key:'Escape'}); r.frames(50); assert.equal(r.done.length,1);
+  const denied=await blockedIntro(Infinity); denied.fire('click'); await flush(); denied.frames(320);
+  assert.equal(denied.done.length,1); assert.equal(denied.audio[0].plays,2);
+  const skip=await blockedIntro(); skip.fire('keydown',{key:'Escape'}); skip.frames(50);
+  assert.equal(skip.done.length,1); assert.equal(skip.audio[0].plays,1);
 });
 
 test('hiding the page pauses the sting and a long gap cannot jump the card ahead', async () => {
   const r = rig(); r.intro.start(); await flush(); r.frames(80); const t = r.intro.time; r.doc.hidden = true; for (const fn of r.docListeners.visibilitychange || []) fn(); assert.equal(r.audio[0].paused, true);
   r.frames(5); assert.ok(r.intro.time - t < .01, 'The card holds still while hidden'); r.doc.hidden = false; for (const fn of r.docListeners.visibilitychange || []) fn(); r.queue.shift()?.(r.now() + 5000); assert.ok(r.intro.time - t <= .11, 'Five seconds away adds at most a tenth of a second');
+  assert.equal(r.audio[0].plays,2); r.audio[0].ended=true;
+  for (const hidden of [true,false]) { r.doc.hidden=hidden; for(const fn of r.docListeners.visibilitychange) fn(); }
+  assert.equal(r.audio[0].plays,2,'Switching tabs cannot replay a finished sting');
 });
 
 test('reduced motion plays the calm card', async () => {

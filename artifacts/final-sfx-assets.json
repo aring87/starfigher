@@ -1,47 +1,126 @@
 {
   "assets": {
     "armor-hit": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\armor-hit\\armor-hit-009.mp3",
-      "output": "assets/audio/sfx/armor-hit-009.mp3",
-      "bytes": 8820,
-      "sha256": "eaaf659589c0dfa5fb39b76de2127684d16767d5c2473623c8120a331797bbb1"
+      "source": "Starfighter-SFX/Previews/armor-hit-alt(redo)/Stone on steel/Mixes/B - Heavy slate.wav",
+      "output": "assets/audio/sfx/armor-hit-heavy-slate.wav",
+      "outputInfo": {
+        "frames": 7718,
+        "duration": 0.17501133786848072
+      },
+      "bytes": 30916,
+      "sha256": "6dcafc96bcc5e96c948faac6e6cf6f8da82ea59fd842f50533cd0186bd5ee6c1"
+    },
+    "boss-destruction": {
+      "source": "Starfighter-SFX/Previews/boss-destruction/boss-destruction-004(pick).mp3",
+      "output": "assets/audio/sfx/boss-destruction-004.mp3",
+      "bytes": 20105,
+      "sha256": "dfd526ac04520f4a56dec3b652fab1b300ffc06738dafabe491ffc0569f620fd"
+    },
+    "cannon-charging": {
+      "source": "Starfighter-SFX/Previews/cannon-charging/cannon-charging-004(pick).mp3",
+      "output": "assets/audio/sfx/cannon-charging-004.mp3",
+      "bytes": 65244,
+      "sha256": "9e2802ac4d0a3b1ea671a03a5c6e0bbb0e4d719437d7f944b0cf8473b17ddc57"
+    },
+    "charged-cannon-discharge": {
+      "source": "Starfighter-SFX/Previews/charged-cannon-discharge/charged-cannon-discharge-005(pick).mp3",
+      "output": "assets/audio/sfx/charged-cannon-discharge-005.mp3",
+      "bytes": 12163,
+      "sha256": "daba907d08c2c7d68237d98c173b0df59c48246dba75a68b25648687fa6dc97d"
     },
     "core-break": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\core-break\\core-break-004.mp3",
-      "output": "assets/audio/sfx/core-break-004.mp3",
-      "bytes": 8820,
-      "sha256": "23a2e8c99d17a1d18f698cc028f006cad0379c8388542ca8727dea6f1eaf5417"
+      "source": "assets/audio/source/core-break.wav",
+      "output": "assets/audio/sfx/core-break.wav",
+      "outputInfo": {
+        "frames": 28272,
+        "duration": 0.589
+      },
+      "bytes": 56588,
+      "sha256": "d7833f525468bcedb5f7894e68dd569eecf42107c4065506c928c41438c6a25a"
     },
     "core-hit": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\core-hit\\core-hit-004.mp3",
-      "output": "assets/audio/sfx/core-hit-004.mp3",
-      "bytes": 8820,
-      "sha256": "edb7f54bd73fc8fdeb41f5dd4beb9fe5bc15d784a8f401f5cc2840e8c04046e7"
+      "source": "Starfighter-SFX/Previews/exposed-core-hit(redo)/Crystal tap/Mixes/A - Clear Quartz.wav",
+      "output": "assets/audio/sfx/core-hit-clear-quartz.wav",
+      "outputInfo": {
+        "frames": 8158,
+        "duration": 0.18498866213151927
+      },
+      "bytes": 32676,
+      "sha256": "8e1b5887db4bb07f78ad8c33d88c45730e5e2a1e64d45a451bb477a5193c52db"
+    },
+    "delta-activation": {
+      "source": "Starfighter-SFX/Previews/delta-activation(redo)/Outward blast - Round 2/Mixes/D - Depth charge.wav",
+      "output": "assets/audio/sfx/delta-activation-depth-charge.wav",
+      "outputInfo": {
+        "frames": 67914,
+        "duration": 1.54
+      },
+      "bytes": 271700,
+      "sha256": "cd954d9042b648d2679c2cea9f46aad82584bf950025bd80f45410d1adfd1d01"
     },
     "force-block": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\force-block\\force-block-004.mp3",
+      "source": "Starfighter-SFX/Previews/force-block/force-block-004.mp3",
       "output": "assets/audio/sfx/force-block-004.mp3",
       "bytes": 8820,
       "sha256": "f9cb2beb28a02902c181123d148f8ce679d090f78a91200254ceeeb4e95d94da"
     },
     "hull-hit": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\hull-hit\\hull-hit-004.mp3",
-      "output": "assets/audio/sfx/hull-hit-004.mp3",
+      "source": "Starfighter-SFX/Previews/player-hull-damage/player-hull-damage-005(pick).mp3",
+      "output": "assets/audio/sfx/player-hull-damage-005.mp3",
       "bytes": 8820,
-      "sha256": "57dc25844b56a86e6a9bc02a44a95e4f1aa08ae28cd7abf871a5e613d76725f2"
+      "sha256": "fe94e0511d39ddb84c59039bcdfdb6de2ac9cfeefe322b2af1faa9197bd4aa25"
+    },
+    "last-signal": {
+      "source": "Starfighter-SFX/Previews/last-signal/last-signal-003(pick).mp3",
+      "output": "assets/audio/sfx/last-signal-003.mp3",
+      "bytes": 40585,
+      "sha256": "5fd7feee509471d07da868a80b155beb7680e29c19fe1d1f0498baae84208495"
     },
     "pickup-confirm": {
       "source": "assets/audio/source/pickup-confirm.wav",
       "output": "assets/audio/sfx/pickup-confirm.wav",
-      "outputInfo": { "frames": 4512, "duration": 0.094 },
+      "outputInfo": {
+        "frames": 4512,
+        "duration": 0.094
+      },
       "bytes": 9068,
       "sha256": "bc0711c92fecd2c383a83cfa84e1178d1873ed01ced4f731c26b4f57d369126d"
     },
+    "pod-attach": {
+      "source": "artifacts/Sound-Redos/Force-Pod-Deadbolt/Game/pod-attach-deadbolt.wav",
+      "output": "assets/audio/sfx/pod-attach-deadbolt.wav",
+      "outputInfo": {
+        "frames": 13627,
+        "duration": 0.30900226757369614
+      },
+      "bytes": 54552,
+      "sha256": "b22313c5ee3f45b8cb384fcd40c84f431866262c2e34943aba717ce5fe05c238"
+    },
+    "pod-detach": {
+      "source": "artifacts/Sound-Redos/Force-Pod-Deadbolt/Game/pod-detach-deadbolt.wav",
+      "output": "assets/audio/sfx/pod-detach-deadbolt.wav",
+      "outputInfo": {
+        "frames": 21433,
+        "duration": 0.4860090702947846
+      },
+      "bytes": 85776,
+      "sha256": "5d58a328510bafad3ee8de53e3e46ad58629a5c82c4203d4f85a472e4fea08a3"
+    },
+    "pod-recall": {
+      "source": "artifacts/Sound-Redos/Force-Pod-Deadbolt/Game/pod-recall-deadbolt.wav",
+      "output": "assets/audio/sfx/pod-recall-deadbolt.wav",
+      "outputInfo": {
+        "frames": 9040,
+        "duration": 0.20498866213151928
+      },
+      "bytes": 36204,
+      "sha256": "0ddaf425bc0b6a8d342a0ac6bf024f32a8b8fcb92b81d573086a116b87351521"
+    },
     "shield-hit": {
-      "source": "C:\\Users\\aring\\Starfighter-SFX\\Previews\\shield-hit\\shield-hit-003.mp3",
-      "output": "assets/audio/sfx/shield-hit-003.mp3",
+      "source": "Starfighter-SFX/Previews/player-shield-hit/player-shield-hit-002(pick).mp3",
+      "output": "assets/audio/sfx/player-shield-hit-002.mp3",
       "bytes": 8820,
-      "sha256": "874c1b52ab8d748a47fb0cb57e69abc33289a2599f5dfa330b7446009849ea2a"
+      "sha256": "9243e41c74c9a0714f56ce09b39ace289e352c988756152b767e32f1ffcfb341"
     }
   }
 }

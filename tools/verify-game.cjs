@@ -1351,15 +1351,25 @@ function introStub() {
 
 test('studio intro: plays over the title, holds the menu music until it ends, and is skipped for ?nointro, builds without it and reduced motion plays calm', () => {
   const s = introStub(), g = createGame({ prepare: s.install }), music = g.api.soundtrack;
-  assert.deepEqual(s.log, [['create', false, .4], 'start']); assert.equal(music.paused, true, 'Menu music waits for the card'); assert.equal(g.find('#studio-intro').hidden, false);
+  assert.deepEqual(s.log, [['create', false, .5], 'start']); assert.equal(music.paused, true, 'Menu music waits for the card'); assert.equal(g.find('#studio-intro').hidden, false);
   g.document.dispatchEvent({ type: 'pointerdown', target: g.find('#audio-btn') }); assert.equal(music.paused, true, 'A click while the card is up does not start the menu music under it');
   s.finish(); assert.equal(music.paused, false, 'Menu music starts when the card ends'); assert.equal(music.src, 'music/menu-intro.mp3');
   const quiet = introStub(), q = createGame({ prepare: sandbox => { quiet.install(sandbox); sandbox.location.search = '?v=172&nointro=1'; } });
   assert.deepEqual(quiet.log, [], '?nointro skips the card'); assert.equal(q.find('#studio-intro').hidden, true); assert.equal(q.api.soundtrack.paused, false);
   const bare = createGame(); assert.equal(bare.find('#studio-intro').hidden, true, 'A build without studio-intro.js shows nothing'); assert.equal(bare.api.soundtrack.paused, false);
-  const calm = introStub(); createGame({ prefersReducedMotion: true, prepare: calm.install }); assert.deepEqual(calm.log[0], ['create', true, .4]);
+  const calm = introStub(); createGame({ prefersReducedMotion: true, prepare: calm.install }); assert.deepEqual(calm.log[0], ['create', true, .5]);
   const mute = introStub(); createGame({ initialStorage: [['starfighterMuted', 'true']], prepare: mute.install }); assert.equal(mute.log[0][2], 0, 'SOUND: OFF silences the sting');
   const refused = createGame({ prepare: sandbox => { sandbox.StarfighterStudioIntro = { stingGain: .4, create: () => null }; } }); assert.equal(refused.find('#studio-intro').hidden, true, 'If the card cannot start the cover is lifted'); assert.equal(refused.api.soundtrack.paused, false);
+});
+
+test('story effects follow the SFX boost and slider without changing music',()=>{
+  let audio;
+  const g=createGame({initialStorage:[['starfighterMusicVolume','.17'],['starfighterSfxVolume','.6']],
+    prepare(s){s.StarfighterTheater={create(options){audio=options.audio;return null}}}});
+  assert.equal(audio().fx,.75);assert.equal(audio().music,.17);assert.equal(g.api.soundtrack.volume,.17);
+  const slider=g.find('#sfx-volume');assert.equal(Number(slider.value),60);
+  slider.value=0;slider.dispatchEvent({type:'input'});
+  assert.equal(audio().fx,0);assert.equal(audio().music,.17);assert.equal(g.api.soundtrack.volume,.17);
 });
 
 test('Spotify music: nothing is loaded, stored or requested at start, and the soundtrack is unchanged', () => {

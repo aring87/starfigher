@@ -688,8 +688,10 @@
     $('#tree-garage-btn').hidden=!(runActive&&!bossLab&&state==='skilltree'&&runSegment==='doctrine'&&pendingUpgrade)
   }
   class SFX{
+    // +1.94 dB before the gameplay limiter. Intro and story effects bypass that graph.
+    static mixGain=1.25;
     constructor(){this.c=null;this.sampleContext=null;this.samples=window.StarfighterSfxSamples?.create()||null;this.master=null;this.detail=null;this.cueOutput=null;this.silent=false;this.chargeNodes=null;this.cueTimes=Object.create(null);this.focusUntil=0;this.lastEnemyShot=0;this.lastBreak=0;this.lastPlayerShot=0;this.lastImpact=0}
-    init(){if(muted||document.hidden||this.silent)return null;if(!this.c){this.c=new(window.AudioContext||window.webkitAudioContext);this.master=this.c.createGain();this.master.gain.value=sfxVolume;this.detail=this.c.createGain();this.detail.gain.value=.82;this.detail.connect(this.master);const presence=this.c.createBiquadFilter(),air=this.c.createBiquadFilter(),drive=this.c.createGain(),limiter=this.c.createDynamicsCompressor();presence.type='peaking';presence.frequency.value=2450;presence.Q.value=.72;presence.gain.value=2.2;air.type='highshelf';air.frequency.value=5200;air.gain.value=1.15;drive.gain.value=1.32;limiter.threshold.value=-10;limiter.knee.value=7;limiter.ratio.value=12;limiter.attack.value=.002;limiter.release.value=.095;this.master.connect(presence).connect(air).connect(drive).connect(limiter).connect(this.c.destination)}if(this.c.state==='suspended')this.c.resume().catch(()=>{});if(this.samples&&this.sampleContext!==this.c){this.sampleContext=this.c;this.samples.prepare(this.c)}return this.c}
+    init(){if(muted||document.hidden||this.silent)return null;if(!this.c){this.c=new(window.AudioContext||window.webkitAudioContext);this.master=this.c.createGain();this.master.gain.value=sfxVolume;this.detail=this.c.createGain();this.detail.gain.value=.82;this.detail.connect(this.master);const presence=this.c.createBiquadFilter(),air=this.c.createBiquadFilter(),drive=this.c.createGain(),limiter=this.c.createDynamicsCompressor();presence.type='peaking';presence.frequency.value=2450;presence.Q.value=.72;presence.gain.value=2.2;air.type='highshelf';air.frequency.value=5200;air.gain.value=1.15;drive.gain.value=1.32*SFX.mixGain;limiter.threshold.value=-10;limiter.knee.value=7;limiter.ratio.value=12;limiter.attack.value=.002;limiter.release.value=.095;this.master.connect(presence).connect(air).connect(drive).connect(limiter).connect(this.c.destination)}if(this.c.state==='suspended')this.c.resume().catch(()=>{});if(this.samples&&this.sampleContext!==this.c){this.sampleContext=this.c;this.samples.prepare(this.c)}return this.c}
     setMuted(value){this.silent=!!value;if(value){this.stopCharge();this.stopBeam();this.samples?.stopAll()}if(this.master&&this.c)this.master.gain.setTargetAtTime(value?0:sfxVolume,this.c.currentTime,.015)}
     setVolume(value){sfxVolume=clamp(value,0,1);if(this.master&&this.c)this.master.gain.setTargetAtTime(muted||document.hidden||this.silent?0:sfxVolume,this.c.currentTime,.02)}
     output(){return this.cueOutput||this.detail||this.master}
@@ -706,6 +708,7 @@
       const c=this.init();if(!c)return;const variation=rand(.985,1.015),crowded=c.currentTime-this.lastPlayerShot<.075,gain=crowded?.72:1;this.lastPlayerShot=c.currentTime;
       if(charge>.2){
         this.stopCharge();
+        if(this.sample('charged-cannon-discharge',.15*gain))return;
         // Charged phonetic contour: a crisp KSH release followed by a deep VWOOM body.
         this.noise(.058,.031*gain,3650,'bandpass');this.noise(.038,.014*gain,6900,'highpass',.002);
         this.filteredVoice(410*variation,105*variation,.36,'sawtooth',.078*gain,3300,0,.006);this.voice(116*variation,43*variation,.47,'sine',.096*gain,.004,.009);
@@ -716,20 +719,57 @@
         this.filteredVoice(880*variation,410*variation,.085,'triangle',.041*gain,5200,.002,.0018);this.voice(1320*variation,690*variation,.052,'sine',.013*gain,.004,.0015);this.voice(285*variation,155*variation,.075,'sine',.022*gain,.004,.003)
       }
     }
-    startCharge(){const c=this.init();if(!c||this.chargeNodes)return;const osc=c.createOscillator(),harmonic=c.createOscillator(),gain=c.createGain(),filter=c.createBiquadFilter(),n=c.currentTime;osc.type='sawtooth';harmonic.type='sine';osc.frequency.value=72;harmonic.frequency.value=144;filter.type='lowpass';filter.frequency.value=420;gain.gain.setValueAtTime(.0001,n);gain.gain.exponentialRampToValueAtTime(.022,n+.08);osc.connect(filter);harmonic.connect(filter);filter.connect(gain).connect(this.detail);osc.start();harmonic.start();this.chargeNodes={osc,harmonic,gain,filter}}
-    updateCharge(amount){if(!this.chargeNodes)return;const c=this.c,n=c.currentTime,{osc,harmonic,filter}=this.chargeNodes;osc.frequency.setTargetAtTime(72+amount*210,n,.025);harmonic.frequency.setTargetAtTime(145+amount*460,n,.025);filter.frequency.setTargetAtTime(420+amount*1700,n,.035)}
-    stopCharge(){if(!this.chargeNodes||!this.c)return;const nodes=this.chargeNodes,n=this.c.currentTime;this.chargeNodes=null;nodes.gain.gain.cancelScheduledValues(n);nodes.gain.gain.setTargetAtTime(.0001,n,.025);try{nodes.osc.stop(n+.14);nodes.harmonic.stop(n+.14)}catch{}}
+    startCharge(speed=1){
+      const c=this.init();if(!c||this.chargeNodes)return;
+      const n=c.currentTime,gain=c.createGain(),loop=this.samples?.chargeLoop?.(c);
+      gain.connect(this.detail);
+      if(loop){
+        const source=c.createBufferSource();
+        try{
+          source.buffer=loop.buffer;source.loop=true;source.loopStart=loop.loopStart;source.loopEnd=loop.buffer.duration;
+          source.playbackRate.value=speed;
+          // Leave room for the charged shot and keep quick taps quiet.
+          gain.gain.value=0;gain.gain.setTargetAtTime(.262,n+.055,.03);
+          source.connect(gain);source.onended=()=>{source.disconnect();gain.disconnect()};
+          source.start(n);this.chargeNodes={source,gain,speed};return;
+        }catch{source.disconnect();gain.gain.cancelScheduledValues(n)}
+      }
+      const osc=c.createOscillator(),harmonic=c.createOscillator(),filter=c.createBiquadFilter();
+      osc.type='sawtooth';harmonic.type='sine';osc.frequency.value=72;harmonic.frequency.value=144;filter.type='lowpass';filter.frequency.value=420;
+      gain.gain.setValueAtTime(.0001,n);gain.gain.exponentialRampToValueAtTime(.044,n+.08);
+      osc.connect(filter);harmonic.connect(filter);filter.connect(gain);osc.start();harmonic.start();this.chargeNodes={osc,harmonic,gain,filter}
+    }
+    updateCharge(amount,speed=1){
+      if(!this.chargeNodes)return;
+      const n=this.c.currentTime,{source,osc,harmonic,filter}=this.chargeNodes;
+      if(source){
+        if(speed!==this.chargeNodes.speed){source.playbackRate.setTargetAtTime(speed,n,.02);this.chargeNodes.speed=speed}
+        return;
+      }
+      osc.frequency.setTargetAtTime(72+amount*210,n,.025);harmonic.frequency.setTargetAtTime(145+amount*460,n,.025);filter.frequency.setTargetAtTime(420+amount*1700,n,.035)
+    }
+    stopCharge(){
+      if(!this.chargeNodes||!this.c)return;
+      const nodes=this.chargeNodes,n=this.c.currentTime;this.chargeNodes=null;
+      nodes.gain.gain.cancelScheduledValues(n);
+      if(nodes.source){
+        nodes.gain.gain.setTargetAtTime(0,n,.009);nodes.source.stop(n+.05);return;
+      }
+      nodes.gain.gain.setTargetAtTime(.0001,n,.025);try{nodes.osc.stop(n+.14);nodes.harmonic.stop(n+.14)}catch{}
+    }
     beam(heat=0){const c=this.init();if(!c)return;if(!this.beamNodes){const osc=c.createOscillator(),gain=c.createGain(),filter=c.createBiquadFilter(),n=c.currentTime;osc.type='triangle';osc.frequency.value=150;filter.type='lowpass';filter.frequency.value=950;gain.gain.setValueAtTime(.0001,n);gain.gain.setTargetAtTime(.014,n,.025);osc.connect(filter).connect(gain).connect(this.detail);osc.start();this.beamNodes={osc,gain,filter}}this.beamNodes.osc.frequency.setTargetAtTime(150+clamp(heat,0,1)*22,c.currentTime,.04)}
     stopBeam(){if(!this.beamNodes||!this.c)return;const nodes=this.beamNodes,n=this.c.currentTime;this.beamNodes=null;nodes.gain.gain.cancelScheduledValues(n);nodes.gain.gain.setTargetAtTime(.0001,n,.02);try{nodes.osc.stop(n+.12)}catch{}}
     chargeReady(){this.voice(620,1040,.12,'sine',.035);this.voice(930,1260,.1,'square',.015,.025)}
-    pod(mode){if(mode==='deploy'){this.voice(180,620,.18,'sawtooth',.04);this.voice(420,920,.14,'sine',.026,.035)}else{this.voice(720,210,.2,'sine',.035);this.noise(.12,.018,900,'bandpass')}}
+    podDetach(){if(this.sample('pod-detach',.18))return;this.voice(1710,1680,.045,'sine',.024);this.noise(.025,.03,3600,'bandpass');this.noise(.29,.033,3200,'bandpass',.09)}
+    podRecall(){if(this.sample('pod-recall',.18))return;this.noise(.205,.035,3200,'bandpass')}
+    podAttach(){if(this.sample('pod-attach',.18))return;this.noise(.03,.032,2800,'bandpass');this.voice(1350,1320,.055,'sine',.027);this.voice(360,340,.045,'triangle',.021)}
     enemyShot(heavy=false){const c=this.init();if(!c)return;const now=c.currentTime;if(now-this.lastEnemyShot<(heavy?.075:.11))return;this.lastEnemyShot=now;const variation=rand(.97,1.03),root=(heavy?220:360)*variation,end=root*(heavy?.4:.48);this.voice(root,end,heavy?.16:.085,'triangle',heavy?.032:.017,0,.006);this.voice(root*1.5,end*1.5,heavy?.14:.075,'sine',heavy?.014:.007,.003,.007);this.noise(heavy?.11:.04,heavy?.016:.0065,heavy?520:1500,heavy?'lowpass':'bandpass')}
-    enemyBreak(heavy=false){const c=this.init();if(!c||!heavy&&!this.admitCue('enemyBreak',.055))return;const variation=rand(.975,1.025);if(heavy)this.foreground(.25,()=>{this.noise(.065,.044,2450,'bandpass');this.filteredVoice(245*variation,78*variation,.31,'triangle',.068,3100,.003,.005);this.voice(92*variation,41*variation,.41,'sine',.088,.006,.009);this.noise(.3,.051,620,'lowpass',.012);this.voice(368*variation,176*variation,.16,'sine',.023,.052,.006)});else{this.noise(.085,.031,2200,'bandpass');this.filteredVoice(310*variation,125*variation,.16,'triangle',.043,3400,0,.004);this.voice(465*variation,220*variation,.09,'sine',.016,.03,.004)}}
+    enemyBreak(heavy=false){const c=this.init();if(!c||!heavy&&!this.admitCue('enemyBreak',.055))return;const variation=rand(.975,1.025);if(heavy)this.foreground(.25,()=>{if(this.sample('boss-destruction',.19))return;this.noise(.065,.044,2450,'bandpass');this.filteredVoice(245*variation,78*variation,.31,'triangle',.068,3100,.003,.005);this.voice(92*variation,41*variation,.41,'sine',.088,.006,.009);this.noise(.3,.051,620,'lowpass',.012);this.voice(368*variation,176*variation,.16,'sine',.023,.052,.006)});else{this.noise(.085,.031,2200,'bandpass');this.filteredVoice(310*variation,125*variation,.16,'triangle',.043,3400,0,.004);this.voice(465*variation,220*variation,.09,'sine',.016,.03,.004)}}
     tentacleBreak(){this.foreground(.26,()=>{if(this.sample('core-break',.16))return;const variation=rand(.98,1.02);this.noise(.068,.052,2650,'bandpass');this.filteredVoice(390*variation,145*variation,.24,'triangle',.071,3300,.003,.004);this.voice(112*variation,49*variation,.4,'sine',.092,.007,.008);this.noise(.27,.046,660,'lowpass',.017);this.noise(.11,.011,4100,'highpass',.028);this.voice(585*variation,292*variation,.18,'sine',.027,.047,.005);this.voice(780*variation,390*variation,.15,'sine',.015,.06,.005)})}
     impact(){if(!this.admitCue('impact',.045))return;this.noise(.047,.023,2600,'bandpass');this.filteredVoice(430,165,.075,'triangle',.021,3600,0,.0025);this.voice(645,325,.05,'sine',.008,.008,.003)}
-    armorHit(){if(!this.admitCue('armorHit',.07))return;if(this.sample('armor-hit',.045))return;this.noise(.025,.012,1850,'bandpass');this.voice(235,145,.04,'triangle',.011)}
-    coreHit(){if(!this.admitCue('coreHit',.06))return;if(this.sample('core-hit',.065))return;this.voice(1120,1510,.055,'sine',.018);this.voice(1680,2010,.043,'triangle',.007,.007)}
-    podBlock(){if(!this.admitCue('podBlock',.09))return;if(this.sample('force-block',.045))return;this.voice(850,1220,.045,'sine',.014);this.noise(.025,.006,3500,'highpass')}
+    armorHit(){if(!this.admitCue('armorHit',.07))return;if(this.sample('armor-hit',.11))return;this.noise(.025,.029,1850,'bandpass');this.voice(235,145,.04,'triangle',.027)}
+    coreHit(){if(!this.admitCue('coreHit',.06))return;if(this.sample('core-hit',.135))return;this.voice(1120,1510,.055,'sine',.037);this.voice(1680,2010,.043,'triangle',.015,.007)}
+    podBlock(){if(!this.admitCue('podBlock',.09))return;if(this.sample('force-block',.18))return;this.voice(850,1220,.045,'sine',.057);this.noise(.025,.024,3500,'highpass')}
     weakOpen(){this.voice(880,760,.06,'sine',.013);this.voice(1320,1140,.07,'sine',.009,.04)}
     weakBreak(){this.foreground(.24,()=>{if(this.sample('core-break',.16))return;this.noise(.06,.04,2450,'bandpass');this.filteredVoice(430,155,.23,'triangle',.061,3200,0,.004);this.voice(98,49,.29,'sine',.067,.004,.008);this.noise(.17,.037,700,'lowpass',.014);this.voice(1260,1840,.12,'sine',.024,.035)})}
     shield(){this.foreground(.22,()=>{if(this.sample('shield-hit',.115))return;this.voice(260,980,.22,'sine',.055);this.voice(520,1380,.16,'triangle',.025,.035)})}
@@ -739,7 +779,9 @@
     powerup(){this.voice(390,780,.11,'square',.025);this.voice(590,1180,.16,'sine',.03,.08)}
     bossIntro(main=true){this.voice(main?48:72,main?33:110,main?.8:.42,'sawtooth',main?.09:.055);this.noise(main?.7:.35,main?.07:.04,main?260:420,'lowpass');if(main)this.voice(96,46,.9,'square',.025,.09)}
     phase(){this.voice(58,720,.78,'sawtooth',.095);this.noise(.65,.075,520,'lowpass');this.voice(460,1320,.4,'sine',.04,.2)}
+    delta(){this.foreground(.32,()=>{if(!this.sample('delta-activation',.12))this.phase()})}
     victory(){for(let i=0;i<4;i++)this.voice([260,390,520,780][i],[390,520,780,1040][i],.18,'sine',.03,i*.08)}
+    lastSignal(){this.foreground(.4,()=>{if(!this.sample('last-signal',.46))this.victory()})}
     gameover(){this.stopCharge();this.foreground(.75,()=>{this.voice(220,44,.85,'sawtooth',.075);this.voice(110,32,1.05,'sine',.065,.12);this.noise(.65,.055,300,'lowpass')})}
     upgrade(){this.voice(330,660,.18,'sine',.04);this.voice(495,990,.2,'triangle',.026,.08)}
     skill(){this.voice(510,1020,.14,'sine',.035);this.voice(765,1530,.2,'triangle',.025,.08)}
@@ -1030,7 +1072,8 @@
     $('#result-kills').textContent=String(kills);
     $('#result-time').textContent=flightTime(runElapsed);
     show('run-complete');renderRunMenu();
-    const celebrate=()=>sfx.victory();
+    // The combined radio exchange belongs on the final card. The film times its taps to separate shots.
+    const celebrate=()=>runMode==='story'?sfx.lastSignal():sfx.victory();
     if(runMode!=='story'||endingShown||!theater?.startBefore(stageDefs.length+1,celebrate))celebrate()
   }
   function renderBossLab(status='SELECT A LEVEL, STANDARD BOSS, OR EPIC BOSS'){
@@ -1453,19 +1496,19 @@
   }
   function togglePod(){
     const p=player?.pod;if(!p?.owned||state!=='playing')return;
-    if(p.mode==='docked'){p.returnSide=p.dockSide;p.mode='deployed';sfx.pod('deploy')}
-    else if(p.mode==='deployed'){p.mode='returning';sfx.pod('recall')}
+    if(p.mode==='docked'){p.returnSide=p.dockSide;p.mode='deployed';sfx.podDetach()}
+    else if(p.mode==='deployed'){p.mode='returning';p.latchPending=true;sfx.podRecall()}
     else return;
     if(trainingSession?.id==='first-flight')trainingNote('podHandled');
   }
-  function togglePodMount(){const p=player?.pod;if(!p?.owned||state!=='playing')return;const next=p.dockSide==='front'?'rear':'front';p.dockSide=next;p.returnSide=next;if(p.mode==='docked')p.mode='returning';systemToast(`FORCE POD // ${next.toUpperCase()} MOUNT`,'#4ef5ff');sfx.pod('recall')}
+  function togglePodMount(){const p=player?.pod;if(!p?.owned||state!=='playing')return;const next=p.dockSide==='front'?'rear':'front';p.dockSide=next;p.returnSide=next;if(p.mode==='docked'){p.mode='returning';p.latchPending=true}systemToast(`FORCE POD // ${next.toUpperCase()} MOUNT`,'#4ef5ff');sfx.podRecall()}
   function deltaLocked(target=boss||miniBoss){
     return !!victoryDelay||stageApexIntro>=0||!!target&&!bossDamageAllowed(target)
   }
   function activateDelta(){
     const target=boss||miniBoss;
     if(!player||state!=='playing'||player.dose<100||deltaLocked(target))return;
-    diagnostics.event?.('delta',{});trainingNote('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.phase()}
+    diagnostics.event?.('delta',{});trainingNote('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.delta()}
   const tacticalRetrofits=[
     {key:'forceTrim',category:'VANGUARD',name:'FORCE HARMONIZER',desc:'Force laser and contact output +6%.',note:'LOADOUT ADAPTATION · NO LASER LEVEL GRANTED',max:1,eligible:p=>p.pod.owned,apply:()=>player.podDamage*=1.06},
     {key:'missileTelemetry',category:'VANGUARD',name:'WARHEAD SYNCHRONIZER',desc:'Missile output +6% and guidance +8%.',note:'REQUIRES COLLECTED MISSILES · LEVEL REMAINS DROP-DRIVEN',max:1,eligible:p=>p.missileLevel>0,apply:()=>{player.missileDamage*=1.06;player.missileGuidance*=1.08}},
@@ -3742,8 +3785,20 @@
     t+=dt;updateBossAudio(dt);if(!bossLab)runElapsed+=dt;scroll+=90*dt;score+=dt*5;shake*=Math.pow(.03,dt);player.inv-=dt;player.fire-=dt;player.lootSurge=Math.max(0,player.lootSurge-dt);player.missileTimer=Math.max(0,player.missileTimer-dt);player.deltaFlash=Math.max(0,player.deltaFlash-dt);player.shieldWake=Math.max(0,(player.shieldWake||0)-dt);player.shieldHit=Math.max(0,(player.shieldHit||0)-dt);player.hullHit=Math.max(0,(player.hullHit||0)-dt);if(lootToastTimer>0){lootToastTimer-=dt;if(lootToastTimer<=0)$('#loot-toast').classList.remove('show')}if(victoryDelay){victoryDelay.time-=dt;if(victoryDelay.time<=0){const run=victoryDelay.run;victoryDelay=null;run();return}}
     player.focus=keyHeld('precision')||padFrame.precision;const surge=player.lootSurge>0?1+(streamlined()?player.lootSurgeStrength||.06:player.lootSurgePower):1,flightSpeed=player.speed*surge*(player.focus?.45:1);let dx=Number(keyHeld('right'))-Number(keyHeld('left')),dy=Number(keyHeld('down'))-Number(keyHeld('up'));if(!dx&&!dy){dx=padFrame.moveX;dy=padFrame.moveY}if(mouse.move&&mouse.inside&&!dx&&!dy){const mx=mouse.x-player.x,my=mouse.y-player.y,md=Math.hypot(mx,my);if(md>3){dx=mx/md;dy=my/md;const step=Math.min(flightSpeed*dt,md);player.x+=dx*step;player.y+=dy*step;dx=dy=0}}if(dx||dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}}player.x=clamp(player.x+dx*flightSpeed*dt,35,W-90);player.y=clamp(player.y+dy*flightSpeed*dt,45,H-45);
     sampleFighterWake(dt);
-    const pod=player.pod;pod.phase+=dt;player.podAutoTimer-=dt;const dockX=player.x+(pod.dockSide==='rear'?-45:50),podMove=player.podMove;if(pod.mode==='docked'){pod.x=dockX;pod.y=player.y}else if(pod.mode==='deployed'){const tx=clamp(player.x+205,150,W-155),ty=clamp(player.y+Math.sin(pod.phase*2.25)*21,45,H-45);pod.x+=(tx-pod.x)*dt*3*podMove;pod.y+=(ty-pod.y)*dt*3*podMove;if(player.podAuto&&player.podAutoTimer<=0&&fireForceLaser(0,1,'auto'))player.podAutoTimer=FORCE_EMISSION_INTERVAL}else{const returnX=player.x+(pod.returnSide==='rear'?-45:50);pod.x+=(returnX-pod.x)*dt*6.2*podMove;pod.y+=(player.y-pod.y)*dt*6.2*podMove;if(Math.hypot(pod.x-returnX,pod.y-player.y)<7){pod.dockSide=pod.returnSide;pod.mode='docked'}}
-    updateStageHazards(dt);if(state!=='playing')return;const chargeHeld=!victoryDelay&&(keyHeld('fire')||mouse.firing||padFrame.fire);if(victoryDelay){player.charge=0;sfx.stopCharge()}if(chargeHeld&&!beamWeaponEquipped()){const before=player.charge;if(before<=0)sfx.startCharge();player.charge=clamp(player.charge+dt*player.chargeSpeed*surge/1.25,0,1);sfx.updateCharge(player.charge);if(before<.24&&player.charge>=.24)sfx.chargeReady()}
+    const pod=player.pod;pod.phase+=dt;player.podAutoTimer-=dt;const dockX=player.x+(pod.dockSide==='rear'?-45:50),podMove=player.podMove;if(pod.mode==='docked'){pod.x=dockX;pod.y=player.y}else if(pod.mode==='deployed'){const tx=clamp(player.x+205,150,W-155),ty=clamp(player.y+Math.sin(pod.phase*2.25)*21,45,H-45);pod.x+=(tx-pod.x)*dt*3*podMove;pod.y+=(ty-pod.y)*dt*3*podMove;if(player.podAuto&&player.podAutoTimer<=0&&fireForceLaser(0,1,'auto'))player.podAutoTimer=FORCE_EMISSION_INTERVAL}else{
+      const returnX=player.x+(pod.returnSide==='rear'?-45:50);pod.x+=(returnX-pod.x)*dt*6.2*podMove;pod.y+=(player.y-pod.y)*dt*6.2*podMove;
+      if(Math.hypot(pod.x-returnX,pod.y-player.y)<7){
+        pod.dockSide=pod.returnSide;pod.mode='docked';
+        // Docking time depends on distance and upgrades. A crystal pickup also sets returning.
+        if(pod.latchPending){pod.latchPending=false;sfx.podAttach()}
+      }
+    }
+    updateStageHazards(dt);if(state!=='playing')return;const chargeHeld=!victoryDelay&&(keyHeld('fire')||mouse.firing||padFrame.fire);if(victoryDelay){player.charge=0;sfx.stopCharge()}if(chargeHeld&&!beamWeaponEquipped()){
+      const before=player.charge,speed=player.chargeSpeed*surge;
+      if(before<=0)sfx.startCharge(speed);
+      player.charge=clamp(before+dt*speed/1.25,0,1);sfx.updateCharge(player.charge,speed);
+      if(before<.24&&player.charge>=.24)sfx.chargeReady()
+    }
     if(beamWeaponEquipped()){player.charge=0;sfx.stopCharge();if(chargeHeld){fireForceLaser(0,1,'beam');fireMissiles()}}
     if(stageApexIntro>=0&&!boss&&!miniBoss){stageApexIntro=Math.max(0,stageApexIntro-dt);if(stageApexIntro===0){stageApexIntro=-1;makeBoss()}}
     if((!bossLab||bossLabLevel)&&!(runActive&&runMode==='rush')&&!boss&&!miniBoss&&!victoryDelay&&stageApexIntro<0){
@@ -6334,8 +6389,8 @@
     if(raw.getItem('starfighterSpotifyOn')==='1')load().then(ctl=>ctl?.restore());
   }
   initSpotify();
-  // One Ring Productions card (studio-intro.js): plays over the title screen before play. The menu music waits for it and any key, click or
-  // controller button skips it. Not shown in Flight School practice, with ?nointro in the address, or when a build has no studio-intro.js.
+  // The studio card holds the menu music while it plays. A click or key can enable the sting if autoplay is blocked.
+  // Flight School practice and ?nointro go straight to the game.
   const cinemaLink=!window.STARFIGHTER_TRAINING_SANDBOX&&window.location?.search?.match(/[?&](theater|cinema|storyboards)(?:&|$)/)?.[1];
   const storyRequested=!window.STARFIGHTER_TRAINING_SANDBOX&&fieldGuide&&/[?&]story(?:&|$)/.test(window.location?.search||'');
   function initStudioIntro(){
@@ -6344,7 +6399,7 @@
     const module=window.StarfighterStudioIntro;
     if(window.STARFIGHTER_TRAINING_SANDBOX||!module||/[?&]nointro(?:[=&]|$)/.test(String(window.location?.search||''))){cover.hidden=true;return}
     const intro=module.create({window,document,cover,calm:!!settings.reducedMotion||!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
-      volume:()=>muted?0:module.stingGain*clamp(sfxVolume/.82,0,1.25),
+      volume:()=>muted?0:module.stingGain*clamp(sfxVolume/.82,0,1.25)*SFX.mixGain,
       onDone(){introActive=false;padFrame=gamepadController?.requireNeutral?.()||emptyPadFrame();resumeMusic()}});
     if(!intro){cover.hidden=true;return}
     introActive=true;intro.start();
@@ -6370,7 +6425,7 @@
     theater=window.StarfighterTheater?.create({
       host:$('#game-shell'),calm:()=>settings.reducedMotion,muted:()=>muted,
       mute:value=>{if(value!==muted)$('#sound-btn').click()},
-      audio:()=>({context:sfx.init(),music:spotifyHeld?0:musicVolume,fx:sfxVolume}),
+      audio:()=>({context:sfx.init(),music:spotifyHeld?0:musicVolume,fx:sfxVolume*SFX.mixGain}),
       enter(){clearInput();pauseMusic()},
       leave(){last=0;clearInput();resumeMusic()}
     });

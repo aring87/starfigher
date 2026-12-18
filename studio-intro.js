@@ -2,8 +2,8 @@
  *
  * Ported from restart/splash.gd in "Brayden & Malia's Wonder Worlds" (same timeline and drawing): a spark in the dark
  * stretches into gold and blue light streaks that swirl into the ring; the ring flips, slows and settles with its
- * reflection on a dark floor; a glow pulse, then the company name fades up under it. About 6 seconds. Any key, click
- * or controller button skips it (after 0.3 s). Art and sting are the owner's (assets/studio/README.txt).
+ * reflection on a dark floor; a glow pulse, then the company name fades up under it. About 6 seconds. The first
+ * click or key can enable sound. Escape or a controller button skips it. Art and sting are the owner's (assets/studio/README.txt).
  *
  * It plays on top of the title screen, so nothing waits on it; the game holds its menu music until it ends. It never
  * traps the player: if the pictures do not load in 4 seconds, or anything throws, it simply ends. With reduced motion
@@ -112,31 +112,41 @@
     const timer=options.timers||{set:(fn,ms)=>win.setTimeout(fn,ms),clear:id=>win.clearTimeout(id)};
     const gain=()=>{const g=Number(options.volume?.());return Number.isFinite(g)?clamp(g,0,1):STING_GAIN};
     let running=false,finished=false,skipping=false,padArmed=false,frame=0,last=0,loadTimer=null,wallTimer=null,sting=null,stingStarted=false,hiddenPause=false;
-    let soundPrompt=null,retrying=false;
+    let soundHint=null,extraHold=0;
     const listeners=[];
     const listen=(target,type,fn)=>{target?.addEventListener?.(type,fn,true);listeners.push(()=>target?.removeEventListener?.(type,fn,true))};
     function finish(){
       if(finished)return;finished=true;running=false;
       if(frame)caf(frame);if(loadTimer)timer.clear(loadTimer);if(wallTimer)timer.clear(wallTimer);listeners.forEach(fn=>{try{fn()}catch{}});
       try{sting?.pause?.()}catch{}sting=null;
-      soundPrompt?.remove();soundPrompt=null;
+      clearSoundHint();
       try{canvas.remove?.()}catch{}cover.hidden=true;
       try{options.onDone?.()}catch{}
     }
     function skip(){
-      if(soundPrompt){finish();return true}
       if(finished||skipping||scene.t<T.SKIP_AFTER)return false;
-      skipping=true;scene.t=Math.max(scene.t,T.OUT);return true;
+      clearSoundHint();skipping=true;scene.t=Math.max(scene.t,T.OUT);return true;
     }
     // Every key, click or touch while the card is up belongs to the card, not to the menu behind it.
     function onInput(event){
-      if(soundPrompt){
-        if(event.key==='Escape'){event.stopImmediatePropagation?.();finish();return}
-        if(soundPrompt.contains(event.target))return;
-        event.stopImmediatePropagation?.();
-        return
+      event.stopImmediatePropagation?.();
+      // A tap can send touch, pointer and mouse events. Act once, on the click that completes it.
+      if((event.type!=='click'&&event.type!=='keydown')||finished||skipping)return;
+      if(event.key==='Escape'){if(running)skip();else finish();return}
+      if(event.key===' '||event.key==='Enter')event.preventDefault?.();
+      if(!running||event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
+      if(soundHint){
+        clearSoundHint();
+        playSting(true);
+        return;
       }
-      try{event.stopImmediatePropagation?.()}catch{}if(!running&&!finished)finish();else skip()
+      if(!stingStarted&&gain()>0){
+        // Use an early gesture immediately and keep the impact in sync with the ring.
+        scene.t=T.SETTLE-T.STING_LAND;
+        startSting();
+        return;
+      }
+      skip();
     }
     function resize(){
       const dpr=clamp(Number(win.devicePixelRatio)||1,1,2),w=Math.max(1,Math.round((win.innerWidth||VIEW.w)*dpr)),h=Math.max(1,Math.round((win.innerHeight||VIEW.h)*dpr));
@@ -157,30 +167,35 @@
     function startSting(){
       if(stingStarted||skipping||scene.t<T.SETTLE-T.STING_LAND)return;stingStarted=true;
       const g=gain();if(!(g>0))return;
-      try{sting=options.makeAudio?options.makeAudio(base+'sting_one_ring.ogg'):new win.Audio(base+'sting_one_ring.ogg');sting.volume=g;const p=sting.play?.();p?.catch?.(showSoundPrompt)}catch(error){showSoundPrompt(error)}
+      const src=base+'sting_one_ring.ogg';
+      sting=guard(()=>options.makeAudio?options.makeAudio(src):new win.Audio(src));
+      if(sting){sting.volume=g;playSting()}
     }
-    function showSoundPrompt(error){
-      if(error?.name!=='NotAllowedError'||finished||skipping||soundPrompt||!sting)return;
-      soundPrompt=doc.createElement('div');soundPrompt.className='studio-sound-prompt';
-      const play=doc.createElement('button'),leave=doc.createElement('button');
-      play.type=leave.type='button';play.textContent='PLAY INTRO WITH SOUND';leave.textContent='SKIP INTRO';
-      leave.onclick=finish;
-      play.onclick=()=>{
-        if(retrying)return;retrying=true;
-        Promise.resolve(sting.play()).then(()=>{
-          if(finished)return;
-          soundPrompt.remove();soundPrompt=null;last=0;
-          timer.clear(wallTimer);wallTimer=timer.set(finish,T.DONE*1000+2000)
-        },()=>{retrying=false})
-      };
-      cover.removeAttribute('aria-hidden');cover.style.animation='none';
-      soundPrompt.append(play,leave);cover.append(soundPrompt);play.focus();
+    function clearSoundHint(){
+      soundHint?.remove();soundHint=null;
+    }
+    async function playSting(fromGesture=false){
+      try{
+        await sting.play();
+        if(finished||skipping||!fromGesture)return;
+        // A late tap gets the whole sting. Extend only the settled logo, never the moving ring.
+        const remaining=Math.min(sting.duration||4,4)-(sting.currentTime||0);
+        extraHold=Math.max(0,scene.t+remaining-T.OUT);
+      }catch(error){
+        if(error?.name!=='NotAllowedError'||finished||skipping||soundHint||scene.t>=T.OUT)return;
+        soundHint=doc.createElement('div');soundHint.className='studio-sound-prompt';
+        soundHint.textContent='Click, tap or press a key for sound';
+        cover.removeAttribute('aria-hidden');cover.append(soundHint);
+      }
     }
     function tick(now){
       frame=0;if(!running||finished)return;
       try{
-        const dt=last?(now-last)/1000:0;last=now;if(hiddenPause||soundPrompt){if(soundPrompt)pollPad();frame=raf(tick);return}
-        scene.step(dt);startSting();pollPad();
+        const dt=last?(now-last)/1000:0;last=now;if(hiddenPause){frame=raf(tick);return}
+        if(scene.t>=T.OUT&&extraHold>0&&!skipping&&!sting.ended&&!sting.paused)extraHold-=dt;
+        else scene.step(dt);
+        if(scene.t>=T.OUT)clearSoundHint();
+        startSting();pollPad();
         if(sting&&scene.t>T.OUT)guard(()=>{sting.volume=gain()*Math.max(1-smoothstep(T.OUT,T.DONE-.1,scene.t),.001)});
         paint();
         if(scene.t>=T.DONE)return finish();
@@ -203,7 +218,7 @@
       if(finished||running||loadTimer)return;
       canvas.setAttribute?.('aria-hidden','true');cover.append?.(canvas);cover.hidden=false;resize();paint();
       listen(win,'keydown',onInput);listen(win,'pointerdown',onInput);listen(win,'mousedown',onInput);listen(win,'touchstart',onInput);listen(win,'click',onInput);
-      listen(doc,'visibilitychange',()=>{hiddenPause=!!doc.hidden;if(sting){if(hiddenPause)guard(()=>sting.pause());else if(!skipping&&!soundPrompt)guard(()=>{const p=sting.play();p?.catch?.(showSoundPrompt)})}});
+      listen(doc,'visibilitychange',()=>{hiddenPause=!!doc.hidden;if(sting){if(hiddenPause)guard(()=>sting.pause());else if(!skipping&&!soundHint&&!sting.ended)playSting()}});
       loadTimer=timer.set(()=>{loadTimer=null;finish()},T.LOAD_MS);
       Promise.all([load('one_ring.png','ring'),load('one_ring_wordmark.png','word')]).then(ok=>{if(finished)return;if(ok.every(Boolean))begin();else finish()});
     }

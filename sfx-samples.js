@@ -1,4 +1,4 @@
-/* Local one-shot samples. The game owns AudioContext, routing, mute and cooldowns. */
+/* Local recordings. The game owns AudioContext, routing, mute and cooldowns. */
 (function(root,factory){
   'use strict';
   const api=factory(root);
@@ -7,18 +7,58 @@
 })(typeof window==='object'?window:null,function(browser){
   'use strict';
   const manifest=Object.freeze({
-    'hull-hit':'assets/audio/sfx/hull-hit-004.mp3',
-    'shield-hit':'assets/audio/sfx/shield-hit-003.mp3',
+    'hull-hit':'assets/audio/sfx/player-hull-damage-005.mp3',
+    'shield-hit':'assets/audio/sfx/player-shield-hit-002.mp3',
     'force-block':'assets/audio/sfx/force-block-004.mp3',
-    'armor-hit':'assets/audio/sfx/armor-hit-009.mp3',
-    'core-hit':'assets/audio/sfx/core-hit-004.mp3',
-    'core-break':'assets/audio/sfx/core-break-004.mp3',
-    'pickup-confirm':'assets/audio/sfx/pickup-confirm.wav'
+    'pod-detach':'assets/audio/sfx/pod-detach-deadbolt.wav',
+    'pod-recall':'assets/audio/sfx/pod-recall-deadbolt.wav',
+    'pod-attach':'assets/audio/sfx/pod-attach-deadbolt.wav',
+    'armor-hit':'assets/audio/sfx/armor-hit-heavy-slate.wav',
+    'core-hit':'assets/audio/sfx/core-hit-clear-quartz.wav',
+    'core-break':'assets/audio/sfx/core-break.wav',
+    'delta-activation':'assets/audio/sfx/delta-activation-depth-charge.wav',
+    'pickup-confirm':'assets/audio/sfx/pickup-confirm.wav',
+    'cannon-charging':'assets/audio/sfx/cannon-charging-004.mp3',
+    'charged-cannon-discharge':'assets/audio/sfx/charged-cannon-discharge-005.mp3',
+    'boss-destruction':'assets/audio/sfx/boss-destruction-004.mp3',
+    'last-signal':'assets/audio/sfx/last-signal-003.mp3'
   });
   const keys=Object.keys(manifest);
-  const voiceLimits=Object.freeze(Object.fromEntries(keys.map(key=>[key,key==='core-break'?3:2])));
+  const limits={'core-break':3,'delta-activation':1,'last-signal':1,'boss-destruction':1,'cannon-charging':1};
+  const voiceLimits=Object.freeze(Object.fromEntries(keys.map(key=>[key,limits[key]||2])));
   function disconnect(node){try{node?.disconnect?.()}catch(_){/* Already disconnected. */}}
   function usableContext(context){return !!context&&(typeof context==='object'||typeof context==='function')}
+
+  // Take 004 rises for three seconds, while the stock cannon fills in 1.25 s.
+  // Splice at matching waveforms every 125 ms to keep its pitch. These are
+  // source frames at 44.1 kHz, converted to the device rate after decoding.
+  function makeChargeLoop(context,clip){
+    const cuts=[0,10256,20468,32363,42869,52606,62799,73852,84228,95235,105385];
+    const rate=clip.sampleRate,at=frame=>Math.round(frame*rate/44100);
+    const rise=Math.round(rate*1.25),blend=Math.round(rate*.024);
+    const loop=at(119485)-at(cuts.at(-1)),length=rise+loop+blend;
+    if(!rate||clip.length<at(119485)+blend)return null;
+    const buffer=context.createBuffer(clip.numberOfChannels,length,rate);
+    for(let ch=0;ch<clip.numberOfChannels;ch++){
+      const src=clip.getChannelData(ch),out=buffer.getChannelData(ch);
+      function crossfade(pos,from){
+        for(let i=0;i<blend;i++){
+          const mix=.5-.5*Math.cos(Math.PI*i/(blend-1));
+          out[pos+i]+=(src[from+i]-out[pos+i])*mix;
+        }
+      }
+      for(let i=0;i<cuts.length;i++){
+        const pos=Math.round(i*rate*.125),from=at(cuts[i]);
+        const end=i===cuts.length-1?length:Math.round((i+1)*rate*.125)+blend;
+        if(i)crossfade(pos,from);
+        const skip=i?blend:0;
+        out.set(src.subarray(from+skip,from+end-pos),pos+skip);
+      }
+      // Blend back into the held tone, never into the attack or the fade to silence.
+      crossfade(rise+loop,at(cuts.at(-1)));
+    }
+    return {buffer,loopStart:(rise+blend)/rate};
+  }
 
   function create(options={}){
     const host=browser||globalThis;
@@ -66,7 +106,10 @@
       contexts.set(context,record);
       prefetch();
       record.prepared=Promise.all(keys.map(key=>encoded.get(key).then(bytes=>decode(context,bytes)).then(buffer=>{
-        if(buffer)record.buffers.set(key,buffer);
+        if(buffer){
+          record.buffers.set(key,buffer);
+          if(key==='cannon-charging')record.charge=makeChargeLoop(context,buffer);
+        }
         return !!buffer;
       }).catch(()=>false))).then(results=>results.some(Boolean));
       return record.prepared;
@@ -111,7 +154,8 @@
         list.push(voice);
         active.add(voice);
         source.onended=()=>release(voice);
-        source.start(now);
+        // Skip the quiet lead-in of Force/Bit take 004 so the hit lines up with the block.
+        source.start(now, key==='force-block' ? .085 : 0);
         return true;
       }catch(_){
         if(voice)release(voice,true);
@@ -120,9 +164,10 @@
       }
     }
 
+    function chargeLoop(context){return context?.state==='running'?contexts.get(context)?.charge:null}
     function stopAll(){for(const voice of Array.from(active))release(voice,true)}
     prefetch();
-    return Object.freeze({manifest,prefetch,prepare,play,stopAll});
+    return Object.freeze({manifest,prefetch,prepare,play,chargeLoop,stopAll});
   }
   return Object.freeze({manifest,voiceLimits,create});
 });

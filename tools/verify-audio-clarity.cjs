@@ -26,7 +26,7 @@ function fixture(){
     constructor(){this.nodes=[];this.currentTime=0;this.sampleRate=48000;this.state='running';this.destination=this.make('destination');contexts.push(this)}
     make(kind){const node=new Node(kind);this.nodes.push(node);return node}
     createGain(){return this.make('gain')}createOscillator(){return this.make('oscillator')}createBiquadFilter(){return this.make('filter')}createDynamicsCompressor(){return this.make('compressor')}createBufferSource(){return this.make('buffer')}
-    createBuffer(channels,length){const data=Array.from({length:channels},()=>new Float32Array(length));return{getChannelData:i=>data[i]}}
+    createBuffer(channels,length,sampleRate=this.sampleRate){const data=Array.from({length:channels},()=>new Float32Array(length));return{length,sampleRate,numberOfChannels:channels,duration:length/sampleRate,getChannelData:i=>data[i]}}
     resume(){this.state='running';return Promise.resolve()}
   }
   const sandbox={window:{AudioContext},document:{hidden:false},muted:false,sfxVolume:.82,clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),rand:(a,b)=>(a+b)/2};
@@ -81,7 +81,7 @@ test('core, armor, blocked fire, shield loss and hull loss have distinct contour
   assert.ok(plans.weakOpen[0][1]<plans.weakOpen[0][0]);assert.ok(plans.chargeReady[0][1]>plans.chargeReady[0][0]);
 });
 test('all production cue envelopes schedule finite valid values through the existing limiter',()=>{
-  const{sfx}=fixture();for(const method of['launch','shot','startCharge','chargeReady','pod','enemyShot','enemyBreak','tentacleBreak','impact','armorHit','coreHit','podBlock','weakOpen','weakBreak','shield','hurt','evade','pickup','powerup','bossIntro','phase','victory','gameover','upgrade','skill','laser']){sfx[method]();if(sfx.c)sfx.c.currentTime+=1}
+  const{sfx}=fixture();for(const method of['launch','shot','startCharge','chargeReady','podDetach','podRecall','podAttach','enemyShot','enemyBreak','tentacleBreak','impact','armorHit','coreHit','podBlock','weakOpen','weakBreak','shield','hurt','evade','pickup','powerup','bossIntro','phase','victory','gameover','upgrade','skill','laser']){sfx[method]();if(sfx.c)sfx.c.currentTime+=1}
   const limiter=sfx.c.nodes.find(n=>n.kind==='compressor');assert.equal(limiter.ratio.value,12);assert.equal(limiter.threshold.value,-10);assert.equal(limiter.connections[0],sfx.c.destination);assert.ok(oscillators(sfx.c).length>40);
 });
 console.log(`${passed} audio clarity checks passed, 0 failed.`);
