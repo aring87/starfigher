@@ -26,6 +26,14 @@ Controls and rebinding are in FLIGHT MANUAL / CONTROLS. ENCYCLOPEDIA is availabl
 from the main menu, pause, Garage and reward screens. Search DOSE for Delta
 charge, Force Weapons for the colors, and exposure for the new weakpoint rule.
 
+NEW SINCE THE LAST PLAYTEST ZIP (v187)
+STORY THEATER is at the lower right of the title screen. It plays the
+illustrated story scenes. In Story Mode a scene plays at departure and after
+missions 3, 6, 9 and 10; use SKIP SCENE to move on. After a defeat the flight
+report can REPLAY your last two seconds and traces the shot that hit you, and
+RETRY CHECKPOINT is available at once. New music, new combat sounds and
+several boss and enemy changes are in. WHAT CHANGED.txt lists them.
+
 BOSS BREACH ROUTES
 Read the route below the boss bar: HIT THE NAMED RELAY -> EXPOSE A DIFFERENT
 CORE. Four spaced quick hits or one full charged fighter hit on that relay

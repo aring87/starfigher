@@ -1,0 +1,63 @@
+STARFIGHTER: LAST SIGNAL - v227 FRIEND PLAYTEST
+WHAT CHANGED SINCE YOUR v187 BUILD
+
+Close the previous playtest before opening this one. Unzip the entire folder,
+then double-click Starfighter-Playtest-v227.exe. The artwork, music, fonts and
+game files are embedded in the EXE. No installer, account or internet is needed.
+Use the same Windows account on the same computer to retain your playtest saves.
+You can keep your existing pilot or create a separate pilot to try a fresh start.
+
+This list covers the versions whose release notes were kept (v208 to v227).
+Versions v188 to v207 also changed encounters and the Garage, but those changes
+were not written up in the same detail.
+
+STORY AND STORY THEATER
+- STORY THEATER (lower right of the title screen) plays five illustrated
+  chapters with the original score, in-mission transmissions and storyboards.
+  PLAY SCENE shows the prologue, STORYBOARD jumps to any shot, and PLAY ALL runs
+  about 2 minutes 43 seconds including the ending. Replays do not change your
+  pilot, equipment or checkpoint.
+- In Story Mode the prologue plays at departure. Scenes follow missions 3, 6, 9
+  and 10, and the game waits for you at three moments. Press the gold button to
+  act, or SKIP SCENE to continue.
+- The story archive, mission radio dispatches and the last signal sequence are
+  new. 22 boss callsigns are paired with portraits and searchable aliases.
+
+FLIGHT REPORT AND HIT FEEDBACK
+- The flight report after a defeat opens on the moment of impact. REPLAY shows
+  up to two seconds at half speed, with a timeline you can drag. Cyan brackets
+  follow your ship and an amber line traces the exact shot that hit you, even
+  through a crossing volley.
+- RETRY CHECKPOINT is available immediately. You can check your loadout in the
+  Garage and come back to the same frame.
+- In flight, a brief flash shows which side a shot came from, and the line under
+  the hull plates shrinks as your protection runs out. REDUCED MOTION and CLEAR
+  COMBAT keep the timer and suppress the flash.
+- Recovery and run-perk screens preview what changes, and restarts and Back
+  navigation are guarded against accidents.
+
+BOSSES AND ENEMIES
+- Twin Maw moved to mission 5. The Iris Scarab is faster and fires a second
+  aimed shot. Gravebell has full-width rain patterns, and gravity wells now mark
+  their pull and rim.
+- A healing pulse, sector routes and boss breakaways were added. Boss scans and
+  hull breakups were refined.
+
+SOUND AND MUSIC
+- New music tracks: Galaxy Groove, Deep Space 808 and Galactic House join the
+  shuffled sector and boss playlists.
+- New combat sounds: cannon charge and release, hull hits, shield hits, boss
+  destruction and the final radio exchange. The Force Pod now has Deadbolt
+  sounds when it detaches, recalls and locks back on. Delta uses Depth Charge,
+  armor hits use Heavy Slate and exposed-core hits use Clear Quartz. Breaking
+  off a part and picking up gear keep their original sounds.
+- FLIGHT SCHOOL lesson 2 is a quick place to hear the cannon charge and fire.
+- Use the audio mixer to turn the music down when comparing the effects.
+
+WHAT WOULD HELP
+Follow FEEDBACK.txt. Please say which sounds were too loud, too quiet or hard
+to hear, and whether the story scenes and the flight report replay made sense.
+Natural difficulty, physical controller use and how the sounds sit in the mix
+still need real playtesting. Random gear rolls, permanent gear, set bonuses and
+the three-slot run-perk track remain. Gear levels, Veteran Campaign and
+elemental effects have not been added.

@@ -2,7 +2,8 @@
 copy the roadmap and create the ZIP plus its hash. Never overwrites an existing ZIP.
 
 Run tools/build-windows-playtest.py first. Usage:
-  python tools/package-playtest.py [--version=v168] [--browser-review=review.json]
+  python tools/package-playtest.py [--version=v168] [--browser-review=review.json] [--workers=3]
+--workers is how many check suites run at once (default 3). Use 1 when the PC is short of free memory.
 The optional JSON file is a list of plain-language browser checks performed on the packaged payload.
 """
 from pathlib import Path
@@ -95,7 +96,7 @@ def collect(result):
 for item in SUITES:
     if item[0] == 'diagnostics':
         collect(run_suite(item))
-with ThreadPoolExecutor(max_workers=3) as pool:
+with ThreadPoolExecutor(max_workers=max(1, int(arg('--workers') or 3))) as pool:
     pending = [pool.submit(run_suite, item) for item in SUITES if item[0] != 'diagnostics']
     for future in as_completed(pending):
         collect(future.result())

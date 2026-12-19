@@ -22,6 +22,14 @@ SUGGESTED ROUTE
 8. Optionally compare Prism Beam and cannon in DEV LAB -> WEAPON BENCH's Quiet
    Range. Comment on damage buildup, heat and cooling separately from Story.
 
+9. Open STORY THEATER from the title screen and play at least one scene.
+   Was the story clear? Did anything stutter, feel too long or fail to skip?
+10. After a defeat, try REPLAY in the flight report. Could you see which
+    shot hit you and how to avoid it? Was RETRY CHECKPOINT easy to find?
+11. Listen for the new cannon charge and release, shield and hull hits, boss
+    destruction, the Force Pod Deadbolt sound and the new music tracks. Tell
+    us what was too loud, too quiet, tiring or hard to hear over the action.
+
 SEND BACK
 - Windows version, screen size, keyboard or controller model.
 - Where you first felt confused, bored or unfairly hit.
