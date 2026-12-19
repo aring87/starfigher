@@ -80,6 +80,8 @@ elif int(version[1:]) > 187:
     RETIRED_SUITES['coreApproach'] = 'tests the v185-v187 relay circuit, which is not in the committed game from v208 on'
 if int(version[1:]) >= 216:
     SUITES += [('flightRecorder', 'verify-flight-recorder.cjs'), ('uiPolish', 'verify-ui-polish.cjs')]
+if int(version[1:]) >= 228:
+    SUITES += [('bossPolish', 'verify-boss-polish-v228.cjs')]
 frontend, failures, retired_checks = {}, [], []
 def run_suite(item):
     key, script = item

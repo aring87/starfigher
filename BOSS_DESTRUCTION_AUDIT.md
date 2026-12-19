@@ -1,5 +1,7 @@
 # Boss destruction audit
 
+**v228:** the boss presentation pass (pose snapping, phase hand-over, motion, floating specks in broken poses) is audited in [BOSS_POLISH_AUDIT.md](BOSS_POLISH_AUDIT.md). The small scraps listed as open below are still open; the new audit measured which bosses still show them.
+
 ## Current correction — November 26, 2026, v182
 
 The owner's repeated outline report was reproducible. The older checks below proved intact reconstruction and reviewed all-parts-gone poses, but did not prove that each complete limb and its edge pixels belonged to the correct detachable layer. They also left several scraps explicitly open. This pass checks the actual native artwork and partial combinations rather than treating those earlier passes as a clean-art certificate.

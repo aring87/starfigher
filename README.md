@@ -4,9 +4,21 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[What’s new in v219](#sound-test-in-v219) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[Smoother bosses in v228](#smoother-bosses-in-v228) · [What’s new in v219](#sound-test-in-v219) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
 ![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
+
+## Smoother bosses in v228
+
+Bosses and elites now move more evenly and change shape more gently. How they fight has not changed: health, attacks and timing are the same as v227. One deliberate exception: **Splitjaw’s weak points sit up to about 14 px away from where they were in v227**, because its two drawn poses are now lined up instead of jumping 16–29 px between flips.
+
+- **Gentler pose changes.** A boss that flips between its drawn poses now blends into the next one over a few frames instead of snapping.
+- **Phase changes dissolve.** When an Apex boss enters its second phase, the old body fades out over about four tenths of a second instead of swapping in one frame.
+- **Splitjaw no longer lurches.** Its body, jaws and weak points stay put when it flips between poses.
+- **Razorgill reads as one machine.** Faint energy links tie its four floating blades to the core, its phase change is a short soft hand-over, and its hops and Undertow’s lunge start smoothly (drawing only; the real positions are unchanged).
+- **Even motion on any monitor.** Bosses and elites are drawn between their last two positions, so they glide on 75, 100, 144 and 165 Hz screens instead of stuttering. Your fighter and the shots are unchanged.
+
+Details, measurements and the open items (small specks on broken parts, smoothing the fighter and shots) are in the [boss presentation audit](BOSS_POLISH_AUDIT.md).
 
 ## Sound test in v219
 

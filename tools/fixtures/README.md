@@ -11,3 +11,7 @@ The consumers verify this hash before using the reference. Keeping it here makes
 The stage rhythm tests use the original v148 simulation for the historical field comparison. The compressed source in `field-rhythm-v148.js.gz` has SHA256 `d8c6ed8fa1d649f530bd4d396603ead498f2a131fc92a109ffe0c4b63d34147a` after decompression.
 
 The v211 Mission 1 reference in `field-rhythm-v211.json` records the per-second enemy, projectile and hazard counts and contact totals for both field sections. It was measured before the v212 design pass with a stationary pilot, seed 1103 and 120 simulation steps per second. The JSON includes the source hash. These files are only for offline tests.
+
+## Boss polish reference (v227)
+
+`boss-polish-v227-game.js.gz` is the committed v227 `game.js` exactly as it was before the v228 boss presentation pass (deterministic gzip, `mtime=0`). `tools/verify-boss-polish-v228.cjs` replays all 22 encounters in it and in the current game and requires identical gameplay at every step. Uncompressed size 651,066 bytes, SHA256 `47c7fb585b6050c539d798e28c4809ad93dbfbaffda6c5e69082504a6d44d2f2`. Test-only; never shipped or loaded by the game.

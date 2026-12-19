@@ -2412,6 +2412,15 @@
     const step=Math.floor(e.clock*e.def.rate*.5+(e.animOffset||0));
     return miniBossIdleRows[((step%miniBossIdleRows.length)+miniBossIdleRows.length)%miniBossIdleRows.length]*4
   }
+  // Presentation only: the next idle row fades in at the end of each pose.
+  function miniBossBlend(e){
+    const position=e.clock*e.def.rate*.5+(e.animOffset||0),step=Math.floor(position),n=miniBossIdleRows.length,frame=miniBossIdleRows[((step%n)+n)%n]*4,next=miniBossIdleRows[(((step+1)%n)+n)%n]*4;
+    return frame===next?{frame,next,mix:0}:{frame,next,mix:poseBlendMix(position-step,1/(e.def.rate*.5))}
+  }
+  function miniBossFrameRegistrationAt(e,frame){
+    const point=miniBossCoreTracks[e.type]?.[frame]?.[1],root=miniBossRootCenters[e.type];
+    return point&&root?{dx:root[0]-point[0],dy:root[1]-point[1]}:{dx:0,dy:0}
+  }
   function miniBossFrameRegistration(e){
     const point=miniBossCoreTracks[e.type]?.[miniBossFrame(e)]?.[1],root=miniBossRootCenters[e.type];
     return point&&root?{dx:root[0]-point[0],dy:root[1]-point[1]}:{dx:0,dy:0}
@@ -2789,6 +2798,42 @@
   function activeWeakNodes(e){return e.kind==='boss'?(e.epic?e.weakNodesByPhase[e.phase-1]:(e.phase===1?e.weakNodes1:e.weakNodes2)):e.weakNodes}
   function bossSpriteMotion(e){if(e.kind!=='boss'){const breathe=Math.sin(e.clock*.72+e.type*.4),recoil=settings.reducedMotion?0:Math.max(0,miniBossRecoilOffset(e))/5.2;return{x:1+breathe*.004-recoil*.0035,y:1-breathe*.003+recoil*.002}}if(e.epic){const breathe=Math.sin(e.clock*(.72+e.phase*.04));return{x:1+breathe*.0055,y:1-breathe*.0035}}const speed=e.phase===2?1.35:1,p=e.clock*speed;switch(e.type){case 0:return{x:1+Math.sin(p*1.25)*.01,y:1-Math.sin(p*1.25)*.007};case 1:return{x:1+Math.sin(p*1.3)*.008,y:1+Math.cos(p*1.3)*.009};case 2:return{x:1+Math.sin(p*1.65)*.025,y:1+Math.cos(p*1.65)*.03};case 3:return{x:1+Math.sin(p*2.2)*.04,y:1+Math.sin(p*2.2+1.2)*.035};case 4:{const bloom=(1+Math.sin(p*.9))*.5;return{x:1+bloom*.045,y:1+bloom*.045}}case 5:{const breathe=Math.sin(p*.82)*.004;return{x:1+breathe,y:1+breathe}}case 6:{const breathe=Math.sin(p*.68)*.0035;return{x:1+breathe,y:1-breathe*.6}}case 7:{const breathe=Math.sin(p*.46)*.0025;return{x:1+breathe,y:1-breathe*.45}}case 8:{const breathe=Math.sin(p*.54)*.003;return{x:1+breathe,y:1-breathe*.5}}case 9:{const breathe=Math.sin(p*.42)*.0025;return{x:1+breathe,y:1-breathe*.4}}default:return{x:1,y:1}}}
   function bossVisualAngle(e){return settings.reducedMotion?0:e.visualAngle||0}
+  // Pose blending (v228, presentation only). Animated bosses step between
+  // authored poses. The incoming pose is faded in over the last part of each
+  // pose so the silhouette settles instead of popping. Animation clocks, weak
+  // point sockets, collision and attack timing keep using the unblended pose.
+  // The blend lasts at most about 45 ms (under three frames at 60 Hz), so a fast pose change softens instead of leaving a long double image.
+  const POSE_BLEND_GHOST_SECONDS=.045;
+  function poseBlendMix(fraction,seconds=.1){if(ctx===nativeFractureContext||nativeSpritePartCapture||state==='art')return 0;const span=clamp(POSE_BLEND_GHOST_SECONDS/seconds,0,.4);if(!(span>0))return 0;const raw=clamp((fraction-(1-span))/span,0,1);return raw*raw*(3-2*raw)}
+  // Phase hand-over (v228, presentation only): the old phase's body is captured
+  // once, then fades out over the new phase's body instead of swapping in one frame.
+  const PHASE_GHOST_SECONDS=.4;
+  // Razorgill's phase 1 body is much smaller than its phase 2 body and would sit visibly inside it, so its hand-over is shorter and fainter.
+  function phaseGhostProfile(b){return b.type===3?{seconds:.2,peak:.5}:{seconds:PHASE_GHOST_SECONDS,peak:1}}
+  let phaseGhostCanvas=null;
+  function capturePhaseGhost(b){
+    b.phaseGhost=null;
+    if(b.kind!=='boss'||b.epic||b.hidden||trainingSession||state==='art')return;
+    try{
+      if(!phaseGhostCanvas){phaseGhostCanvas=document.createElement('canvas');phaseGhostCanvas.width=phaseGhostCanvas.height=nativeFractureBuffer.width}
+      if(!captureNativeFractureBody(b,()=>drawNativeFracturedBody(b,()=>paintNativeBossBody(b,0))))return;
+      const g=phaseGhostCanvas.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,phaseGhostCanvas.width,phaseGhostCanvas.height);g.drawImage(nativeFractureBuffer,0,0);
+      b.phaseGhost={clock:b.clock,...phaseGhostProfile(b)}
+    }catch(error){b.phaseGhost=null}
+  }
+  function phaseGhostAlpha(b){
+    if(!b.phaseGhost||!phaseGhostCanvas)return 0;
+    const age=b.clock-b.phaseGhost.clock;
+    const seconds=b.phaseGhost.seconds||PHASE_GHOST_SECONDS;
+    return age<0||age>=seconds?0:(b.phaseGhost.peak??1)*Math.pow(1-age/seconds,1.6)
+  }
+  function drawPhaseGhost(b){
+    const alpha=phaseGhostAlpha(b);if(!alpha)return;
+    ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(phaseGhostCanvas,-nativeFractureExtent,-nativeFractureExtent,nativeFractureExtent*2,nativeFractureExtent*2);ctx.restore()
+  }
+  // The outgoing pose stays solid until the incoming one is half in, then fades.
+  function poseBlendFade(mix){return clamp(2*(1-mix),0,1)}
   let nativeSpritePartCapture=null,nativeSpriteLayerMode=null,nativeSpriteUnavailable=false;
   function nativeSpriteBrokenGroups(e){
     const groups=new Map();for(const node of activeWeakNodes(e)){const profile=nativeFractureBaseProfile(e,node);if(!profile)continue;const members=groups.get(profile.groupId)||[];members.push(node);groups.set(profile.groupId,members)}
@@ -2945,8 +2990,8 @@
       frame=type===1?twinMawFrame(e)+phase*2:type===2?helixFrame(e)+phase*2:type===3?riftFrame(e):ironBloomFrame(e);
       asset=type===1?bossSprites[1]:type===2?bossSprites[2]:type===3?(phase===0&&frame%2?riftPhase1InbetweenSprite:riftPhaseSprites[phase]):frame%2?ironBloomInbetweenSprites[phase]:ironBloomPhaseSprites[phase];
       const tile=type===3?(phase===0?Math.floor(frame/2):frame):type===4?Math.floor(frame/2):frame,data=sample(asset,tile);if(!data)return null;
-      const scale=(type===4?262:224)/627,shift=type===2?helixFrameShift(e):0,registration=type===3?riftAnimatedRegistration[phase][frame]:[0,0];
-      x=(data.joint.x-data.sheet.cellW/2+shift+registration[0])*scale;y=(data.joint.y-data.sheet.cellH/2+registration[1])*scale;
+      const scale=(type===4?262:224)/627,align=type===1?twinMawFrameOffsets[phase][twinMawFrame(e)]:[0,0],shift=type===2?helixFrameShift(e):align[0],registration=type===3?riftAnimatedRegistration[phase][frame]:[0,0];
+      x=(data.joint.x-data.sheet.cellW/2+shift+registration[0])*scale;y=(data.joint.y-data.sheet.cellH/2+registration[1]+align[1])*scale;
       if(type===1||type===2){
         const pose=type===1?twinMawCorePose(e):helixCorePose(e),core=type===1?{x:412.5,y:313.5}:helixCorePixel(e),px=(core.x+shift-313.5)*scale,py=(core.y-313.5)*scale,dx=(x-px)*pose.scale,dy=(y-py)/pose.scale;
         x=px+dx*Math.cos(pose.angle)-dy*Math.sin(pose.angle)+pose.dx*scale;y=py+dx*Math.sin(pose.angle)+dy*Math.cos(pose.angle);
@@ -3171,9 +3216,15 @@
   }
   function bloodstarAnimationState(e){const rate=e.phase===2?3.15:2.45,position=(e.clock*rate)%4,frame=Math.floor(position),next=(frame+1)%4,raw=clamp((position-frame-.8)/.2,0,1);return{frame,next,mix:raw*raw*(3-2*raw)}}
   function bloodstarNodeOffset(e,node){const animation=bloodstarAnimationState(e),frames=bloodstarNodePixels[e.phase-1],index=node.bloodstarIndex??0,current=frames[animation.frame][index],next=frames[animation.next][index],x=current[0]+(next[0]-current[0])*animation.mix,y=current[1]+(next[1]-current[1])*animation.mix,scale=224/627;return{dx:(x-313.5)*scale,dy:(y-313.5)*scale}}
+  // The two Splitjaw sheet poses sit 53 (phase 1) and 76 (phase 2) sheet pixels apart: the body, jaws and
+  // weak points all jumped that far every time the pose flipped. v228 registers both poses about their
+  // midpoint, so the drawn body, the socket glow and the hit position move together and no longer jump.
+  // This moves the weak points by half the old jump (9 and 13.6 px) on purpose; sizes and timing are unchanged.
+  const twinMawFrameOffsets=[[[-26.5,0],[26.5,0]],[[-38,0],[38,0]]];
   function twinMawFrame(e){return Math.floor(e.clock*(e.phase===2?6.5:5))%2}
+  function twinMawBlend(e){const rate=e.phase===2?6.5:5,position=e.clock*rate,frame=Math.floor(position)%2;return{frame,next:1-frame,mix:poseBlendMix(position-Math.floor(position),1/rate)}}
   function twinMawNodeSide(e,node){const index=node.twinMawIndex??0;if(e.phase===1&&index===2)return 0;return index%2===0?1:-1}
-  function twinMawJawPivot(e,side){const frame=twinMawFrame(e);if(e.phase===1)return{x:frame?335:390,y:side>0?300:327};return{x:frame?300:360,y:side>0?270:342}}
+  function twinMawJawPivot(e,side,frame=twinMawFrame(e)){if(e.phase===1)return{x:frame?335:390,y:side>0?300:327};return{x:frame?300:360,y:side>0?270:342}}
   function twinMawJawPose(e,side){
     if(!side)return{angle:0,dx:0,dy:0};
     const nodes=activeWeakNodes(e).filter(node=>twinMawNodeSide(e,node)===side),damage=nodes.length?nodes.reduce((sum,node)=>sum+1-node.hp/node.max,0)/nodes.length:0,phase2=e.phase===2,speed=phase2?3.15:2.35;
@@ -3185,8 +3236,9 @@
   function twinMawRearPose(e,side=0){const phase2=e.phase===2,recoil=e.mawRecoil||0,kick=(e.mawDamageSide===0||e.mawDamageSide===side?e.mawDamageKick||0:0),cycle=Math.sin(e.clock*(phase2?3.8:2.8)),flutter=Math.sin(e.clock*(phase2?7.4:5.2)+side*.9);return{dx:cycle*(phase2?4:2.5)+recoil*8+kick*4,dy:flutter*(phase2?1.8:1)+side*kick*2.5,angle:side*(cycle*(phase2?.018:.011)+flutter*.006+recoil*.014+kick*.012)}}
   function twinMawCorePose(e){const phase2=e.phase===2,beat=Math.sin(e.clock*(phase2?5.8:4.2)),recoil=e.mawRecoil||0;return{dx:beat*(phase2?3:1.8)+recoil*7,scale:1+Math.max(0,beat)*(phase2?.038:.022)+recoil*.035,angle:Math.sin(e.clock*(phase2?4.4:3.1))*(phase2?.018:.01)}}
   function twinMawModularCoreActive(e){const nodes=activeWeakNodes(e);return !!window.StarfighterDestruction?.ready(bossSprites[1])&&[1,-1].some(side=>{const jaw=nodes.filter(n=>twinMawNodeSide(e,n)===side);return jaw.length&&jaw.every(n=>n.destroyed)})}
-  function twinMawNodeOffset(e,node){const frame=twinMawFrame(e),point=twinMawNodePixels[e.phase-1][frame][node.twinMawIndex??0],scale=224/627,side=twinMawNodeSide(e,node);let x=(point[0]-313.5)*scale,y=(point[1]-313.5)*scale;if(side){const pivot=twinMawJawPivot(e,side),pose=twinMawJawPose(e,side),px=(pivot.x-313.5)*scale,py=(pivot.y-313.5)*scale,cos=Math.cos(pose.angle),sin=Math.sin(pose.angle),dx=x-px,dy=y-py;x=px+dx*cos-dy*sin+pose.dx*scale;y=py+dx*sin+dy*cos+pose.dy*scale}else if(twinMawModularCoreActive(e)){const pose=twinMawCorePose(e),px=(412.5-313.5)*scale,dx=(x-px)*pose.scale,dy=y/pose.scale;x=px+dx*Math.cos(pose.angle)-dy*Math.sin(pose.angle)+pose.dx*scale;y=dx*Math.sin(pose.angle)+dy*Math.cos(pose.angle)}else{const rearSide=point[1]<313.5?1:-1,rear=twinMawRearPose(e,rearSide),px=(455-313.5)*scale,py=((rearSide>0?278:349)-313.5)*scale,cos=Math.cos(rear.angle),sin=Math.sin(rear.angle),dx=x-px,dy=y-py;x=px+dx*cos-dy*sin+rear.dx*scale;y=py+dx*sin+dy*cos+rear.dy*scale}return{dx:x,dy:y}}
+  function twinMawNodeOffset(e,node){const frame=twinMawFrame(e),align=twinMawFrameOffsets[e.phase-1][frame],point=twinMawNodePixels[e.phase-1][frame][node.twinMawIndex??0],scale=224/627,side=twinMawNodeSide(e,node);let x=(point[0]+align[0]-313.5)*scale,y=(point[1]+align[1]-313.5)*scale;if(side){const pivot=twinMawJawPivot(e,side),pose=twinMawJawPose(e,side),px=(pivot.x+align[0]-313.5)*scale,py=(pivot.y+align[1]-313.5)*scale,cos=Math.cos(pose.angle),sin=Math.sin(pose.angle),dx=x-px,dy=y-py;x=px+dx*cos-dy*sin+pose.dx*scale;y=py+dx*sin+dy*cos+pose.dy*scale}else if(twinMawModularCoreActive(e)){const pose=twinMawCorePose(e),px=(412.5+align[0]-313.5)*scale,dx=(x-px)*pose.scale,dy=y/pose.scale;x=px+dx*Math.cos(pose.angle)-dy*Math.sin(pose.angle)+pose.dx*scale;y=dx*Math.sin(pose.angle)+dy*Math.cos(pose.angle)}else{const rearSide=point[1]<313.5?1:-1,rear=twinMawRearPose(e,rearSide),px=(455+align[0]-313.5)*scale,py=((rearSide>0?278:349)+align[1]-313.5)*scale,cos=Math.cos(rear.angle),sin=Math.sin(rear.angle),dx=x-px,dy=y-py;x=px+dx*cos-dy*sin+rear.dx*scale;y=py+dx*sin+dy*cos+rear.dy*scale}return{dx:x,dy:y}}
   function helixFrame(e){return Math.floor(e.clock*(e.phase===2?6.2:4.6))%2}
+  function helixBlend(e){const rate=e.phase===2?6.2:4.6,position=e.clock*rate,frame=Math.floor(position)%2;return{frame,next:1-frame,mix:poseBlendMix(position-Math.floor(position),1/rate)}}
   function helixFrameShift(e,frame=helixFrame(e)){return frame?(e.phase===1?56:52):0}
   function helixCorePixel(e,frame=helixFrame(e)){const shift=frame?(e.phase===1?56:52):0;return{x:(e.phase===1?241:165)-shift,y:e.phase===1?304:242}}
   function helixNodeSide(node){const index=node.helixIndex??0;return index===0?1:index===1?-1:0}
@@ -3199,15 +3251,21 @@
     return !inspecting&&cycle?.phase===e.phase&&Number.isFinite(cycle.period)&&cycle.period>0&&Number.isFinite(cycle.clock)&&Number.isFinite(e.clock)&&e.clock>=cycle.clock?cycle.period:baseline
   }
   function riftAnimationState(e){
-    if(e.intro>0)return{frame:0,next:0,mix:0};
+    if(e.intro>0)return{frame:0,next:0,mix:0,fraction:0,seconds:.2};
     const period=bossAttackAnimationPeriod(e,e.phase===2?1.25:1.3),sinceFire=clamp(period-e.cool,0,period),sequence=e.phase===1?[4,5,6,7,0,1,2,3]:[2,3,0,1],position=sinceFire/period*sequence.length,step=Math.min(sequence.length-1,Math.floor(position)),raw=position-step,mix=raw*raw*(3-2*raw);
-    return{frame:sequence[step],next:sequence[(step+1)%sequence.length],mix}
+    return{frame:sequence[step],next:sequence[(step+1)%sequence.length],mix,fraction:raw,seconds:period/sequence.length}
   }
   function riftFrame(e){return riftAnimationState(e).frame}
   function riftNodeSlot(e,node){const index=node.riftIndex??0;if(e.phase===1)return index===0?1:index===1?-1:0;return index===0?1:index===1?-1:index===2?2:0}
   function riftNodeOffset(e,node){const frame=riftFrame(e),phase=e.phase-1,index=node.riftIndex??0,point=riftAnimatedNodePixels[phase][frame][index],registration=riftAnimatedRegistration[phase][frame],scale=224/627;return{dx:(point[0]+registration[0]-384)*scale,dy:(point[1]+registration[1]-256)*scale}}
   function ironBloomAttackIntent(e){const windup=e.phase===2?.3:.36,raw=e.intro>0?0:clamp((windup-Math.max(0,e.cool))/windup,0,1);return raw*raw*(3-2*raw)}
   function ironBloomFrame(e){if(e.intro>0)return Math.floor(e.clock*1.5)%2;if(!e.attackCycle)return 0;const period=bossAttackAnimationPeriod(e,e.phase===2?.86:1.05),sequence=[4,5,6,7,0,1,2,3],position=clamp((e.ironCycle||0)/period,0,.999)*sequence.length;return sequence[Math.floor(position)]}
+  function ironBloomBlend(e){
+    if(e.intro>0){const position=e.clock*1.5,frame=Math.floor(position)%2;return{frame,next:1-frame,mix:poseBlendMix(position-Math.floor(position),1/1.5)}}
+    if(!e.attackCycle)return{frame:0,next:0,mix:0};
+    const period=bossAttackAnimationPeriod(e,e.phase===2?.86:1.05),sequence=[4,5,6,7,0,1,2,3],position=clamp((e.ironCycle||0)/period,0,.999)*sequence.length,step=Math.floor(position);
+    return step>=sequence.length-1?{frame:sequence[step],next:sequence[step],mix:0}:{frame:sequence[step],next:sequence[step+1],mix:poseBlendMix(position-step,period/sequence.length)}
+  }
   function ironBloomNodeOffset(e,node){const frame=ironBloomFrame(e),phase=e.phase-1,index=node.ironBloomIndex??0,point=ironBloomNodePixels[phase][frame][index],scale=262/627;return{dx:(point[0]-313.5)*scale,dy:(point[1]-313.5)*scale}}
   function voidLeviathanAnimationState(e){const charging=e.chargeWindow>0,idle=e.voidAnimWindow>0;if(!charging&&!idle)return{...boss32AnimationFromPosition(0),active:false};const progress=charging?1-clamp(e.chargeWindow/1.35,0,1):1-clamp(e.voidAnimWindow/Math.max(.1,e.voidAnimDuration),0,1),flow=progress-Math.sin(progress*Math.PI*2)*.055;return{...boss32AnimationFromPosition(Math.min(31.999,flow*32)),active:true}}
   function voidLeviathanFrame(e){const animation=voidLeviathanAnimationState(e);return animation.mix<.5?animation.frame:animation.next}
@@ -3225,11 +3283,42 @@
   function omegaHeartAnimationState(e){return boss32AnimationState(e,e.phase===2?3.9:3.55)}
   function omegaHeartFrameShift(phase,frame){const anchor=omegaHeartNodePixels[phase][0][0],current=omegaHeartNodePixels[phase][frame][0];return[anchor[0]-current[0],anchor[1]-current[1]]}
   function omegaHeartNodeOffset(e,node){return lateBossSocketOffset(e,node)}
+  // Smooth drawn position (v228, presentation only). Logic runs on a fixed 120 Hz
+  // step, so a display that is not exactly 60 or 120 Hz would show the boss
+  // repeating or skipping positions. While drawing, a boss or elite is placed
+  // between its previous and current simulation position. Hit tests, weak
+  // points, attacks and debris continue to use the exact simulation position.
+  let renderBlend=1,renderInterpolating=false;
+  function interpolatedPlacement(e){
+    if(!renderInterpolating)return{dx:0,dy:0};
+    let dx=0,dy=0;
+    if(renderBlend<1&&Number.isFinite(e.prevX)&&Number.isFinite(e.prevY)){
+      const px=e.prevX-e.x,py=e.prevY-e.y;
+      // A step this large is a deliberate relocation (arrival, ritual), never smoothed.
+      if(Math.hypot(px,py)<=12){dx=px*(1-renderBlend);dy=py*(1-renderBlend)}
+    }
+    return{dx:dx+(e.easeX||0),dy:dy+(e.easeY||0)}
+  }
+  // Razorgill's hops and Undertow's lunge reach full speed in a single step. The drawn body follows the
+  // simulation position with a limited acceleration (about 0.06 s to full speed) and catches up quickly,
+  // so the move starts smoothly. Only the drawn position is eased: the simulation position, hit tests
+  // and weak points are untouched. The drawn body trails by at most about 13 px, only during a hop.
+  const VISUAL_EASE_ACCEL=7000,VISUAL_EASE_CATCH_UP=9;
+  function updateVisualEase(b,dt){
+    if((b.type!==3&&b.type!==5)||b.epic||!(dt>0))return;
+    const settled=!Number.isFinite(b.prevX)||b.intro>0||b.hidden||Math.hypot(b.x-b.prevX,b.y-b.prevY)>12;
+    if(settled||!Number.isFinite(b.easeWX)){b.easeX=b.easeY=0;b.easeWX=(b.x-b.prevX)/dt||0;b.easeWY=(b.y-b.prevY)/dt||0;return}
+    const step=VISUAL_EASE_ACCEL*dt,vx=(b.x-b.prevX)/dt,vy=(b.y-b.prevY)/dt;
+    const drawnX=b.prevX+b.easeX,drawnY=b.prevY+b.easeY;
+    const tx=vx+VISUAL_EASE_CATCH_UP*(b.x-drawnX),ty=vy+VISUAL_EASE_CATCH_UP*(b.y-drawnY);
+    b.easeWX+=clamp(tx-b.easeWX,-step,step);b.easeWY+=clamp(ty-b.easeWY,-step,step);
+    b.easeX=drawnX+b.easeWX*dt-b.x;b.easeY=drawnY+b.easeWY*dt-b.y
+  }
   // Body, armor sockets, collision and debris share one stable render pose.
   // A hit should read as weight and surface damage, not rubber deformation.
   function enemyRenderPose(e){
     const hit=clamp(e.hitFlash||0,0,.2),mini=e.kind==='mini',motion=settings.reducedMotion?0:hit,angle=bossVisualAngle(e),scaleX=1+motion*.12,scaleY=1-motion*.07;
-    let x=e.x+(mini?motion*4:Math.sin(t*165)*motion*14),y=e.y;
+    const place=interpolatedPlacement(e);let x=e.x+place.dx+(mini?motion*4:Math.sin(t*165)*motion*14),y=e.y+place.dy;
     if(mini){
       const registration=miniBossFrameRegistration(e),breathe=bossSpriteMotion(e),intent=settings.reducedMotion?0:miniBossAttackIntent(e),recoil=settings.reducedMotion?0:miniBossRecoilOffset(e),dx=registration.dx*scaleX*breathe.x+recoil-intent*1.8,dy=registration.dy*scaleY*breathe.y;
       x+=dx*Math.cos(angle)-dy*Math.sin(angle);y+=dx*Math.sin(angle)+dy*Math.cos(angle)
@@ -3621,7 +3710,7 @@
   }
   function updateBossFight(b,dt){
     if(b.epic){updateEpicBossFight(b,dt);return}
-    b.clock+=dt;b.hitFlash=Math.max(0,(b.hitFlash||0)-dt);b.phaseFlash=Math.max(0,b.phaseFlash-dt);b.mawRecoil=Math.max(0,(b.mawRecoil||0)-dt*3.8);b.mawDamageKick=Math.max(0,(b.mawDamageKick||0)-dt*7);b.helixRecoil=Math.max(0,(b.helixRecoil||0)-dt*4.4);b.helixDamageKick=Math.max(0,(b.helixDamageKick||0)-dt*7.5);b.riftRecoil=Math.max(0,(b.riftRecoil||0)-dt*4.8);b.riftDamageKick=Math.max(0,(b.riftDamageKick||0)-dt*8);b.riftWarp=Math.max(0,(b.riftWarp||0)-dt*3.6);b.ironRecoil=Math.max(0,(b.ironRecoil||0)-dt*(b.phase===2?4.6:4));b.ironCycle=(b.ironCycle||0)+dt;b.ironDamageKick=Math.max(0,(b.ironDamageKick||0)-dt*7.5);b.prismRecoil=Math.max(0,(b.prismRecoil||0)-dt*4.2);b.gravebellRecoil=Math.max(0,(b.gravebellRecoil||0)-dt*3.4);b.solarHydraRecoil=Math.max(0,(b.solarHydraRecoil||0)-dt*3.8);b.omegaHeartRecoil=Math.max(0,(b.omegaHeartRecoil||0)-dt*3.2);const priorMoveTimer=b.moveTimer;updateBossMovement(b,dt);if(b.type===3&&b.moveTimer>priorMoveTimer){b.riftWarp=1;b.riftWarpDir=Math.sign(b.targetY-b.y)||1}
+    b.clock+=dt;if(b.phaseGhost&&b.clock-b.phaseGhost.clock>=(b.phaseGhost.seconds||PHASE_GHOST_SECONDS))b.phaseGhost=null;b.hitFlash=Math.max(0,(b.hitFlash||0)-dt);b.phaseFlash=Math.max(0,b.phaseFlash-dt);b.mawRecoil=Math.max(0,(b.mawRecoil||0)-dt*3.8);b.mawDamageKick=Math.max(0,(b.mawDamageKick||0)-dt*7);b.helixRecoil=Math.max(0,(b.helixRecoil||0)-dt*4.4);b.helixDamageKick=Math.max(0,(b.helixDamageKick||0)-dt*7.5);b.riftRecoil=Math.max(0,(b.riftRecoil||0)-dt*4.8);b.riftDamageKick=Math.max(0,(b.riftDamageKick||0)-dt*8);b.riftWarp=Math.max(0,(b.riftWarp||0)-dt*3.6);b.ironRecoil=Math.max(0,(b.ironRecoil||0)-dt*(b.phase===2?4.6:4));b.ironCycle=(b.ironCycle||0)+dt;b.ironDamageKick=Math.max(0,(b.ironDamageKick||0)-dt*7.5);b.prismRecoil=Math.max(0,(b.prismRecoil||0)-dt*4.2);b.gravebellRecoil=Math.max(0,(b.gravebellRecoil||0)-dt*3.4);b.solarHydraRecoil=Math.max(0,(b.solarHydraRecoil||0)-dt*3.8);b.omegaHeartRecoil=Math.max(0,(b.omegaHeartRecoil||0)-dt*3.2);const priorMoveTimer=b.moveTimer;updateBossMovement(b,dt);updateVisualEase(b,dt);if(b.type===3&&b.moveTimer>priorMoveTimer){b.riftWarp=1;b.riftWarpDir=Math.sign(b.targetY-b.y)||1}
     b.attackCue=Math.max(0,(b.attackCue||0)-dt);b.bloodstarRecoil=Math.max(0,(b.bloodstarRecoil||0)-dt*5.5);
     if(b.refractionLance){updateRiftLance(b,dt);if(state!=='playing')return}
     if(b.laser&&encounterBeamDisabled(b))b.laser=null;
@@ -3629,7 +3718,7 @@
     if((b.phaseTransition||0)>0){b.phaseTransition=Math.max(0,b.phaseTransition-dt);b.weakOpen=false;b.weakTelegraph=0;armoredHits(b,b.def.c2,dt);return}
     if(b.intro>0){b.intro-=dt;b.weakOpen=false;armoredHits(b,b.def.c1,dt);return}
     b.cool-=dt;updateWeakPoint(b,dt);if(b.cool<=0){if(b.type===2)b.helixRecoil=1;if(b.type===3)b.riftRecoil=1;if(b.type===9)b.omegaHeartRecoil=1;bossAttack(b)}armoredHits(b,b.phase===1?b.def.c1:b.def.c2,dt);if(b.hp>(b.phase===1?b.max*.5:0)&&hit(b,player))damage(1,{kind:'contact',boss:true});if(state!=='playing')return;
-    if(b.phase===1&&b.hp<=b.max*.5){diagnostics.finishTarget?.(b,'phase-clear');b.phase=2;b.weakOpen=false;b.weakTelegraph=0;b.weakTimer=1;b.cool=1.3;b.phaseTransition=b.type===0?1.55:0;b.phaseFlash=2.2;b.attackAngle=0;b.attackCycle=0;b.queuedAttack=null;b.refractionLance=null;b.attackCue=0;b.mawRecoil=b.type===1?1.4:0;b.helixRecoil=b.type===2?1.5:0;b.riftRecoil=b.type===3?1.6:0;b.riftWarp=b.type===3?1:0;b.riftWarpDir=b.type===3?-1:b.riftWarpDir;b.ironRecoil=b.type===4?1.6:0;b.ironCycle=0;b.prismRecoil=b.type===6?1.6:0;b.gravebellRecoil=b.type===7?1.8:0;b.solarHydraRecoil=b.type===8?1.8:0;b.omegaHeartRecoil=b.type===9?2:0;b.laser=null;enemyShots.length=0;shake=24;ruptureSparks(b.x,b.y,-1,0,fragmentCarry(b),1.5);debrisAt(b.x,b.y,b.def.c2,11,1.15);sfx.phase()}
+    if(b.phase===1&&b.hp<=b.max*.5){diagnostics.finishTarget?.(b,'phase-clear');capturePhaseGhost(b);b.phase=2;b.weakOpen=false;b.weakTelegraph=0;b.weakTimer=1;b.cool=1.3;b.phaseTransition=b.type===0?1.55:0;b.phaseFlash=2.2;b.attackAngle=0;b.attackCycle=0;b.queuedAttack=null;b.refractionLance=null;b.attackCue=0;b.mawRecoil=b.type===1?1.4:0;b.helixRecoil=b.type===2?1.5:0;b.riftRecoil=b.type===3?1.6:0;b.riftWarp=b.type===3?1:0;b.riftWarpDir=b.type===3?-1:b.riftWarpDir;b.ironRecoil=b.type===4?1.6:0;b.ironCycle=0;b.prismRecoil=b.type===6?1.6:0;b.gravebellRecoil=b.type===7?1.8:0;b.solarHydraRecoil=b.type===8?1.8:0;b.omegaHeartRecoil=b.type===9?2:0;b.laser=null;enemyShots.length=0;shake=24;ruptureSparks(b.x,b.y,-1,0,fragmentCarry(b),1.5);debrisAt(b.x,b.y,b.def.c2,11,1.15);sfx.phase()}
     if(b.hp<=0)handleBossDefeat(b)
   }
   function damage(amount=1,source,projectile){
@@ -3772,6 +3861,7 @@
     }
   }
   function update(dt){
+    if(boss){boss.prevX=boss.x;boss.prevY=boss.y}if(miniBoss){miniBoss.prevX=miniBoss.x;miniBoss.prevY=miniBoss.y}
     if(diagnostics.active){
       const encounter=boss?`${boss.epic?'epic':'boss'}:${boss.type}:${boss.phase}`:miniBoss?`mini:${miniBoss.type}`:`field:${wave}`;
       if(encounter!==diagnosticEncounter){diagnosticEncounter=encounter;diagnostics.captureBuild?.('encounter')}
@@ -3951,7 +4041,7 @@
       }catch(error){surface.ready=false;console.warn('Boss in-between alpha conversion failed:',src,error)}
     };image.onerror=()=>console.warn('Boss in-between sprite failed to load:',src);image.src=src;return surface
   }
-  function boss32AnimationFromPosition(position){const state=((Math.floor(position)%32)+32)%32,pose=state/2,nodeFrame=Math.floor(pose)%16,nextState=(state+1)%32;return{frame:nodeFrame,next:(nodeFrame+1)%16,mix:pose-nodeFrame,drawFrame:Math.floor(state/2),drawBetween:state%2===1,drawNextFrame:Math.floor(nextState/2),drawNextBetween:nextState%2===1,drawMix:0}}
+  function boss32AnimationFromPosition(position){const raw=position,state=((Math.floor(position)%32)+32)%32,pose=state/2,nodeFrame=Math.floor(pose)%16,nextState=(state+1)%32;return{frame:nodeFrame,next:(nodeFrame+1)%16,mix:pose-nodeFrame,drawFrame:Math.floor(state/2),drawBetween:state%2===1,drawNextFrame:Math.floor(nextState/2),drawNextBetween:nextState%2===1,drawMix:0,position:raw}}
   function boss32AnimationState(e,rate){return boss32AnimationFromPosition((e.clock*rate*3)%32)}
   function boss32Body(type,phase,animation,baseAsset){const inbetween=bossInbetween32Asset(type,phase);if(!inbetween?.ready)return{asset:baseAsset,frame:animation.frame,nextAsset:baseAsset,nextFrame:animation.frame,mix:0};const asset=animation.drawBetween?inbetween:baseAsset;return{asset,frame:animation.drawFrame,nextAsset:asset,nextFrame:animation.drawFrame,mix:0}}
   function sheetCell(asset,col,row,cols,rows,x,y,w,h,alpha=1,filter='none',smooth=false){const sourceWidth=asset?.naturalWidth||asset?.width,sourceHeight=asset?.naturalHeight||asset?.height;if(!asset?.ready||!sourceWidth)return false;const sw=sourceWidth/cols,sh=sourceHeight/rows;let drawW=w,drawH=h;if(asset.followMini&&miniBoss){const motion=bossSpriteMotion(miniBoss);drawW*=motion.x;drawH*=motion.y}else if(boss&&(asset===bossSprites[boss.type]||asset.followBoss)){const motion=bossSpriteMotion(boss);drawW*=motion.x;drawH*=motion.y}ctx.save();if(asset.followMini&&miniBoss?.type===8){ctx.beginPath();ctx.rect(x-drawW/2,y-drawH/2+drawH*18/256,drawW,drawH*238/256);ctx.clip()}ctx.globalAlpha*=alpha;ctx.globalCompositeOperation=asset.hasAlpha?'source-over':'screen';ctx.filter=filter;ctx.imageSmoothingEnabled=smooth;if(smooth)ctx.imageSmoothingQuality='high';ctx.drawImage(asset,col*sw,row*sh,sw,sh,x-drawW/2,y-drawH/2,drawW,drawH);ctx.restore();return true}
@@ -5101,8 +5191,9 @@
     if(!nativeSpritePartCapture&&!broken.size)return false;
     if(!module?.has(asset)||!module.ready(asset))return false;
     const cellW=(asset.naturalWidth||asset.width)/2,cellH=(asset.naturalHeight||asset.height)/2,frame=helix?helixFrame(b):twinMawFrame(b),row=b.phase-1,scale=size/cellW,motion=bossSpriteMotion(b),phase2=b.phase===2,shift=helix?helixFrameShift(b,frame):0,core=helix?helixCorePixel(b,frame):null;
-    const render=(alpha=1,filter='none')=>{
-      ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);
+    const render=(alpha=1,filter='none',poseFrame=frame)=>{
+      const frame=poseFrame,shift=helix?helixFrameShift(b,frame):0,core=helix?helixCorePixel(b,frame):null;
+      ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);if(!helix){const align=twinMawFrameOffsets[b.phase-1][frame];ctx.translate(align[0]*scale,align[1]*scale)}
       const cell=surface=>ctx.drawImage(surface,frame*cellW,row*cellH,cellW,cellH,(shift-cellW/2)*scale,-cellH/2*scale,size,cellH*scale);
       const layer=(id,pose,pivot)=>{
         if(nativeSpritePartCapture?nativeSpritePartCapture!==id:broken.has(id))return;
@@ -5118,33 +5209,36 @@
       };
       if(!nativeSpritePartCapture)coreTransform(()=>cell(module.surface(asset,broken,{coreOnly:true,style:nativeSpriteStyle(b)})));
       if(helix){layer('shell-0',helixShellPose(b,1),core);layer('shell-1',helixShellPose(b,-1),core);if(phase2&&(nativeSpritePartCapture==='shell-3'||!nativeSpritePartCapture&&!broken.has('shell-3')))coreTransform(()=>cell(module.surface(asset,broken,{onlyPart:'shell-3'})))}
-      else{layer('upper-jaw',twinMawJawPose(b,1),twinMawJawPivot(b,1));layer('lower-jaw',twinMawJawPose(b,-1),twinMawJawPivot(b,-1))}
+      else{layer('upper-jaw',twinMawJawPose(b,1),twinMawJawPivot(b,1,frame));layer('lower-jaw',twinMawJawPose(b,-1),twinMawJawPivot(b,-1,frame))}
       ctx.restore()
     };
-    render();drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
+    const blend=helix?helixBlend(b):twinMawBlend(b);
+    render(blend.mix>0?poseBlendFade(blend.mix):1);if(blend.mix>0)render(blend.mix,'none',blend.next);drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
   }
   function drawTwinMawSprite(b,size,hit){
     const asset=bossSprites[1],sourceWidth=asset?.naturalWidth||asset?.width,sourceHeight=asset?.naturalHeight||asset?.height;if(!asset?.ready||!sourceWidth)return false;
     if(drawModularArticulatedSprite(b,asset,size,hit))return true;
     const cellW=sourceWidth/2,cellH=sourceHeight/2,frame=twinMawFrame(b),row=b.phase-1,scale=size/cellW,motion=bossSpriteMotion(b),cellX=frame*cellW,cellY=row*cellH,phase2=b.phase===2;
-    const render=(alpha=1,filter='none')=>{
-      ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);
-      const crop=(sx,sy,sw,sh)=>ctx.drawImage(asset,cellX+sx,cellY+sy,sw,sh,(sx-cellW/2)*scale,(sy-cellH/2)*scale,sw*scale,sh*scale);
+    const render=(alpha=1,filter='none',poseFrame=frame)=>{
+      ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);const align=twinMawFrameOffsets[b.phase-1][poseFrame];ctx.translate(align[0]*scale,align[1]*scale);
+      const crop=(sx,sy,sw,sh)=>ctx.drawImage(asset,poseFrame*cellW+sx,cellY+sy,sw,sh,(sx-cellW/2)*scale,(sy-cellH/2)*scale,sw*scale,sh*scale);
       const rear=(side,sy,sh)=>{const pose=twinMawRearPose(b,side),px=(455-cellW/2)*scale,py=((side>0?278:349)-cellH/2)*scale;ctx.save();ctx.translate(pose.dx*scale,pose.dy*scale);ctx.translate(px,py);ctx.rotate(pose.angle);ctx.translate(-px,-py);crop(420,sy,cellW-420,sh);ctx.restore()};
-      const jaw=(side,sy,sh)=>{const pivot=twinMawJawPivot(b,side),pose=twinMawJawPose(b,side),px=(pivot.x-cellW/2)*scale,py=(pivot.y-cellH/2)*scale;ctx.save();ctx.translate(pose.dx*scale,pose.dy*scale);ctx.translate(px,py);ctx.rotate(pose.angle);ctx.translate(-px,-py);crop(0,sy,445,sh);ctx.restore()};
+      const jaw=(side,sy,sh)=>{const pivot=twinMawJawPivot(b,side,poseFrame),pose=twinMawJawPose(b,side),px=(pivot.x-cellW/2)*scale,py=(pivot.y-cellH/2)*scale;ctx.save();ctx.translate(pose.dx*scale,pose.dy*scale);ctx.translate(px,py);ctx.rotate(pose.angle);ctx.translate(-px,-py);crop(0,sy,445,sh);ctx.restore()};
       rear(1,0,cellH/2);rear(-1,cellH/2,cellH/2);jaw(1,0,cellH/2);jaw(-1,cellH/2,cellH/2);
       const tail=twinMawRearPose(b,1),tailX=(552-cellW/2)*scale,tailY=(307-cellH/2)*scale;ctx.save();ctx.translate(tail.dx*scale,tail.dy*scale);ctx.translate(tailX,tailY);ctx.rotate(tail.angle);ctx.translate(-tailX,-tailY);crop(500,240,cellW-500,147);ctx.restore();
       const coreBeat=Math.sin(b.clock*(phase2?5.8:4.2)),recoil=b.mawRecoil||0,coreX=(412.5-cellW/2)*scale,coreShift=(coreBeat*(phase2?3:1.8)+recoil*7)*scale,coreScale=1+Math.max(0,coreBeat)*(phase2?.038:.022)+recoil*.035;
       ctx.save();ctx.translate(coreShift,0);ctx.translate(coreX,0);ctx.rotate(Math.sin(b.clock*(phase2?4.4:3.1))*(phase2?.018:.01));ctx.scale(coreScale,1/coreScale);ctx.translate(-coreX,0);crop(300,220,225,187);ctx.restore();
       ctx.restore()
     };
-    render();drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
+    const blend=twinMawBlend(b);
+    render(blend.mix>0?poseBlendFade(blend.mix):1);if(blend.mix>0)render(blend.mix,'none',blend.next);drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
   }
   function drawHelixCrownSprite(b,size,hit){
     const asset=bossSprites[2],sourceWidth=asset?.naturalWidth||asset?.width,sourceHeight=asset?.naturalHeight||asset?.height;if(!asset?.ready||!sourceWidth)return false;
     if(drawModularArticulatedSprite(b,asset,size,hit,true))return true;
     const cellW=sourceWidth/2,cellH=sourceHeight/2,frame=helixFrame(b),row=b.phase-1,frameShift=helixFrameShift(b,frame),scale=size/cellW,motion=bossSpriteMotion(b),cellX=frame*cellW,cellY=row*cellH,core=helixCorePixel(b,frame),splitY=core.y,phase2=b.phase===2;
-    const render=(alpha=1,filter='none')=>{
+    const render=(alpha=1,filter='none',poseFrame=frame)=>{
+      const frame=poseFrame,frameShift=helixFrameShift(b,frame),core=helixCorePixel(b,frame),splitY=core.y,cellX=frame*cellW;
       ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);
       const crop=(sx,sy,sw,sh)=>ctx.drawImage(asset,cellX+sx,cellY+sy,sw,sh,(sx+frameShift-cellW/2)*scale,(sy-cellH/2)*scale,sw*scale,sh*scale),pivotX=(core.x+frameShift-cellW/2)*scale,pivotY=(core.y-cellH/2)*scale;
       const shell=(side,sy,sh)=>{const pose=helixShellPose(b,side);ctx.save();ctx.translate(pose.dx*scale,pose.dy*scale);ctx.translate(pivotX,pivotY);ctx.rotate(pose.angle);ctx.translate(-pivotX,-pivotY);crop(0,sy,cellW,sh);ctx.restore()};
@@ -5153,24 +5247,53 @@
       ctx.save();ctx.translate(corePose.dx*scale,0);ctx.translate(pivotX,pivotY);ctx.rotate(Math.sin(b.clock*(phase2?5.2:3.5))*(phase2?.022:.012));ctx.scale(corePose.scale,1/corePose.scale);ctx.translate(-pivotX,-pivotY);crop(coreLeft,coreTop,coreWidth,coreHeight);ctx.restore();
       ctx.restore()
     };
-    render();drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
+    const blend=helixBlend(b);
+    render(blend.mix>0?poseBlendFade(blend.mix):1);if(blend.mix>0)render(blend.mix,'none',blend.next);drawEarlyMaterialSockets(b);if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');return true
+  }
+  // Razorgill phase 1: four blades float apart from the core in the art. Faint energy links (drawing only,
+  // no new art) make it read as one machine. Offsets are blade centres from the core in sheet pixels, per pose.
+  const riftBladeOffsets=[[[-4.8,-217.8],[197.8,-139.2],[238.8,42.9],[19,196.7]],[[14.9,-222.4],[208.3,-146.2],[257.4,29.3],[41.5,189.3]],[[28.9,-206.8],[186.8,-120.5],[219.8,40],[74.5,175.3]],[[14.1,-198.6],[179.4,-109],[208.4,50.3],[22.3,190.2]],[[20.5,-208.7],[195.7,-129.6],[231,40.7],[29.3,192]],[[42.1,-208],[207.8,-132.7],[245.9,31.8],[45.2,192.2]],[[16.7,-208],[197.3,-126.8],[235.6,41.5],[28.4,194.4]],[[1.2,-208.4],[176.7,-133.2],[214.2,33.1],[31.9,181.1]]];
+  function drawRiftTethers(b,rift,poseMix,scale,motion){
+    if(b.phase!==1||b.hidden||ctx===nativeFractureContext||nativeSpritePartCapture)return;
+    const fa=rift.frame,fb=poseMix>0?rift.next:rift.frame,mix=poseMix>0?poseMix:0,nodes=activeWeakNodes(b);
+    const corePoint=f=>{const p=riftAnimatedNodePixels[0][f][2],r=riftAnimatedRegistration[0][f];return[(p[0]+r[0]-384)*scale,(p[1]+r[1]-256)*scale]};
+    const ca=corePoint(fa),cb=corePoint(fb),core=[ca[0]+(cb[0]-ca[0])*mix,ca[1]+(cb[1]-ca[1])*mix];
+    const calm=settings.clearCombat?.55:1,steady=settings.reducedMotion,clock=b.clock;
+    ctx.save();ctx.scale(motion.x,motion.y);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.shadowBlur=0;
+    for(let i=0;i<4;i++){
+      // Only the top and bottom blades can be broken; a lost blade loses its link.
+      const node=i===0?nodes.find(n=>n.riftIndex===0):i===3?nodes.find(n=>n.riftIndex===1):null;
+      if(node&&(node.destroyed||nativeSocketRemoved(b,node)))continue;
+      const oa=riftBladeOffsets[fa][i],ob=riftBladeOffsets[fb][i],ox=(oa[0]+(ob[0]-oa[0])*mix)*scale,oy=(oa[1]+(ob[1]-oa[1])*mix)*scale;
+      const ex=core[0]+ox,ey=core[1]+oy,length=Math.hypot(ox,oy)||1,nx=-oy/length,ny=ox/length;
+      const sway=steady?0:Math.sin(clock*2.3+i*1.9)*5,cx=(core[0]+ex)/2+nx*sway,cy=(core[1]+ey)/2+ny*sway,pulse=steady?.8:.65+.35*Math.sin(clock*5.2+i*1.3);
+      ctx.strokeStyle='#4ef5ff';ctx.beginPath();ctx.moveTo(core[0],core[1]);ctx.quadraticCurveTo(cx,cy,ex,ey);
+      ctx.globalAlpha=.22*pulse*calm;ctx.lineWidth=3.6;ctx.stroke();ctx.globalAlpha=.5*pulse*calm;ctx.lineWidth=1.3;ctx.stroke();
+      const u=steady?.5:(clock*.55+i*.27)%1,k=1-u,bx=k*k*core[0]+2*k*u*cx+u*u*ex,by=k*k*core[1]+2*k*u*cy+u*u*ey;
+      ctx.globalAlpha=.7*calm*Math.sin(Math.PI*u);ctx.fillStyle='#d9ffff';ctx.beginPath();ctx.arc(bx,by,2,0,Math.PI*2);ctx.fill()
+    }
+    ctx.restore()
   }
   function drawRiftWraithSprite(b,size,hit){
-    const phase=b.phase-1,frame=riftFrame(b),phase2=b.phase===2,keyAsset=riftPhaseSprites[phase],betweenAsset=!phase2&&riftPhase1InbetweenSprite.ready?riftPhase1InbetweenSprite:null,sourceWidth=keyAsset?.naturalWidth||keyAsset?.width,sourceHeight=keyAsset?.naturalHeight||keyAsset?.height;if(!keyAsset?.ready||!sourceWidth)return false;
+    const phase=b.phase-1,rift=riftAnimationState(b),frame=rift.frame,phase2=b.phase===2,keyAsset=riftPhaseSprites[phase],betweenAsset=!phase2&&riftPhase1InbetweenSprite.ready?riftPhase1InbetweenSprite:null,sourceWidth=keyAsset?.naturalWidth||keyAsset?.width,sourceHeight=keyAsset?.naturalHeight||keyAsset?.height;if(!keyAsset?.ready||!sourceWidth)return false;
     const cellW=sourceWidth/2,cellH=sourceHeight/2,scale=size/627,drawW=cellW*scale,drawH=cellH*scale,motion=bossSpriteMotion(b);
     const drawFrame=(pose,alpha=1,filter='none')=>{
       const useBetween=!phase2&&pose%2===1&&betweenAsset,asset=useBetween?betweenAsset:keyAsset,sourcePose=phase2?pose:Math.floor(pose/2),registration=riftAnimatedRegistration[phase][pose],col=sourcePose%2,row=Math.floor(sourcePose/2);
       ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);ctx.drawImage(asset,col*cellW,row*cellH,cellW,cellH,-drawW/2+registration[0]*scale,-drawH/2+registration[1]*scale,drawW,drawH);ctx.restore()
     };
-    drawFrame(frame);
+    const poseMix=poseBlendMix(rift.fraction,rift.seconds);drawRiftTethers(b,rift,poseMix,scale,motion);
+    drawFrame(frame,poseMix>0?poseBlendFade(poseMix):1);if(poseMix>0)drawFrame(rift.next,poseMix);
     if(hit>0)drawFrame(frame,Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');
     drawEarlyMaterialSockets(b);return true
   }
   function drawIronBloomSprite(b,size,hit){
-    const frame=ironBloomFrame(b),sourcePose=Math.floor(frame/2),asset=frame%2?ironBloomInbetweenSprites[b.phase-1]:ironBloomPhaseSprites[b.phase-1],sourceWidth=asset?.naturalWidth||asset?.width,sourceHeight=asset?.naturalHeight||asset?.height;if(!asset?.ready||!sourceWidth)return false;
-    const cellW=sourceWidth/2,cellH=sourceHeight/2,col=sourcePose%2,row=Math.floor(sourcePose/2),motion=bossSpriteMotion(b),drawW=size,drawH=size,phase2=b.phase===2;
-    const render=(alpha=1,filter='none')=>{ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);ctx.drawImage(asset,col*cellW,row*cellH,cellW,cellH,-drawW/2,-drawH/2,drawW,drawH);ctx.restore()};
-    render();if(hit>0)render(Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');
+    const frame=ironBloomFrame(b),motion=bossSpriteMotion(b),drawW=size,drawH=size;
+    const cellFor=pose=>{const asset=pose%2?ironBloomInbetweenSprites[b.phase-1]:ironBloomPhaseSprites[b.phase-1],sourceWidth=asset?.naturalWidth||asset?.width,sourceHeight=asset?.naturalHeight||asset?.height;if(!asset?.ready||!sourceWidth)return null;const sourcePose=Math.floor(pose/2);return{asset,cellW:sourceWidth/2,cellH:sourceHeight/2,col:sourcePose%2,row:Math.floor(sourcePose/2)}};
+    const current=cellFor(frame);if(!current)return false;
+    const render=(cell,alpha=1,filter='none')=>{ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.scale(motion.x,motion.y);ctx.drawImage(cell.asset,cell.col*cell.cellW,cell.row*cell.cellH,cell.cellW,cell.cellH,-drawW/2,-drawH/2,drawW,drawH);ctx.restore()};
+    const blend=ironBloomBlend(b),incoming=blend.mix>0?cellFor(blend.next):null;
+    render(current,incoming?poseBlendFade(blend.mix):1);if(incoming)render(incoming,blend.mix);
+    if(hit>0)render(current,Math.min(.3,hit*2.5),'brightness(1.75) saturate(.85)');
     drawEarlyMaterialSockets(b);return true
   }
   // Measured native energy anchors and source rectangles, including off-grid inbetween poses.
@@ -5428,9 +5551,9 @@
     const extras=type===8?(phase?[[219,132],[221,195],[241,167]]:[]):(phase?[[242,135],[239,198]]:[[244,164]]),extra=extras[index-points.length]||reference;
     return[extra[0]+anchor[0]-reference[0],extra[1]+anchor[1]-reference[1]]
   }
-  function lateBossMaterialFrame(e,sizeOverride){
+  function lateBossMaterialFrame(e,sizeOverride,animationOverride){
     const type=e.epic?(e.epicId===0?9:8):e.type,phase=e.epic?(e.phase<=2?0:1):e.phase-1,size=sizeOverride||(e.epic?292:type===5?232:type===6?prismWardenRenderWidth:type===7?gravebellRenderSize:type===8?solarHydraRenderSize:omegaHeartRenderSize);
-    const animation=e.epic?epicAnimationState(e):type===5?voidLeviathanAnimationState(e):type===6?prismWardenAnimationState(e):type===7?gravebellAnimationState(e):type===8?solarHydraAnimationState(e):omegaHeartAnimationState(e),assets=type===5?voidLeviathanGranularSprites:type===6?prismWardenGranularSprites:type===7?gravebellGranularSprites:type===8?solarHydraGranularSprites:omegaHeartGranularSprites,base=assets[phase],body=boss32Body(type,phase,animation,base),between=body.asset!==base,mix=between?.5:0,frame=body.frame,next=(frame+1)%16;
+    const animation=animationOverride||(e.epic?epicAnimationState(e):type===5?voidLeviathanAnimationState(e):type===6?prismWardenAnimationState(e):type===7?gravebellAnimationState(e):type===8?solarHydraAnimationState(e):omegaHeartAnimationState(e)),assets=type===5?voidLeviathanGranularSprites:type===6?prismWardenGranularSprites:type===7?gravebellGranularSprites:type===8?solarHydraGranularSprites:omegaHeartGranularSprites,base=assets[phase],body=boss32Body(type,phase,animation,base),between=body.asset!==base,mix=between?.5:0,frame=body.frame,next=(frame+1)%16;
     const cellW=type===5?voidLeviathanGranularCellSize:type===6?prismWardenCellWidth:320,cellH=type===6?prismWardenCellHeight:cellW,shiftAt=f=>type===5?voidLeviathanGranularFrameShift[phase][f].map(v=>-v):type===6?prismWardenFrameShift[f]:type===7?gravebellFrameShift(phase,f):type===8?solarHydraFrameShift(phase,f):omegaHeartFrameShift(phase,f),a=shiftAt(frame),b=shiftAt(next),shift=[a[0]+(b[0]-a[0])*mix,a[1]+(b[1]-a[1])*mix],scale=size/cellW,recoil=e.epic?0:type===6?(e.prismRecoil||0)*2.2:type===7?(e.gravebellRecoil||0)*2.8:type===8?(e.solarHydraRecoil||0)*3.2:type===9?(e.omegaHeartRecoil||0)*3:0;
     const tracks=lateBossMaterialTracks[type]?.[phase],registration=between?tracks?.registration[frame]:null,sourceBounds=registration?.[0]||[0,0,cellW,cellH];let factorX=1,factorY=1;
     if(registration){const reference=registration[1];factorX=(reference[2]-reference[0])/(sourceBounds[2]-sourceBounds[0]);factorY=(reference[3]-reference[1])/(sourceBounds[3]-sourceBounds[1]);shift[0]+=reference[0]-sourceBounds[0]*factorX+cellW/2*(factorX-1);shift[1]+=reference[1]-sourceBounds[1]*factorY+cellH/2*(factorY-1)}
@@ -5446,11 +5569,25 @@
     if(frame.type===9)return index===0?[22,22]:index<3?[15,10]:[10,9];
     return gravebellWeakRadii[frame.phase][index]||[10,9]
   }
+  // The next authored pose of a 32-state boss, only while its blend window is open.
+  function lateBossPoseBlend(e){
+    const type=e.epic?(e.epicId===0?9:8):e.type,animation=e.epic?epicAnimationState(e):type===5?voidLeviathanAnimationState(e):type===6?prismWardenAnimationState(e):type===7?gravebellAnimationState(e):type===8?solarHydraAnimationState(e):omegaHeartAnimationState(e);
+    if(type===5&&!animation.active)return null;
+    const position=animation.position,mix=poseBlendMix(position-Math.floor(position),.095);if(!(mix>0))return null;
+    const next=boss32AnimationFromPosition(Math.floor(position)+1),frame=lateBossMaterialFrame(e,undefined,next);
+    return frame.source?.ready?{mix,frame}:null
+  }
   function renderIntegratedLateBoss(e,size,hit,filter='none'){
     const frame=lateBossMaterialFrame(e,size),asset=frame.source;if(!asset?.ready)return false;
     const motion=bossSpriteMotion(e),sx=(frame.frame%4)*frame.cellW,sy=Math.floor(frame.frame/4)*frame.cellH,bounds=frame.sourceBounds,sourceRect=[sx+bounds[0],sy+bounds[1],bounds[2]-bounds[0],bounds[3]-bounds[1]],targetRect=[(bounds[0]-frame.cellW/2)*frame.factorX*frame.scale-frame.recoil,(bounds[1]-frame.cellH/2)*frame.factorY*frame.scale,(bounds[2]-bounds[0])*frame.factorX*frame.scale,(bounds[3]-bounds[1])*frame.factorY*frame.scale];
     ctx.save();ctx.scale(motion.x,motion.y);ctx.translate(frame.shift[0]*frame.scale,frame.shift[1]*frame.scale);ctx.globalCompositeOperation='source-over';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter=filter;
-    ctx.drawImage(asset,...sourceRect,...targetRect);ctx.filter='none';
+    const blend=lateBossPoseBlend(e),baseAlpha=ctx.globalAlpha;
+    if(blend){ctx.globalAlpha=baseAlpha*poseBlendFade(blend.mix);ctx.drawImage(asset,...sourceRect,...targetRect);ctx.globalAlpha=baseAlpha*blend.mix;
+      const n=blend.frame,nx=(n.frame%4)*n.cellW,ny=Math.floor(n.frame/4)*n.cellH,nb=n.sourceBounds;
+      ctx.save();ctx.translate((n.shift[0]-frame.shift[0])*frame.scale,(n.shift[1]-frame.shift[1])*frame.scale);
+      ctx.drawImage(n.source,nx+nb[0],ny+nb[1],nb[2]-nb[0],nb[3]-nb[1],(nb[0]-n.cellW/2)*n.factorX*n.scale-n.recoil,(nb[1]-n.cellH/2)*n.factorY*n.scale,(nb[2]-nb[0])*n.factorX*n.scale,(nb[3]-nb[1])*n.factorY*n.scale);ctx.restore();ctx.globalAlpha=baseAlpha}
+    else ctx.drawImage(asset,...sourceRect,...targetRect);
+    ctx.filter='none';
     const previousReadbacks=nativePaletteReadbackScope;
     try{
     nativePaletteReadbackScope=prefetchLateBossMaterialReadbacks(e,frame,sx,sy);
@@ -5513,7 +5650,12 @@
     ctx.save();ctx.scale(motion.x,motion.y);ctx.imageSmoothingEnabled=false;
     if(e.type===8){ctx.beginPath();ctx.rect(-width/2,-height/2+height*18/256,width,height*238/256);ctx.clip()}
     ctx.globalCompositeOperation=asset.hasAlpha?'source-over':'screen';
-    ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);
+    const blend=frameOverride===undefined?miniBossBlend(e):null;
+    if(blend?.mix>0){
+      const baseAlpha=ctx.globalAlpha,here=miniBossFrameRegistrationAt(e,frame),there=miniBossFrameRegistrationAt(e,blend.next);
+      ctx.globalAlpha=baseAlpha*poseBlendFade(blend.mix);ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);
+      ctx.globalAlpha=baseAlpha*blend.mix;ctx.translate(there.dx-here.dx,there.dy-here.dy);ctx.drawImage(asset,blend.next%4*sw,Math.floor(blend.next/4)*sh,sw,sh,-width/2,-height/2,width,height);ctx.translate(here.dx-there.dx,here.dy-there.dy);ctx.globalAlpha=baseAlpha
+    }else ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);
     if(hit>0){ctx.save();ctx.globalAlpha*=Math.min(.24,hit*2);ctx.filter='brightness(1.7) saturate(.85)';ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);ctx.restore()}
     paintMiniBossWeakPoints(e,frame);ctx.restore();return true
   }
@@ -5812,7 +5954,7 @@
       const d=boss.def,c=boss.epic?(boss.epicId===0?'#ee4cff':'#78ff56'):(boss.phase===1?d.c1:d.c2),hit=boss.hitFlash||0,frame=Math.floor(boss.clock*5)%2,row=boss.epic?0:boss.phase-1,size=boss.epic?292:boss.type===4?262:boss.type===5?232:boss.type===6?prismWardenRenderWidth:boss.type===7?gravebellRenderSize:boss.type===8?solarHydraRenderSize:boss.type===9?omegaHeartRenderSize:224;
       if(boss.laser?.t<.72)drawBossLaser(boss);
       ctx.save();applyEnemyPose(boss);
-      const rendered=drawNativeFracturedBody(boss,()=>paintNativeBossBody(boss,hit));
+      const rendered=drawNativeFracturedBody(boss,()=>paintNativeBossBody(boss,hit));if(rendered&&boss.phaseGhost)drawPhaseGhost(boss);
       if(!rendered){ctx.fillStyle=hit>0?'#ffffff':c;const arms=boss.epic?10+boss.phase*2:boss.phase===1?d.arms1:d.arms2;for(let i=0;i<arms;i++){ctx.rotate(Math.PI*2/arms);const length=58+(boss.type%4)*7+(boss.phase>1?12:0);ctx.fillRect(-6-(boss.type%3),-70-length/2,12+(boss.type%3)*2,length)}poly(0,0,boss.phase===1?70:67,boss.epic?10:d.sides,boss.clock*.08);ctx.fill()}else if(hit>0&&!boss.epic&&boss.type>9)sheetCell(bossSprites[boss.type],frame,row,2,2,0,0,size,size,Math.min(1,hit*9),'brightness(5) saturate(0)');
       ctx.restore();if(boss.laser?.t>=.72)drawBossLaser(boss);
       if(boss.refractionLance){
@@ -6048,7 +6190,7 @@
       if($('#game-shell').dataset.playing!==String(playing))$('#game-shell').dataset.playing=String(playing);
       const diagnosticsMid=diagnosticsOn?performance.now():0;
       if(state==='gameover')recorder?.tick(elapsed);
-      if(state==='playing'||state==='art'||(state==='gameover'&&recorder&&!recorder.frozen)||n-lastIdleRender>=100){draw();lastIdleRender=n}
+      if(state==='playing'||state==='art'||(state==='gameover'&&recorder&&!recorder.frozen)||n-lastIdleRender>=100){renderInterpolating=state==='playing'&&!theater?.active;renderBlend=renderInterpolating?clamp(simulationAccumulator/SIMULATION_STEP,0,1):1;try{draw()}finally{renderInterpolating=false;renderBlend=1}lastIdleRender=n}
       if(diagnosticsOn&&state==='playing')diagnostics.frame(n,diagnosticsMid-diagnosticsStart,performance.now()-diagnosticsMid);else diagnostics.idle();
     }catch(error){
       console.error('Game loop stopped after an error:',error);clearInput();pauseMusic();
