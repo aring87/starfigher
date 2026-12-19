@@ -24,7 +24,7 @@ or exit the lessons. Practice does not award campaign equipment.
 
 Controls and rebinding are in FLIGHT MANUAL / CONTROLS. ENCYCLOPEDIA is available
 from the main menu, pause, Garage and reward screens. Search DOSE for Delta
-charge, Force Weapons for the colors, and exposure for the new weakpoint rule.
+charge, Force Weapons for the colors, and exposure for the weak-spot rule.
 
 NEW SINCE THE LAST PLAYTEST ZIP (v187)
 STORY THEATER is at the lower right of the title screen. It plays the
@@ -34,13 +34,12 @@ report can REPLAY your last two seconds and traces the shot that hit you, and
 RETRY CHECKPOINT is available at once. New music, new combat sounds and
 several boss and enemy changes are in. WHAT CHANGED.txt lists them.
 
-BOSS BREACH ROUTES
-Read the route below the boss bar: HIT THE NAMED RELAY -> EXPOSE A DIFFERENT
-CORE. Four spaced quick hits or one full charged fighter hit on that relay
-start a short tell. Then switch aim to the receiving core while it is bright.
-For Bloodstar, the upper face relay opens the lower face core. Normal all-core
-openings still happen on their own cycle. Arrival and guardian rituals remain
-protected. The warm trigger and the core it opens are separate targets.
+OPENING A BOSS CORE EARLY
+Boss armor takes 25% damage and bright exposed cores take full damage. Four
+spaced quick shots, or one full charged fighter shot, on a forward weak spot
+start a short tell and then force that core open. The boss readout says
+REPEAT HITS ON THE SAME WEAK SPOT TO OPEN IT EARLY. Only one forced opening
+runs at a time, and the other cores keep their normal opening cycle.
 
 BETWEEN FIGHTS
 Main boss -> automatic Garage -> run-perk choice -> depart.

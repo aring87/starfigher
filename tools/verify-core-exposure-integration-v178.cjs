@@ -33,6 +33,9 @@ function loader(sourcePath=currentSource){
 }
 const createGame=loader(),results=[],plain=value=>JSON.parse(JSON.stringify(value)),near=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<epsilon,`${a} != ${b}`);
 function check(name,work){try{const details=work();results.push({name,passed:true,details});console.log('PASS '+name)}catch(error){results.push({name,passed:false,error:error.stack});console.error('FAIL '+name+'\n'+error.stack)}}
+const RELEASE=Number(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/game\.js\?v=(\d+)/)[1]);
+// A group that compares the game with the frozen v177 build can only hold up to v207; later releases changed encounters on purpose.
+function checkThrough(lastRelease,reason,name,work){if(RELEASE<=lastRelease)return check(name,work);results.push({name,passed:null,retired:true,reason});console.log('RETIRED '+name+' ('+reason+')')}
 function boot(factory=createGame){let seed=87503,calls=0;const g=factory({ruleset:'streamlined-v1',prepare(sandbox){const math=Object.create(Math);math.random=()=>{calls++;seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};sandbox.Math=math;sandbox.Date=class extends Date{static now(){return 1800000000000}}}});g.rng=()=>({seed,calls});return g}
 function prototype(phase=1){const g=boot(),a=g.api;assert.equal(typeof a.startPrecisionBreachLab,'function','Install root prototype integration before running this test');a.startPrecisionBreachLab();const e=a.isolateCoreFixture(phase);assert.equal(e.type,4);return{...g,e}}
 function advance(a,seconds){for(let tick=0;tick<Math.ceil(seconds/DT);tick++)a.update(DT)}
@@ -117,12 +120,12 @@ check('all 22 encounters and 38 phases retain their existing global exposure con
  assert.equal(phases,38);return{encounters:22,phases,cores};
 });
 
-check('untargeted Story armor and ordinary exposed damage retain the frozen v177 resources and RNG',()=>{
+checkThrough(207,'compares with the frozen v177 build; encounters changed on purpose in v208/v209','untargeted Story armor and ordinary exposed damage retain the frozen v177 resources and RNG',()=>{
  const baseline='tools/fixtures/core-feedback-v177-game.js.gz';assert.equal(fs.existsSync(path.join(root,baseline)),true,'Keep the frozen pre-pass game for parity evidence');
  const run=factory=>{const g=boot(factory),a=g.api;a.start('story');a.setWave(5);a.makeBoss();const e=a.isolateCoreFixture();for(let n=0;n<12;n++){shotAt(a,e,a.activeWeakNodes(e)[2],n%4===0?1:0);advance(a,.13)}e.weakOpen=true;for(let n=0;n<3;n++)shotAt(a,e,a.activeWeakNodes(e)[n]);for(let n=0;n<20;n++)a.update(DT);return{rng:g.rng(),player:plain(a.player),boss:plain(e),shots:plain(a.shots),enemyShots:plain(a.enemyShots),particles:plain(a.particles),debris:plain(a.debris),stats:plain(a.runStats)}};
  const before=run(loader(baseline)),after=run(createGame);assert.deepEqual(after,before);return{rngCalls:after.rng.calls};
 });
 
-const passed=results.filter(row=>row.passed).length,failed=results.length-passed,hash=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex');
+const passed=results.filter(row=>row.passed===true).length,failed=results.filter(row=>row.passed===false).length,retired=results.filter(row=>row.retired).length,hash=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex');
 const report={source:currentSource,sourceHash:hash(currentSource),modelHash:hash('core-exposure.js'),passed,failed,results,limits:'Native handlers in temporary VM pilots. Staged source positions isolate collision correctness, not human skill, actual input hardware, rendered pixels, frame rate or campaign difficulty.'};
-fs.writeFileSync(path.join(root,'artifacts/core-exposure-integration-v178-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(`${passed} core-exposure integration groups passed, ${failed} failed`);if(failed)process.exitCode=1;
+fs.writeFileSync(path.join(root,'artifacts/core-exposure-integration-v178-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(`${passed} core-exposure integration groups passed, ${failed} failed`+(retired?`, ${retired} retired`:''));if(failed)process.exitCode=1;

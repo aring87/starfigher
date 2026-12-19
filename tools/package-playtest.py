@@ -67,13 +67,20 @@ if int(version[1:]) >= 182:
     SUITES += [('jointCapAlpha', 'verify-joint-cap-alpha-v182.cjs'), ('breakOwnership', 'verify-break-ownership-v182.cjs'), ('bloodstarParts', 'verify-bloodstar-parts-v182.cjs')]
 if int(version[1:]) >= 184:
     SUITES += [('postBossGarage', 'verify-post-boss-garage-v184.cjs'), ('garageBuild', 'verify-garage-build-v184.cjs')]
-if int(version[1:]) >= 185:
+# The relay -> different-core rule existed only in the local v185-v187 builds. The game committed from v208 on uses the
+# forward weak-spot rule from v178, so these two suites apply to v185-v187 only. Retirements are written into VERIFICATION.json.
+RETIRED_SUITES = {}
+if 185 <= int(version[1:]) <= 187:
     SUITES += [('storyExposure', 'verify-story-exposure-v185.cjs')]
-if int(version[1:]) >= 186:
+elif int(version[1:]) > 187:
+    RETIRED_SUITES['storyExposure'] = 'tests the v185-v187 relay circuit, which is not in the committed game from v208 on'
+if 186 <= int(version[1:]) <= 187:
     SUITES += [('coreApproach', 'verify-core-approach-v186.cjs')]
+elif int(version[1:]) > 187:
+    RETIRED_SUITES['coreApproach'] = 'tests the v185-v187 relay circuit, which is not in the committed game from v208 on'
 if int(version[1:]) >= 216:
     SUITES += [('flightRecorder', 'verify-flight-recorder.cjs'), ('uiPolish', 'verify-ui-polish.cjs')]
-frontend, failures = {}, []
+frontend, failures, retired_checks = {}, [], []
 def run_suite(item):
     key, script = item
     env = {key: value for key, value in os.environ.items() if key != 'STARFIGHTER_TEST_FILTER'}
@@ -86,6 +93,7 @@ def run_suite(item):
 def collect(result):
     key, code, count, out = result
     frontend[key] = count
+    retired_checks.extend({'suite': key, 'check': line[len('RETIRED '):].strip()} for line in out.splitlines() if line.startswith('RETIRED '))
     print(f'{key:22s} exit={code} count={count}', flush=True)
     if code != 0:
         failures.append(key)
@@ -119,6 +127,8 @@ report = {
     ],
     'frozenSourceHashes': manifest['sourceHashes'],
     'workspaceMatchesFrozenPayload': True,
+    'retiredSuites': RETIRED_SUITES,
+    'retiredChecks': retired_checks,
 }
 (release / 'VERIFICATION.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 # The shipped roadmap omits the owner-internal Housekeeping section (repository and Git notes).

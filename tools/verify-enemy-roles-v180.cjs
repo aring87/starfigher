@@ -7,6 +7,9 @@ const root=path.resolve(__dirname,'..'),harnessFile=path.join(__dirname,'verify-
 const source=fs.readFileSync(path.resolve(root,sourcePath),'utf8'),results=[],DT=1/120,plain=value=>JSON.parse(JSON.stringify(value));
 const near=(actual,expected,epsilon=1e-8)=>assert.ok(Math.abs(actual-expected)<=epsilon,`${actual} != ${expected}`);
 function check(name,work){try{const details=work();results.push({name,passed:true,details});console.log('PASS '+name)}catch(error){results.push({name,passed:false,error:error.stack});console.error('FAIL '+name+'\n'+error.stack)}}
+const RELEASE=Number(fs.readFileSync(path.join(root,'index.html'),'utf8').match(/game\.js\?v=(\d+)/)[1]);
+// A group that compares the game with the frozen v177 build can only hold up to v207; later releases changed encounters on purpose.
+function checkThrough(lastRelease,reason,name,work){if(RELEASE<=lastRelease)return check(name,work);results.push({name,passed:null,retired:true,reason});console.log('RETIRED '+name+' ('+reason+')')}
 function factory(input,disable=false){
  let body=input;
  if(disable){const hook='function assignEnemyRoles(firstIndex){';assert.ok(body.includes(hook),'Native role admission hook remains available');body=body.replace(hook,hook+'return;')}
@@ -125,7 +128,7 @@ check('local accents and sentry warnings preserve drawing state without adding t
  const before=JSON.stringify(warning);ctx.trace=[];a.drawHostileWarning(warning);const path=ctx.trace.filter(row=>['moveTo','lineTo'].includes(row.op));assert.ok(!path.some(row=>row.args[0]===warning.targetX&&row.args[1]===warning.targetY),'Sentry tells remain at the emitter');assert.equal(JSON.stringify(warning),before);ctx.trace=null;near(a.enemyRoleBank(wing),.06);wing.roleState.mode='commit';wing.roleState.time=.4;near(a.enemyRoleBank(wing),-.18);wing.roleState.mode='exit';near(a.enemyRoleBank(wing),0);return{roles:2,localWarning:true,maxCommitBankMagnitude:.18,limit:'Native canvas commands establish locality/state only; they do not prove final pixels.'};
 });
 
-check('Mission1 authored definitions remain exact against the trackedv177 fixture',()=>{
+checkThrough(207,'compares with the frozen v177 build; encounters changed on purpose in v208/v209','Mission1 authored definitions remain exact against the trackedv177 fixture',()=>{
  const frozen=zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures/core-feedback-v177-game.js.gz'))).toString('utf8');
  function span(text,start,end){const from=text.indexOf(start),to=text.indexOf(end,from);assert.ok(from>=0&&to>from);return text.slice(from,to).replace(/\r\n/g,'\n')}
  for(const[start,end]of[['const levelOneTimeline=','function spawnLevelOneUnit'],['function spawnLevelOneUnit','function setStageCue'],['function spawnMeridianWreckBeat','function spawnLevelOneBeat'],['function spawnLevelOneBeat','function updateLevelOneTimeline'],['function updateLevelOneTimeline','function beginApexArrival']])assert.equal(span(source,start,end),span(frozen,start,end),start);
@@ -155,6 +158,6 @@ check('all native field clocks remain48/36 seconds and quiet windows admit no ca
  const{api:a}=boot();a.roleFixture(4,false,20);a.roleAllowSpawns();advance(a,3.6);assert.equal(a.roleProbe.births.length,0);assert.equal(roles(a).length,0);return{sections,quietBirths:0};
 });
 
-const passed=results.filter(v=>v.passed).length,failed=results.length-passed;
+const passed=results.filter(v=>v.passed===true).length,failed=results.filter(v=>v.passed===false).length,retired=results.filter(v=>v.retired).length;
 const report={source:sourcePath,sourceHash:crypto.createHash('sha256').update(source).digest('hex'),passed,failed,results,limits:'Isolated memory-only native pilots. Admission RNG parity is not whole-campaign RNG parity. Bounded HP, body count, emitted shots and locked paths do not establish human difficulty, actual input usability, final pixels or animation taste. No real pilot save is read or changed.'};
-fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});fs.writeFileSync(path.join(root,'artifacts/enemy-roles-v180-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(`${passed} enemy role groups passed, ${failed} failed`);if(failed)process.exitCode=1;
+fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});fs.writeFileSync(path.join(root,'artifacts/enemy-roles-v180-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(`${passed} enemy role groups passed, ${failed} failed`+(retired?`, ${retired} retired`:''));if(failed)process.exitCode=1;
