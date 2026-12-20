@@ -10,15 +10,17 @@ In this side-scrolling arcade shooter, you’re a Federation test pilot flying t
 
 ## Smoother bosses in v228
 
-Bosses and elites now move more evenly and change shape more gently. How they fight has not changed: health, attacks and timing are the same as v227. One deliberate exception: **Splitjaw’s weak points sit up to about 14 px away from where they were in v227**, because its two drawn poses are now lined up instead of jumping 16–29 px between flips.
+Bosses and elites now move more evenly and change shape more gently. How they fight has not changed: health, attacks and timing are the same as v227. Two deliberate exceptions, both about where weak points are: **Splitjaw’s weak points sit up to about 14 px away from where they were in v227**, because its two drawn poses are now lined up instead of jumping 16–29 px between flips; and **on Razorgill, Thornwheel, the five late bosses and both secret bosses, a weak point now glides from one pose’s spot to the next** over a few milliseconds at each pose change instead of jumping the whole gap (up to 53 px on Deathknell’s second phase). Aim at where the weak point is now; a shot at the old pose’s exact spot during that moment can miss.
 
 - **Gentler pose changes.** A boss that flips between its drawn poses now blends into the next one over a few frames instead of snapping.
 - **Phase changes dissolve.** When an Apex boss enters its second phase, the old body fades out over about four tenths of a second instead of swapping in one frame.
 - **Splitjaw no longer lurches.** Its body, jaws and weak points stay put when it flips between poses.
 - **Razorgill reads as one machine.** Faint energy links tie its four floating blades to the core, its phase change is a short soft hand-over, and its hops and Undertow’s lunge start smoothly (drawing only; the real positions are unchanged).
+- **Weak points glide.** Hit position and glow travel together between poses (Deathknell’s worst one-step jump 53 px → 18 px). Switch it off in `game.js` (`WEAK_POINT_GLIDE`) to get the v227 positions back exactly.
+- **No stray slivers under Undertow.** Small dark shards that used to flicker in below its body on some poses (they were baked into the edge of its sprite sheet) are no longer drawn.
 - **Even motion on any monitor.** Bosses and elites are drawn between their last two positions, so they glide on 75, 100, 144 and 165 Hz screens instead of stuttering. Your fighter and the shots are unchanged.
 
-Details, measurements and the open items (small specks on broken parts, smoothing the fighter and shots) are in the [boss presentation audit](BOSS_POLISH_AUDIT.md).
+Details, measurements and the open items (weak points that snap with the art on the bosses that swing hardest, small specks on some broken parts, smoothing the fighter and shots) are in the [boss presentation audit](BOSS_POLISH_AUDIT.md).
 
 ## Sound test in v219
 

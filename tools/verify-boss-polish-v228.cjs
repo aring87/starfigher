@@ -10,6 +10,11 @@
 //      builds drawing every other step. ONE deliberate, narrow exception: Splitjaw's
 //      weak-point POSITIONS (not health or anything else) moved by at most 15 px on
 //      purpose, because its two sheet poses were registered about their midpoint.
+//      A SECOND, equally narrow allowance (owner-approved December 20): while the
+//      weak-point glide is moving a weak point from one pose's spot to the next (Razorgill,
+//      Thornwheel, the five late bosses and both secret bosses), its position may differ
+//      from v227 by at most 60 px. Outside a glide it must match v227 exactly, and the
+//      glide switch (WEAK_POINT_GLIDE) must give v227 back exactly (group 14).
 //   2. Pose blending: short (<= 45 ms), monotone, never see-through, never used for
 //      captures or the Art Inspector, and it never changes the unblended pose.
 //   3. Phase hand-over: one capture, fades out in 0.4 s, nothing else moves.
@@ -55,7 +60,10 @@ function loader(frozen) {
     get ghostSeconds(){return typeof POSE_BLEND_GHOST_SECONDS==='number'?POSE_BLEND_GHOST_SECONDS:null},
     get renderBlend(){return typeof renderBlend==='number'?renderBlend:null},set renderBlend(v){if(typeof renderBlend!=='undefined')renderBlend=v},
     get renderInterpolating(){return typeof renderInterpolating==='boolean'?renderInterpolating:null},set renderInterpolating(v){if(typeof renderInterpolating!=='undefined')renderInterpolating=v},
-    enemyRenderPose,applyEnemyPose,drawNativeFracturedBody,
+    enemyRenderPose,applyEnemyPose,drawNativeFracturedBody,lateBossMaterialFrame,boss32AnimationFromPosition,
+    get weakPointGlide(){return typeof WEAK_POINT_GLIDE==='boolean'?WEAK_POINT_GLIDE:null},set weakPointGlide(v){if(typeof WEAK_POINT_GLIDE!=='undefined')WEAK_POINT_GLIDE=v},
+    get drawMaterialSocketSample(){return drawMaterialSocketSample},set drawMaterialSocketSample(v){drawMaterialSocketSample=v},localWeakNode,lateBossSocketOffset,
+    encounterWeaponState,
     finishEpicRitual,get epicHeavies(){return epicHeavies},
     get twinMawFrameOffsets(){return typeof twinMawFrameOffsets==='object'?twinMawFrameOffsets:null},
     get visualEaseAccel(){return typeof VISUAL_EASE_ACCEL==='number'?VISUAL_EASE_ACCEL:null},
@@ -82,7 +90,10 @@ function boot(createGame, seed0 = 87503) {
 }
 
 const results = [];
+// --only=<words> runs just the groups whose name contains them (a quick local run; no report file is written).
+const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).toLowerCase();
 function check(name, work) {
+  if (ONLY && !name.toLowerCase().includes(ONLY)) return;
   try { const details = work(); results.push({ name, passed: true, details }); console.log('PASS ' + name); }
   catch (error) { results.push({ name, passed: false, error: error.stack }); console.error('FAIL ' + name + '\n' + error.stack); }
 }
@@ -111,9 +122,20 @@ function snapshot(g, family) {
   return { logic: [e.x, e.y, e.phase, e.hp, e.cool, e.clock, e.intro, e.weakOpen ? 1 : 0, e.hidden ? 1 : 0, a.enemyShots.length, nodes, shots].map(v => typeof v === 'number' ? +v.toFixed(6) : v).join('|'), exact, positions };
 }
 
+// The bosses whose weak points glide between poses, and whether one is in transit right now.
+const glided = (family, index) => family === 'epic' || (family === 'main' && index >= 3);
+function gliding(g, family, index) {
+  const a = g.api, e = live(g, family); if (!e) return false;
+  if (family === 'epic' || (family === 'main' && index >= 5)) { const blend = a.lateBossPoseBlend(e); return !!blend && blend.mix > 0; }
+  if (family === 'main' && index === 3) { const rift = a.riftAnimationState(e); return a.poseBlendMix(rift.fraction, rift.seconds) > 0; }
+  if (family === 'main' && index === 4) return a.ironBloomBlend(e).mix > 0;
+  return false;
+}
+
 check('gameplay parity: all 22 encounters match the frozen v227 build every simulation step, while both builds draw every other step', () => {
   const frozenFactory = loader(true), currentFactory = loader(false);
-  let steps = 0, encounters = 0, drawn = 0, splitjawMoved = 0;
+  let steps = 0, encounters = 0, drawn = 0, splitjawMoved = 0, glideSteps = 0, glideMoved = 0;
+  const glideUsed = new Set();
   const phaseChanges = [];
   for (const { family, count, phases } of FAMILIES) {
     for (let index = 0; index < count; index++) {
@@ -141,6 +163,11 @@ check('gameplay parity: all 22 encounters match the frozen v227 build every simu
             // The single allowed difference: Splitjaw's weak-point positions, by at most 15 px (registration of its two sheet poses).
             assert.equal(b.positions.length, a.positions.length);
             b.positions.forEach((p, k) => { const moved = Math.hypot(p[0] - a.positions[k][0], p[1] - a.positions[k][1]); assert.ok(moved <= 15, `Splitjaw weak point ${k} moved ${moved} px`); splitjawMoved = Math.max(splitjawMoved, moved); });
+          } else if (glided(family, index) && gliding(now, family, index)) {
+            // The second allowance: a weak point in transit between two poses (see the header). At most 60 px from v227.
+            assert.equal(b.positions.length, a.positions.length);
+            b.positions.forEach((p, k) => { const moved = Math.hypot(p[0] - a.positions[k][0], p[1] - a.positions[k][1]); assert.ok(moved <= 60, `${family} ${index} weak point ${k} moved ${moved} px while gliding`); if (moved > 1e-9) { glideUsed.add(`${family}-${index}`); glideMoved = Math.max(glideMoved, moved); } });
+            glideSteps++;
           } else assert.equal(b.exact, a.exact, `${family} ${index} phase ${phase}: weak-point positions diverged from v227 at step ${step}`);
           steps++;
         }
@@ -152,7 +179,9 @@ check('gameplay parity: all 22 encounters match the frozen v227 build every simu
   assert.equal(encounters, 10 + 20 + 2);
   assert.equal(phaseChanges.length, 10);
   assert.ok(splitjawMoved > 5, 'the Splitjaw registration should have moved its weak points (otherwise the allowance is unused)');
-  return { encounters, steps, drawFrames: drawn, mainBossPhaseHandOvers: phaseChanges.length, splitjawWeakPointMaxMovePx: +splitjawMoved.toFixed(2) };
+  // Every glided boss really used the glide allowance (otherwise it would be vacuous for that boss).
+  for (const key of ['main-3', 'main-4', 'main-5', 'main-6', 'main-7', 'main-8', 'main-9', 'epic-0', 'epic-1']) assert.ok(glideUsed.has(key), key + ' never glided, so its allowance is unused');
+  return { encounters, steps, drawFrames: drawn, mainBossPhaseHandOvers: phaseChanges.length, splitjawWeakPointMaxMovePx: +splitjawMoved.toFixed(2), glideSteps, glideMaxMovePx: +glideMoved.toFixed(2) };
 });
 
 const factory = loader(false);
@@ -479,9 +508,171 @@ check('motion limits: no boss, elite or secret boss relocates further than its s
   return rows;
 });
 
+// Minimal reader for the 8-bit RGBA, non-interlaced PNG sheets this game ships.
+function decodeRgba(file) {
+  const bytes = fs.readFileSync(path.join(root, file));
+  assert.equal(bytes.toString('ascii', 1, 4), 'PNG', file);
+  const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+  assert.equal(bytes[24], 8, file + ' must be 8-bit'); assert.equal(bytes[25], 6, file + ' must be RGBA'); assert.equal(bytes[28], 0, file + ' must not be interlaced');
+  const parts = [];
+  for (let at = 8; at < bytes.length;) { const n = bytes.readUInt32BE(at), type = bytes.toString('ascii', at + 4, at + 8); if (type === 'IDAT') parts.push(bytes.subarray(at + 8, at + 8 + n)); at += n + 12; }
+  const raw = zlib.inflateSync(Buffer.concat(parts)), stride = width * 4, alpha = new Uint8Array(width * height);
+  let previous = Buffer.alloc(stride), offset = 0;
+  const paeth = (a, b, c) => { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return pa <= pb && pa <= pc ? a : pb <= pc ? b : c; };
+  for (let y = 0; y < height; y++) {
+    const filter = raw[offset++], row = Buffer.allocUnsafe(stride);
+    for (let x = 0; x < stride; x++) {
+      const a = x >= 4 ? row[x - 4] : 0, b = previous[x], c = x >= 4 ? previous[x - 4] : 0;
+      row[x] = (raw[offset++] + (filter === 0 ? 0 : filter === 1 ? a : filter === 2 ? b : filter === 3 ? ((a + b) >> 1) : paeth(a, b, c))) & 255;
+    }
+    for (let x = 0; x < width; x++) alpha[y * width + x] = row[x * 4 + 3];
+    previous = row;
+  }
+  return { width, height, alpha };
+}
+// 8-connected pieces of visible pixels inside one sheet cell (cell edges rounded to whole pixels).
+function cellPieces(sheet, col, row, cols, rows) {
+  const x0 = Math.round(col * sheet.width / cols), y0 = Math.round(row * sheet.height / rows), x1 = Math.round((col + 1) * sheet.width / cols), y1 = Math.round((row + 1) * sheet.height / rows);
+  const w = x1 - x0, h = y1 - y0, label = new Int32Array(w * h), pieces = [], stack = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const start = y * w + x; if (label[start] || sheet.alpha[(y0 + y) * sheet.width + x0 + x] <= 8) continue;
+    const id = pieces.length + 1, pixels = []; stack.push(start); label[start] = id;
+    while (stack.length) {
+      const j = stack.pop(); pixels.push(j); const px = j % w, py = (j / w) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = px + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const k = ny * w + nx; if (!label[k] && sheet.alpha[(y0 + ny) * sheet.width + x0 + nx] > 8) { label[k] = id; stack.push(k); }
+      }
+    }
+    const xs = pixels.map(j => j % w), ys = pixels.map(j => (j / w) | 0);
+    pieces.push({ pixels, w, x0, y0, solid: pixels.filter(j => sheet.alpha[(y0 + ((j / w) | 0)) * sheet.width + x0 + (j % w)] > 48).length, edge: Math.min(...xs) <= 1 || Math.min(...ys) <= 1 || Math.max(...xs) >= w - 2 || Math.max(...ys) >= h - 2 });
+  }
+  pieces.sort((p, q) => q.pixels.length - p.pixels.length);
+  return pieces;
+}
+
+check('Undertow sheet-edge slivers: the per-cell trims drop every sliver on the cell edges, never touch the body or a socket, and no other late boss cell is trimmed', () => {
+  const g = boot(factory), a = g.api; launch(g, 'main', 5); const e = a.boss; e.intro = 0;
+  const report = { slivers: 0, trimmedCells: 0, cellsChecked: 0 };
+  for (const phase of [1, 2]) {
+    if (phase === 2) { e.hp = e.max * .5; a.update(DT); assert.equal(e.phase, 2, 'Undertow reaches phase 2'); }
+    const sheet = decodeRgba(`assets/bosses/boss-06-void-leviathan-phase${phase}-granular-16frame-alpha-v3.png`), nodes = a.activeWeakNodes(e).length;
+    assert.ok(nodes >= 5);
+    for (let f = 0; f < 16; f++) {
+      const frame = a.lateBossMaterialFrame(e, undefined, a.boss32AnimationFromPosition(f * 2));
+      assert.equal(frame.frame, f); assert.equal(frame.factorX, 1); assert.equal(frame.factorY, 1);
+      const [bx0, by0, bx1, by1] = frame.sourceBounds, gx = (f % 4) * frame.cellW, gy = Math.floor(f / 4) * frame.cellH;
+      const inside = (cellX, cellY) => cellX + .5 >= gx + bx0 && cellX + .5 <= gx + bx1 && cellY + .5 >= gy + by0 && cellY + .5 <= gy + by1;
+      const trimmed = bx0 > 0 || by0 > 0 || bx1 < frame.cellW || by1 < frame.cellH; if (trimmed) report.trimmedCells++;
+      const pieces = cellPieces(sheet, f % 4, Math.floor(f / 4), 4, 4), main = pieces[0];
+      // Sheet-wide pixel position of a piece pixel.
+      const at = (piece, j) => [piece.x0 + (j % piece.w), piece.y0 + ((j / piece.w) | 0)];
+      for (const j of main.pixels) { const [x, y] = at(main, j); assert.ok(inside(x, y), `phase ${phase} cell ${f}: the trim would cut the body at ${x},${y}`); }
+      for (const piece of pieces.slice(1)) {
+        const hits = piece.pixels.filter(j => { const [x, y] = at(piece, j); return inside(x, y); }).length;
+        if (piece.edge && piece.solid >= 4) { report.slivers++; assert.equal(hits, 0, `phase ${phase} cell ${f}: a ${piece.solid}-pixel sliver on the cell edge is still drawn`); }
+        else if (piece.solid >= 20) assert.equal(hits, piece.pixels.length, `phase ${phase} cell ${f}: the trim would cut a ${piece.solid}-pixel piece that is not an edge sliver`);
+      }
+      // Every weak-point socket stays well inside the drawn rectangle.
+      for (let index = 0; index < nodes; index++) {
+        const [px, py] = frame.pointAt(index);
+        assert.ok(px - 16 >= bx0 && px + 16 <= bx1 && py - 16 >= by0 && py + 16 <= by1, `phase ${phase} cell ${f}: socket ${index} is too close to the trim`);
+      }
+      if (!trimmed) assert.deepEqual(Array.from(frame.sourceBounds), [0, 0, frame.cellW, frame.cellH]);
+      report.cellsChecked++;
+    }
+  }
+  assert.ok(report.trimmedCells >= 9, 'the trims are in use: ' + report.trimmedCells);
+  assert.ok(report.slivers >= 9, 'the sheets really carry edge slivers (found ' + report.slivers + ')');
+  // No other late boss cell is trimmed: they all draw their full cell.
+  for (const index of [6, 7, 8, 9]) for (const phase of [1, 2]) {
+    launch(g, 'main', index); const b = a.boss; b.intro = 0; if (phase === 2) { b.hp = b.max * .5; a.update(DT); assert.equal(b.phase, 2); }
+    for (let f = 0; f < 16; f++) { const frame = a.lateBossMaterialFrame(b, undefined, a.boss32AnimationFromPosition(f * 2)); assert.deepEqual(Array.from(frame.sourceBounds), [0, 0, frame.cellW, frame.cellH], `boss ${index} phase ${phase} frame ${f} must not be trimmed`); }
+  }
+  launch(g, 'epic', 0); const epic = a.boss; for (let f = 0; f < 16; f++) { const frame = a.lateBossMaterialFrame(epic, undefined, a.boss32AnimationFromPosition(f * 2)); assert.deepEqual(Array.from(frame.sourceBounds), [0, 0, frame.cellW, frame.cellH], 'secret boss frames are not trimmed'); }
+  return report;
+});
+
+check('weak-point glide: the switch gives v227 back exactly, the glide never makes a jump bigger (by more than 1 px), shrinks the big ones, and changes nothing but weak-point positions', () => {
+  const frozenFactory = loader(true), rows = {};
+  const record = (g, family, index, phase, glide) => {
+    const a = g.api; if (glide !== null) a.weakPointGlide = glide;
+    launch(g, family, index);
+    const offsets = [], logic = [], weapons = []; let peak = 0, previous = null;
+    for (let step = 0; step < 10 * 120; step++) {
+      const t = step * DT; a.player.x = 140 + 40 * Math.sin(t * .7); a.player.y = 270 + 150 * Math.sin(t * .9 + .5); a.player.inv = 1e9;
+      if (phase === 2 && family === 'main' && step === 600) { const e = a.boss; e.hp = e.max * .5; }
+      if (a.state === 'playing') a.update(DT);
+      const e = live(g, family); if (!e) { previous = null; continue; }
+      const nodes = a.activeWeakNodes(e), current = nodes.map(n => { const w = a.worldWeakNode(e, n); return [w.x - e.x, w.y - e.y]; });
+      offsets.push(JSON.stringify(current)); logic.push(snapshot(g, family).logic);
+      // Enemy weapon logic (which shots are left out once a weapon part is destroyed) reads weak-point positions: it must see the exact pose positions.
+      weapons.push(JSON.stringify(a.encounterWeaponState(e).parts.map(part => [part.id, +part.x.toFixed(9), +part.y.toFixed(9), part.destroyed ? 1 : 0])));
+      // Only steps of ordinary play count (an arrival or a phase change is a different pose set, not a snap within one).
+      // Thornwheel's very first attack of a phase leaves its idle pose once (a one-time, unsmoothed snap noted in BOSS_POLISH_AUDIT.md), so that single step is not measured.
+      const playing = !e.hidden && e.intro <= 0 && (family === 'epic' || e.phase === phase) && !(family === 'main' && index === 4 && e.attackCycle <= 1);
+      if (previous && playing && previous.length === current.length) current.forEach((c, k) => { peak = Math.max(peak, Math.hypot(c[0] - previous[k][0], c[1] - previous[k][1])); });
+      previous = playing ? current : null;
+    }
+    return { offsets, logic, weapons, peak };
+  };
+  const jobs = [];
+  for (let index = 3; index <= 9; index++) for (const phase of [1, 2]) jobs.push(['main', index, phase]);
+  jobs.push(['epic', 0, 1], ['epic', 1, 1]);
+  assert.equal(boot(frozenFactory).api.weakPointGlide, null, 'the v227 reference has no glide');
+  for (const [family, index, phase] of jobs) {
+    const old = record(boot(frozenFactory), family, index, phase, null), off = record(boot(factory), family, index, phase, false), on = record(boot(factory), family, index, phase, true);
+    const label = `${family}-${index}-p${phase}`;
+    assert.deepEqual(off.offsets, old.offsets, label + ': with the glide switched off, every weak-point position must equal v227 exactly');
+    assert.deepEqual(off.logic, old.logic, label + ': logic with the glide off must equal v227');
+    assert.deepEqual(on.logic, off.logic, label + ': the glide must not change health, attack timing, projectiles or the boss position');
+    assert.deepEqual(off.weapons, old.weapons, label + ': enemy weapon state with the glide off must equal v227');
+    assert.deepEqual(on.weapons, old.weapons, label + ': enemy weapon logic must keep seeing the exact pose positions while a glide is moving');
+    // Where a snap is small, the glide's own steps can add a little to ordinary body motion, so allow 1 px; the big snaps must shrink.
+    assert.ok(on.peak <= off.peak + 1, `${label}: the glide must not make a step bigger (${on.peak} vs ${off.peak})`);
+    if (off.peak >= 20) assert.ok(on.peak <= off.peak * .6, `${label}: a ${off.peak.toFixed(1)} px snap must shrink to at most 60% (now ${on.peak.toFixed(1)})`);
+    rows[label] = { snapPx: +off.peak.toFixed(1), withGlidePx: +on.peak.toFixed(1) };
+  }
+  assert.ok(Object.values(rows).filter(r => r.snapPx >= 20).length >= 5, 'at least five encounters had a snap of 20 px or more to smooth');
+  return rows;
+});
+
+check('weak-point glide: the glow is drawn exactly where the hit position is, before, during and after a glide', () => {
+  const rows = {};
+  for (const index of [5, 6, 7, 8, 9]) for (const phase of [1, 2]) {
+    const g = boot(factory), a = g.api; launch(g, 'main', index);
+    if (phase === 2) a.boss.hp = a.boss.max * .5;
+    const original = a.drawMaterialSocketSample; let calls = [];
+    a.drawMaterialSocketSample = (asset, source, target, ...rest) => { calls.push({ x: target.x, y: target.y }); return original(asset, source, target, ...rest); };
+    let compared = 0, inGlide = 0, worst = 0;
+    for (let step = 0; step < 8 * 120; step++) {
+      const t = step * DT; a.player.x = 140 + 40 * Math.sin(t * .7); a.player.y = 270 + 150 * Math.sin(t * .9 + .5); a.player.inv = 1e9;
+      if (a.state === 'playing') a.update(DT);
+      const e = a.boss; if (!e || e.hidden || e.intro > 0 || e.phase !== phase) continue;
+      if (step % 3) continue;
+      calls = []; a.draw();
+      const nodes = a.activeWeakNodes(e), frame = a.lateBossMaterialFrame(e);
+      if (calls.length !== nodes.length) continue;
+      const blend = a.lateBossPoseBlend(e); if (blend && blend.mix > 0) inGlide++;
+      nodes.forEach((n, k) => {
+        const offset = a.localWeakNode(e, n);
+        const dx = calls[k].x + frame.shift[0] * frame.scale - offset.dx, dy = calls[k].y + frame.shift[1] * frame.scale - offset.dy;
+        worst = Math.max(worst, Math.hypot(dx, dy)); compared++;
+      });
+    }
+    assert.ok(compared > 100, `boss ${index} phase ${phase}: nothing was compared`);
+    assert.ok(worst < 1e-6, `boss ${index} phase ${phase}: the glow is ${worst} px from the hit position`);
+    assert.ok(inGlide > 0, `boss ${index} phase ${phase}: no glide was drawn, so the check proves nothing`);
+    rows[`main-${index}-p${phase}`] = { compared, drawnDuringAGlide: inGlide };
+  }
+  return rows;
+});
+
 const failed = results.filter(r => !r.passed).length;
 const report = { release: 228, passed: results.length - failed, failed, results, limits: 'Logic parity, drawing contracts and display-rate emulation in VM pilots. Visual taste, real GPU output and real monitor behaviour still need a human eye.' };
-fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
-fs.writeFileSync(path.join(root, 'artifacts/boss-polish-v228-verification.json'), JSON.stringify(report, null, 2) + '\n');
+if (!ONLY) {
+  fs.mkdirSync(path.join(root, 'artifacts'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'artifacts/boss-polish-v228-verification.json'), JSON.stringify(report, null, 2) + '\n');
+}
 console.log(`${report.passed} boss polish groups passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

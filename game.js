@@ -2521,7 +2521,7 @@
   function encounterWeaponState(e){
     const nodes=activeWeakNodes(e),definition=window.StarfighterEncounterTactics.describe({...e,nodeCount:nodes.length});
     const parts=window.StarfighterEncounterTactics.status(definition,nodes).map(part=>{
-      const points=part.indices.filter(index=>nodes[index]).map(index=>worldWeakNode(e,nodes[index])),count=points.length||1;
+      const points=part.indices.filter(index=>nodes[index]).map(index=>worldWeakNodeAtPose(e,nodes[index])),count=points.length||1;
       const x=points.reduce((sum,p)=>sum+p.x,0)/count-e.x,y=points.reduce((sum,p)=>sum+p.y,0)/count-e.y;
       return{...part,x,y,angle:Math.atan2(y,x)}
     });return{...definition,parts,enemy:e,port:undefined}
@@ -2804,6 +2804,11 @@
   // point sockets, collision and attack timing keep using the unblended pose.
   // The blend lasts at most about 45 ms (under three frames at 60 Hz), so a fast pose change softens instead of leaving a long double image.
   const POSE_BLEND_GHOST_SECONDS=.045;
+  // Weak-point glide (v228 follow-up, owner-approved December 20): a weak point (its hit position and its
+  // glow together) moves smoothly from one pose's spot to the next over the same short window the body
+  // blend uses, instead of jumping the whole gap in one step. It is the one place this pass touches hit
+  // positions. Set it to false to get the v227 positions back exactly.
+  let WEAK_POINT_GLIDE=true;
   function poseBlendMix(fraction,seconds=.1){if(ctx===nativeFractureContext||nativeSpritePartCapture||state==='art')return 0;const span=clamp(POSE_BLEND_GHOST_SECONDS/seconds,0,.4);if(!(span>0))return 0;const raw=clamp((fraction-(1-span))/span,0,1);return raw*raw*(3-2*raw)}
   // Phase hand-over (v228, presentation only): the old phase's body is captured
   // once, then fades out over the new phase's body instead of swapping in one frame.
@@ -3257,16 +3262,16 @@
   }
   function riftFrame(e){return riftAnimationState(e).frame}
   function riftNodeSlot(e,node){const index=node.riftIndex??0;if(e.phase===1)return index===0?1:index===1?-1:0;return index===0?1:index===1?-1:index===2?2:0}
-  function riftNodeOffset(e,node){const frame=riftFrame(e),phase=e.phase-1,index=node.riftIndex??0,point=riftAnimatedNodePixels[phase][frame][index],registration=riftAnimatedRegistration[phase][frame],scale=224/627;return{dx:(point[0]+registration[0]-384)*scale,dy:(point[1]+registration[1]-256)*scale}}
+  function riftNodeOffset(e,node){const rift=riftAnimationState(e),frame=rift.frame,phase=e.phase-1,index=node.riftIndex??0,point=riftAnimatedNodePixels[phase][frame][index],registration=riftAnimatedRegistration[phase][frame],scale=224/627;let dx=(point[0]+registration[0]-384)*scale,dy=(point[1]+registration[1]-256)*scale;if(WEAK_POINT_GLIDE){const mix=poseBlendMix(rift.fraction,rift.seconds);if(mix>0){const nextPoint=riftAnimatedNodePixels[phase][rift.next][index],nextRegistration=riftAnimatedRegistration[phase][rift.next];dx+=((nextPoint[0]+nextRegistration[0]-384)*scale-dx)*mix;dy+=((nextPoint[1]+nextRegistration[1]-256)*scale-dy)*mix}}return{dx,dy}}
   function ironBloomAttackIntent(e){const windup=e.phase===2?.3:.36,raw=e.intro>0?0:clamp((windup-Math.max(0,e.cool))/windup,0,1);return raw*raw*(3-2*raw)}
   function ironBloomFrame(e){if(e.intro>0)return Math.floor(e.clock*1.5)%2;if(!e.attackCycle)return 0;const period=bossAttackAnimationPeriod(e,e.phase===2?.86:1.05),sequence=[4,5,6,7,0,1,2,3],position=clamp((e.ironCycle||0)/period,0,.999)*sequence.length;return sequence[Math.floor(position)]}
   function ironBloomBlend(e){
     if(e.intro>0){const position=e.clock*1.5,frame=Math.floor(position)%2;return{frame,next:1-frame,mix:poseBlendMix(position-Math.floor(position),1/1.5)}}
     if(!e.attackCycle)return{frame:0,next:0,mix:0};
     const period=bossAttackAnimationPeriod(e,e.phase===2?.86:1.05),sequence=[4,5,6,7,0,1,2,3],position=clamp((e.ironCycle||0)/period,0,.999)*sequence.length,step=Math.floor(position);
-    return step>=sequence.length-1?{frame:sequence[step],next:sequence[step],mix:0}:{frame:sequence[step],next:sequence[step+1],mix:poseBlendMix(position-step,period/sequence.length)}
+    return{frame:sequence[step],next:sequence[(step+1)%sequence.length],mix:poseBlendMix(position-step,period/sequence.length)}
   }
-  function ironBloomNodeOffset(e,node){const frame=ironBloomFrame(e),phase=e.phase-1,index=node.ironBloomIndex??0,point=ironBloomNodePixels[phase][frame][index],scale=262/627;return{dx:(point[0]-313.5)*scale,dy:(point[1]-313.5)*scale}}
+  function ironBloomNodeOffset(e,node){const frame=ironBloomFrame(e),phase=e.phase-1,index=node.ironBloomIndex??0,point=ironBloomNodePixels[phase][frame][index],scale=262/627;let dx=(point[0]-313.5)*scale,dy=(point[1]-313.5)*scale;if(WEAK_POINT_GLIDE){const blend=ironBloomBlend(e);if(blend.mix>0&&blend.frame===frame){const next=ironBloomNodePixels[phase][blend.next][index];dx+=((next[0]-313.5)*scale-dx)*blend.mix;dy+=((next[1]-313.5)*scale-dy)*blend.mix}}return{dx,dy}}
   function voidLeviathanAnimationState(e){const charging=e.chargeWindow>0,idle=e.voidAnimWindow>0;if(!charging&&!idle)return{...boss32AnimationFromPosition(0),active:false};const progress=charging?1-clamp(e.chargeWindow/1.35,0,1):1-clamp(e.voidAnimWindow/Math.max(.1,e.voidAnimDuration),0,1),flow=progress-Math.sin(progress*Math.PI*2)*.055;return{...boss32AnimationFromPosition(Math.min(31.999,flow*32)),active:true}}
   function voidLeviathanFrame(e){const animation=voidLeviathanAnimationState(e);return animation.mix<.5?animation.frame:animation.next}
   function voidLeviathanNodePixelAtFrame(phase,index,frame){const base=voidLeviathanGranularNodeBases[phase][index]||voidLeviathanGranularNodeBases[phase][0],motion=voidLeviathanGranularNodeMotion[phase][index]||voidLeviathanGranularNodeMotion[phase][0],shift=voidLeviathanGranularFrameShift[phase][frame]||voidLeviathanGranularFrameShift[phase][0],angle=frame/16*Math.PI*2+motion[2];return{x:base[0]+shift[0]+(Math.sin(angle)-Math.sin(motion[2]))*motion[0],y:base[1]+shift[1]+(Math.cos(angle)-Math.cos(motion[2]))*motion[1]}}
@@ -3335,6 +3340,8 @@
     const offsets=[bloodstarNodeOffset,twinMawNodeOffset,helixNodeOffset,riftNodeOffset,ironBloomNodeOffset,voidLeviathanNodeOffset,prismWardenNodeOffset,gravebellNodeOffset,solarHydraNodeOffset,omegaHeartNodeOffset];
     return offsets[e.type]?.(e,node)||node
   }
+  // The weak point at its current pose's spot, without the glide. Enemy weapon logic (which shots are left out once a weapon part is destroyed) reads this, so attacks stay exactly as in v227.
+  function worldWeakNodeAtPose(e,node){const glide=WEAK_POINT_GLIDE;WEAK_POINT_GLIDE=false;try{return worldWeakNode(e,node)}finally{WEAK_POINT_GLIDE=glide}}
   function worldWeakNode(e,node){
     const motion=bossSpriteMotion(e),pose=enemyRenderPose(e),offset=localWeakNode(e,node),dx=offset.dx*motion.x*pose.scaleX,dy=offset.dy*motion.y*pose.scaleY,cos=Math.cos(pose.angle),sin=Math.sin(pose.angle),index=node.voidLeviathanIndex??node.prismWardenIndex??node.gravebellIndex??node.solarHydraIndex??node.omegaHeartIndex??0;
     const r=e.kind==='mini'?(e.type===0?14:11):e.epic?12:e.type===0?17:e.type===5?(index===2?15:index>=3?10:8):e.type===6?(index===0?16:13):e.type===7?(e.phase===2&&index===1?20:12):e.type===8?(e.phase===2&&index===3?19:13):e.type===9?(index===0?18:index>=3?11:14):12;
@@ -5551,16 +5558,25 @@
     const extras=type===8?(phase?[[219,132],[221,195],[241,167]]:[]):(phase?[[242,135],[239,198]]:[[244,164]]),extra=extras[index-points.length]||reference;
     return[extra[0]+anchor[0]-reference[0],extra[1]+anchor[1]-reference[1]]
   }
+  // Void Leviathan sheet cells overlap their neighbours: a few cells carry slivers of the next row's
+  // spikes along their bottom edge (and one a left-edge strip), which drew as small specks floating
+  // below or beside the body. These per-cell trims [left, top, right, bottom] in sheet pixels stop the
+  // drawing short of them. They sit well clear of the body and every socket; verify-boss-polish-v228.cjs
+  // checks them against the sheet files. Drawing only: no hit position or size changes.
+  const lateBossSheetTrims={5:[{1:[6,0,0,0],8:[0,0,0,8],10:[0,0,0,4],11:[0,0,0,5]},{1:[15,0,0,0],8:[0,0,0,16],9:[0,0,0,16],10:[0,0,0,13],11:[0,0,0,17]}]};
   function lateBossMaterialFrame(e,sizeOverride,animationOverride){
     const type=e.epic?(e.epicId===0?9:8):e.type,phase=e.epic?(e.phase<=2?0:1):e.phase-1,size=sizeOverride||(e.epic?292:type===5?232:type===6?prismWardenRenderWidth:type===7?gravebellRenderSize:type===8?solarHydraRenderSize:omegaHeartRenderSize);
     const animation=animationOverride||(e.epic?epicAnimationState(e):type===5?voidLeviathanAnimationState(e):type===6?prismWardenAnimationState(e):type===7?gravebellAnimationState(e):type===8?solarHydraAnimationState(e):omegaHeartAnimationState(e)),assets=type===5?voidLeviathanGranularSprites:type===6?prismWardenGranularSprites:type===7?gravebellGranularSprites:type===8?solarHydraGranularSprites:omegaHeartGranularSprites,base=assets[phase],body=boss32Body(type,phase,animation,base),between=body.asset!==base,mix=between?.5:0,frame=body.frame,next=(frame+1)%16;
     const cellW=type===5?voidLeviathanGranularCellSize:type===6?prismWardenCellWidth:320,cellH=type===6?prismWardenCellHeight:cellW,shiftAt=f=>type===5?voidLeviathanGranularFrameShift[phase][f].map(v=>-v):type===6?prismWardenFrameShift[f]:type===7?gravebellFrameShift(phase,f):type===8?solarHydraFrameShift(phase,f):omegaHeartFrameShift(phase,f),a=shiftAt(frame),b=shiftAt(next),shift=[a[0]+(b[0]-a[0])*mix,a[1]+(b[1]-a[1])*mix],scale=size/cellW,recoil=e.epic?0:type===6?(e.prismRecoil||0)*2.2:type===7?(e.gravebellRecoil||0)*2.8:type===8?(e.solarHydraRecoil||0)*3.2:type===9?(e.omegaHeartRecoil||0)*3:0;
-    const tracks=lateBossMaterialTracks[type]?.[phase],registration=between?tracks?.registration[frame]:null,sourceBounds=registration?.[0]||[0,0,cellW,cellH];let factorX=1,factorY=1;
+    const tracks=lateBossMaterialTracks[type]?.[phase],registration=between?tracks?.registration[frame]:null,trim=registration?null:lateBossSheetTrims[type]?.[phase]?.[frame],sourceBounds=registration?.[0]||(trim?[trim[0],trim[1],cellW-trim[2],cellH-trim[3]]:[0,0,cellW,cellH]);let factorX=1,factorY=1;
     if(registration){const reference=registration[1];factorX=(reference[2]-reference[0])/(sourceBounds[2]-sourceBounds[0]);factorY=(reference[3]-reference[1])/(sourceBounds[3]-sourceBounds[1]);shift[0]+=reference[0]-sourceBounds[0]*factorX+cellW/2*(factorX-1);shift[1]+=reference[1]-sourceBounds[1]*factorY+cellH/2*(factorY-1)}
     const pointAt=index=>{const physical=bossAnatomyLandmarks[type]?.[phase]?.[index]?.[frame];if(physical)return physical;const authored=type===7?gravebellAuthoredOrbTracks[phase]?.[index]?.[frame]:type===9&&phase===1&&index===3&&frame===2?[227.311,97.444]:null;if(authored)return authored;const registered=tracks?.[between?'between':'key']?.[frame]?.[index];if(registered)return registered;const p=lateBossRawPoint(type,phase,frame,index),q=lateBossRawPoint(type,phase,next,index);return[p[0]+(q[0]-p[0])*mix,p[1]+(q[1]-p[1])*mix]};
     return{type,phase,size,cellW,cellH,scale,recoil,shift,pointAt,source:body.asset,frame,sourceBounds,factorX,factorY,drawW:size,drawH:cellH*scale}
   }
-  function lateBossSocketOffset(e,node){const frame=lateBossMaterialFrame(e),index=e.epic?(node.epicIndex??Math.max(0,activeWeakNodes(e).indexOf(node))):frame.type===5?(node.voidLeviathanIndex??0):frame.type===6?(node.prismWardenIndex??0):frame.type===7?(node.gravebellIndex??0):frame.type===8?(node.solarHydraIndex??0):(node.omegaHeartIndex??0),point=frame.pointAt(index);return{dx:((point[0]-frame.cellW/2)*frame.factorX+frame.shift[0])*frame.scale-frame.recoil,dy:((point[1]-frame.cellH/2)*frame.factorY+frame.shift[1])*frame.scale}}
+  function lateBossSocketOffset(e,node){const frame=lateBossMaterialFrame(e),index=e.epic?(node.epicIndex??Math.max(0,activeWeakNodes(e).indexOf(node))):frame.type===5?(node.voidLeviathanIndex??0):frame.type===6?(node.prismWardenIndex??0):frame.type===7?(node.gravebellIndex??0):frame.type===8?(node.solarHydraIndex??0):(node.omegaHeartIndex??0),point=frame.pointAt(index),glide=WEAK_POINT_GLIDE?lateBossSocketGlide(e,frame,index,lateBossPoseBlend(e)):null;return{dx:((point[0]-frame.cellW/2)*frame.factorX+frame.shift[0])*frame.scale-frame.recoil+(glide?glide[0]:0),dy:((point[1]-frame.cellH/2)*frame.factorY+frame.shift[1])*frame.scale+(glide?glide[1]:0)}}
+  // Where a socket sits, in drawn pixels from the body centre, for one pose; the glide is the share of the way to the next pose's socket.
+  function lateBossSocketPixel(frame,point){return[((point[0]-frame.cellW/2)*frame.factorX+frame.shift[0])*frame.scale-frame.recoil,((point[1]-frame.cellH/2)*frame.factorY+frame.shift[1])*frame.scale]}
+  function lateBossSocketGlide(e,frame,index,blend){if(!blend||!(blend.mix>0))return null;const a=lateBossSocketPixel(frame,frame.pointAt(index)),b=lateBossSocketPixel(blend.frame,blend.frame.pointAt(index));return[(b[0]-a[0])*blend.mix,(b[1]-a[1])*blend.mix]}
   function epicNodeOffset(e,node){return lateBossSocketOffset(e,node)}
   function lateBossSocketRadii(frame,index){
     if(frame.type===5)return index===2?[26,18]:index>=3?[18,9]:[8,7];
@@ -5593,8 +5609,8 @@
     nativePaletteReadbackScope=prefetchLateBossMaterialReadbacks(e,frame,sx,sy);
     const nodes=activeWeakNodes(e);for(let index=0;index<nodes.length;index++){
       const node=nodes[index];if(nativeSocketRemoved(e,node))continue;
-      const point=frame.pointAt(index),radius=lateBossSocketRadii(frame,index),rx=radius[0]/frame.factorX,ry=radius[1]/frame.factorY,cue=nodeMaterialCue(e,node,index),localHit=Number.isFinite(node.hitTime)?clamp(1-(e.clock-node.hitTime)/.14,0,1):0;
-      drawMaterialSocketSample(asset,{x:sx+point[0]-rx,y:sy+point[1]-ry,w:rx*2,h:ry*2},{x:(point[0]-frame.cellW/2)*frame.factorX*frame.scale-frame.recoil,y:(point[1]-frame.cellH/2)*frame.factorY*frame.scale,w:radius[0]*2*frame.scale,h:radius[1]*2*frame.scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,filter,hue:frame.type===5?120:frame.type===6?188:frame.type===7?270:frame.type===8?25:345,hueSpread:frame.type===6?22:45,seed:index+frame.type})
+      const point=frame.pointAt(index),glide=WEAK_POINT_GLIDE?lateBossSocketGlide(e,frame,index,blend):null,radius=lateBossSocketRadii(frame,index),rx=radius[0]/frame.factorX,ry=radius[1]/frame.factorY,cue=nodeMaterialCue(e,node,index),localHit=Number.isFinite(node.hitTime)?clamp(1-(e.clock-node.hitTime)/.14,0,1):0;
+      drawMaterialSocketSample(asset,{x:sx+point[0]-rx,y:sy+point[1]-ry,w:rx*2,h:ry*2},{x:(point[0]-frame.cellW/2)*frame.factorX*frame.scale-frame.recoil+(glide?glide[0]:0),y:(point[1]-frame.cellH/2)*frame.factorY*frame.scale+(glide?glide[1]:0),w:radius[0]*2*frame.scale,h:radius[1]*2*frame.scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,filter,hue:frame.type===5?120:frame.type===6?188:frame.type===7?270:frame.type===8?25:345,hueSpread:frame.type===6?22:45,seed:index+frame.type})
     }
     }finally{nativePaletteReadbackScope=previousReadbacks}
     if(hit>0){ctx.save();ctx.globalAlpha*=Math.min(.34,hit*3);ctx.filter=filter==='none'?'brightness(1.8) saturate(.75)':filter+' brightness(1.65)';ctx.drawImage(asset,...sourceRect,...targetRect);ctx.restore()}
