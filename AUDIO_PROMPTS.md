@@ -40,7 +40,7 @@ A compact starfighter electromagnetic cannon charging. Begin with a restrained l
 
 ### Full charge ready
 
-**ElevenLabs · 0.15–0.25 s** · The current cue marks the first usable charged shot at 24% charge. The original brief calls it full charge.
+**Archived prompt · 0.15–0.25 s** · The existing cue marks the first usable charged shot at 24%. The steady charge sound signals full power. No extra tone is planned.
 
 ```text
 One short confirmation that a starfighter cannon has reached full charge. A tiny magnetic latch click followed by a clear two-tone electrical glint, confidently settling into readiness. Precise, restrained and instantly recognizable beneath combat. Smooth high frequencies and minimal bass. Immediate onset, dry short decay. No alarm, melody, voice, music or weapon discharge.

@@ -729,14 +729,14 @@
           source.buffer=loop.buffer;source.loop=true;source.loopStart=loop.loopStart;source.loopEnd=loop.buffer.duration;
           source.playbackRate.value=speed;
           // Leave room for the charged shot and keep quick taps quiet.
-          gain.gain.value=0;gain.gain.setTargetAtTime(.262,n+.055,.03);
+          gain.gain.value=0;gain.gain.setTargetAtTime(.22,n+.055,.03);
           source.connect(gain);source.onended=()=>{source.disconnect();gain.disconnect()};
           source.start(n);this.chargeNodes={source,gain,speed};return;
         }catch{source.disconnect();gain.gain.cancelScheduledValues(n)}
       }
       const osc=c.createOscillator(),harmonic=c.createOscillator(),filter=c.createBiquadFilter();
       osc.type='sawtooth';harmonic.type='sine';osc.frequency.value=72;harmonic.frequency.value=144;filter.type='lowpass';filter.frequency.value=420;
-      gain.gain.setValueAtTime(.0001,n);gain.gain.exponentialRampToValueAtTime(.044,n+.08);
+      gain.gain.setValueAtTime(.0001,n);gain.gain.exponentialRampToValueAtTime(.037,n+.08);
       osc.connect(filter);harmonic.connect(filter);filter.connect(gain);osc.start();harmonic.start();this.chargeNodes={osc,harmonic,gain,filter}
     }
     updateCharge(amount,speed=1){

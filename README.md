@@ -4,9 +4,13 @@ The Coalition ordered a retreat. You turned around.
 
 In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
-[Smoother bosses in v228](#smoother-bosses-in-v228) · [What’s new in v219](#sound-test-in-v219) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[Cannon mix in v229](#cannon-mix-in-v229) · [Smoother bosses in v228](#smoother-bosses-in-v228) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
 ![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
+
+## Cannon mix in v229
+
+In **Flight School → Lesson 2**, hold fire to hear the quieter cannon charge. The charge is about 1.5 dB lower than in v228. The charged shot and music stay at their previous levels. The rising sound levels off at full power without an extra beep.
 
 ## Smoother bosses in v228
 

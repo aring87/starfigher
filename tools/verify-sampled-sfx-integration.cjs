@@ -158,7 +158,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const{sfx}=await ready();sfx.startCharge(1.1);
     const {source}=sfx.chargeNodes;
     const rise=sfx.chargeNodes.gain.gain.events.at(-1);
-    assert.equal(rise.value,.262,'The recorded charge leaves room for the release');
+    assert.equal(rise.value,.22,'The recorded charge leaves room for the release');
     assert.equal(rise.time,.055,'Short taps still suppress the wind-up');
     assert.equal(source.loop,true);assert.equal(source.playbackRate.value,1.1);assert.equal(source.loopStart,1.274);
     assert.ok(source.loopEnd>1.59&&source.loopEnd<1.60,'The loop ends before the recording fades');
@@ -179,7 +179,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const missing=makeFixture(url=>url===Samples.manifest['cannon-charging']?{ok:false}:response);
     missing.sfx.init();await missing.sfx.samples.prepare(missing.sfx.c);missing.sfx.startCharge();
     assert.ok(missing.sfx.chargeNodes.osc,'Missing charge recording uses the original synth');
-    assert.equal(missing.sfx.chargeNodes.gain.gain.value,.044,'The backup charge follows the adjusted mix');
+    assert.equal(missing.sfx.chargeNodes.gain.gain.value,.037,'The backup charge follows the adjusted mix');
     missing.sfx.stopCharge();
   });
 
