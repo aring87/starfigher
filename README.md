@@ -158,7 +158,7 @@ Three knocks meant “You awake?” When they were children, Kira’s sister Mar
 
 Kira flies the Peregrine. On the radio, Flight Control and Dr. Sen call her by the ship’s name. Only Mara calls her Kira.
 
-Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. Every line is voiced and captioned. **Play all** runs for 6 minutes and 54 seconds and gives away the ending. Replays leave your pilot, equipment and checkpoint alone.
+Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. Every line is voiced and captioned. **Play all** runs for 7 minutes and 16 seconds and gives away the ending. Replays leave your pilot, equipment and checkpoint alone.
 
 The [storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) shows an earlier script with a different ending. Use the storyboard in the game for the current one.
 
