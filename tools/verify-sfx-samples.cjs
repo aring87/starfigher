@@ -35,9 +35,23 @@ let passed=0;
 async function test(name,work){await work();passed++;console.log('PASS '+name)}
 (async()=>{
   await test('manifest is fixed, local and available in the browser without AudioContext',async()=>{
-    assert.equal(keys.length,15);
-    const filenames={'hull-hit':'player-hull-damage','shield-hit':'player-shield-hit','armor-hit':'armor-hit-heavy-slate','core-hit':'core-hit-clear-quartz','delta-activation':'delta-activation-depth-charge',
-      'pod-detach':'pod-detach-deadbolt','pod-recall':'pod-recall-deadbolt','pod-attach':'pod-attach-deadbolt'};
+    assert.equal(keys.length,33);
+    const filenames={'hull-hit':'player-hull-damage','shield-hit':'player-shield-hit','armor-hit':'armor-hit-heavy-slate','core-open':'core-open-rotary-gate','core-hit':'core-hit-clear-quartz','delta-activation':'delta-activation-depth-charge',
+      'pod-detach':'pod-detach-deadbolt','pod-recall':'pod-recall-deadbolt','pod-attach':'pod-attach-deadbolt',
+      'primary-cannon':'primary-cannon-flux-pulse','enemy-shot':'enemy-shot-static-sting',
+      'enemy-shot-heavy':'enemy-shot-heavy-leviathan','field-impact':'field-impact-carapace-crack',
+      'enemy-laser-sweep':'enemy-laser-sweep-solar-lance',
+      'bell-buoy-pulse':'bell-buoy-pulse-deep-current',
+      'stitchwing-repair':'stitchwing-repair-cure',
+      'peregrine-launch':'peregrine-launch-twin-thunder',
+      'sustained-beam':'sustained-beam-gravity-well',
+      'beam-overheat':'beam-overheat-boiler-vent',
+      'combat-powerup':'combat-powerup-bit-rush',
+      'recovery-upgrade':'recovery-and-upgrades-level-up',
+      'skill-unlock':'skill-or-perk-learned-star-skill',
+      'menu-button':'menu-button',
+      'game-over':'game-over-continue',
+      'miniboss-entrance':'miniboss-entrance-red-alert','enemy-break':'enemy-break-shell-burst'};
     for(const key of keys)assert.match(Samples.manifest[key],new RegExp(`^assets/audio/sfx/${filenames[key]||key}(?:-\\d+)?\\.(?:wav|mp3)$`));
     assert.equal(Samples.manifest['armor-hit'],'assets/audio/sfx/armor-hit-heavy-slate.wav');
     assert.equal(Samples.manifest['core-hit'],'assets/audio/sfx/core-hit-clear-quartz.wav');

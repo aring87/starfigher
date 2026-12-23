@@ -19,7 +19,7 @@
     const score=root.StarfighterScore?.create();
     const find=q=>dialog.querySelector(q), control=key=>find('[data-film="'+key+'"]');
     let view='',chapter=0,index=0,elapsed=0,paused=false,all=false,awaiting=false,muted=false;
-    let callback=null,returnTo='',trigger=null,last=0,raf=0;
+    let callback=null,returnTo='',trigger=null,last=0,raf=0,held=null;
     const shot=()=>chapters[chapter].shots[index];
     const playing=()=>view==='film';
     const isStory=()=>!!callback;
@@ -29,9 +29,10 @@
       trigger=document.activeElement;muted=options.muted();
       dialog.dataset.calm=String(options.calm());
       dialog.showModal();options.enter();
+      Promise.resolve().then(()=>score?.prepare(muted?null:options.audio().context)).catch(()=>{});
     }
-    function freeze(){
-      cancelAnimationFrame(raf);raf=0;last=0;score?.stop();
+    function freeze(cut=false){
+      cancelAnimationFrame(raf);raf=0;last=0;held=null;score?.stop(cut);
     }
     function close(){
       if(!dialog.open)return;
@@ -116,10 +117,24 @@
       if(i<0||dialog.open||!done)return false;
       play(i,0,false,done);return true;
     }
-    function playCue(){
-      score?.stop();
-      if(muted||paused||awaiting||!playing())return;
-      try{score?.play(options.audio(),chapter,index,shot(),elapsed)}catch{score?.stop()}
+    // The picture waits up to three seconds for a recorded line, so no line loses its first words.
+    function playCue(patient=true){
+      held=null;
+      if(!score||muted||paused||awaiting||!playing())return score?.stop();
+      try{
+        const audio=options.audio(),voice=root.StarfighterScore.voice,s=shot();
+        const cast=[chapters[chapter],all?chapters[chapter+1]:null].flatMap(c=>c?c.shots:[]).map(v=>v.voice).filter(Boolean);
+        if(audio.fx)voice.prepare(audio.context,cast).catch(()=>{});
+        if(patient&&audio.fx&&s.voice&&voice.pending(audio.context,s.voice)){held={since:0,context:audio.context};return}
+        score.play(audio,s,elapsed);
+      }catch{score.stop()}
+    }
+    // True while the shot is still waiting for its line.
+    function waiting(now){
+      if(!held)return false;
+      held.since||=now;
+      if(now-held.since<3000&&root.StarfighterScore.voice.pending(held.context,shot().voice))return true;
+      playCue(false);return false;
     }
     function updateButtons(){
       dialog.dataset.paused=String(paused||awaiting);
@@ -133,8 +148,8 @@
       control('sound').textContent=muted?'Sound off':'Sound on';
       control('sound').setAttribute('aria-pressed',String(!muted));
     }
-    function loadShot(){
-      freeze();elapsed=0;awaiting=false;
+    function loadShot(cut=false){
+      freeze(cut);elapsed=0;awaiting=false;
       const c=chapters[chapter],s=shot();
       dialog.dataset.shot=s.art;
       find('.ls-now').textContent=pad(chapter+1)+'   /   '+c.title;
@@ -144,7 +159,7 @@
       find('.ls-location').innerHTML=s.place?`<strong>${s.place}</strong><span>${s.time}</span>`:'';
       find('.ls-caption p').textContent=s.line;
       find('.ls-speaker').textContent=s.speaker;
-      const hits=root.StarfighterScore?.taps[s.cue]||[];
+      const hits=root.StarfighterScore?.hits(s)||[];
       find('.ls-taps').innerHTML='<i></i>'.repeat(hits.length);
       find('.ls-timeline').innerHTML=c.shots.map((v,i)=>`<i style="flex:${v.seconds}" class="${i<index?'played':i===index?'current':''}"></i>`).join('');
       dialog.dataset.cue=s.cue;
@@ -153,7 +168,7 @@
       updateButtons();render();
       if(!paused){playCue();raf=requestAnimationFrame(tick)}
     }
-    function move(step){
+    function move(step,cut=false){
       if(step<0){
         if(index>0)index--;
         else if(all&&chapter>0){chapter--;index=chapters[chapter].shots.length-1}
@@ -161,7 +176,7 @@
       }else if(index+1<chapters[chapter].shots.length)index++;
       else if(all&&chapter+1<chapters.length){chapter++;index=0}
       else return back();
-      loadShot();
+      loadShot(cut);
     }
     function pause(value=!paused){
       if(!playing()||awaiting||value===paused)return;
@@ -169,18 +184,19 @@
       if(!paused){playCue();raf=requestAnimationFrame(tick)}
     }
     function toggleSound(){
-      muted=!muted;options.mute(muted);updateButtons();playCue();
+      muted=!muted;options.mute(muted);updateButtons();score?.stop();playCue();
     }
     function tick(now){
       if(!playing()||paused||awaiting)return;
       const s=shot();
+      if(waiting(now)){last=now;raf=requestAnimationFrame(tick);return}
       if(last)elapsed+=Math.min(.15,(now-last)/1000);
       last=now;
       if(elapsed>=s.seconds){
         if(s.action&&isStory()){
           elapsed=s.seconds;awaiting=true;freeze();render();updateButtons();focus(control('next'));return;
         }
-        return move(1);
+        return move(1,true);
       }
       render();raf=requestAnimationFrame(tick);
     }
@@ -235,7 +251,7 @@
       const runtime=clock(time)+'  /  '+clock(d);
       if(find('.ls-runtime').textContent!==runtime)find('.ls-runtime').textContent=runtime;
       find('.ls-timeline .current').style.setProperty('--played',Math.min(100,100*elapsed/s.seconds)+'%');
-      const hits=root.StarfighterScore?.taps[s.cue]||[];
+      const hits=root.StarfighterScore?.hits(s)||[];
       find('.ls-taps').querySelectorAll('i').forEach((node,i)=>node.classList.toggle('lit',elapsed>=hits[i]));
       effects(s,elapsed,hits);
     }

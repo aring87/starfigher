@@ -10,6 +10,26 @@
       "bytes": 30916,
       "sha256": "6dcafc96bcc5e96c948faac6e6cf6f8da82ea59fd842f50533cd0186bd5ee6c1"
     },
+    "beam-overheat": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/beam-overheat-boiler-vent.wav",
+      "output": "assets/audio/sfx/beam-overheat-boiler-vent.wav",
+      "outputInfo": {
+        "frames": 38808,
+        "duration": 0.88
+      },
+      "bytes": 155276,
+      "sha256": "ff8990ffe73930e50ee9ce5c7c9c189553a1ec2258c28ebf7f03ed90c88ea8ed"
+    },
+    "bell-buoy-pulse": {
+      "source": "artifacts/Sound-Redos/Bell-Buoy-Pulse/Deep Current.wav",
+      "output": "assets/audio/sfx/bell-buoy-pulse-deep-current.wav",
+      "outputInfo": {
+        "frames": 12348,
+        "duration": 0.28
+      },
+      "bytes": 49436,
+      "sha256": "0d6b0dad28eb113eeb763e30437328301819bffb1f9f49f7e5a32eec0f68c3d8"
+    },
     "boss-destruction": {
       "source": "Starfighter-SFX/Previews/boss-destruction/boss-destruction-004(pick).mp3",
       "output": "assets/audio/sfx/boss-destruction-004.mp3",
@@ -48,6 +68,16 @@
       "bytes": 32676,
       "sha256": "8e1b5887db4bb07f78ad8c33d88c45730e5e2a1e64d45a451bb477a5193c52db"
     },
+    "core-open": {
+      "source": "artifacts/Sound-Redos/Core-Opening-Hangar/Short/Mixes/I - Rotary Gate.wav",
+      "output": "assets/audio/sfx/core-open-rotary-gate.wav",
+      "outputInfo": {
+        "frames": 17552,
+        "duration": 0.3980045351473923
+      },
+      "bytes": 70252,
+      "sha256": "365d60762bdf6d7e135412fbc0b3ec665b98b596234a5a869a645a62f919d482"
+    },
     "delta-activation": {
       "source": "Starfighter-SFX/Previews/delta-activation(redo)/Outward blast - Round 2/Mixes/D - Depth charge.wav",
       "output": "assets/audio/sfx/delta-activation-depth-charge.wav",
@@ -57,6 +87,56 @@
       },
       "bytes": 271700,
       "sha256": "cd954d9042b648d2679c2cea9f46aad82584bf950025bd80f45410d1adfd1d01"
+    },
+    "enemy-break": {
+      "source": "artifacts/Sound-Redos/Small-Enemy-Destruction/Mixes/A - Shell Burst.wav",
+      "output": "assets/audio/sfx/enemy-break-shell-burst.wav",
+      "outputInfo": {
+        "frames": 9349,
+        "duration": 0.2119954648526077
+      },
+      "bytes": 37440,
+      "sha256": "d7d27b0372aa66c2fd666c44d6e9cdcb27399971856358b35062ba813b88fc34"
+    },
+    "enemy-laser-sweep": {
+      "source": "artifacts/Sound-Redos/Enemy-Laser-Sweep-Round-2/Mixes/D - Solar Lance.wav",
+      "output": "assets/audio/sfx/enemy-laser-sweep-solar-lance.wav",
+      "outputInfo": {
+        "frames": 26460,
+        "duration": 0.6
+      },
+      "bytes": 105884,
+      "sha256": "680d74b36855c6dffe9c1fc0bd9251dfdae9af4fc8adf20ef20c95cb2b58c76a"
+    },
+    "enemy-shot": {
+      "source": "artifacts/Sound-Redos/Enemy-Fire/Mixes/A - Static Sting.wav",
+      "output": "assets/audio/sfx/enemy-shot-static-sting.wav",
+      "outputInfo": {
+        "frames": 4057,
+        "duration": 0.0919954648526077
+      },
+      "bytes": 16272,
+      "sha256": "9fa98a5332024d25a1081759441c3952bef5a54d1a4a593cfb7ba95306144df6"
+    },
+    "enemy-shot-heavy": {
+      "source": "artifacts/Sound-Redos/Heavy-Enemy-Fire/Mixes/C - Leviathan.wav",
+      "output": "assets/audio/sfx/enemy-shot-heavy-leviathan.wav",
+      "outputInfo": {
+        "frames": 10055,
+        "duration": 0.2280045351473923
+      },
+      "bytes": 40264,
+      "sha256": "84e854c06e2d89531469b95c9496165d67569c9c2f5371a458bd8f20631d89bf"
+    },
+    "field-impact": {
+      "source": "artifacts/Sound-Redos/Field-Impact/Mixes/A - Carapace Crack.wav",
+      "output": "assets/audio/sfx/field-impact-carapace-crack.wav",
+      "outputInfo": {
+        "frames": 3263,
+        "duration": 0.07399092970521542
+      },
+      "bytes": 13096,
+      "sha256": "146edb21e8404fd42cb8b87559ddd9694c5581c3922e3f64abdb93347552b600"
     },
     "force-block": {
       "source": "Starfighter-SFX/Previews/force-block/force-block-004.mp3",
@@ -76,6 +156,16 @@
       "bytes": 40585,
       "sha256": "5fd7feee509471d07da868a80b155beb7680e29c19fe1d1f0498baae84208495"
     },
+    "miniboss-entrance": {
+      "source": "artifacts/Sound-Redos/Miniboss-Entrance-Alarms/Mixes/G - Red Alert.wav",
+      "output": "assets/audio/sfx/miniboss-entrance-red-alert.wav",
+      "outputInfo": {
+        "frames": 63504,
+        "duration": 1.44
+      },
+      "bytes": 254060,
+      "sha256": "d92c50ec772a1ebd3ab728ae47a0dea2548e24bfac987d172755153533647606"
+    },
     "pickup-confirm": {
       "source": "assets/audio/source/pickup-confirm.wav",
       "output": "assets/audio/sfx/pickup-confirm.wav",
@@ -85,6 +175,16 @@
       },
       "bytes": 9068,
       "sha256": "bc0711c92fecd2c383a83cfa84e1178d1873ed01ced4f731c26b4f57d369126d"
+    },
+    "peregrine-launch": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/peregrine-launch-twin-thunder.wav",
+      "output": "assets/audio/sfx/peregrine-launch-twin-thunder.wav",
+      "outputInfo": {
+        "frames": 107604,
+        "duration": 2.44
+      },
+      "bytes": 430460,
+      "sha256": "6633673b48283f7eb53d6618474d3087a355258b7aa431522ed8c8a7ef1a91bf"
     },
     "pod-attach": {
       "source": "artifacts/Sound-Redos/Force-Pod-Deadbolt/Game/pod-attach-deadbolt.wav",
@@ -116,11 +216,233 @@
       "bytes": 36204,
       "sha256": "0ddaf425bc0b6a8d342a0ac6bf024f32a8b8fcb92b81d573086a116b87351521"
     },
+    "primary-cannon": {
+      "source": "artifacts/Sound-Redos/Primary-Cannon/Mixes/C - Flux Pulse.wav",
+      "output": "assets/audio/sfx/primary-cannon-flux-pulse.wav",
+      "outputInfo": {
+        "frames": 6439,
+        "duration": 0.14600907029478458
+      },
+      "bytes": 25800,
+      "sha256": "4b01867e21e2a075ffdc3bba2878704ed9a5053ef753402a91bcaa343fe43148"
+    },
     "shield-hit": {
       "source": "Starfighter-SFX/Previews/player-shield-hit/player-shield-hit-002(pick).mp3",
       "output": "assets/audio/sfx/player-shield-hit-002.mp3",
       "bytes": 8820,
       "sha256": "9243e41c74c9a0714f56ce09b39ace289e352c988756152b767e32f1ffcfb341"
+    },
+    "stitchwing-repair": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/stitchwing-repair-cure.wav",
+      "output": "assets/audio/sfx/stitchwing-repair-cure.wav",
+      "outputInfo": {
+        "frames": 29106,
+        "duration": 0.66
+      },
+      "bytes": 116468,
+      "sha256": "e5c4007f5255eaa7ca18c6950b38d5649664f0667cc73b81a719c03697bf6072"
+    },
+    "sustained-beam": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/sustained-beam-gravity-well.wav",
+      "output": "assets/audio/sfx/sustained-beam-gravity-well.wav",
+      "outputInfo": {
+        "frames": 105840,
+        "duration": 2.4
+      },
+      "bytes": 423404,
+      "sha256": "f7849946528e93be083b9c87eb24ad74a61bdd8abed4c827297123521800206a"
+    },
+    "combat-powerup": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/combat-powerup-bit-rush.wav",
+      "output": "assets/audio/sfx/combat-powerup-bit-rush.wav",
+      "outputInfo": {
+        "frames": 13759,
+        "duration": 0.3119954648526077
+      },
+      "bytes": 55080,
+      "sha256": "a603cbafc930a4ca599ed4f3299a37c93e061424bb6dbd49d03fae3d2b15c339"
+    },
+    "recovery-upgrade": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/recovery-and-upgrades-level-up.wav",
+      "output": "assets/audio/sfx/recovery-and-upgrades-level-up.wav",
+      "outputInfo": {
+        "frames": 28224,
+        "duration": 0.64
+      },
+      "bytes": 112940,
+      "sha256": "e2c345b42cdf174e7d62094f09735df42ea5c3ef0a0d49c4817ea1e4c0479b68"
+    },
+    "skill-unlock": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/skill-or-perk-learned-star-skill.wav",
+      "output": "assets/audio/sfx/skill-or-perk-learned-star-skill.wav",
+      "outputInfo": {
+        "frames": 21168,
+        "duration": 0.48
+      },
+      "bytes": 84716,
+      "sha256": "f7825438696f733e98159c4cb2ea1a9b55135955530f07a7b98b3651cc0bc612"
+    },
+    "menu-button": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/menu-button.wav",
+      "output": "assets/audio/sfx/menu-button.wav",
+      "outputInfo": {
+        "frames": 2734,
+        "duration": 0.06199546485260771
+      },
+      "bytes": 10980,
+      "sha256": "334b44468162e3d7aa9ed3dc2a64769e9a7a50741778be820ee6b494ca745b2d"
+    },
+    "game-over": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/game-over-continue.wav",
+      "output": "assets/audio/sfx/game-over-continue.wav",
+      "outputInfo": {
+        "frames": 52920,
+        "duration": 1.2
+      },
+      "bytes": 211724,
+      "sha256": "048a2753368edac0245e280ea7b615645915a59d75e19d6c2fe98d1d7a4b4940"
+    }
+  },
+  "storyAssets": {
+    "wind": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/wind-kite-station.wav",
+      "output": "assets/audio/story/wind-kite-station.wav",
+      "outputInfo": {
+        "frames": 220500,
+        "duration": 5.0
+      },
+      "bytes": 882044,
+      "sha256": "c1966d4e2770abf60d781f4dc0ae209e9c0b350d2d509f4fd30556a58b13f42b"
+    },
+    "three": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/three-taps-the-question.wav",
+      "output": "assets/audio/story/three-taps-the-question.wav",
+      "outputInfo": {
+        "frames": 11025,
+        "duration": 0.25
+      },
+      "bytes": 44144,
+      "sha256": "0437e67d985dddc58f0de27b45f4d848290942af45502186cedc8792bc916e1a"
+    },
+    "two": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/two-taps-the-reply.wav",
+      "output": "assets/audio/story/two-taps-the-reply.wav",
+      "outputInfo": {
+        "frames": 11025,
+        "duration": 0.25
+      },
+      "bytes": 44144,
+      "sha256": "e43ab8832f928dd4318a0eda41376a262aca08c4ba8e393fd0313a0669c8bad2"
+    },
+    "five": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/five-taps-the-greenhouse.wav",
+      "output": "assets/audio/story/five-taps-the-greenhouse.wav",
+      "outputInfo": {
+        "frames": 11025,
+        "duration": 0.25
+      },
+      "bytes": 44144,
+      "sha256": "d28523817f11b7c26d7dda426872c18daf118dd6bb7d4743be7a8a2e3158c1bf"
+    },
+    "voice": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/radio-opens.wav",
+      "output": "assets/audio/story/radio-opens.wav",
+      "outputInfo": {
+        "frames": 8908,
+        "duration": 0.20199546485260772
+      },
+      "bytes": 35676,
+      "sha256": "1def8879fb287f3b211771f29c3bda2130e10468b8f848c53445024d520cfaaa"
+    },
+    "cut": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/transmission-cut.wav",
+      "output": "assets/audio/story/transmission-cut.wav",
+      "outputInfo": {
+        "frames": 35280,
+        "duration": 0.8
+      },
+      "bytes": 141164,
+      "sha256": "299f3c8b06039e39114ef9a2959a68e4aca2e55ca464c6714ff7f282419d1373"
+    },
+    "hull": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/distant-hull-strain.wav",
+      "output": "assets/audio/story/distant-hull-strain.wav",
+      "outputInfo": {
+        "frames": 165816,
+        "duration": 3.76
+      },
+      "bytes": 663308,
+      "sha256": "f2313eac975d6d9fd1871329088b1dc70cfde7c94497275f205bfee0ab132973"
+    },
+    "charge": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/emitter-charge.wav",
+      "output": "assets/audio/story/emitter-charge.wav",
+      "outputInfo": {
+        "frames": 240786,
+        "duration": 5.46
+      },
+      "bytes": 963188,
+      "sha256": "cc0334669e01a3fc3e16bcd9f4d2da430bcb2dce0c2a7a596e9a3d9e2af78bf5"
+    },
+    "alarm": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/launch-bay-evacuation.wav",
+      "output": "assets/audio/story/launch-bay-evacuation.wav",
+      "outputInfo": {
+        "frames": 39690,
+        "duration": 0.9
+      },
+      "bytes": 158804,
+      "sha256": "3417d5ed60ccff3f8d4ca56588d907b85a8845e613479ede3d5cd31683b09a9e"
+    },
+    "burn": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/engine-burn.wav",
+      "output": "assets/audio/story/engine-burn.wav",
+      "outputInfo": {
+        "frames": 153468,
+        "duration": 3.48
+      },
+      "bytes": 613916,
+      "sha256": "e7fec6b0cf17266c2de5b7f4d9d0be1b66949baaa0c389ad6c5232db5794073e"
+    },
+    "water": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/water-around-the-wreck.wav",
+      "output": "assets/audio/story/water-around-the-wreck.wav",
+      "outputInfo": {
+        "frames": 211680,
+        "duration": 4.8
+      },
+      "bytes": 846764,
+      "sha256": "87ce67aa0fb1e7c724184f4bc1141038ee4f9f56d0a8055da16cd21ffdbe731f"
+    },
+    "beacon": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/distress-beacon.wav",
+      "output": "assets/audio/story/distress-beacon.wav",
+      "outputInfo": {
+        "frames": 188748,
+        "duration": 4.28
+      },
+      "bytes": 755036,
+      "sha256": "cb353ba9093afbf478a0a73253e45550b84eb07b14168bf9a3d34eb7411d944d"
+    },
+    "pulse": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/final-pulse.wav",
+      "output": "assets/audio/story/final-pulse.wav",
+      "outputInfo": {
+        "frames": 187866,
+        "duration": 4.26
+      },
+      "bytes": 751508,
+      "sha256": "b2196df8f5f62f53edb472aab252f937b52ca9d05e661085b4c51acaa6054faf"
+    },
+    "dawn": {
+      "source": "artifacts/Sound-Redos/Preview-Queue/Mixes/dawn-air.wav",
+      "output": "assets/audio/story/dawn-air.wav",
+      "outputInfo": {
+        "frames": 255780,
+        "duration": 5.8
+      },
+      "bytes": 1023164,
+      "sha256": "0e1f7a24139456d3b82fdb0f9eaa2f777355ebf5ecbd3fad7ffd81c69fbd398e"
     }
   }
 }

@@ -16,7 +16,7 @@ Copy one block at a time. Each prompt stands on its own. The 92 entries include 
 | [Installed sounds and playback](SOUND_ASSETS.md) | [Epic music](#epic-music) |
 | [Earlier short variants](AUDIO_PROMPTS_SHORT.md) | [Story Theater music](#story-theater-music) |
 
-**How the game uses audio.** Eleven recorded effects play through the [sample bank](sfx-samples.js). The [game](game.js) synthesizes the remaining gameplay cues, including quick shots, the charge-ready tone and the beam. Installing recordings for those cues needs a code change. Missiles and Force laser colors have no separate firing samples. The menu, sectors, bosses and epic encounters use 29 music files. The studio logo and Story Theater are separate. Titles, instruments and tempos in the new briefs are creative suggestions.
+**How the game uses audio.** Thirty-three recorded effects play through the [sample bank](sfx-samples.js). The [game](game.js) synthesizes the remaining gameplay cues, including the 24% charge cue and automatic evade. Installing recordings for those cues needs a code change. Missiles and Force laser colors have no separate firing samples. The menu, sectors, bosses and epic encounters use 29 music files. The studio logo and Story Theater are separate. Titles, instruments and tempos in the new briefs are creative suggestions.
 
 ## Original effects
 
@@ -24,7 +24,7 @@ These 14 earlier prompts include the new cannon, player damage, boss destruction
 
 ### Primary cannon
 
-**ElevenLabs · 0.12–0.18 s** · The game synthesizes the standard shot. Start here for a new take.
+**ElevenLabs · 0.12–0.18 s** · Installed as **Flux Pulse** (take C). The 146 ms stereo mix uses a short attack, a low pulse and a descending tone.
 
 ```text
 One isolated compact starfighter cannon shot. An immediate precise electromagnetic snap, a tight mechanical punch and a brief descending plasma hiss. Powerful through texture rather than booming bass. Smooth treble, dry close perspective, centered attack and very short decay. Designed for comfortable rapid repetition. No firing burst, impact, shell casing, echo, music or voice.
@@ -120,7 +120,7 @@ One overwhelming starfighter energy release. An immediate magnetic snap opens in
 
 ### Boss destruction
 
-**ElevenLabs · 1–1.5 s** · Installed · `boss-destruction-004.mp3` plays for elites and bosses. The victory notes stay separate.
+**ElevenLabs · 1–1.5 s** · Installed · `boss-destruction-004.mp3` plays for elites and bosses. There is no separate victory sound.
 
 ```text
 One colossal alien warship reactor rupture. Immediate catastrophic mineral-metal crack layered with a dense low pressure impact, followed by tearing internal machinery and a broad turbulent energy decay. Enormous scale with a readable initial transient and controlled sub bass. One main event, ending naturally. No preliminary warning, explosion sequence, music, voice or cinematic brass.
@@ -216,11 +216,11 @@ One alien machine part snapping away. A crisp metal fracture, crystalline snap, 
 
 ## Flight and combat
 
-These are new briefs for sounds the game builds with Web Audio. A loop should start and end on the same texture so the player can hold it for as long as needed.
+These briefs cover recorded effects and sounds the game still builds with Web Audio. A loop should start and end on the same texture so the player can hold it for as long as needed.
 
 ### Peregrine launch
 
-**ElevenLabs · 0.4–0.6 s** · Launch from the hangar or a flight test.
+**Installed · Twin Thunder · Take E · 2.44 s** · The left engine spools up first, then the right joins it. This plays once when you start a run or flight test and stays silent between levels. The original ElevenLabs prompt below supplied one layer.
 
 ```text
 One small spacecraft pulling free of a magnetic launch rail. A low catch lets go, a turbine climbs rapidly through two harmonics and a puff of pressure trails behind it. Put the climb in the first third of a second. Firm, centered, clean finish. No countdown, speech, music or sonic boom.
@@ -236,13 +236,15 @@ One compact magnetic flight pod returning to its cradle. Start with a thin, fast
 
 ### Sustained beam
 
-**ElevenLabs · 2–4 s loop** · The current beam hum changes pitch with heat.
+**Installed · Gravity Well · Take F · 2.4 s** · Hold Fire in Dev Lab’s Prism Beam test. The opening blast tightens into a rising whine before the beam cuts out. Releasing Fire fades the sound early. The original ElevenLabs loop below is one of the sources for the four layers.
 
 ```text
 Seamless steady loop of a narrow ion beam held open. A smooth low electrical reed with a thin upper harmonic and a trace of warm granular fizz. Stable pitch and level, comfortable behind repeated impacts. Clean matching ends. No attack, shutdown, rhythmic pulse, siren, music or voices.
 ```
 
 ### Beam overheat
+
+**Installed · Boiler Vent · Take F · 0.88 s** · The steam hiss starts when the Prism Beam overheats. Releasing Fire early skips it. The four layers combine the original beam overheat and dawn air recordings.
 
 **ElevenLabs · 0.07–0.14 s** · One short interruption as the beam cuts out.
 
@@ -260,7 +262,7 @@ One quick evasive slip by a small spacecraft. A soft rush of displaced air rises
 
 ### Light enemy fire
 
-**ElevenLabs · 0.08–0.12 s** · Regular enemy volleys.
+**ElevenLabs · 0.08–0.12 s** · Installed as **Static Sting** (take A). The 92 ms stereo mix layers short electrical crackles over a damped pulse.
 
 ```text
 One small alien pulse leaving a flexible ceramic tube. A hollow wet pop bends downward into a short grainy vowel. Muted low mids, rounded leading edge and almost no tail. It should sit behind the player cannon in a crowd. No rapid burst, impact, echo, music or voice.
@@ -268,7 +270,7 @@ One small alien pulse leaving a flexible ceramic tube. A hollow wet pop bends do
 
 ### Heavy enemy fire
 
-**ElevenLabs · 0.15–0.23 s** · Heavy elite and boss volleys.
+**ElevenLabs · 0.15–0.23 s** · Installed as **Leviathan** (take C) for heavy elite and boss volleys. The 228 ms stereo mix layers a jaw snap, a low growl and a breath.
 
 ```text
 A single heavy discharge from a living starship. A thick membrane flexes with a low woody knock, then a coarse descending electrical growl collapses into a short breath. Compact and ominous, low mids forward, tightly damped bass. No impact at a distance, repeated shots, sustained roar, voice or music.
@@ -276,7 +278,7 @@ A single heavy discharge from a living starship. A thick membrane flexes with a 
 
 ### Field impact
 
-**ElevenLabs · 0.05–0.09 s** · Small enemy contacts and a cleared Bell Buoy.
+**ElevenLabs · 0.05–0.09 s** · Installed as **Carapace Crack** (take A). This 74 ms stereo snap plays when a shot hits an ordinary enemy or clears a Bell Buoy.
 
 ```text
 One tiny impact on a brittle alien carapace. A dry seedpod crack with a quick dusty puff and a soft descending tick underneath. Keep the transient light so a fast series stays clear. No metallic scrape, bright reactor chirp, shell shatter, echo, voice or music.
@@ -284,7 +286,7 @@ One tiny impact on a brittle alien carapace. A dry seedpod crack with a quick du
 
 ### Small enemy destroyed
 
-**ElevenLabs · 0.12–0.22 s** · Also used for small fragments breaking away.
+**ElevenLabs · 0.12–0.22 s** · Installed as **Shell Burst** (take A). The 212 ms stereo mix plays when a small enemy is destroyed or loose shards break away.
 
 ```text
 One small biomechanical drone breaking up. A hollow shell splits, a pinched electrical buzz collapses and a handful of grains scatter in a single short breath. A little weight in the middle, very little sub bass. Fast clean tail for groups of enemies. No second blast, long debris, voice or music.
@@ -292,23 +294,23 @@ One small biomechanical drone breaking up. A hollow shell splits, a pinched elec
 
 ### Core opens
 
-**ElevenLabs · 0.1–0.16 s** · The opening window has its own cue before any damage.
+**ElevenLabs · 0.4 s** · The game plays the 398 ms cut of **I — Rotary Gate** (`core-open-rotary-gate.wav`) when the core opens.
 
 ```text
-One alien iris quietly opening. Two very soft glass harmonics unfold in quick succession, the second a little higher, with a faint breath through a narrow gap. Smooth entrance, short release and no hard strike. Keep the sound legible under movement. No fracture, bright reward jingle, bass, voice or music.
+A compact sci-fi hangar door opening like a steel iris. A metal catch releases, then segmented plates rotate apart in one smooth mechanical slide. A short puff of air under the motion and a soft stop as the plates seat. Keep it low and clean so a crystal tap can ring above it. No gunshot, alarm, voice or music.
 ```
 
 ### Elite entrance
 
-**ElevenLabs · 1–1.5 s** · Miniboss entrance only. Apex arrivals use the music fade.
+**ElevenLabs · 1.44 s** · The game plays **G — Red Alert** (`miniboss-entrance-red-alert.wav`) on miniboss arrivals. Apex arrivals use the music fade.
 
 ```text
-One large living vessel pushing into view. A deep resonant intake rises under slowly straining hull plates, followed by a distant upper harmonic that settles downward as the ship levels off. Broad, controlled weight with a clean fade. No siren, warning beeps, explosion, voices, choir or music.
+Two rising warning sirens from the bridge speakers of a sci-fi fighter. A small relay clicks, then a rounded low tone rises quickly, dips and cuts off. Repeat once after a short gap. A faint engine rumble and a short metallic echo give the alarm weight. Keep both calls clear through combat music. No voice, gunshots, explosion or music.
 ```
 
 ### Enemy laser sweep
 
-**ElevenLabs · 0.5–0.65 s** · Enemy beam activation, including the refraction lance.
+**ElevenLabs · 0.6 s** · The game plays **D — Solar Lance** when Razorgill or Sunfang fires a beam. The mix layers Enemy laser sweep 001 with Sustained beam 001 and Heavy enemy fire 001.
 
 ```text
 One enemy energy lance opening into a continuous sweep. A narrow electric whine dives from a high pitch into a coarse low sawtooth, with a thin rush of air peeling off as it travels. Sharp onset and a firm cutoff at half a second. No aim alarm, target impact, repeated firing, voice or music.
@@ -324,7 +326,7 @@ One huge alien mechanism changing state. A low joint shifts, a rising band of ro
 
 ### Bell Buoy pulse
 
-**ElevenLabs · 0.2–0.28 s** · The buoy releases its expanding pulse.
+**ElevenLabs · 0.2–0.28 s** · Installed as **Deep Current A** at +2 dB. The 280 ms pulse starts with the expanding ring. Its four layers use the Bell Buoy, recovery, combat powerup and wreck water recordings.
 
 ```text
 One submerged pressure pulse. A rounded low sonar note drops swiftly in pitch as a soft ripple expands outward. Dark, hollow, immediately audible and short, with a trace of water in the tail. No metallic bell ringing, repeated pings, alarm, music or voice.
@@ -332,7 +334,7 @@ One submerged pressure pulse. A rounded low sonar note drops swiftly in pitch as
 
 ### Stitchwing repair
 
-**ElevenLabs · 0.3–0.4 s** · The repair pulse resolves.
+**Installed · Stitchwing Cure · 0.66 s** · The completed group heal combines the original repair, victory, recovery and skill recordings into a warm chord with crystal harp notes and a soft shimmer. The original ElevenLabs prompt below supplied the air layer.
 
 ```text
 Two soft, interlocking electronic threads knitting a damaged alien shell together. A rounded low note slides upward, a thinner note follows a fraction later and both seal with a tiny wet click. Compact and slightly uncanny. No shiny reward chime, spray of sparks, impact, voices or music.
@@ -340,7 +342,7 @@ Two soft, interlocking electronic threads knitting a damaged alien shell togethe
 
 ## Pickups and menus
 
-Gear has one installed confirmation for every rarity. The other sounds here are synthesized. These are optional new takes.
+Gear has one installed confirmation for every rarity, combat powerups play **Bit Rush**, the upgrade screens play **Level Up**, new skills and perks play **Star Skill**, menu buttons have their own key press, and losing your ship plays **Continue**. There is no victory sound. The prompts below are optional new takes.
 
 ### Gear confirmed
 
@@ -352,7 +354,7 @@ One tiny satisfying equipment receipt. A polished metal catch clicks into place 
 
 ### Combat powerup
 
-**ElevenLabs · 0.15–0.22 s** · Supplies such as missiles, Bits or shields. Also plays on ritual success.
+**Installed · Bit Rush · Take D · 0.31 s** · Supplies such as missiles, Bits or shields. Also plays on ritual success. The four layers combine the original powerup, victory and recovery recordings.
 
 ```text
 One quick power transfer into a starfighter. A soft square-edged electric note zips upward through an octave and a half, then closes with a smooth rubbery pop. Compact, cheerful and easy to hear during combat. No metal latch, extra notes, fanfare, music or speech.
@@ -360,7 +362,7 @@ One quick power transfer into a starfighter. A soft square-edged electric note z
 
 ### Recovery and upgrades
 
-**ElevenLabs · 0.3–0.4 s** · Recovery, modules and refit choices.
+**Installed · Level Up · Take D · 0.64 s** · Recovery, modules and refit choices. The four layers combine the original recovery, victory and distress beacon recordings.
 
 ```text
 One short service confirmation from a spacecraft console. A warm low oscillator glides upward while a quieter tone a fifth above comes into focus. Finish with a soft mechanical seat as the repair locks. Calm, stable, moderate brightness. No coin sounds, speech, alarm, long reverb or background music.
@@ -368,7 +370,7 @@ One short service confirmation from a spacecraft console. A warm low oscillator 
 
 ### Skill or perk learned
 
-**ElevenLabs · 0.25–0.35 s** · A perk selection or a skill unlock.
+**Installed · Star Skill · Take B · 0.48 s** · A perk selection or a skill unlock. The four layers combine the original skill, victory and distress beacon recordings.
 
 ```text
 One short two-part unlock cue. A clear crystalline tone rises, followed a moment later by a higher, smoother glass overtone that opens into air. Articulate, quick and lightly celebratory, like a new circuit coming online. No sweeping bass, coin rattle, extended tune, music or voice.
@@ -376,7 +378,7 @@ One short two-part unlock cue. A clear crystalline tone rises, followed a moment
 
 ### Victory
 
-**ElevenLabs · 0.65–0.85 s** · Victory notes play separately from the destruction effect.
+**Not used** · The game has no victory sound. The boss destruction sound marks the win. This recording supplied layers for Stitchwing Cure, Bit Rush, Level Up and Star Skill.
 
 ```text
 Four clean rounded synth notes rising through C, E, G and high C. Even spacing, soft triangle-wave edges, a tiny breath between notes and a slightly longer final note. Make it easy to recognize through a fading battle. One short arcade victory flourish. No drums, brass, crowd, speech or backing track.
@@ -384,7 +386,7 @@ Four clean rounded synth notes rising through C, E, G and high C. Even spacing, 
 
 ### Game over
 
-**ElevenLabs · 0.8–1 s** · The flight ends.
+**Installed · Continue · Take B · 1.2 s** · The flight ends. The four layers combine the original game over, launch bay evacuation and powerup recordings.
 
 ```text
 One small spacecraft losing power. A low buzzy fundamental drops from a steady hum toward a slow flutter as a clear higher harmonic bends down beside it. Both run out of energy and disappear into silence. Heavy and final, no explosion, failure buzzer, voice, melody or ambient bed.
@@ -392,7 +394,7 @@ One small spacecraft losing power. A low buzzy fundamental drops from a steady h
 
 ### Menu button
 
-**ElevenLabs · 0.04–0.07 s** · A button click in the game menus.
+**Installed · 0.06 s** · A button press in the game menus, with a mouse, keyboard or controller. The four layers combine the original menu button, recovery and three taps recordings.
 
 ```text
 One small dry spacecraft console key press. A soft plastic stop with a very short muted digital tick falling slightly in pitch. Close, centered, quiet enough for a rapid series of choices. Single contact only. No spring return, room tone, ringing, speech or music.
@@ -400,11 +402,11 @@ One small dry spacecraft console key press. A soft plastic stop with a very shor
 
 ## Story Theater effects
 
-The story uses timed sound layers in [score.js](assets/story/score.js). Record a single tap for each pattern and place copies at the listed times, measured from the start of the shot. The five knocks are intentionally uneven. The silent radio pause needs no file. These story details include ending spoilers.
+All 14 effects are installed. [score.js](assets/story/score.js) plays them on time with each shot. To replace one, record a single tap for each pattern and place copies at the listed times, measured from the start of the shot. The five knocks are intentionally uneven. The silent radio pause needs no file. These story details include ending spoilers.
 
 ### Wind · Kite Station
 
-**ElevenLabs · 5 s** · `wind` · Station exterior.
+**Installed · 5 s** · `wind` · Station exterior.
 
 ```text
 An almost still night outside a suspended space station. Soft filtered air moves across a long ventilation grille, shifting slowly from a thin upper whisper toward a deeper breeze. Fade at both ends. No weather gusts, engine thumps, voices, music or radio.
@@ -412,7 +414,7 @@ An almost still night outside a suspended space station. Soft filtered air moves
 
 ### Three taps · the question
 
-**ElevenLabs · 0.25 s per tap** · `three` · Place at 0.34, 0.68 and 1.02 s.
+**Installed · 0.25 s per tap** · `three` · Place at 0.34, 0.68 and 1.02 s.
 
 ```text
 One intimate fingertip knock on a thin cabin partition, heard through a narrow radio channel. A dry wooden contact and a rounded body near 510 Hz that falls away gently. Slight texture of a loose panel. One isolated tap only. No additional knocks, reverb, speech, static bed or music.
@@ -420,7 +422,7 @@ One intimate fingertip knock on a thin cabin partition, heard through a narrow r
 
 ### Two taps · the reply
 
-**ElevenLabs · 0.25 s per tap** · `two` · Place at 0.46 and 0.92 s.
+**Installed · 0.25 s per tap** · `two` · Place at 0.46 and 0.92 s.
 
 ```text
 One answering tap from a distant receiver. Softer attack with a warm hollow center, a clear short ring near 710 Hz and a tiny grain of radio drift. A single touch that feels human even through the equipment. No other taps, echo, background hiss, speech or music.
@@ -428,7 +430,7 @@ One answering tap from a distant receiver. Softer attack with a warm hollow cent
 
 ### Five taps · the greenhouse
 
-**ElevenLabs · 0.25 s per tap** · `five` · Place at 0.38, 0.70, 1.13, 1.48 and 2.19 s.
+**Installed · 0.25 s per tap** · `five` · Place at 0.38, 0.70, 1.13, 1.48 and 2.19 s.
 
 ```text
 One slightly impatient tap on a worn radio switch. A firm fingertip contact makes a warm, high, hollow knock with a faint spring sound underneath. Close and dry, the pitch drops quickly. Supply one clean tap for hand timing. No repeat, static bed, music or voice.
@@ -436,7 +438,7 @@ One slightly impatient tap on a worn radio switch. A firm fingertip contact make
 
 ### Radio opens
 
-**ElevenLabs · 0.18–0.22 s** · `voice` · The line itself appears as text.
+**Installed · 0.18–0.22 s** · `voice` · The line itself appears as text.
 
 ```text
 One radio channel opening. A faint bright contact pip, then a short breath of grainy static that loses its high end as the signal clears. Precise, gentle, close. Leave the channel silent at the end. No intelligible words, radio chatter, additional beeps or music.
@@ -444,7 +446,7 @@ One radio channel opening. A faint bright contact pip, then a short breath of gr
 
 ### Transmission cut
 
-**ElevenLabs · 0.8 s** · `cut` · An interrupted transmission.
+**Installed · 0.8 s** · `cut` · An interrupted transmission.
 
 ```text
 One radio connection dropping out. A thin carrier blips once, gives way to a brief splash of band-limited interference, then collapses downward into dead silence. Leave a definite empty space at the end. No voice fragments, Morse pattern, reconnect beep, alarm or music.
@@ -452,7 +454,7 @@ One radio connection dropping out. A thin carrier blips once, gives way to a bri
 
 ### Distant hull strain
 
-**ElevenLabs · 3.5–4 s** · `hull` · The shadow, wreck and living ship.
+**Installed · 3.5–4 s** · `hull` · The shadow, wreck and living ship.
 
 ```text
 One enormous pressure shift heard from inside a spacecraft. A slow low metal groan around 80 Hz falls toward 32 Hz as air moves through the structure. Add a quiet second vibration through a bulkhead. No collision transient, explosion, alarm, voice or music.
@@ -460,7 +462,7 @@ One enormous pressure shift heard from inside a spacecraft. A slow low metal gro
 
 ### Emitter charge
 
-**ElevenLabs · 4.5–6.4 s** · `charge` · The prototype powers up.
+**Installed · 4.5–6.4 s** · `charge` · The prototype powers up.
 
 ```text
 An experimental signal emitter waking slowly. A low motor hum lifts by an octave as a soft stream of air brightens into fine electrical filaments. Let tension build at an even pace, then hold just before release. No blast, rhythmic knocks, warning tone, speech or music.
@@ -468,7 +470,7 @@ An experimental signal emitter waking slowly. A low motor hum lifts by an octave
 
 ### Launch bay evacuation
 
-**ElevenLabs · 3.8 s** · `alarm` · Prologue only. Place three rises at 0, 1.45 and 2.90 s.
+**Installed · 3.8 s** · `alarm` · Prologue only. Place three rises at 0, 1.45 and 2.90 s.
 
 ```text
 One muted evacuation tone heard through two hangar walls. A soft triangular synth tone rises from about 300 to 450 Hz over just under a second, with a little filtered room return. Restrained and distant. One isolated rise, no repeated cycle, announcement, music or harsh siren.
@@ -476,7 +478,7 @@ One muted evacuation tone heard through two hangar walls. A soft triangular synt
 
 ### Engine burn
 
-**ElevenLabs · 3.3–3.6 s** · `burn` · The pilot commits to the turn.
+**Installed · 3.3–3.6 s** · `burn` · The pilot commits to the turn.
 
 ```text
 A prototype flight engine taking thrust. A low vibration builds beneath the seat, gathers a bright rushing edge and pulls forward into a steady narrow roar. Keep it compact enough to end on a scene cut. No explosive ignition, flyby, music or voice.
@@ -484,7 +486,7 @@ A prototype flight engine taking thrust. A low vibration builds beneath the seat
 
 ### Water around the wreck
 
-**ElevenLabs · 4.8 s** · `water` · Pelagic Trench.
+**Installed · 4.8 s** · `water` · Pelagic Trench.
 
 ```text
 A deep submerged wreck in near stillness. Low filtered currents roll gently past a metal panel. One faint high locator ping at about four tenths of a second bends slightly downward and dissolves into the water. No bubbles in clusters, animals, voices or music.
@@ -492,7 +494,7 @@ A deep submerged wreck in near stillness. Low filtered currents roll gently past
 
 ### Distress beacon
 
-**ElevenLabs · 3.5–5.2 s** · `beacon` · The return signal.
+**Installed · 3.5–5.2 s** · `beacon` · The return signal.
 
 ```text
 One lonely locator ping over a nearly silent low current. A clear soft tone around 860 Hz slips slightly lower over two seconds, leaving a thin reflection in the distance. Allow air and silence around the ping. No regular pulse train, warning, speech or score.
@@ -500,7 +502,7 @@ One lonely locator ping over a nearly silent low current. A clear soft tone arou
 
 ### Final pulse
 
-**ElevenLabs · 4–4.7 s** · `pulse` · The transmission and its aftermath.
+**Installed · 4–4.7 s** · `pulse` · The transmission and its aftermath.
 
 ```text
 One vast signal spreading through a fleet. A focused low tone near 155 Hz drops rapidly into a deep soft wave, carrying a wash of air that loses brightness as it expands. Let the machinery settle to stillness over four seconds. No detonation, repeated pulses, speech or music.
@@ -508,7 +510,7 @@ One vast signal spreading through a fleet. A focused low tone near 155 Hz drops 
 
 ### Dawn air
 
-**ElevenLabs · 5.8 s** · `dawn` · The last shot. The five melodic notes belong to the score.
+**Installed · 5.8 s** · `dawn` · The last shot. The five melodic notes belong to the score.
 
 ```text
 A gentle morning draft passing through an open station vent after a long silence. Start almost inaudibly, swell to a warm airy wash, then relax into a soft low breeze. Leave open space for a final melody. No birds, electronic pings, speech or music.

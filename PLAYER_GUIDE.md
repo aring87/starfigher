@@ -1,6 +1,6 @@
 # Starfighter: Last Signal — Player Guide
 
-You’re a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
+You’re Kira, a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
 
 [Play local v216](http://127.0.0.1:8765/?v=216). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
 
@@ -17,7 +17,7 @@ After a main boss, the Garage now opens first: **compare and equip gear → choo
 | Garage | Equip recovered gear, protect favorites, dismantle unwanted items and customize your bay. Launch with Loadout opens the selected mode's briefing. Ordinary menu changes apply to new runs; a checkpoint keeps its recorded build unless you commit a between-round refit. |
 | Mission Select | Choose a completed mission to review its briefing, then DEPART to replay that full level. The replay ends after its apex. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
 | Profiles | Three independent pilot slots, each with its own Garage, progress, checkpoint and history. New Pilot creates a separate profile. |
-| Story Theater | Replay all five cinematic scenes, step through 37 shots or open a single storyboard. Includes the ending. |
+| Story Theater | Replay all five cinematic scenes, step through 78 shots or open a single storyboard. Includes the ending. |
 | Encyclopedia | Read the five story chapters, identify a Dark Bestia, or look up a boss by mission, callsign or former name. |
 | Loot Guide | Shows the eleven actual pickup appearances and their functions. |
 | Flight School | Optional eleven-lesson practice, including advanced weapons, gear and synergies. Replay any lesson without changing your campaign or Garage. |
@@ -46,7 +46,7 @@ In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or
 
 ## Story Theater
 
-[Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 2 minutes and 43 seconds.
+[Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 6 minutes and 54 seconds. Every line is voiced.
 
 | Scene | When it plays in Story Mode |
 | --- | --- |
@@ -92,6 +92,8 @@ The team fitted one Peregrine with the emitter before the Dark Bestias broke int
 ### During the campaign
 
 Watch the radio line beneath each sector’s hazard warning. After you clear the final Story encounter, the Peregrine sends the signal automatically. Finish your last Garage visit and continue to the results to read the reply.
+
+From Mission 7, some radio calls are voiced. Captions appear at the lower left with the speaker’s name and picture, and turn see-through when you fly behind them. The calls never change the timing of a fight.
 
 ## Learn before departure
 

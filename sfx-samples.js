@@ -14,17 +14,36 @@
     'pod-recall':'assets/audio/sfx/pod-recall-deadbolt.wav',
     'pod-attach':'assets/audio/sfx/pod-attach-deadbolt.wav',
     'armor-hit':'assets/audio/sfx/armor-hit-heavy-slate.wav',
+    'core-open':'assets/audio/sfx/core-open-rotary-gate.wav',
     'core-hit':'assets/audio/sfx/core-hit-clear-quartz.wav',
     'core-break':'assets/audio/sfx/core-break.wav',
     'delta-activation':'assets/audio/sfx/delta-activation-depth-charge.wav',
     'pickup-confirm':'assets/audio/sfx/pickup-confirm.wav',
+    'combat-powerup':'assets/audio/sfx/combat-powerup-bit-rush.wav',
+    'recovery-upgrade':'assets/audio/sfx/recovery-and-upgrades-level-up.wav',
+    'skill-unlock':'assets/audio/sfx/skill-or-perk-learned-star-skill.wav',
+    'menu-button':'assets/audio/sfx/menu-button.wav',
+    'game-over':'assets/audio/sfx/game-over-continue.wav',
+    'primary-cannon':'assets/audio/sfx/primary-cannon-flux-pulse.wav',
+    'enemy-shot':'assets/audio/sfx/enemy-shot-static-sting.wav',
+    'enemy-shot-heavy':'assets/audio/sfx/enemy-shot-heavy-leviathan.wav',
+    'field-impact':'assets/audio/sfx/field-impact-carapace-crack.wav',
+    'enemy-break':'assets/audio/sfx/enemy-break-shell-burst.wav',
     'cannon-charging':'assets/audio/sfx/cannon-charging-004.mp3',
     'charged-cannon-discharge':'assets/audio/sfx/charged-cannon-discharge-005.mp3',
+    'miniboss-entrance':'assets/audio/sfx/miniboss-entrance-red-alert.wav',
+    'enemy-laser-sweep':'assets/audio/sfx/enemy-laser-sweep-solar-lance.wav',
+    'bell-buoy-pulse':'assets/audio/sfx/bell-buoy-pulse-deep-current.wav',
+    'stitchwing-repair':'assets/audio/sfx/stitchwing-repair-cure.wav',
+    'peregrine-launch':'assets/audio/sfx/peregrine-launch-twin-thunder.wav',
+    'sustained-beam':'assets/audio/sfx/sustained-beam-gravity-well.wav',
+    'beam-overheat':'assets/audio/sfx/beam-overheat-boiler-vent.wav',
     'boss-destruction':'assets/audio/sfx/boss-destruction-004.mp3',
     'last-signal':'assets/audio/sfx/last-signal-003.mp3'
   });
   const keys=Object.keys(manifest);
-  const limits={'core-break':3,'delta-activation':1,'last-signal':1,'boss-destruction':1,'cannon-charging':1};
+  // At minimum spacing, up to four heavy shots (228/75 ms) or small breaks (212/55 ms) overlap.
+  const limits={'enemy-shot-heavy':4,'enemy-break':4,'core-break':3,'delta-activation':1,'last-signal':1,'miniboss-entrance':1,'boss-destruction':1,'cannon-charging':1};
   const voiceLimits=Object.freeze(Object.fromEntries(keys.map(key=>[key,limits[key]||2])));
   function disconnect(node){try{node?.disconnect?.()}catch(_){/* Already disconnected. */}}
   function usableContext(context){return !!context&&(typeof context==='object'||typeof context==='function')}
@@ -165,9 +184,21 @@
     }
 
     function chargeLoop(context){return context?.state==='running'?contexts.get(context)?.charge:null}
+    // Fade a held sound on release without cutting off any other combat audio.
+    function stop(key){
+      for(const voice of [...(voices.get(key)||[])]){
+        if(voice.stopping)continue;
+        try{
+          const now=voice.source.context.currentTime;
+          voice.gain.gain.setTargetAtTime(0,now,.003);
+          voice.source.stop(now+.018);
+          voice.stopping=true;
+        }catch{release(voice,true)}
+      }
+    }
     function stopAll(){for(const voice of Array.from(active))release(voice,true)}
     prefetch();
-    return Object.freeze({manifest,prefetch,prepare,play,chargeLoop,stopAll});
+    return Object.freeze({manifest,prefetch,prepare,play,chargeLoop,stop,stopAll});
   }
   return Object.freeze({manifest,voiceLimits,create});
 });

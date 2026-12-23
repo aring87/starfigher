@@ -146,7 +146,7 @@ Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 
 [Browse all audio prompts](AUDIO_PROMPTS.md) · [14 original effects](AUDIO_PROMPTS.md#original-effects) · [3 original music briefs](AUDIO_PROMPTS.md#original-music) · [6 Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
 
-The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. The game uses seven MP3s and eight WAVs. Deploy and recall the Force Pod to hear **Deadbolt** release and lock back into place. In **Flight School → Lesson 7**, press **Q** at 100% DOSE to hear **Depth Charge** when Delta fires. In **Lesson 8**, shoot the sealed target to hear **Heavy Slate**, then hit the exposed core to hear **Clear Quartz**. Breaking parts and picking up gear still use their original recordings. The game synthesizes other cues such as quick shots, the charge-ready tone, the beam and menu clicks.
+The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. The game uses seven MP3s and twenty-six WAVs. Story Theater adds 14 recorded effects of its own. **Twin Thunder** plays when you start a run or a flight test. It stays silent between levels. In **Flight School → Lesson 2**, tap Fire to hear **Flux Pulse** and hold it for the charged shot. Shots that hit ordinary enemies play **Carapace Crack**. A killing shot adds **Shell Burst**. Listen for **Static Sting** when drones and turrets shoot back and **Leviathan** during heavy enemy volleys. Deploy and recall the Force Pod to hear **Deadbolt** release and lock back into place. In **Flight School → Lesson 7**, press **Q** at 100% DOSE to hear **Depth Charge** when Delta fires. In **Lesson 8**, listen for the two rising sirens of **Red Alert** as the miniboss arrives. Shoot the sealed target to hear **Heavy Slate**. Listen for **Rotary Gate** as the core opens, then hit it to hear **Clear Quartz**. **Solar Lance** plays when Razorgill fires its Refraction Lance or Sunfang fires its phase-two beam. **Deep Current A** plays at +2 dB when a Bell Buoy releases its ring. **Stitchwing Cure** plays when the Mission 7 healer completes its cast. **Bit Rush** plays when you collect a missile, Defense Bit, shield, Force crystal or cannon upgrade. **Level Up** plays when the repair, upgrade and perk screens open and when you choose an upgrade. **Star Skill** plays when you choose a perk or unlock a skill. Every menu button makes a soft key press. **Continue** plays when your ship is destroyed. Breaking parts and picking up gear still use their original recordings. In **Dev Lab → Weapon Bench → Test Prism Beam**, hold Fire to hear **Gravity Well** until you release it or the beam overheats at 2.4 seconds. **Boiler Vent** releases a short burst of steam only when the beam overheats. The game still synthesizes the 24% charge cue and menu clicks.
 
 **Listen for the difference.** Striking an exposed core plays the core hit if it survives. Destroying the part plays the core break. If you had the game open before updating, press **Ctrl+F5** on the title screen. Use the audio mixer to turn down music while comparing. The [sound check](SOUND_ASSETS.md#compare-effects) lets you play the clips separately.
 
@@ -154,11 +154,13 @@ The title uses **Space Blaster**. The game shuffles 11 sector tracks, 11 Apex tr
 
 ## Story Theater
 
-Three knocks meant “You awake?” When they were children, the pilot’s sister Mara always answered with two. Five months have gone by since the last reply from Kite Station.
+Three knocks meant “You awake?” When they were children, Kira’s sister Mara always answered with two. Five months have gone by since the last reply from Kite Station.
 
-Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. **Play all** runs for 2 minutes and 43 seconds and includes the ending. Replays leave your pilot, equipment and checkpoint alone.
+Kira flies the Peregrine. On the radio, Flight Control and Dr. Sen call her by the ship’s name. Only Mara calls her Kira.
 
-[Download the eight-page storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) for the complete dialogue, shot timing, player prompts and scene directions. It includes the ending.
+Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. Every line is voiced and captioned. **Play all** runs for 6 minutes and 54 seconds and gives away the ending. Replays leave your pilot, equipment and checkpoint alone.
+
+The [storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) shows an earlier script with a different ending. Use the storyboard in the game for the current one.
 
 With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=216&theater) or [browse the storyboard](http://127.0.0.1:8765/?v=216&storyboards).
 
@@ -176,7 +178,7 @@ In **Story Mode**, the prologue plays at departure. Scenes follow Missions 3, 6,
 
 When the outer colonies of the Federation of Planets went dark, the first ships sent to reach them carried ambassadors. The Dark Bestias attacked every one. In the Triangulam galaxy, Coalition scientists found something in the interference that followed each attack. They could hear the hive giving orders.
 
-Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. The emitter fires automatically after the last Story fight.
+Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. In Missions 7 to 9 you hear Mara herself, and the last boss fight has its own voiced lines. Pausing stops the voice and resuming picks it up again. The **SFX** slider sets how loud the voices are. The emitter fires automatically after the last Story fight.
 
 | [Your briefing](docs/screenshots/v215/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
 | --- | --- |

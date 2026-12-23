@@ -76,9 +76,11 @@ function loader(frozen) {
 }
 
 // Deterministic randomness and clock so both builds follow identical paths.
+// Sound gets its own random numbers: some effects are built from random noise, so without this a sound
+// that is added, removed or moved would shift the numbers the bosses draw next and look like a gameplay change.
 function boot(createGame, seed0 = 87503) {
-  let seed = seed0;
-  return createGame({
+  let seed = seed0, soundSeed = seed0 ^ 0x5f3759df, soundDepth = 0;
+  const game = createGame({
     ruleset: 'streamlined-v1',
     prepare(sandbox) {
       const math = Object.create(Math);
@@ -87,6 +89,16 @@ function boot(createGame, seed0 = 87503) {
       sandbox.Date = class extends Date { static now() { return 1800000000000; } };
     },
   });
+  const sfx = game.api.sfx, methods = Object.getOwnPropertyDescriptors(Object.getPrototypeOf(sfx));
+  for (const [name, { value: original }] of Object.entries(methods)) {
+    if (name === 'constructor' || typeof original !== 'function') continue;
+    sfx[name] = function (...args) {
+      if (soundDepth) return original.apply(this, args);
+      const gameplaySeed = seed; seed = soundSeed; soundDepth++;
+      try { return original.apply(this, args); } finally { soundDepth--; soundSeed = seed; seed = gameplaySeed; }
+    };
+  }
+  return game;
 }
 
 const results = [];
@@ -186,6 +198,35 @@ check('gameplay parity: all 22 encounters match the frozen v227 build every simu
 
 const factory = loader(false);
 function pure(g) { return g.api; }
+
+check('the comparison ignores sound but not gameplay: extra sounds change nothing, one extra gameplay random number does', () => {
+  const factory = loader(false), index = 8, seconds = 12;
+  const run = disturb => {
+    const g = boot(factory), trace = []; launch(g, 'main', index);
+    for (let step = 0; step < seconds * 120; step++) {
+      const t = step * DT;
+      g.api.player.x = 140 + 40 * Math.sin(t * .7); g.api.player.y = 270 + 150 * Math.sin(t * .9 + .5); g.api.player.inv = 1e9;
+      if (step === 600) g.api.boss.hp = g.api.boss.max * .5;
+      if (step === 700) disturb(g);
+      if (g.api.state === 'playing') g.api.update(DT);
+      trace.push(snapshot(g, 'main').logic);
+    }
+    return trace;
+  };
+  let soundDraws = 0;
+  const plain = run(() => {});
+  const louder = run(g => {
+    const random = g.sandbox.Math.random; g.sandbox.Math.random = () => { soundDraws++; return random(); };
+    g.api.sfx.noise(.4, .025, 1100, 'bandpass'); g.api.sfx.noise(.1, .025, 900, 'lowpass');
+    g.sandbox.Math.random = random;
+  });
+  const shifted = run(g => { g.sandbox.Math.random(); });
+  assert.ok(soundDraws > 100, 'the extra sounds must really draw random numbers (otherwise this proves nothing)');
+  assert.deepEqual(louder, plain, 'extra sounds must not change what the boss does');
+  const firstDifference = plain.findIndex((value, step) => value !== shifted[step]);
+  assert.ok(firstDifference >= 700, 'an extra gameplay random number must still be noticed');
+  return { soundDraws, gameplayShiftNoticedAtStep: firstDifference };
+});
 
 check('pose blending: at most 45 ms per pose change, 0..1 monotone, outgoing pose stays solid first, never see-through', () => {
   const g = boot(factory), a = g.api;

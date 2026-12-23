@@ -82,6 +82,8 @@ if int(version[1:]) >= 216:
     SUITES += [('flightRecorder', 'verify-flight-recorder.cjs'), ('uiPolish', 'verify-ui-polish.cjs')]
 if int(version[1:]) >= 228:
     SUITES += [('bossPolish', 'verify-boss-polish-v228.cjs')]
+if int(version[1:]) >= 230:
+    SUITES += [('sfxSamples', 'verify-sfx-samples.cjs'), ('sampledSfx', 'verify-sampled-sfx-integration.cjs'), ('audioClarity', 'verify-audio-clarity.cjs'), ('storySounds', 'verify-story-sounds.cjs'), ('storyVoices', 'verify-story-voices.cjs')]
 frontend, failures, retired_checks = {}, [], []
 def run_suite(item):
     key, script = item

@@ -40,7 +40,7 @@ test('muted and hidden cues allocate no audio context or one-shot voices',()=>{
   for(const key of['muted','hidden']){const f=fixture();if(key==='muted')f.sandbox.muted=true;else f.sandbox.document.hidden=true;for(const method of['shot','startCharge','impact','podBlock','coreHit','armorHit','shield','hurt','weakBreak'])f.sfx[method]();assert.equal(f.contexts.length,0)}
 });
 test('routine details and existing charge loops pass through a quieter detail bus',()=>{
-  const{sfx}=fixture();sfx.impact();assert.equal(sfx.detail.gain.value,.82);assert.equal(sfx.detail.connections[0],sfx.master);
+  const{sfx}=fixture();sfx.impact();assert.equal(sfx.detail.gain.value,.82);assert.equal(sfx.detail.connections[0],sfx.speech);assert.equal(sfx.speech.connections[0],sfx.master);assert.equal(sfx.speech.gain.events.length,0,'Effects step back only while somebody talks');
   const voices=sfx.c.nodes.filter(n=>n.kind==='gain'&&n!==sfx.master&&n!==sfx.detail&&n.connections.includes(sfx.detail));assert.equal(voices.length,3);
   sfx.startCharge();assert.equal(sfx.chargeNodes.gain.connections[0],sfx.detail);const count=oscillators(sfx.c).length;sfx.startCharge();assert.equal(oscillators(sfx.c).length,count,'One charging loop only');
 });
@@ -81,7 +81,7 @@ test('core, armor, blocked fire, shield loss and hull loss have distinct contour
   assert.ok(plans.weakOpen[0][1]<plans.weakOpen[0][0]);assert.ok(plans.chargeReady[0][1]>plans.chargeReady[0][0]);
 });
 test('all production cue envelopes schedule finite valid values through the existing limiter',()=>{
-  const{sfx}=fixture();for(const method of['launch','shot','startCharge','chargeReady','podDetach','podRecall','podAttach','enemyShot','enemyBreak','tentacleBreak','impact','armorHit','coreHit','podBlock','weakOpen','weakBreak','shield','hurt','evade','pickup','powerup','bossIntro','phase','victory','gameover','upgrade','skill','laser']){sfx[method]();if(sfx.c)sfx.c.currentTime+=1}
+  const{sfx}=fixture();for(const method of['launch','shot','startCharge','chargeReady','podDetach','podRecall','podAttach','enemyShot','enemyBreak','tentacleBreak','impact','armorHit','coreHit','podBlock','weakOpen','weakBreak','shield','hurt','evade','pickup','powerup','bossIntro','phase','lastSignal','gameover','upgrade','skill','menu','laser']){sfx[method]();if(sfx.c)sfx.c.currentTime+=1}
   const limiter=sfx.c.nodes.find(n=>n.kind==='compressor');assert.equal(limiter.ratio.value,12);assert.equal(limiter.threshold.value,-10);assert.equal(limiter.connections[0],sfx.c.destination);assert.ok(oscillators(sfx.c).length>40);
 });
 console.log(`${passed} audio clarity checks passed, 0 failed.`);

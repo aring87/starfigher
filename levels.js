@@ -44,21 +44,21 @@
       sky:['#090307','#321019','#173d2a'],accent:'#69ff86',accent2:'#ff526e',silhouette:'#080306',enemyStyle:'pulse',scroll:.78
     },
     {
-      speaker:'mara',dispatch:'I hear you. I’ve moved everyone under the relay shield.',
+      speaker:'mara',dispatch:'Kira… I can feel where all their ships are.',
       id:7,name:'NECROPOLIS RELAY',sector:'DEAD SIGNAL ARRAY',art:'assets/levels/level-07-necropolis-relay.png',
       lanes:[.32,.72,.39,.65],formation:[-56,0,56,0],
       briefing:'Each relay shifts once. Watch the markers before committing to a lane.',hazard:'emp',hazardLabel:'EMP ECHO',
       sky:['#030711','#15223c','#342658'],accent:'#86efff',accent2:'#aa79ff',silhouette:'#03060d',enemyStyle:'ghost',scroll:.86
     },
     {
-      speaker:'visor',dispatch:'The heat’s burning through the signal. Stay with me, Mara.',
+      speaker:'mara',dispatch:'Keep talking to me. When I sleep, it uses my hands.',
       id:8,name:'HELIOS SCAR',sector:'CORONAL HARVESTER',art:'assets/levels/level-08-helios-scar.png',
       lanes:[.30,.70,.35,.72],formation:[-57,-19,19,57],
       briefing:'Follow the moving shadow between the two advancing solar fronts.',hazard:'flare',hazardLabel:'CORONAL FRONT',
       sky:['#120805','#7e280d','#ffe07a'],accent:'#fff3ad',accent2:'#ff6638',silhouette:'#0e0807',enemyStyle:'solar',scroll:1.16
     },
     {
-      speaker:'visor',dispatch:'Sen, check my telemetry. The engine just skipped a beat.',
+      speaker:'visor',dispatch:'Mara called me Peregrine. She’s never called me that.',
       id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/levels/level-09-eventide-engine.png',
       lanes:[.48,.73,.28,.61,.36],formation:[0,-52,52,0],
       briefing:'Steer against the blue arrows. The bright rim of each well deals damage.',hazard:'gravity',hazardLabel:'GRAVITY WELL',

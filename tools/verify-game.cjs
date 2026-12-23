@@ -544,7 +544,7 @@ test('Story Theater has timed, illustrated shots and a visible cue for each radi
   assert.deepEqual(chapters.map(c=>c.before),[1,4,7,10,11]);
   const shots=chapters.flatMap(c=>c.shots);
   assert.equal(shots.filter(s=>s.action).length,3);
-  assert.deepEqual(shots.map(s=>s.cue).filter(c=>['three','two','five'].includes(c)),['three','two','five','three','two']);
+  assert.deepEqual(shots.map(s=>s.cue).filter(c=>['three','two','five'].includes(c)),['three','two','five','three','three','two','three','three','two']);
   for(const c of chapters){
     assert.ok(frames[c.cover]&&duration(c)>0,c.title);
     for(const s of c.shots){
