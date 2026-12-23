@@ -1,0 +1,49 @@
+STARFIGHTER: LAST SIGNAL - v250 FRIEND PLAYTEST
+WHAT CHANGED SINCE YOUR v227 BUILD
+
+Close the previous playtest before opening this one. Unzip the entire folder,
+then double-click Starfighter-Playtest-v250.exe. The artwork, music, voices,
+fonts and game files are embedded in the EXE. No installer, account or internet
+is needed. Use the same Windows account on the same computer to retain your
+playtest saves. You can keep your existing pilot or create a separate one.
+
+A VOICED STORY (no spoilers here)
+- All five story chapters have a new script, and every spoken line is now
+  voiced and captioned. The pilot has a name: Kira. The ending is new.
+- STORY THEATER (lower right of the title screen) replays the scenes. PLAY ALL
+  runs about 7 minutes and includes the ending, so finish Story Mode first if
+  you do not want it spoiled.
+- In Story Mode, radio calls now play during missions 7, 8 and 9 and during the
+  final boss fight. A small box at the lower left shows who is speaking and the
+  words. It fades when you fly close to it.
+- Music and effects step back while somebody talks. Pausing holds the line and
+  resuming continues it. The calls do not change the timing of any fight.
+- The SFX slider controls the voices.
+
+SMOOTHER BOSSES
+- Bosses and elites move more evenly, on 60 Hz and on faster screens, and blend
+  from one pose to the next instead of snapping.
+- When a main boss enters its second phase, the old body fades out instead of
+  switching in one frame.
+- Splitjaw no longer lurches when it changes pose. Razorgill's floating blades
+  are tied to its core by faint energy links.
+- On several bosses the weak point now glides between poses instead of jumping.
+  Aim at where it is now. Boss health, attacks and timing are the same as v227.
+
+SOUND
+- New sounds: your main cannon, launch, enemy shots and heavy shots, enemy
+  laser sweeps, small enemies breaking, field impacts, cores opening, miniboss
+  arrivals, bell buoys, Stitchwing's healing, combat power-ups, recovery and
+  upgrades, learned skills, menu buttons and the game over screen.
+- The Prism Beam in DEV LAB has new firing and overheat sounds.
+- The cannon charge is quieter.
+- The separate victory sound is gone, so a boss's destruction stands on its own.
+- The story scenes have their own recorded effects.
+
+WHAT WOULD HELP
+Follow FEEDBACK.txt. Please say whether the acting sounded real, whether any
+voice was too loud, too quiet or hard to understand during a fight, and whether
+the story made sense. Natural difficulty, physical controller use, how the
+sounds sit in the mix and fast monitors still need real playtesting. Random
+gear rolls, permanent gear, set bonuses and the three-slot run-perk track
+remain. Gear levels, Veteran Campaign and elemental effects have not been added.

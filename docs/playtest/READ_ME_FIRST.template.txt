@@ -5,7 +5,7 @@ HOW TO PLAY
 2. Extract the entire ZIP to a normal folder, then double-click
    Starfighter-Playtest-@VERSION@.exe. First launch takes a moment to unpack.
 3. Windows 10/11 with Microsoft Edge or Google Chrome is required. Artwork,
-   music, fonts and all game files are embedded. No Python, Node, account,
+   music, voices, fonts and game files are embedded. No Python, Node, account,
    installer or internet connection is required.
 
 This is an unsigned private playtest, not a store release. Windows may show an
@@ -26,13 +26,13 @@ Controls and rebinding are in FLIGHT MANUAL / CONTROLS. ENCYCLOPEDIA is availabl
 from the main menu, pause, Garage and reward screens. Search DOSE for Delta
 charge, Force Weapons for the colors, and exposure for the weak-spot rule.
 
-NEW SINCE THE LAST PLAYTEST ZIP (v187)
-STORY THEATER is at the lower right of the title screen. It plays the
-illustrated story scenes. In Story Mode a scene plays at departure and after
-missions 3, 6, 9 and 10; use SKIP SCENE to move on. After a defeat the flight
-report can REPLAY your last two seconds and traces the shot that hit you, and
-RETRY CHECKPOINT is available at once. New music, new combat sounds and
-several boss and enemy changes are in. WHAT CHANGED.txt lists them.
+NEW SINCE THE LAST PLAYTEST ZIP (v227)
+The story is new, and every spoken line is voiced and captioned. In Story Mode
+a scene plays at departure and after missions 3, 6, 9 and 10; use SKIP SCENE to
+move on. Radio calls also play during missions 7 to 10. STORY THEATER, at the
+lower right of the title screen, replays the scenes and includes the ending.
+Bosses move more smoothly, and most combat and menu sounds are new.
+WHAT CHANGED.txt lists everything.
 
 OPENING A BOSS CORE EARLY
 Boss armor takes 25% damage and bright exposed cores take full damage. Four
