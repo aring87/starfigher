@@ -65,7 +65,10 @@ check('final wreckage uses one capture, never adds colliders and clears with enc
 });
 check('all six gates stay navigable, telegraph before contact, and give consistent openings at every scroll position',()=>{
   for(const stage of [2,5,6,7,8,10]){
-    a.startLevelLab(stage-1);a.spawnStageHazard();const gate=a.stageHazards.at(-1);
+    a.startLevelLab(stage-1);
+    // Hollow Engine meets the claws outside first. Its jaws start inside the Throat.
+    if(stage===6)a.setTime(20);
+    a.spawnStageHazard();const gate=a.stageHazards.at(-1);
     assert.equal(gate.type,'gate');assert.ok(gate.warn>=1.15);
     assert.ok(gate.entryX-gate.speed*gate.warn-gate.width*.55>W-90+a.player.r);
     const ys=[],gaps=[];
@@ -115,7 +118,9 @@ check('a live elite clear restarts the mirrored route at its first obstacle',()=
 check('post-elite routes mirror the same openings and field kills stay within the fragment budget',()=>{
   for(const stage of [2,3,5,6,7,8,9,10]){
     a.startLevelLab(stage-1);const y=a.sectorLane(stages[stage-1],1);
-    a.setPostEliteClock(1);near(y+a.sectorLane(stages[stage-1],1),H)
+    // A place after the elite may bring a route of its own. It is mirrored all the same.
+    const lanes=stages[stage-1].zones?.[2].lanes||stages[stage-1].lanes;
+    a.setPostEliteClock(1);near(a.sectorLane(stages[stage-1],1),H*(1-lanes[0]));if(lanes===stages[stage-1].lanes)near(y+a.sectorLane(stages[stage-1],1),H)
   }
 
   a.startLevelLab(1);

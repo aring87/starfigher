@@ -56,7 +56,8 @@ function factory(source,label){
     let rhythmProbe={enemyBirths:0,shotBirths:0,hazardBirths:0};
     function rhythmEnemyPush(...items){rhythmProbe.enemyBirths+=items.length;return enemies.push(...items)}
     function rhythmShotPush(...items){rhythmProbe.shotBirths+=items.length;return enemyShots.push(...items)}
-    function rhythmHazardPush(...items){rhythmProbe.hazardBirths+=items.length;return stageHazards.push(...items)}
+    // Pods with people asleep in them, dead dishes and open sunlight cannot hurt anyone, so they may cross a quiet stretch.
+    function rhythmHazardPush(...items){rhythmProbe.hazardBirths+=items.filter(item=>item.type!=='sleeper'&&item.type!=='dish'&&item.type!=='ray').length;return stageHazards.push(...items)}
   `;
   support=support.replace('  globalThis.__gameTest = {',definitions+'\n  globalThis.__gameTest = {');
   const hook=`
@@ -65,6 +66,8 @@ function factory(source,label){
     rhythmTimers(){return{spawn,hazard:stageHazardClock,t,post:stagePostEliteClock}},
     rhythmStaleTimers(){spawn=-10;stageHazardClock=-10},
     rhythmSkipService(){chooseRunService('skip')},
+    get rhythmConductor(){return typeof conductor==='undefined'?null:conductor},
+    get rhythmHold(){return victoryDelay?.hold},rhythmSend(){return sendSignal()},
     rhythmSetup(stage,post,clock=0){
       wave=stage;t=(post?48:0)+clock;beginStage(false,false);
       miniBossSpawned=post;stagePostEliteClock=post?clock:-1;
@@ -94,6 +97,13 @@ function factory(source,label){
 
 const baseline=factory(baselineSource,'baseline');
 const production=factory(productionSource,'production');
+// Mission 1's hand-written waves by themselves. Its places add random dangers and two
+// small ambushes on top; verify-biomes.cjs checks that those leave the waves alone.
+const authoredOnly=seed=>{
+  const game=production(seed),stages=vm.runInContext('window.STARFIGHTER_STAGES',game.sandbox);
+  for(const zone of stages[0].zones){zone.wild=[];zone.beats=[]}
+  return game;
+};
 const modelContext=vm.createContext({});modelContext.window=modelContext;
 vm.runInContext(rhythmSource,modelContext,{filename:'stage-rhythm.js'});
 const rhythm=modelContext.StarfighterStageRhythm;
@@ -174,7 +184,7 @@ check('mission1 authored budgets stay identical to v148 and native pressure stay
   for(let stage=1;stage<=10;stage++)assert.equal(JSON.stringify(after.sectorThreat(stage)),JSON.stringify(before.sectorThreat(stage)));
   for(const post of[false,true]){
     const options={stage:1,post,seed:1103,pilot:'passive'};
-    const oldField=reference.sections[Number(post)],newField=field(production,options);
+    const oldField=reference.sections[Number(post)],newField=field(authoredOnly,options);
     assert.deepEqual(newField,oldField,'Native mission1 emissions and per-second pressure stay unchanged from v211');
   }
 });

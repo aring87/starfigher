@@ -1,0 +1,99 @@
+'use strict';
+// Long Vigil, the story level between Mission 7 and Mission 8. Run: node tools/verify-long-vigil.cjs
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),Module=require('node:module');
+const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),harness=path.join(__dirname,'verify-game.cjs');
+let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
+const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
+support=support.replace(hook,hook+'startStoryLab,checkpointLabel,addVigilHazard,sendVigil,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get stats(){return runStats},currentStage,stageCountdown,');
+const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
+const step=1/60;
+function game(seed=1){
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
+  return{...made,a:made.api,films,pack:made.sandbox.StarfighterVigil}
+}
+const run=(a,until,look=()=>{},max=240)=>{let n=0;while(!until()&&a.state==='playing'&&n++<max*60){a.update(step);look()}};
+// Arrives the way a player does: right after Mission 7.
+const visit=seed=>{const g=game(seed);g.a.start('story');g.a.player.hp=g.a.player.maxHp=8;g.a.advanceAfterApex(8);return g};
+const lab=(clock,seed)=>{const g=game(seed);g.a.startStoryLab(true,clock,'vigil');g.a.player.shield=0;g.a.player.hp=g.a.player.maxHp=8;return g};
+const safe=a=>()=>{a.player.inv=1};
+// Reads every page: flies into each light and back out again.
+const reader=(a,look=()=>{})=>()=>{const s=a.story,p=a.player;p.inv=1;if(!s)return;const gx=s.page?.mode==='wait'?s.page.lamp.at-s.pan:200;p.x+=Math.max(-5,Math.min(5,gx-p.x));p.y+=Math.max(-5,Math.min(5,300-p.y));look(s)};
+const finish=a=>{for(let i=0;i<4000&&a.foe;i++){if(!a.foe.ritual)a.foe.hp=Math.min(a.foe.hp,1);a.player.inv=1;a.foe.hp-=a.foe.ritual?0:1;if(a.foe.hp<=0)a.defeatEnemy(a.foe);a.update(step)}};
+let passed=0,failed=0;const test=(name,fn)=>{try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack)}};
+
+test('it comes right after Mission 7, before Mission 8, and changes no mission number',()=>{
+  const {a,films,sandbox}=visit();assert.equal(a.story.stage.name,'LONG VIGIL');assert.equal(a.wave,8);assert.equal(a.currentStage(),a.story.stage);assert.deepEqual(films,[]);
+  assert.deepEqual([...sandbox.STARFIGHTER_STAGES.map(s=>s.id)],[1,2,3,4,5,6,7,8,9,10]);assert.equal(a.profile.checkpoint.story,'vigil');assert.equal(a.profile.checkpoint.wave,8);
+  for(const next of [2,7,9]){const g=game();g.a.start('story');g.a.advanceAfterApex(next);assert.equal(g.a.story,null,'After mission '+(next-1))}
+  const rush=game();rush.a.start('rush');rush.a.advanceAfterApex(8);assert.equal(rush.a.story,null);
+});
+test('six pages open in order, stay long enough to read, and nothing attacks meanwhile',()=>{
+  const {a,pack}=visit(3),open=new Map(),said=[];let shotsAtReader=0;
+  run(a,()=>a.story?.zone===3,reader(a,s=>{const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(s.page?.show>=1){open.set(s.page.i,(open.get(s.page.i)||0)+step);if(s.page.age>1.5)shotsAtReader+=a.enemyShots.length+a.stageHazards.filter(h=>!h.dead).length}}),260);
+  assert.equal(a.story.zone,3);assert.deepEqual([...open.keys()],[0,1,2,3,4,5]);
+  for(const [i,time] of open)assert.ok(time>1.5+pack.pages[i].text.length*.05,pack.pages[i].night+' '+time.toFixed(1));
+  assert.equal(shotsAtReader,0);assert.deepEqual(said.map(c=>c.voice),['K.34','K.35','K.117']);for(const c of said)assert.ok(c.text&&c.length>=2,c.line);
+});
+test('a player who never touches a light still reaches the end of the notes',()=>{
+  const {a}=visit(5);run(a,()=>a.story?.zone===3,()=>{a.player.inv=1;a.player.x=120;a.player.y=470},330);assert.equal(a.story.zone,3);assert.equal(a.story.read,6);
+});
+test('the lamps come on one after another and stay on',()=>{
+  const {a,pack}=lab(0);const order=[];run(a,()=>a.story.zone===1,safe(a),40);const lamps=a.story.lamps;assert.equal(lamps.length,7);
+  run(a,()=>a.story.zone!==1,reader(a,()=>{lamps.forEach((l,i)=>{if(l.since>=0&&!order.includes(i))order.push(i);if(l.since>2)assert.equal(l.level,1)})}),140);
+  assert.deepEqual(order,[0,1,2,3,4,5,6]);assert.equal(pack.PAGE_AT.length,3);
+});
+test('her voice turns every ship around, and none of them fires until it stops',()=>{
+  const {a,pack}=lab(pack0().TIME.garden,2),s=a.story;assert.equal(s.zone,2);
+  s.pan=1950;s.waves=[];s.read=5;for(const l of s.lamps)if(l.page>=0&&l.page<5)l.done=true;for(const sp of s.speakers)sp.live=true;a.enemies.length=0;a.stageHazards.length=0;
+  a.sendVigil('crowd');assert.equal(a.enemies.length,9);run(a,()=>false,()=>{a.player.inv=1;a.stageHazards.length=0;s.speed=0;s.pan=1950},5);
+  const sp=s.speakers.find(q=>q.at-s.pan>60&&q.at-s.pan<900);a.shots.push({x:sp.at-s.pan,y:sp.y,vx:0,vy:0,r:4,d:1,life:1,pierce:0});a.update(step);assert.ok(s.voice);a.enemyShots.length=0;
+  let fired=0,turned=0;run(a,()=>!s.voice,()=>{a.player.inv=1;a.stageHazards.length=0;s.speed=0;s.pan=1950;fired+=a.enemyShots.length;if(s.voice?.age>2)turned=Math.max(turned,a.enemies.filter(e=>e.about===1).length)},8);
+  assert.equal(fired,0);assert.equal(turned,a.enemies.length);assert.ok(sp.rest>5,'The speaker needs a rest');run(a,()=>false,()=>{a.player.inv=1;a.stageHazards.length=0},.6);assert.ok(a.enemies.every(e=>e.dead||e.about===0));
+});
+test('every danger shows itself first and leaves a way past',()=>{
+  const {a}=lab(0);run(a,()=>a.story.zone===1&&a.story.pan>60,safe(a),40);const pick=kind=>{a.stageHazards.length=0;assert.ok(a.addVigilHazard(kind,kind),kind);return[...a.stageHazards]};
+  for(let i=0;i<25;i++){a.player.y=60+i*17;const [d]=pick('bulkhead');assert.ok(d.gap>=150);assert.ok(d.gapY-d.gap/2>40&&d.gapY+d.gap/2<500);assert.ok((d.x-a.player.x)/d.speed>2,'Time to see it');const [c]=pick('clean');assert.ok(c.warn>=1.5);assert.equal(c.half,a.player.y>270?1:0)}
+  for(const w of pick('watch')){assert.equal(w.seen,0);assert.ok(w.x>=960&&w.hp<10)}
+  for(const p of pick('pods')){assert.ok(p.full>=.8&&p.fuse<0&&p.x>=960)}
+  // Standing still in the light is seen, then aimed at, then shot at. Never at once.
+  const [w]=pick('watch');a.stageHazards.length=1;w.x=500;w.speed=0;w.rest=0;a.player.inv=99;let seen=0,aimed=0;run(a,()=>a.enemyShots.length,()=>{a.enemies.length=0;w.aim=0;a.stageHazards.length=1;a.player.x=w.x+Math.cos(w.aim)*200;a.player.y=w.y;w.lock?aimed+=step:seen+=step;w.phase=0;w.turn=(0-Math.PI)*2;},6);assert.ok(seen>.5,'seen '+seen.toFixed(2));assert.ok(aimed>.5,'aimed '+aimed.toFixed(2));
+  // The marked half burns, the other half is safe.
+  a.stageHazards.length=0;a.enemyShots.length=0;a.player.inv=0;const hull=a.player.hp;a.player.x=200;a.player.y=400;const [c]=pick('clean');run(a,()=>c.dead,()=>{a.enemies.length=a.enemyShots.length=0;a.stageHazards.length=Math.min(1,a.stageHazards.length);a.player.y=c.half?150:400},9);assert.equal(a.player.hp,hull);
+  const D=game().sandbox.StarfighterCombatLoss;for(const [type,label] of [['watch','GUARD BUOY'],['bulkhead','LOCKDOWN DOOR'],['clean','CLEANING LIGHT'],['pod','SPORE POD']])assert.equal(D.describe({kind:'hazard',hazardType:type}).label,label);
+});
+test('Blight wakes in the last room, and its poison can hurt only twice after a failed ritual',()=>{
+  const {a}=lab(360),p=a.player;run(a,()=>a.foe,safe(a),12);assert.equal(a.foe.epicId,1);assert.equal(a.story.step,'fight');
+  const b=a.foe;b.phase=2;b.ritual=null;b.toxinProtected=false;b.toxinHits=0;b.toxinTick=2.6;p.hp=8;p.inv=0;let time=0;const falls=[];let hp=8;
+  run(a,()=>b.toxinProtected||time>20,()=>{time+=step;a.enemyShots.length=0;a.stageHazards.length=0;b.cool=9;b.x=1400;p.x=120;p.y=500;b.phase=2;if(p.hp<hp){falls.push(+time.toFixed(1));hp=p.hp}},25);
+  assert.equal(falls.length,2,falls.join());assert.equal(p.hp,6);assert.ok(falls[1]-falls[0]>4);
+});
+test('when it falls, the wall is cleared, everything is said, and Silent Embassy begins',()=>{
+  const {a,films}=visit(4);a.player.hp=8;run(a,()=>a.story.zone===3,reader(a),260);assert.equal(a.profile.checkpoint.stageClock,360);run(a,()=>a.foe,safe(a),12);const epics=a.stats.epicBosses,gear=a.profile.inventory?.length||0;finish(a);run(a,()=>a.story.step==='after',safe(a),12);
+  assert.equal(a.stats.epicBosses,epics+1);const said=[];run(a,()=>a.story.stage.story!=='vigil',()=>{a.player.inv=1;a.player.x=220;const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(a.story)assert.equal(a.enemies.length,0)},90);
+  assert.deepEqual(said.map(c=>c.voice),['K.36','K.118','K.37','K.38','K.39','K.40','K.41']);assert.equal(a.story.stage.story,'embassy');assert.equal(a.wave,8);assert.equal(a.clock,0);assert.deepEqual(films,[]);
+  assert.equal(a.profile.checkpoint.story,'embassy');assert.equal(a.profile.checkpoint.wave,8);assert.ok(gear>=0);
+});
+test('a player in a hurry can leave through the hatch',()=>{
+  const {a}=lab(360);run(a,()=>a.foe,safe(a),12);finish(a);run(a,()=>a.story?.step==='after',safe(a),12);let time=0;run(a,()=>!a.story,()=>{time+=step;a.player.x=Math.min(860,a.player.x+4)},60);assert.ok(time>5&&time<12,time.toFixed(1));assert.equal(a.state,'bosslab');
+});
+test('the growing room and the last room are checkpoints, and they load back there',()=>{
+  const {a}=visit(6);run(a,()=>a.story.zone===2,reader(a),200);const saved=JSON.parse(JSON.stringify(a.profile.checkpoint));
+  assert.equal(saved.story,'vigil');assert.equal(saved.stageClock,180);assert.ok(a.validateRunCheckpoint(saved));assert.match(a.checkpointLabel(saved),/LONG VIGIL · THE GROWING ROOM/);assert.doesNotMatch(a.checkpointLabel(saved),/115/);
+  for(const change of [{story:'other'},{wave:10},{mode:'rush'}])assert.equal(a.validateRunCheckpoint({...saved,...change}),null,JSON.stringify(change));
+  a.loadGame();assert.equal(a.story.stage.story,'vigil');assert.equal(a.story.zone,2);assert.equal(a.story.read,3);
+});
+test('the Dev Lab can start it, skip through it and come back, without touching a save',()=>{
+  const {a}=game();a.startStoryLab(false,0,'vigil');const before=JSON.stringify(a.profile.checkpoint);
+  for(let i=0;i<60&&a.story;i++){if(a.foe)finish(a);else a.skipBossLabSegment();run(a,()=>false,safe(a),1.2)}
+  assert.ok(!a.story,'It ends');assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
+});
+test('its inside number is never written, and its pictures and script are shipped',()=>{
+  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/115/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
+  for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);assert.equal(pack.stage.zones[0].note,'THIS STATION IS NOT ON ANY MAP.');
+  assert.ok(!pack.calls.some(c=>/knock/i.test(c.line))&&!pack.pages.some(p=>/knock/i.test(p.text)),'Nobody may mention the knocking yet');
+  for(const f of ['station.webp','ward-dark.jpg','ward-lit.jpg','garden-dark.jpg','garden-lit.jpg','room-grown.jpg','room-bare.jpg'])assert.ok(fs.statSync(path.join(root,'assets/story/vigil',f)).size>40000,f);
+  const html=read('index.html');assert.ok(html.indexOf('long-vigil.js')>0&&html.indexOf('long-vigil.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'long-vigil\.js'/);
+});
+function pack0(){return game().pack}
+console.log(`${passed}/${passed+failed} Long Vigil checks passed`);process.exitCode=failed?1:0;

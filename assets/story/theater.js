@@ -20,6 +20,9 @@
     const find=q=>dialog.querySelector(q), control=key=>find('[data-film="'+key+'"]');
     let view='',chapter=0,index=0,elapsed=0,paused=false,all=false,awaiting=false,muted=false;
     let callback=null,returnTo='',trigger=null,last=0,raf=0,held=null;
+    // Both Engines Out: its picture, its controls, and the last shot of a flight opened on its own.
+    let pane=null,flight=null,stopAt=-1,pointer=null,stick=null,stickFire=false,loopNow=false,tapped=0;
+    const keysDown=new Map();
     const shot=()=>chapters[chapter].shots[index];
     const playing=()=>view==='film';
     const isStory=()=>!!callback;
@@ -33,12 +36,13 @@
     }
     function freeze(cut=false){
       cancelAnimationFrame(raf);raf=0;last=0;held=null;score?.stop(cut);
+      if(!cut){flight?.silence();release()}
     }
     function close(){
       if(!dialog.open)return;
       freeze();
       const done=callback,previous=trigger;
-      callback=trigger=null;returnTo=view='';paused=awaiting=false;
+      callback=trigger=null;returnTo=view='';paused=awaiting=false;endFlight();stopAt=-1;
       dialog.close();dialog.replaceChildren();
       if(!done)focus(previous);
       options.leave();
@@ -50,7 +54,7 @@
       close();
     }
     function setView(mode){
-      freeze();enter();view=mode;dialog.dataset.view=mode;
+      freeze();endFlight();stopAt=-1;enter();view=mode;dialog.dataset.view=mode;
       dialog.scrollTop=0;
     }
     function header(label,backLabel){
@@ -110,7 +114,67 @@
           <div class="ls-extra">${button('sound','Sound')}${button('back',done?'Skip scene':returnTo?'Back':'Close','ls-exit')}</div></div>
         </div>`;
       control('prev').setAttribute('aria-label','Previous shot');control('next').setAttribute('aria-label','Next shot');
+      if(chapters[which].shots.some(s=>s.flight))root.StarfighterLastFlight?.prepare();
       paused=false;loadShot();focus(dialog);
+    }
+    // Some shots are flown, not watched. The flight keeps its place while the film moves from line to line.
+    function setFlight(s){
+      const over=!!pane&&!s.flight;
+      if(!s.flight||!root.StarfighterLastFlight){endFlight();dialog.dataset.flight=over?'over':'';return}
+      if(!pane){
+        pane=document.createElement('div');pane.className='ls-flight';
+        pane.innerHTML='<canvas aria-hidden="true" width="1280" height="720"></canvas><div class="ls-sky-title" role="status" data-shown="false" data-engines="both"><span aria-hidden="true"><b class="both">BOTH</b><b class="one">ONE</b> ENGINE<b class="more">S</b> OUT</span></div><div class="ls-sky-hint" data-shown="false"></div>';
+        find('.ls-image').appendChild(pane);
+        flight=root.StarfighterLastFlight.create(pane.querySelector('canvas'));flight.calm=options.calm();
+        const go=e=>{
+          const box=pane.getBoundingClientRect(),k=Math.max(box.width/960,box.height/540)||1;
+          pointer=e.pointerType==='touch'||flightInput().mouse?[(e.clientX-box.left-box.width/2)/k+480,(e.clientY-box.top-box.height/2)/k+270]:null;
+        };
+        pane.addEventListener('pointermove',go);pane.addEventListener('pointerleave',()=>{pointer=null});
+        pane.addEventListener('pointerdown',e=>{
+          if(paused)return;go(e);
+          if(e.pointerType!=='touch'||e.timeStamp-tapped<340)loopNow=true;
+          tapped=e.timeStamp;
+        });
+        const i=flightInput();
+        pane.querySelector('.ls-sky-hint').textContent=i.device==='controller'?'LEFT STICK  FLY   ·   '+i.keys('fire')+'  LOOP':['up','left','down','right'].map(i.label).join(' ')+'  FLY   ·   '+i.keys('fire')+'  LOOP';
+        focus(dialog);
+      }
+      dialog.dataset.flight='on';flight.enter(s.flight);
+    }
+    function endFlight(){
+      flight?.silence();pane?.remove();pane=flight=null;release();
+      dialog.dataset.flight='';
+    }
+    function release(){keysDown.clear();pointer=stick=null;stickFire=loopNow=false}
+    const basicKeys={KeyW:['up'],ArrowUp:['up'],KeyS:['down'],ArrowDown:['down'],KeyA:['left'],ArrowLeft:['left'],KeyD:['right'],ArrowRight:['right'],Space:['fire'],KeyP:['pause']};
+    const flightInput=()=>options.input?.()||{actions:code=>basicKeys[code]||[],label:id=>({up:'W',left:'A',down:'S',right:'D',fire:'SPACE'})[id],keys:()=>'SPACE',device:'keyboard',mouse:false};
+    function fly(dt){
+      let x=0,y=0;
+      for(const acts of keysDown.values()){x+=acts.includes('right')-acts.includes('left');y+=acts.includes('down')-acts.includes('up')}
+      x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
+      if(stick){x+=stick.x;y+=stick.y}
+      flight.step(dt,{x,y,loop:loopNow,target:x||y?null:pointer});loopNow=false;stick=null;
+    }
+    // True when the key belongs to the flight. The film's own shortcuts wait until it is paused.
+    function flightKey(e){
+      const k=e.code,acts=flightInput().actions(k);
+      if(k==='Tab'||k==='KeyM'||k==='Enter'&&e.target.closest('button'))return false;
+      const mine=['up','down','left','right','fire'].some(a=>acts.includes(a));
+      if(!mine&&!acts.includes('pause')&&!['Escape','Enter','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return false;
+      e.preventDefault();e.stopPropagation();
+      if(e.repeat)return true;
+      if(k==='Escape'||acts.includes('pause'))holdFlight();
+      else if(mine){keysDown.set(k,acts);if(acts.includes('fire'))loopNow=true}
+      return true;
+    }
+    function holdFlight(){pause(true);focus(control('pause'))}
+    // Opened from Dev Lab: the flight alone, up to the moment nobody answers.
+    function flightOnly(){
+      const which=chapters.findIndex(c=>c.shots.some(s=>s.flight));
+      if(which<0||dialog.open||!root.StarfighterLastFlight)return false;
+      const shots=chapters[which].shots,from=shots.findIndex(s=>s.flight);
+      play(which,from);stopAt=from+shots.slice(from).findIndex(s=>!s.flight);updateButtons();return true;
     }
     function startBefore(mission,done){
       const i=chapters.findIndex(c=>c.before===mission);
@@ -141,7 +205,7 @@
       const next=control('next');
       next.classList.toggle('ls-act',awaiting);
       if(awaiting)next.textContent=shot().action+'  ›';
-      else next.innerHTML=index===chapters[chapter].shots.length-1&&(!all||chapter===chapters.length-1)?'Finish ›':'Next ›';
+      else next.innerHTML=flight?'Skip flight ›':index===stopAt||index===chapters[chapter].shots.length-1&&(!all||chapter===chapters.length-1)?'Finish ›':'Next ›';
       next.setAttribute('aria-label',awaiting?shot().action:next.textContent);
       control('pause').textContent=paused?'Play':'Pause';control('pause').hidden=awaiting;
       control('prev').disabled=index===0&&(!all||!chapter);
@@ -151,7 +215,7 @@
     function loadShot(cut=false){
       freeze(cut);elapsed=0;awaiting=false;
       const c=chapters[chapter],s=shot();
-      dialog.dataset.shot=s.art;
+      dialog.dataset.shot=s.art;setFlight(s);
       find('.ls-now').textContent=pad(chapter+1)+'   /   '+c.title;
       find('.ls-number').textContent=c.when+'   ·   '+pad(index+1)+' / '+pad(c.shots.length);
       const existing=find('.ls-still img'),same=existing?.parentElement.dataset.frame===s.art;
@@ -168,7 +232,12 @@
       updateButtons();render();
       if(!paused){playCue();raf=requestAnimationFrame(tick)}
     }
+    function forward(){
+      if(flight)while(chapters[chapter].shots[index+1]?.flight)index++;
+      move(1);
+    }
     function move(step,cut=false){
+      if(step>0&&index===stopAt)return back();
       if(step<0){
         if(index>0)index--;
         else if(all&&chapter>0){chapter--;index=chapters[chapter].shots.length-1}
@@ -189,7 +258,10 @@
     function tick(now){
       if(!playing()||paused||awaiting)return;
       const s=shot();
-      if(waiting(now)){last=now;raf=requestAnimationFrame(tick);return}
+      const dt=last?Math.min(.15,(now-last)/1000):0,wait=waiting(now);
+      // The first dark second holds for Kira's voice. After that the ship never stands still.
+      if(flight&&dt&&(!wait||s.flight!=='fall'))fly(dt);
+      if(wait){last=now;if(flight)render();raf=requestAnimationFrame(tick);return}
       if(last)elapsed+=Math.min(.15,(now-last)/1000);
       last=now;
       if(elapsed>=s.seconds){
@@ -263,7 +335,20 @@
       find('.ls-timeline .current').style.setProperty('--played',Math.min(100,100*elapsed/s.seconds)+'%');
       const hits=root.StarfighterScore?.hits(s)||[];
       find('.ls-taps').querySelectorAll('i').forEach((node,i)=>node.classList.toggle('lit',elapsed>=hits[i]));
-      effects(s,elapsed,hits);
+      if(flight)renderFlight(s);
+      else effects(s,elapsed,hits);
+    }
+    function renderFlight(s){
+      const canvas=pane.querySelector('canvas'),k=Math.min(root.devicePixelRatio||1,1920/(canvas.clientWidth||1920));
+      const w=Math.round((canvas.clientWidth||1280)*k),h=Math.round((canvas.clientHeight||720)*k);
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+      flight.draw();
+      const title=pane.querySelector('.ls-sky-title'),engines=flight.oneEngine?'one':'both';
+      if(title.dataset.engines!==engines||!title.hasAttribute('aria-label')){title.dataset.engines=engines;title.setAttribute('aria-label',engines==='one'?'One engine out':'Both engines out')}
+      title.dataset.shown=String(flight.titled);pane.querySelector('.ls-sky-hint').dataset.shown=String(flight.hinted);
+      dialog.dataset.quiet=String(!s.voice&&elapsed>4);
+      if(paused||awaiting||muted||!playing())flight.silence();
+      else try{flight.sound(options.audio(),!!s.voice)}catch{flight.silence()}
     }
     dialog.addEventListener('click',e=>{
       const node=e.target.closest('button[data-film]');
@@ -278,14 +363,16 @@
       else if(act==='board')board(chapter);
       else if(act==='back')back();
       else if(act==='prev')move(-1);
-      else if(act==='next')move(1);
+      else if(act==='next')forward();
       else if(act==='pause')pause();
       else if(act==='sound')toggleSound();
     });
-    dialog.addEventListener('cancel',e=>{e.preventDefault();back()});
+    dialog.addEventListener('cancel',e=>{e.preventDefault();if(flight&&!paused)holdFlight();else back()});
+    dialog.addEventListener('keyup',e=>keysDown.delete(e.code));
     dialog.addEventListener('keydown',e=>{
       if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
       const k=e.code;
+      if(flight&&playing()&&!paused&&flightKey(e))return;
       if(k==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)back();return}
       if(!playing())return;
       if(!['KeyM','KeyP','ArrowLeft','ArrowRight','Space','Enter'].includes(k))return;
@@ -293,7 +380,7 @@
       e.preventDefault();e.stopPropagation();if(e.repeat)return;
       if(k==='KeyM')toggleSound();
       else if(k==='ArrowLeft')move(-1);
-      else if(k==='ArrowRight'||k==='Enter'||awaiting)move(1);
+      else if(k==='ArrowRight'||k==='Enter'||awaiting)forward();
       else pause();
     });
     const away=()=>pause(true);
@@ -301,9 +388,14 @@
     root.addEventListener('blur',away);
     return {
       get active(){return dialog.open},get element(){return dialog},
-      library,board,play,startBefore,back,
+      library,board,play,startBefore,back,flight:flightOnly,
       controller(frame){
         if(!playing())return false;
+        if(flight&&!paused){
+          if(frame.pressed.back||frame.pressed.menuPause||frame.pressed.pause){holdFlight();return true}
+          stick={x:frame.moveX,y:frame.moveY};if(frame.fire&&!stickFire)loopNow=true;
+          stickFire=frame.fire;return 'fly'; // The stick is flying, so it must not be asked to rest first.
+        }
         if(frame.pressed.back)back();
         else if(frame.pressed.menuPause||frame.pressed.pause)pause();
         else if(frame.pressed.confirm&&(!dialog.contains(document.activeElement)||document.activeElement===dialog))move(1);

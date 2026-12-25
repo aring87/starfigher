@@ -81,6 +81,28 @@
 .ls-location:empty{display:none}
 .ls-location strong{font:700 2.34cqw/1.05 'Oxanium',system-ui;letter-spacing:.035em;text-transform:uppercase}
 .ls-location span{color:var(--gold)}
+.ls-flight{position:absolute;inset:0;z-index:2;overflow:hidden;background:#05070e;touch-action:none;user-select:none}
+.ls-image .ls-flight canvas{width:100%;height:100%;display:block}
+.ls-sky-title,.ls-sky-hint{position:absolute;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s;white-space:pre}
+.ls-sky-title[data-shown="true"],.ls-sky-hint[data-shown="true"]{opacity:1}
+.ls-sky-title{top:6.2cqw;font:700 3.1cqw/1 'Oxanium',system-ui;letter-spacing:.2em;text-indent:.2em;color:#fffaf0;text-shadow:0 .1cqw .3cqw #5a2f4ecc,0 0 2.6cqw #ffb98a99}
+.ls-sky-title b{display:inline-block;font-weight:inherit;vertical-align:top;overflow:hidden;overflow:clip;overflow-clip-margin:1em;transition:max-width 1.1s ease-in-out,opacity .8s}
+.ls-sky-title .both{max-width:4.4em}.ls-sky-title .one{max-width:0;opacity:0}.ls-sky-title .more{max-width:1em}
+.ls-sky-title[data-engines="one"] .both,.ls-sky-title[data-engines="one"] .more{max-width:0;opacity:0}
+.ls-sky-title[data-engines="one"] .one{max-width:3.6em;opacity:1}
+.ls-sky-hint{top:11cqw;font:650 max(11px,1cqw)/1.3 'Oxanium',system-ui;letter-spacing:.16em;color:#fff4e2;text-shadow:0 1px 5px #54304ce6}
+#ls-film[data-calm="true"] .ls-sky-title b{transition:none}
+#ls-film[data-flight="on"] .ls-top,#ls-film[data-flight="on"] .ls-timeline,#ls-film[data-flight="on"] .ls-runtime,#ls-film[data-flight="on"] [data-film="prev"]{display:none}
+#ls-film[data-flight="on"] .ls-image{position:absolute;inset:0;aspect-ratio:auto}
+#ls-film[data-flight="on"] .ls-caption{position:absolute;z-index:3;inset:auto 0 0;min-height:0;padding:5cqw 4cqw 4.6cqw;background:linear-gradient(transparent,#2a1530a6 62%,#1d0f26c9);pointer-events:none;transition:opacity 1s}
+#ls-film[data-flight="on"][data-quiet="true"] .ls-caption{opacity:0}
+#ls-film[data-flight="on"] .ls-controls{position:absolute;z-index:4;inset:auto 0 0;margin:0 2.4cqw .7cqw;opacity:.62;transition:opacity .2s}
+#ls-film[data-flight="on"][data-paused="true"] .ls-controls,#ls-film[data-flight="on"] .ls-controls:hover,#ls-film[data-flight="on"] .ls-controls:focus-within{opacity:1}
+#ls-film[data-flight="on"] .ls-buttons button{color:#fff6ea;text-shadow:0 1px 4px #2b1430}
+#ls-film[data-flight="on"][data-paused="true"] .ls-buttons button{background:#0d1a2be0;border-color:#a2c4d480}
+#ls-film[data-flight="on"][data-paused="true"] .ls-flight canvas{filter:brightness(.72)}
+#ls-film[data-flight="over"] .ls-image::after{content:"";position:absolute;inset:0;background:#fff3da;pointer-events:none;animation:ls-wake 1.7s ease-out both}
+@keyframes ls-wake{from{opacity:1}to{opacity:0}}
 .ls-caption{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:8.15cqw;padding:.65cqw 4cqw .4cqw;text-align:center}
 .ls-caption>div{display:flex;align-items:center;gap:.9cqw}
 .ls-speaker{font-size:max(11px,.91cqw);color:#95eee7}
@@ -121,6 +143,8 @@ html[data-ui-text="large"] .ls-caption p{font-size:max(18px,1.9cqw)}
   .ls-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ls-row{margin-block:14px}
   .ls-card small,.ls-card strong,.ls-line,.ls-panel small{margin:8px 10px}.ls-note{padding-block:16px}
   #ls-film[data-view="film"]{height:fit-content;max-height:100dvh;overflow-y:auto}
+  /* In the flight everything lies on top of the picture, so the window needs a height of its own. */
+  #ls-film[data-view="film"][data-flight="on"]{height:min(100dvh,58vw);overflow:hidden}
   .ls-image{flex:none;aspect-ratio:1.76;width:100%}.ls-caption{min-height:130px}.ls-caption p{font-size:18px}
   .ls-top{height:50px}.ls-location strong{font-size:4cqw}.ls-controls{margin-bottom:16px}
   .ls-timeline{margin:12px 0}.ls-runtime{display:none}.ls-buttons{flex-wrap:wrap;row-gap:6px}

@@ -113,6 +113,8 @@ kbd { padding:.22em .45em; border:1px solid #415166; background:#11192a; color:#
 .level-lab-grid .boss-lab-boss { min-height:64px; border-color:#28748a; background:linear-gradient(145deg,#0b2530e8,#07101cee); }
 .level-lab-grid .boss-lab-boss:hover { border-color:#4ef5ff; box-shadow:0 8px 22px #0009,inset 0 0 22px #4ef5ff22; }
 .level-lab-grid .boss-lab-boss b { color:#4ef5ff; }
+.level-lab-grid .story-level { border-color:#8f7434; }
+.level-lab-grid .story-level b { color:#ffd166; }
 .epic-lab-title { color:#ff70dd; text-shadow:0 0 14px #e63cff55; }
 .epic-boss-lab-grid { grid-template-columns:repeat(2,minmax(180px,1fr)); width:min(520px,100%); }
 .boss-lab-boss.epic-test { border-color:#9b3bc5; background:linear-gradient(145deg,#25113be8,#090919ee); box-shadow:inset 0 0 24px #d43cff12; }
@@ -1248,3 +1250,8 @@ html[data-ui-text="large"] .encounter-strip { font-size:clamp(14px,1.22cqw,19px)
   .briefing-intro-actions .secondary {font-size:2cqw;padding:1cqw 1.6cqw}
   .briefing-actions .secondary {padding:1.2cqw 2cqw;font-size:2cqw}
 }
+
+/* Mission 10: the last button. The game waits here for as long as the player needs. */
+#send-signal {position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:4;padding:1.25cqw 3cqw;border:1px solid #ffd9a0;border-radius:3px;background:#1a0f0ae8;color:#ffedd2;font:700 1.7cqw Oxanium,sans-serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 0 2.6cqw #ff9a4a55}
+#send-signal[hidden] {display:none}
+#send-signal:hover,#send-signal:focus-visible {background:#ffcf8c;color:#1a0f0a;outline:2px solid #fff4e0;outline-offset:3px}

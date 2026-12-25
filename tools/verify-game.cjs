@@ -116,7 +116,7 @@ function context2d() {
     stroke(...args) { record('stroke', args); },
     rect(...args) { assert.ok(args.every(Number.isFinite)); record('rect', args); },
     clip() { record('clip'); },
-    arc(...args) { assert.ok(args.every(Number.isFinite)); record('arc', args); },
+    arc(...args) { assert.ok(args.length >= 5 && args.slice(0, 5).every(Number.isFinite) && ['undefined', 'boolean'].includes(typeof args[5])); record('arc', args); }, // The sixth is the direction, yes or no.
     ellipse(...args) { assert.ok(args.every(Number.isFinite)); record('ellipse', args); },
     fillRect(...args) { assert.ok(args.every(Number.isFinite)); record('fillRect', args); },
     strokeRect(...args) { assert.ok(args.every(Number.isFinite)); record('strokeRect', args); },
@@ -301,6 +301,13 @@ function createGame(options = {}) {
   options.prepare?.(sandbox);
   for(const script of ['assets/destruction/manifest.js','assets/destruction/joint-caps.js','destruction.js','input-bindings.js','gamepad.js','controls-ui.js','run-progression.js','run-rewards-ui.js','encounter-tactics.js','stage-rhythm.js','combat-loss.js','ui-text.js','diagnostics.js','sfx-samples.js','field-guide.js','core-exposure.js','beam-weapon.js'])if(fs.existsSync(path.join(root,script)))vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
   vm.runInContext(fs.readFileSync(path.join(root, 'levels.js'), 'utf8'), context, { filename: 'levels.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'biomes.js'), 'utf8'), context, { filename: 'biomes.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'kite-station.js'), 'utf8'), context, { filename: 'kite-station.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'tether-line.js'), 'utf8'), context, { filename: 'tether-line.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'long-vigil.js'), 'utf8'), context, { filename: 'long-vigil.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'silent-embassy.js'), 'utf8'), context, { filename: 'silent-embassy.js' });
+  // The level before Mission 1. The older tests start in Mission 1 itself, so it is only loaded when asked for.
+  if(options.exodus)vm.runInContext(fs.readFileSync(path.join(root, 'exodus-lane.js'), 'utf8'), context, { filename: 'exodus-lane.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'systems.js'), 'utf8'), context, { filename: 'systems.js' });
   const accessors = `
   globalThis.__gameTest = {
@@ -313,6 +320,7 @@ function createGame(options = {}) {
     setEpicEncounter(value){runEpicEncounter=value},
     flushBossArrival(){for(let step=0;stageApexIntro>=0&&step<600;step++)update(1/120)},
     validateRunCheckpoint,saveRunCheckpoint,completeRun,advanceAfterApex,handleBossDefeat,learnSkill,
+    finishTether:typeof finishTether==='function'?finishTether:null, finishVigil:typeof finishVigil==='function'?finishVigil:null, finishEmbassy:typeof finishEmbassy==='function'?finishEmbassy:null, finishExodus:typeof finishExodus==='function'?finishExodus:null, finishStoryLevel:typeof finishStoryLevel==='function'?finishStoryLevel:null,
     get runMode(){return runMode},get selectedMode(){return selectedMode},get runStartWave(){return runStartWave},get runSegment(){return runSegment},get runActive(){return runActive},
     get skillPaths(){return skillPaths},get checkpointVersion(){return RUN_CHECKPOINT_VERSION},
     nativeEmissionWeight,relightNativeMaterial,nativeMaterialPalette,
@@ -585,7 +593,15 @@ test('Story Theater waits to launch, saves the next mission first and grants the
   for(const wave of [2,4,7,10]){
     a.advanceAfterApex(wave);
     assert.equal(a.profile.checkpoint.wave,wave);
+    if(wave===10){
+      // Kira goes home first. The film waits until she leaves Kite Station.
+      assert.equal(a.profile.checkpoint.story,'kite');assert.deepEqual(seen,[1,4,7]);
+      a.finishStoryLevel();
+      // The film plays, then she follows the cable. Mission 10 is saved when that flight ends.
+      assert.equal(a.profile.checkpoint.story,'tether');assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,10]);
+    }
     if(wave!==2)finishFilm();
+    if(wave===10){a.finishTether();assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,10])}
   }
   a.makeBoss();a.handleBossDefeat(a.boss);a.flushVictoryDelay();
   const rank=a.player.rank,gear=a.profile.garage.inventory.length;
@@ -2209,7 +2225,15 @@ function fieldEnemyLab(button,{force='',hz=120}={}){
   function until(predicate){for(let i=0;i<8*hz&&!predicate();i++)step();assert.ok(predicate(),'Encounter reached the expected state')}
   function key(type,code){sandbox.dispatchEvent({type,code,repeat:false,target:document.body})}
   function tap(code){key('keydown',code);key('keyup',code)}
-  return {a,step,until,key,tap,settings:sandbox.STARFIGHTER_SETTINGS};
+  // In a dark place ships are painted on a shared sheet first, so watch every canvas the frame uses.
+  const sheets=[],create=document.createElement;let recording=false;
+  document.createElement=tag=>{const view=create(tag);if(tag==='canvas'){const brush=view.getContext('2d');if(recording)brush.trace=[];sheets.push(brush)}return view};
+  function painted(path){
+    recording=true;for(const brush of [a.drawingContext,...sheets])brush.trace=[];a.draw();recording=false;
+    const rows=[a.drawingContext,...sheets].flatMap(brush=>brush.trace);for(const brush of [a.drawingContext,...sheets])brush.trace=null;
+    return rows.filter(row=>row.op==='drawImage'&&row.image?.sourcePath===path);
+  }
+  return {a,step,until,key,tap,painted,settings:sandbox.STARFIGHTER_SETTINGS};
 }
 function jackalLab(options={}){
   const g=fieldEnemyLab(options.paired?'#jackal-pair-btn':'#jackal-solo-btn',options);
@@ -2224,18 +2248,15 @@ test('Backbite survives a stray hit but two starter taps stop the first volley a
   tap('Space');assert.equal(a.shots.length,1);assert.equal(a.shots[0].d,1);
   step(20);tap('Space');until(()=>jackal.hp===1);assert.ok(!jackal.dead);
   until(()=>jackal.dead);assert.ok(jackal.x>a.player.x);assert.equal(a.kills,1);assert.equal(a.enemyShots.length,0);
-  for(let i=0;i<600;i++){step();assert.ok(!a.enemies.some(e=>e.combatRole==='wake-jackal'));assert.ok(!a.enemyShots.some(b=>b.vx>0))}
+  // The foundry's falling glass can destroy other ships too. Keep it out, so only Backbite can add a kill.
+  for(let i=0;i<600;i++){a.stageHazards.length=0;step();assert.ok(!a.enemies.some(e=>e.combatRole==='wake-jackal'));assert.ok(!a.enemyShots.some(b=>b.vx>0))}
   assert.equal(a.kills,1);assert.ok(a.enemies.length>0,'The ordinary wave resumes after an early kill');
 });
 
 test('Backbite hook volley opens the front hooks and crosses the marked position at 30, 60 and 120 Hz',()=>{
   for(const hz of [30,60,120]){
-    const {a,step,until,jackal}=jackalLab({hz});
-    const artFrame=()=>{
-      const ctx=a.drawingContext;ctx.trace=[];a.draw();
-      const sprite=ctx.trace.find(r=>r.op==='drawImage'&&r.image?.sourcePath==='assets/enemies/wake-jackal.png');
-      ctx.trace=null;assert.ok(sprite);return sprite;
-    };
+    const {a,step,until,painted,jackal}=jackalLab({hz});
+    const artFrame=()=>{const [sprite]=painted('assets/enemies/wake-jackal.png');assert.ok(sprite);return sprite};
     until(()=>jackal.x<850);const cruise=artFrame();
     assert.equal(cruise.args[1],0);assert.ok(cruise.matrix[0]>0);
     until(()=>jackal.roleState.mode==='windup');assert.equal(jackal.roleState.attack,'hooks');
@@ -2878,7 +2899,9 @@ test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlo
 
 test('mode: Story ends after mission ten and records each full-stage clear',()=>{
   const{api}=createGame();api.start('story');
-  for(let index=0;index<10;index++){assert.equal(api.wave,index+1);api.makeBoss();api.handleBossDefeat(api.boss);assert.equal(api.profile.progress.missionsCleared[index],true);api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree()}
+  for(let index=0;index<10;index++){assert.equal(api.wave,index+1);api.makeBoss();api.handleBossDefeat(api.boss);assert.equal(api.profile.progress.missionsCleared[index],true);api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();
+    // Long Vigil lies between Missions 7 and 8. It has a boss of its own, which clears no mission.
+    if(index===6){assert.equal(api.profile.checkpoint.story,'vigil');api.finishVigil();assert.equal(api.profile.checkpoint.story,'embassy');api.finishEmbassy();assert.equal(api.profile.checkpoint.story,undefined)}}
   assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,10);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.waves,10);assert.equal(api.player.rank,11);assert.equal(api.player.skillPoints,10);assert.equal(api.profile.lastRun.mode,'story');assert.equal(api.profile.checkpoint,null);
   api.completeRun();assert.equal(api.profile.lifetime.runs,1,'Completion must finalize a run once');
 });

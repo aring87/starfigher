@@ -11,7 +11,7 @@ if exe.exists():raise SystemExit('Frozen executable already exists; choose a new
 work=r/'artifacts'/f'windows-{version}-build';work.mkdir(parents=True,exist_ok=True)
 # Spotify is optional and off the default build: Spotify's Developer Policy restricts games and commercial use (see SPOTIFY.md).
 with_spotify='--with-spotify' in sys.argv
-entry=['index.html','style.css','field-guide.js','field-guide.css','garage-build.css','core-exposure.js','beam-weapon.js','levels.js','systems.js','destruction.js','training.js','onboarding.js','input-bindings.js','gamepad.js','controls-ui.js','controls-ui.css','run-progression.js','run-rewards-ui.js','run-rewards-ui.css','encounter-tactics.js','stage-rhythm.js','combat-loss.js','flight-recorder.js','ui-text.js','ui-text.css','sfx-samples.js','diagnostics.js','studio-intro.js','game.js','flight-school.html','flight-school-boot.js']
+entry=['index.html','style.css','field-guide.js','field-guide.css','garage-build.css','core-exposure.js','beam-weapon.js','levels.js','biomes.js','kite-station.js','tether-line.js','long-vigil.js','silent-embassy.js','exodus-lane.js','systems.js','destruction.js','training.js','onboarding.js','input-bindings.js','gamepad.js','controls-ui.js','controls-ui.css','run-progression.js','run-rewards-ui.js','run-rewards-ui.css','encounter-tactics.js','stage-rhythm.js','combat-loss.js','flight-recorder.js','ui-text.js','ui-text.css','sfx-samples.js','diagnostics.js','studio-intro.js','game.js','flight-school.html','flight-school-boot.js']
 if with_spotify:entry+=['spotify.js','spotify-callback.html']
 files={p:(r/p).read_bytes() for p in entry}
 for folder in ['assets','music']:

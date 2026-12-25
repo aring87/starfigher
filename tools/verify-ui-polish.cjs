@@ -87,8 +87,8 @@ test('press feedback exists for the primary buttons and mode cards and never fir
 });
 
 test('the shipped page points at this stylesheet version', () => {
-  const files=['style.css','levels.js','game.js','encounter-tactics.js','field-guide.js','field-guide.css','combat-loss.js',
-    'flight-recorder.js','run-progression.js','run-rewards-ui.css','run-rewards-ui.js','assets/story/theater.css','assets/story/scenes.js','assets/story/score.js','assets/story/theater.js'];
+  const files=['style.css','levels.js','biomes.js','kite-station.js','tether-line.js','long-vigil.js','silent-embassy.js','exodus-lane.js','game.js','encounter-tactics.js','field-guide.js','field-guide.css','combat-loss.js',
+    'flight-recorder.js','run-progression.js','run-rewards-ui.css','run-rewards-ui.js','assets/story/theater.css','assets/story/scenes.js','assets/story/score.js','assets/story/last-flight.js','assets/story/theater.js'];
   const release=html.match(/src="game\.js\?v=(\d+)"/)?.[1];
   assert.ok(Number(release)>=216,'Use the release that includes the flight recorder');
   for(const page of [html,fs.readFileSync(path.join(root,'flight-school.html'),'utf8')]){
