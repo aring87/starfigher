@@ -3,11 +3,16 @@
    node tools/build-story-voices.cjs   then open the printed page in Chrome or Edge.
    The page does the audio work, because the browser already has the decoder, the filters
    and an Opus encoder. It posts each finished line back and this script writes the files.
-   Masters stay in artifacts/story-voices/masters and are never changed. */
+   Masters stay in artifacts/story-voices/masters and are never changed.
+   conductor.wav is already mixed: Mara with a robot voice in step under her, made by
+   artifacts/story-voices/conductor-voices/final.py. It only needs balancing here. */
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..'),masters=path.join(root,'artifacts/story-voices/masters'),out=path.join(root,'assets/audio/story/voices');
-const cuts=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-cuts.json'),'utf8'));
-const report={};
+const every=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-cuts.json'),'utf8'));
+// ONLY=2.2,3.4 builds just those lines and keeps the rest of the report.
+const only=process.env.ONLY?.split(','),cuts=only?Object.fromEntries(only.map(k=>[k,every[k]])):every;
+if(Object.values(cuts).some(c=>!c))throw Error('ONLY names a line that is not in story-voice-cuts.json');
+const report=only?JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8')):{};
 const page=`<!doctype html><meta charset="utf-8"><title>Story voices</title><pre id="log">working</pre><script>(${render.toString()})(${JSON.stringify(cuts)})</script>`;
 function render(cuts){
   const rate=48000,frame=1920,hop=960,log=document.getElementById('log');
@@ -22,7 +27,7 @@ function render(cuts){
   // Quiet lines come up and loud lines come down, but a shout stays louder than a whisper.
   const target=(v,take)=>-22+(v<-22?.2:.3)*(v+22)+(take.startsWith('sen')?1.5:0); // Dr. Sen was recorded furthest from the microphone.
   async function decode(name){
-    const bytes=await (await fetch('/masters/'+name+'.mp3')).arrayBuffer();
+    const bytes=await (await fetch('/masters/'+name)).arrayBuffer();
     return (await new OfflineAudioContext(1,1,rate).decodeAudioData(bytes)).getChannelData(0);
   }
   function balance(x,cut){
@@ -46,30 +51,25 @@ function render(cuts){
   }
   async function shape(x,effect){
     if(effect==='clean')return x;
-    const slow=effect==='machine'?.9:1,tail=effect==='machine'?.55:effect==='bay'?.45:.06;
-    const c=new OfflineAudioContext(1,Math.ceil(x.length/slow+tail*rate),rate),b=c.createBuffer(1,x.length,rate);b.copyToChannel(x,0);
-    const play=(at,gain,to)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=slow;g.gain.value=gain;s.connect(g).connect(to);s.start(at)};
+    const tail=effect==='bay'?.45:.06;
+    const c=new OfflineAudioContext(1,Math.ceil(x.length+tail*rate),rate),b=c.createBuffer(1,x.length,rate);b.copyToChannel(x,0);
+    const play=(at,gain,to)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=gain;s.connect(g).connect(to);s.start(at)};
     const filter=(type,f,q=.707,gain=0)=>{const n=c.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;n.gain.value=gain;return n};
     const chain=(...nodes)=>{nodes.reduce((a,n)=>a.connect(n));return nodes};
     const echo=(from,time,gain,tone)=>{const d=c.createDelay(1),g=c.createGain(),f=filter('lowpass',tone);d.delayTime.value=time;g.gain.value=gain;from.connect(d).connect(f).connect(g).connect(c.destination)};
-    if(effect==='machine'){
-      // The approved sound: Mara's own voice slower and deeper, with a second copy just behind it.
-      const mix=c.createGain();mix.connect(c.destination);play(0,1,mix);play(.05,.6,mix);echo(mix,.31,.16,1500);
-    }else{
-      const wide=effect==='bay'?[240,4300]:effect==='recording'?[380,2900]:[290,3700];
-      const drive=c.createWaveShaper(),curve=new Float32Array(1025),push=effect==='recording'?3.4:2.3;
-      for(let i=0;i<1025;i++){const v=i/512-1;curve[i]=Math.tanh(v*push)/Math.tanh(push)}drive.curve=curve;drive.oversample='4x';
-      const hot=c.createGain();hot.gain.value=1.5;
-      const nodes=chain(hot,filter('highpass',wide[0]),filter('highpass',wide[0]),drive,filter('peaking',1900,.8,3.5),filter('lowpass',wide[1]),filter('lowpass',wide[1]));
-      nodes.at(-1).connect(c.destination);play(0,1,hot);
-      if(effect!=='bay')play(0,.12,c.destination); // A little of the clean voice keeps the words clear.
-      if(effect==='bay')echo(nodes.at(-1),.19,.22,2100);
-      // Quiet open-channel hiss under the words.
-      const n=c.createBuffer(1,c.length,rate),d=n.getChannelData(0);let seed=7;for(let i=0;i<d.length;i++){seed=Math.imul(seed,1664525)+1013904223|0;d[i]=seed/2147483648}
-      const s=c.createBufferSource(),g=c.createGain(),end=c.length/rate;s.buffer=n;
-      const hiss=amp(effect==='recording'?-43:-50);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(hiss,.03);g.gain.setValueAtTime(hiss,end-.06);g.gain.linearRampToValueAtTime(0,end);
-      s.connect(filter('bandpass',2100,.6)).connect(g).connect(c.destination);s.start();
-    }
+    const wide=effect==='bay'?[240,4300]:effect==='recording'?[380,2900]:effect==='light'?[250,4400]:[290,3700];
+    const drive=c.createWaveShaper(),curve=new Float32Array(1025),push=effect==='recording'?3.4:effect==='light'?.6:2.3; // 'light' is Dr. Sen's radio: the full one pushed the room around him forward.
+    for(let i=0;i<1025;i++){const v=i/512-1;curve[i]=Math.tanh(v*push)/Math.tanh(push)}drive.curve=curve;drive.oversample='4x';
+    const hot=c.createGain();hot.gain.value=1.5;
+    const nodes=chain(hot,filter('highpass',wide[0]),filter('highpass',wide[0]),drive,filter('peaking',1900,.8,3.5),filter('lowpass',wide[1]),filter('lowpass',wide[1]));
+    nodes.at(-1).connect(c.destination);play(0,1,hot);
+    if(effect!=='bay'&&effect!=='light')play(0,.12,c.destination); // A little of the clean voice keeps the words clear.
+    if(effect==='bay')echo(nodes.at(-1),.19,.22,2100);
+    // Quiet open-channel hiss under the words.
+    const n=c.createBuffer(1,c.length,rate),d=n.getChannelData(0);let seed=7;for(let i=0;i<d.length;i++){seed=Math.imul(seed,1664525)+1013904223|0;d[i]=seed/2147483648}
+    const s=c.createBufferSource(),g=c.createGain(),end=c.length/rate;s.buffer=n;
+    const hiss=amp(effect==='recording'?-43:effect==='light'?-56:-50);g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(hiss,.03);g.gain.setValueAtTime(hiss,end-.06);g.gain.linearRampToValueAtTime(0,end);
+    s.connect(filter('bandpass',2100,.6)).connect(g).connect(c.destination);s.start();
     return (await c.startRendering()).getChannelData(0).slice();
   }
   // The effect must not change how loud the line is. Peaks stop at -4 dB, which leaves
@@ -115,7 +115,7 @@ function render(cuts){
       const dry=balance(source[cut[0]],cut),wanted=level(dry),wet=await shape(dry,cut[4]),peak=finish(wet,wanted),file=await opus(wet);
       const back=(await new OfflineAudioContext(1,1,rate).decodeAudioData(file.slice().buffer)).getChannelData(0);
       let ab=0,aa=0,bb=0;for(let i=0;i<Math.min(wet.length,back.length);i++){ab+=wet[i]*back[i];aa+=wet[i]**2;bb+=back[i]**2}
-      const facts={seconds:+(wet.length/rate).toFixed(3),decoded:+(back.length/rate).toFixed(3),speech:+(dry.length/rate/(cut[4]==='machine'?.9:1)).toFixed(3),level:+level(back).toFixed(1),peak:+db(peak).toFixed(1),match:+(ab/Math.sqrt(aa*bb)).toFixed(4),effect:cut[4],take:cut[0]};
+      const facts={seconds:+(wet.length/rate).toFixed(3),decoded:+(back.length/rate).toFixed(3),speech:+(dry.length/rate).toFixed(3),level:+level(back).toFixed(1),peak:+db(peak).toFixed(1),match:+(ab/Math.sqrt(aa*bb)).toFixed(4),effect:cut[4],take:cut[0]};
       await fetch('/line/'+id+'?'+new URLSearchParams({facts:JSON.stringify(facts)}),{method:'POST',body:file});
       log.textContent=++done+' of '+Object.keys(cuts).length;
     }
@@ -126,8 +126,8 @@ const server=http.createServer((request,reply)=>{
   const url=new URL(request.url,'http://localhost'),name=url.pathname;
   const send=(code,type,body)=>{reply.writeHead(code,{'Content-Type':type});reply.end(body)};
   if(request.method==='GET'&&name==='/')return send(200,'text/html',page);
-  const take=/^\/masters\/(\w+)\.mp3$/.exec(name);
-  if(request.method==='GET'&&take)return send(200,'audio/mpeg',fs.readFileSync(path.join(masters,take[1]+'.mp3')));
+  const take=/^\/masters\/(\w+)$/.exec(name);
+  if(request.method==='GET'&&take){const wav=path.join(masters,take[1]+'.wav');return send(200,'audio/mpeg',fs.readFileSync(fs.existsSync(wav)?wav:path.join(masters,take[1]+'.mp3')))} // The browser recognises either kind.
   const line=/^\/line\/([\w.]+)$/.exec(name),parts=[];
   if(request.method!=='POST'||!line&&name!=='/done')return send(404,'text/plain','no');
   request.on('data',b=>parts.push(b)).on('end',()=>{

@@ -78,7 +78,7 @@ Every spoken line is its own recording in `assets/audio/story/voices`, named aft
 | Dr. Sen | Alexander |
 | Coalition Flight Control | Jerry |
 
-The ambassador and the flight computer each have their own voice too. The Conductor is Mara’s voice slowed down and lowered, with a second copy just behind it.
+The ambassador and the flight computer each have their own voice too. The Conductor is Mara’s own acting, with a robot girl quietly saying the same words in step under her.
 
 Speech follows the **SFX** slider. Music and effects step back while somebody talks. If a recording cannot load within three seconds, the caption plays on without it.
 

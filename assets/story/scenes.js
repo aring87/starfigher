@@ -61,7 +61,7 @@
     }
   };
   const afterTheSignal = [
-    shot('wave',kira,'It took five months to get here. The signal lasted less than a second.',7,'pulse','light',{voice:'5.1',voiceAt:1,place:'Beacon Zero',time:'Transmission complete'}),
+    shot('wave',kira,'It took five years to get here. The signal lasted less than a second.',7.4,'pulse','light',{voice:'5.1',voiceAt:1,place:'Beacon Zero',time:'Transmission complete'}),
     shot('adrift','Peregrine  /  Flight computer','Drive offline. Emergency radio on reserve power.',5.6,'cut','hush',{voice:'5.2',voiceAt:0.7}),
     shot('daylight',flight,'Peregrine! Every ship in the swarm just stopped! Kite’s people are walking out into the daylight! Do you hear me?',8,'voice','home',{voice:'5.3',place:'Kite Station',time:'First light'}),
     shot('visor',kira,'I heard you.',2.3,'','home',{voice:'5.4'}),
@@ -79,7 +79,7 @@
       title:'Night Shift', site:'Kite Station', when:'Prologue', before:1, cover:'mara',
       logline:'Two sisters, one bad radio, and the last ordinary night in the outer colonies.',
       shots:[
-        shot('station',kira,'When we were kids, my sister Mara and I shared a bedroom wall. Thin as paper. I could hear her turning pages.',9,'wind','home',{voice:'1.1',place:'Kite Station',time:'Federation outer rim   /   Five months ago'}),
+        shot('station',kira,'When we were kids, my sister Mara and I shared a bedroom wall. Thin as paper. I could hear her turning pages.',9,'wind','home',{voice:'1.1',place:'Kite Station',time:'Federation outer rim   /   Five years ago'}),
         shot('wall',kira,'Three knocks meant “You awake?” Two back meant… well, “I am now.”',7.3,'three','home',{voice:'1.2',voiceAt:1.55}),
         shot('younger',kira,'Years later I was flying test ships on the far side of the Federation, and she still gave me two back. Every time.',8.9,'two','dusk',{voice:'1.3',cueAt:7.29}),
         shot('mara',mara,'It’s four in the morning, Kira. This had better be a good story.',6.2,'voice','home',{voice:'1.4'}),
@@ -108,7 +108,7 @@
         shot('families','Unknown  /  Beneath the recording','…north greenhouse is holding. Send the next families down to the pumps. Little ones first.',7.6,'voice','sea',{voice:'2.5'}),
         shot('listen',kira,'Stop. Go back. I know that voice.',4.6,'','hush',{voice:'2.6'}),
         shot('listen',kira,'Sen… when did they record this?',3.6,'','hush',{voice:'2.7'}),
-        shot('scope',sen,'The ambassador? Five months ago. The woman underneath her? Seventeen minutes.',6.6,'beacon','dusk',{voice:'2.8'}),
+        shot('scope',sen,'The ambassador? Five years ago. The woman underneath her? Seventeen minutes.',7,'beacon','dusk',{voice:'2.8'}),
         shot('radio',kira,'She’s awake.',2.7,'','rise',{voice:'2.9'}),
         shot('scope',sen,'There’s something under her signal. It breathes when she does.',6.1,'voice','dread',{voice:'2.10'})
       ]
@@ -126,7 +126,7 @@
         shot('shelter',mara,'You’ve had twenty years to come up with a better lie.',5.1,'voice','home',{voice:'3.8'}),
         shot('smile',kira,'Hi, Mara.',2.6,'','home',{voice:'3.9'}),
         shot('shelter',mara,'Took you long enough, Kira.',2.9,'voice','home',{voice:'3.10'}),
-        shot('radio',kira,'How are you even on the air? Kite lost power months ago.',5.4,'','dusk',{voice:'3.11'}),
+        shot('radio',kira,'How are you even on the air? Kite lost power in the attack.',6.3,'','dusk',{voice:'3.11'}),
         shot('cable',mara,'One of them crashed by the north wall. I ran a cable from its nerve to the pumps. Heat, water, radio. It kept everybody alive.',10.2,'voice','sea',{voice:'3.12'}),
         shot('sen',sen,'Ask her what’s on the other end of that cable.',3,'voice','dread',{voice:'3.13'}),
         shot('sleeve',mara,'Me. Somebody had to steer it. It’s fine, Kira. It only talks when I’m asleep.',8.1,'voice','dread',{voice:'3.14'}),

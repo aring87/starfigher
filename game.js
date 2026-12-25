@@ -1048,7 +1048,7 @@
     $('#briefing-film').hidden=!story||!theater;
     $('#briefing-voice').textContent=story?'KIRA // PEREGRINE TEST PILOT':rush?'RUSH MODE':'FLIGHT RECORDER';
     $('#briefing-headline').textContent=story?'I HEARD THE ORDER.':rush?'TEN APEX FIGHTS':stage.name;
-    $('#briefing-record').textContent=story?'“Five months since my sister went off the air. I’m done listening to an empty channel.”':
+    $('#briefing-record').textContent=story?'“Five years since my sister went off the air. I’m done listening to an empty channel.”':
       rush?'Attack the exposed cores. Break outer parts to thin the next volley.':stage.dispatch;
     $('#briefing-system').textContent=story?'PROTOTYPE EMITTER':rush?'ARSENAL':'SECTOR';
     $('#briefing-status').textContent=story?'STANDBY':rush?'READY':stage.sector;
