@@ -1,0 +1,89 @@
+/* In-game reference: short summaries first, optional details when requested. */
+#field-guide {
+  width:min(1060px,94vw);max-height:90vh;max-height:90dvh;margin:auto;padding:24px;
+  overflow-y:auto;overscroll-behavior:contain;border:1px solid #416176;border-top:2px solid #68e3ef;
+  background:#07121ffb;color:#e2f0f9;box-shadow:0 24px 100px #000b;text-align:left;
+  font-family:'Chakra Petch',system-ui,sans-serif;
+}
+#field-guide::backdrop {background:#01060dc9;backdrop-filter:blur(7px)}
+#field-guide [hidden] {display:none!important}
+#field-guide button {cursor:pointer;font-family:'Oxanium',system-ui,sans-serif}
+#field-guide button:focus-visible,#field-guide input:focus-visible,#field-guide summary:focus-visible {outline:2px solid #ffd166;outline-offset:3px}
+#field-guide [data-guide-read-stop]:focus-visible {outline:1px solid #79d6e4;outline-offset:4px;background:#143345}
+.sf-guide-header {display:flex;justify-content:space-between;align-items:center;gap:18px}
+.sf-guide-eyebrow {margin:0 0 5px;color:#68e3ef;font-size:11px;font-weight:700;letter-spacing:.15em}
+.sf-guide-header h2 {margin:0;font-family:'Oxanium',system-ui,sans-serif;font-size:30px;line-height:1.2}
+.sf-guide-close,.sf-guide-clear {min-width:0;padding:10px 14px;border:1px solid #42647a;background:#112b3b;color:#e5f5ff;font-size:11px;font-weight:700;letter-spacing:.08em}
+.sf-guide-close:hover,.sf-guide-clear:hover {background:#204356;border-color:#7edee9}
+.sf-guide-intro {margin:14px 0 20px;color:#b6cddd;font-size:15px;line-height:1.5}
+.sf-guide-tools {padding:14px;background:#0a1d2b;border:1px solid #2a485b}
+.sf-guide-search-label {display:block;margin-bottom:7px;color:#97bbc8;font-size:10px;font-weight:700;letter-spacing:.12em}
+.sf-guide-search-row {display:flex;gap:9px}
+.sf-guide-search {width:100%;min-width:0;padding:11px 12px;border:1px solid #456579;background:#06121e;color:#e8f7ff;font:400 16px/1.35 'Chakra Petch',system-ui,sans-serif;border-radius:0}
+.sf-guide-search::placeholder {color:#87a2b5;opacity:1}
+.sf-guide-categories {display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.sf-guide-category {padding:9px 12px;border:1px solid #355367;background:#0c1c2a;color:#a8c1d2;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:.04em}
+.sf-guide-category:hover {border-color:#7edee9;color:#effaff}
+.sf-guide-category[aria-pressed='true'] {background:#13384a;border-color:#68e3ef;color:#9cf4ff}
+.sf-guide-kit {margin:12px 0;padding:11px 13px;border-left:2px solid #ffd166;background:#1b241e;color:#e2dbb1;font-size:14px;line-height:1.5}
+.sf-guide-status {margin:17px 0 11px;color:#8ba9bb;font-size:12px;line-height:1.4}
+.sf-guide-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sf-guide-entry {align-self:start;min-width:0;padding:16px 17px;border:1px solid #294b60;background:linear-gradient(135deg,#0d2433,#0b1726);overflow-wrap:anywhere}
+/* Show a single pose from each ship's in-game sprite sheet. */
+.sf-guide-enemy::before {
+  content:"";float:right;width:64px;height:64px;margin:-8px 0 -8px 10px;
+  background-repeat:no-repeat;background-size:200% 100%;pointer-events:none;
+}
+[data-guide-entry="amber-sentry"]::before {background-image:url("assets/combat-sprite-atlas.png");background-size:400% 400%;background-position:0 100%}
+[data-guide-entry="wake-jackal"]::before {background-image:url("assets/enemies/wake-jackal.png")}
+[data-guide-entry="bell-tender"]::before {background-image:url("assets/enemies/bell-tender.png"),url("assets/enemies/bell-tender-buoy.png");background-position:0 -7px,0 12px}
+[data-guide-entry="interceptor-wing"]::before {background-image:url("assets/combat-sprite-atlas.png");background-size:400% 400%;background-position:0 66.667%}
+[data-guide-entry="iris-scarab"]::before {background-image:url("assets/enemies/iris-scarab.png");background-position:right}
+[data-guide-entry="splice-moth"]::before {background-image:url("assets/enemies/splice-moth.png")}
+.sf-guide-entry-category {display:block;margin-bottom:7px;color:#7d9ead;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.sf-guide-entry h3 {margin:0 0 8px;color:#eaf7ff;font-family:'Oxanium',system-ui,sans-serif;font-size:17px;line-height:1.35}
+.sf-guide-summary {margin:0;color:#c6dce9;font-size:15px;line-height:1.6}
+.sf-guide-details {margin-top:12px;border-top:1px solid #2e4758;padding-top:9px}
+.sf-guide-details summary {width:fit-content;max-width:100%;cursor:pointer;color:#85d9e7;font-size:12px;font-weight:700;line-height:1.7}
+.sf-guide-details p {margin:10px 0 0;color:#acc6d6;font-size:14px;line-height:1.6}
+.sf-guide-section-title {grid-column:1/-1;margin:12px 0 0;padding-bottom:7px;border-bottom:1px solid #345166;color:#9ceaf2;font:700 13px/1.5 'Oxanium',system-ui,sans-serif;letter-spacing:.06em}
+.sf-guide-empty {grid-column:1/-1;padding:28px 20px;border:1px solid #36556b;background:#0a1d2b}
+.sf-guide-empty h3 {margin:0 0 8px;color:#e9f5fd;font-size:18px}
+.sf-guide-empty p {margin:0;color:#b6cede;font-size:15px;line-height:1.6}
+@media(max-width:700px) {
+  #field-guide {width:96vw;max-height:94vh;max-height:94dvh;padding:17px}
+  .sf-guide-results {grid-template-columns:minmax(0,1fr)}
+  .sf-guide-header h2 {font-size:25px}.sf-guide-category {padding:8px 9px;font-size:10px}
+  .sf-guide-entry {padding:14px}.sf-guide-intro {font-size:14px}
+}
+@media(max-height:550px) {#field-guide {max-height:96vh;max-height:96dvh;padding:15px}.sf-guide-intro {margin:10px 0}.sf-guide-tools {padding:10px}}
+
+/* The pilot can open the archive from the briefing without starting a run. */
+.sf-guide-entry[data-rank] {align-self:stretch;border-left:3px solid #65c9d6}
+.sf-guide-entry[data-rank="Apex"] {border-left-color:#f8b378;background:linear-gradient(115deg,#262033,#0b1828)}
+.sf-guide-entry[data-rank="Apex"] small {color:#f8bd95}
+.sf-guide-entry[data-rank="Epic"] {border-left-color:#c69aff}
+.sf-guide-entry[data-rank]::before {
+  content:"";float:right;width:88px;height:88px;margin:0 -4px 0 12px;pointer-events:none;
+  background:url("assets/bosses/field-guide-portraits.png") var(--portrait-x) var(--portrait-y)/500% 500% no-repeat;
+  filter:drop-shadow(0 4px 4px #0009);
+}
+@media(max-width:520px){.sf-guide-entry[data-rank]::before {width:68px;height:68px}}
+#field-guide[data-view="archive"] .sf-guide-header {align-items:flex-start}
+#field-guide[data-view="archive"] .sf-guide-results {grid-template-columns:1fr;gap:16px}
+#field-guide[data-view="archive"] .sf-guide-entry {
+  padding:22px 30% 24px 24px;border:1px solid #304759;border-left:3px solid #66e9e3;
+  background:linear-gradient(90deg,#06131ff5 0%,#081828f0 54%,#07111bd6 71%,#07111b0d 100%),var(--scene) right center/cover;
+}
+#field-guide[data-view="archive"] h3 {font-size:clamp(19px,2.2vw,26px);margin:7px 0 10px;color:#fff}
+#field-guide[data-view="archive"] .sf-guide-entry-category {color:#77eee7}
+#field-guide[data-view="archive"] .sf-guide-summary {font-size:16px;line-height:1.63;color:#d9e6ef}
+[data-guide-entry="story-01"] {--scene:url("assets/levels/level-01-shattered-meridian.png")}
+[data-guide-entry="story-02"] {--scene:url("assets/levels/level-06-hollow-engine.png")}
+[data-guide-entry="story-03"] {--scene:url("assets/menu/menu-key-art.png")}
+[data-guide-entry="story-04"] {--scene:url("assets/levels/level-07-necropolis-relay.png")}
+[data-guide-entry="story-05"] {--scene:url("assets/levels/level-10-last-signal.png")}
+@media(max-width:680px){
+  #field-guide[data-view="archive"] .sf-guide-entry {padding:72px 17px 19px;background:linear-gradient(#07142320,#071423ed 82px,#071423 100%),var(--scene) center top/100% auto no-repeat}
+  #field-guide[data-view="archive"] .sf-guide-summary {font-size:15px}
+}

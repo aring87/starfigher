@@ -1,0 +1,96 @@
+/* Touch controls. Every rule sits behind html[data-touch], which only a touch screen or a touch sets.
+   The first block is the one exception: it stops a finger from scrolling, zooming or refreshing the page.
+   Lists that scroll keep scrolling, because a finger still moves the box it starts in. */
+html{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+.touch-layer[hidden],.touch-layer [hidden]{display:none!important}
+.touch-turn{display:none}
+
+html[data-touch]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--touch-dock:0px}
+html[data-touch] :is(input,textarea){-webkit-user-select:text;user-select:text}
+html[data-touch] :is(img,canvas,a){-webkit-user-drag:none}
+/* dvh leaves room for the browser's own bars, which 100vh does not. */
+html[data-touch],html[data-touch] body{height:100dvh;min-height:0}
+html[data-touch] #game-shell{width:min(100vw,calc(100dvh * 16 / 9));max-height:100dvh}
+
+/* In flight the picture moves up and the thumbs get a strip of their own, so no hand lies on the ship. */
+html[data-touch-flight]{--touch-dock:clamp(92px,19dvh,168px)}
+html[data-touch-flight="run"] body{place-items:start center}
+html[data-touch-flight="run"] #game-shell{width:min(100vw,calc((100dvh - var(--touch-dock)) * 16 / 9));max-height:none}
+html[data-touch-flight="run"] #game-shell[data-first-flight]{--arena-width:min(100vw,calc((100dvh - var(--touch-dock) - var(--radio-height)) * 16 / 9));width:var(--arena-width)}
+html[data-touch-flight="run"] #game-shell[data-encounter-strip]{--flight-width:min(100vw,calc((100dvh - var(--touch-dock) - var(--radio-height,0px) - var(--strip-height)) * 16 / 9));width:var(--flight-width)}
+html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
+
+.touch-layer{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:'Oxanium',system-ui,sans-serif;touch-action:none}
+.touch-layer *{box-sizing:border-box;touch-action:none}
+.touch-zone{position:absolute;bottom:0;height:calc(var(--touch-dock) + 70px);pointer-events:auto}
+.touch-steer{left:0;width:42%}
+.touch-guns{right:0;width:34%}
+.touch-stick{--size:calc(var(--touch-dock) * .78);position:absolute;left:0;top:0;width:var(--size);height:var(--size);border-radius:50%;pointer-events:none;
+  transform:translate(calc(var(--touch-dock) * .3),calc(100dvh - var(--touch-dock) * .89));border:2px solid #7fd8e666;background:radial-gradient(circle,#0d2a3a 0,#07131f 70%)}
+.touch-stick i{position:absolute;inset:25%;border-radius:50%;border:1px dashed #7fd8e655}
+.touch-stick b{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5fb9cc,#1f5a6d);border:1px solid #b5f3ff88}
+/* The graphics chip slides these; the page is not painted again for every thumb movement. */
+.touch-stick,.touch-stick b{will-change:transform}
+.touch-stick.held{border-color:#8fe9f6;box-shadow:0 0 22px #4ef5ff33}
+.touch-stick.held.calm i{border:2px solid #ffe08a}
+.touch-stick.held.calm b{background:radial-gradient(circle at 50% 35%,#ffe9ae,#a8801f);border-color:#fff2c9}
+
+.touch-button{--size:calc(var(--touch-dock) * .54);position:absolute;display:grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;
+  border:2px solid #6fb8cb99;background:#0b1f2de6;color:#dff8ff;font-weight:700;font-size:calc(var(--touch-dock) * .105);letter-spacing:.06em;line-height:1;text-align:center}
+/* The finger may land a little outside the ring and still count. */
+.touch-button::before{content:"";position:absolute;inset:-9px;border-radius:inherit}
+.touch-button.hit{animation:touch-hit .22s ease-out}
+@keyframes touch-hit{from{background:#8fe9f6;color:#04212b}}
+.touch-fire{--size:calc(var(--touch-dock) * .82);right:calc(var(--touch-dock) * .2);bottom:calc(var(--touch-dock) * .09);border-color:#8fe9f6;background:radial-gradient(circle,#1c5265,#0b2533);font-size:calc(var(--touch-dock) * .16)}
+.touch-fire.held{background:radial-gradient(circle,#b9f7ff,#2f8ba2);color:#04212b;box-shadow:0 0 26px #4ef5ff66}
+.touch-pod{right:calc(var(--touch-dock) * 1.17);bottom:calc(var(--touch-dock) * .23)}
+.touch-pod.out{border-color:#ffd37a;color:#ffe9bd}
+.touch-delta{right:calc(var(--touch-dock) * 1.86);bottom:calc(var(--touch-dock) * .23);border-color:#7b6a4680;color:#a89a7c}
+.touch-delta.ready{border-color:#ffd25e;background:radial-gradient(circle,#7a5510,#3a2708);color:#fff4cf;box-shadow:0 0 24px #ffc84a77}
+.touch-flip{right:calc(var(--touch-dock) * 2.55);bottom:calc(var(--touch-dock) * .23)}
+.touch-middle{position:absolute;left:calc(var(--touch-dock) * 1.2);right:calc(var(--touch-dock) * 3.18);bottom:0;height:var(--touch-dock);display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none}
+.touch-lab{display:flex;gap:9px}
+.touch-middle .touch-button{position:relative;width:auto;min-width:calc(var(--touch-dock) * .5);height:calc(var(--touch-dock) * .36);min-height:46px;padding:0 10px;border-radius:6px;font-size:max(12px,calc(var(--touch-dock) * .085));white-space:nowrap;border-color:#6fb8cb66}
+.touch-layer[data-film="true"] .touch-guns{width:30%}
+
+/* The page's own small flight buttons are for a mouse. */
+html[data-touch-flight="run"] #game-shell[data-playing="true"]:not(:has(.screen.active)) :is(.mouse,.tree-toggle,.pause-control,.sound,.audio),
+html[data-touch] #game-shell :is(.mouse,#combat-hint,.tree-toggle,.pause-control,.art-inspect-control){display:none!important}
+
+/* The last flight is a film with the ship in your hands. It gets the same strip. */
+html[data-touch-flight="film"] #ls-film[data-flight="on"]{width:100vw;height:100dvh;max-height:none}
+html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-image{inset:0 0 var(--touch-dock)}
+html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-caption{bottom:var(--touch-dock);padding-bottom:1.6cqw}
+html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-controls{left:26%;right:26%;margin:0;bottom:0;height:var(--touch-dock);display:grid;place-items:center;opacity:1}
+html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-buttons{justify-content:center;gap:10px}
+html[data-touch-flight="film"] .touch-layer{z-index:3}
+
+@media (orientation:portrait){
+  html[data-touch] .touch-turn{position:fixed;inset:0;z-index:5000;display:grid;place-content:center;gap:12px;padding:8vw;text-align:center;background:#050912;color:#eaf9ff;font-family:'Oxanium',system-ui,sans-serif}
+  .touch-turn b{font-size:clamp(20px,4.4vw,36px);letter-spacing:.06em}
+  .touch-turn span{font:500 clamp(14px,2.4vw,20px)/1.4 'Chakra Petch',system-ui,sans-serif;color:#a9c6d4}
+}
+
+/* Menus: nothing smaller than a fingertip. 46 px is about 8.5 mm on an 11 inch tablet. */
+html[data-touch] :is(#game-shell,#field-guide,.sf-training) :is(button,select,summary,input:not([type="checkbox"],[type="range"])){min-height:46px;min-width:46px}
+html[data-touch] #field-guide summary{display:flex;align-items:center;padding-inline:6px 14px}
+html[data-touch] input[type="checkbox"]{width:28px;height:28px}
+html[data-touch] .option-row{min-height:52px}
+html[data-touch] :is(.audio-mixer,.recorder-controls) input[type="range"]{height:46px!important;margin:0}
+html[data-touch] .audio-mixer{width:300px;bottom:11%}
+html[data-touch] .controls-copy::before{content:"The touch buttons need no setting up. These settings are for a keyboard or a controller.";display:block;margin-bottom:.6em;color:#ffe09b}
+/* Garage: a wider FIT, and readable words under "pilot name, bay colors and last run". */
+html[data-touch] #game-shell #garage-part-card [data-copy]{min-width:74px}
+html[data-touch] #garage details :is(button,input,label,small,b,span,p){font-size:12px;letter-spacing:.04em}
+html[data-touch] #garage .hangar-preview{min-height:140px}
+/* The way back stays in sight while a long list scrolls under it. */
+html[data-touch] .archive-back{position:sticky;bottom:10px;z-index:3;padding:0 20px;border:1px solid #426a7f;background:#0b1f2d}
+/* Sound and volume stay on the main menu and the pause screen, off the lists they would cover. */
+html[data-touch] #game-shell .screen.active:not(#menu,#pause) ~ :is(.audio,.sound){display:none}
+html[data-touch] #game-shell :is(.audio,.sound){padding:0 14px}
+
+/* Two faint full-screen effects, a blended overlay and a color boost. Each makes a tablet's graphics chip redo the whole screen for every picture. */
+@media (pointer:coarse) and (hover:none){
+  html[data-touch-flight] #game-shell::after{display:none}
+  html[data-touch-flight] #game-shell #game{filter:none}
+}
