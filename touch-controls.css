@@ -29,6 +29,8 @@ html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
   transform:translate(calc(var(--touch-dock) * .3),calc(100dvh - var(--touch-dock) * .89));border:2px solid #7fd8e666;background:radial-gradient(circle,#0d2a3a 0,#07131f 70%)}
 .touch-stick i{position:absolute;inset:25%;border-radius:50%;border:1px dashed #7fd8e655}
 .touch-stick b{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5fb9cc,#1f5a6d);border:1px solid #b5f3ff88}
+/* The graphics chip slides these; the page is not painted again for every thumb movement. */
+.touch-stick,.touch-stick b{will-change:transform}
 .touch-stick.held{border-color:#8fe9f6;box-shadow:0 0 22px #4ef5ff33}
 .touch-stick.held.calm i{border:2px solid #ffe08a}
 .touch-stick.held.calm b{background:radial-gradient(circle at 50% 35%,#ffe9ae,#a8801f);border-color:#fff2c9}
@@ -86,3 +88,9 @@ html[data-touch] .archive-back{position:sticky;bottom:10px;z-index:3;padding:0 2
 /* Sound and volume stay on the main menu and the pause screen, off the lists they would cover. */
 html[data-touch] #game-shell .screen.active:not(#menu,#pause) ~ :is(.audio,.sound){display:none}
 html[data-touch] #game-shell :is(.audio,.sound){padding:0 14px}
+
+/* Two faint full-screen effects, a blended overlay and a color boost. Each makes a tablet's graphics chip redo the whole screen for every picture. */
+@media (pointer:coarse) and (hover:none){
+  html[data-touch-flight] #game-shell::after{display:none}
+  html[data-touch-flight] #game-shell #game{filter:none}
+}

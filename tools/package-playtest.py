@@ -71,6 +71,9 @@ if 184 <= int(version[1:]) < 292:
     SUITES += [('garageBuild', 'verify-garage-build-v184.cjs')]
 if int(version[1:]) >= 292:
     SUITES += [('garageParts', 'verify-garage-parts.cjs'), ('gunParts', 'verify-gun-parts.cjs'), ('podParts', 'verify-pod-parts.cjs'), ('hullParts', 'verify-hull-parts.cjs')]
+if int(version[1:]) >= 294:
+    SUITES += [('missionReplays', 'verify-mission-replays.cjs'), ('touchControls', 'verify-touch-controls.cjs'), ('exodusLane', 'verify-exodus-lane.cjs'), ('longVigil', 'verify-long-vigil.cjs'), ('silentEmbassy', 'verify-silent-embassy.cjs'),
+               ('kiteStation', 'verify-kite-station.cjs'), ('tetherLine', 'verify-tether-line.cjs'), ('lastFlight', 'verify-last-flight.cjs')]
 # The relay -> different-core rule existed only in the local v185-v187 builds. The game committed from v208 on uses the
 # forward weak-spot rule from v178, so these two suites apply to v185-v187 only. Retirements are written into VERIFICATION.json.
 RETIRED_SUITES = {}

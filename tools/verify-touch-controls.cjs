@@ -79,8 +79,12 @@ test('a tablet starts with touch buttons, which show only during flight',()=>{
 });
 test('the thumb stick flies the real ship at the game\'s own speeds',()=>{
   const g=flying(),a=g.api;g.down(1,'stick',150,730);g.move(1,210,730);a.pollController();let x=a.player.x;a.update(.1);near(a.player.x-x,255*.1,1e-6);
-  g.move(1,170,730);a.pollController();assert.equal(a.padFrame.precision,true);x=a.player.x;a.update(.1);assert.ok(a.player.x>x&&a.player.x-x<=255*.1*.45+1e-6);
+  g.move(1,187,730);a.pollController();assert.equal(a.padFrame.precision,true);x=a.player.x;a.update(.1);assert.ok(a.player.x>x&&a.player.x-x<=255*.1*.45+1e-6);
   g.up(1);a.pollController();x=a.player.x;a.update(.1);near(a.player.x,x);
+});
+test('a small thumb movement is enough for full speed and for turning right round',()=>{
+  const g=flying(),a=g.api,at=x=>{g.move(1,x,730);a.pollController();return a.padFrame.moveX};g.down(1,'stick',150,730);
+  assert.ok(at(155)>0,'answers within 5 pixels');near(at(186),1);near(at(186-74),-1);
 });
 test('FIRE taps, charges and lets go through the real gun, while the other thumb steers',()=>{
   const g=flying(),a=g.api;g.down(1,'stick');g.move(1,150,660);g.down(2,'fire');a.pollController();const y=a.player.y,count=a.shots.length;a.update(.6);a.pollController();assert.ok(a.player.y<y);assert.ok(a.player.charge>.3);assert.equal(a.shots.length,count);
@@ -126,6 +130,12 @@ test('a computer keeps full picture quality, and only a finger-first screen coun
   assert.equal(T.renderLimit,2);const screen=(matches,points)=>({matchMedia:()=>({matches}),navigator:{maxTouchPoints:points}});
   assert.equal(T.startDevice('keyboard',screen(false,10)),'keyboard','a laptop with a touch screen');assert.equal(T.startDevice('keyboard',screen(true,0)),'keyboard');assert.equal(T.startDevice('keyboard',screen(true,5)),'touch');
   assert.equal(T.startDevice('controller',{...screen(true,5),STARFIGHTER_TRAINING_SANDBOX:true,location:{search:'?device=controller'}}),'controller');assert.equal(T.startDevice('keyboard',{...screen(false,5),STARFIGHTER_TRAINING_SANDBOX:true,location:{search:'?device=touch'}}),'touch');
+});
+test('only a tablet draws lighter: fewer pixels and no soft glows, while a computer keeps them all',()=>{
+  for(const[options,limit,kept]of[[{},1.25,false],[{tablet:false},2,true]]){
+    const g=setup(options),pen=g.document.querySelector('#game').getContext('2d');assert.equal(g.sandbox.StarfighterTouch.renderLimit,limit);pen.shadowBlur=12;assert.equal(pen.shadowBlur,kept?12:0);
+  }
+  const css=read('touch-controls.css'),only=css.slice(css.indexOf('@media (pointer:coarse) and (hover:none){'));assert.equal(css.match(/filter:none/g).length,1);assert.match(only,/#game-shell::after\{display:none\}[\s\S]*#game\{filter:none\}/);
 });
 test('practice names the touch buttons and no keys, and the keyboard keeps its own words',()=>{
   const box={};vm.runInNewContext(read('training.js').replace('window.StarfighterTraining=Object.freeze({','window.StarfighterTraining=Object.freeze({LESSONS,FIRST_FLIGHT,'),{window:box});

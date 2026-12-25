@@ -41,7 +41,8 @@
   }
 
   /* ---- Fingers to one controller-shaped frame. No page access, so it can be checked alone. ---- */
-  const CALM=.5,SLACK=.04,DEAD=.1;          // Inside half the ring the ship flies in precision mode.
+  const CALM=.46,SLACK=.04,DEAD=.08;        // Inside the smaller ring the ship flies in precision mode.
+  const REACH=.6;                           // Full speed comes well before the drawn edge, so turning round takes a small thumb movement.
   const CALM_SPEED=.45;                     // The game's own precision speed. Pushing past the ring carries on from it.
   const TAPS=['force','mount','delta','pause','tree'];
   function createPad(){
@@ -113,7 +114,7 @@
   function create(options){
     const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,pad=createPad(),real=options.gamepad;
     const tablet=primary(win),top=!win.STARFIGHTER_TRAINING_SANDBOX;
-    let on=false,shown='',layout='',live=false,labKey='',layer=null,nodes={},drawn='';
+    let on=false,shown='',layout='',live=false,labKey='',layer=null,nodes={},drawn='',corner=null;
     const el=(tag,cls,text)=>{const node=doc.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
     function button(control,text,cls='',spoken=text){
       const node=el('div','touch-button '+cls);node.dataset.control=control;node.setAttribute('role','button');node.setAttribute('aria-label',spoken);node.append(el('span','',text));return node;
@@ -133,6 +134,8 @@
       layer.append(nodes.steer,nodes.guns,nodes.stick,nodes.middle,nodes.mount,nodes.delta,nodes.force,nodes.fire);
       doc.body.append(layer);
       layer.addEventListener('pointerdown',down);
+      // Without this, Chrome on Android may keep the first few millimetres of a push to itself, in case it is only a tap.
+      layer.addEventListener('touchstart',e=>{if(live&&e.cancelable)e.preventDefault()},{passive:false});
       const turn=el('div','touch-turn');turn.append(el('b','','TURN YOUR TABLET SIDEWAYS'),el('span','','The game is made for a wide screen.'));doc.body.append(turn);
     }
 
@@ -144,8 +147,8 @@
       e.preventDefault();const control=node.dataset.control;
       if(control==='lab'){flash(node);options.lab?.(node.dataset.act);return}
       if(control==='stick'){
-        const box=layer.getBoundingClientRect(),size=nodes.stick.offsetWidth/2||56;
-        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9}))paint();return;
+        const box=corner=layer.getBoundingClientRect(),size=nodes.stick.offsetWidth/2||56;
+        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size*REACH,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9}))paint();return;
       }
       pad.press(e.pointerId,control);if(control!=='fire')flash(node);paint();
     }
@@ -174,7 +177,7 @@
       nodes.stick.classList.toggle('held',s.held);nodes.stick.classList.toggle('calm',s.held&&s.calm);
       nodes.fire.classList.toggle('held',pad.holds('fire'));
       if(s.held){
-        const box=layer.getBoundingClientRect(),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far;
+        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/REACH;
         nodes.stick.style.transform=`translate(${(f.baseX-box.left).toFixed(1)}px,${(f.baseY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
         nodes.knob.style.transform=`translate(${((f.x-f.baseX)*reach).toFixed(1)}px,${((f.y-f.baseY)*reach).toFixed(1)}px)`;
       }else{nodes.stick.style.transform='';nodes.knob.style.transform=''}
@@ -203,16 +206,23 @@
       pace();
     }
 
-    /* If the picture cannot keep up, draw it a little coarser. A computer is never slowed or changed. */
+    /* A tablet's graphics chip pays dearly for soft glows, and nothing in the rules depends on them. A computer keeps every one. */
+    function plain(canvas){
+      const pen=canvas?.getContext?.('2d');if(!pen)return;
+      try{Object.defineProperty(pen,'shadowBlur',{configurable:true,get:()=>0,set(){}})}catch{}
+    }
+    if(tablet)plain(doc.querySelector('#game'));
+
+    /* If the picture still cannot keep up, draw it one step coarser. A computer is never slowed or changed. */
     const watch={fresh:true,at:0,wait:0,frames:0,time:0};
     function pace(){
       if(!tablet)return;const now=win.performance?.now?.()||0,step=now-watch.at;watch.at=now;
-      if(watch.fresh){watch.fresh=false;watch.wait=3000;watch.frames=watch.time=0;return}
+      if(watch.fresh){watch.fresh=false;watch.wait=1500;watch.frames=watch.time=0;return}
       if(!(step>0)||step>250)return;
       if(watch.wait>0){watch.wait-=step;return}
-      watch.frames++;watch.time+=step;if(watch.time<2500)return;
-      const slow=watch.time/watch.frames>21;watch.frames=watch.time=0;
-      if(slow&&api.renderLimit>1.25){api.renderLimit=api.renderLimit>1.5?1.5:1.25;watch.wait=1500;win.dispatchEvent(new win.Event('resize'))}
+      watch.frames++;watch.time+=step;if(watch.time<2000)return;
+      const slow=watch.time/watch.frames>20;watch.frames=watch.time=0;
+      if(slow&&api.renderLimit>1){api.renderLimit=1;win.dispatchEvent(new win.Event('resize'))}
     }
 
     /* Full screen, sound and the tablet's own Back */
@@ -266,6 +276,7 @@
       requireNeutral(){const frame=real.requireNeutral();pad.clear();if(on)sync();return frame}
     });
   }
-  const api={create,createPad,label,cap,lesson,primary,startDevice,renderLimit:2};
+  // How finely the picture is drawn. Pixels are the largest cost by far, so a tablet starts lighter than a computer.
+  const api={create,createPad,label,cap,lesson,primary,startDevice,renderLimit:primary()?1.25:2};
   return api;
 });

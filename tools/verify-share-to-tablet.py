@@ -1,5 +1,5 @@
 """Checks the tablet sharing tool on this computer only: what it hands out, to whom, and which address it opens."""
-import gzip,importlib.util,ipaddress,subprocess,sys,threading,types,urllib.error,urllib.request
+import gzip,importlib.util,json,subprocess,sys,tempfile,threading,types,urllib.error,urllib.request
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 spec=importlib.util.spec_from_file_location('share',root/'tools/share-to-tablet.py');share=importlib.util.module_from_spec(spec);spec.loader.exec_module(share)
@@ -14,9 +14,9 @@ class Quiet(share.Game):
         super().setup()
         if self.pretend:self.client_address=(self.pretend,1)
     def log_message(self,*_):pass
-server=share.ThreadingHTTPServer(('127.0.0.1',0),Quiet);server.daemon_threads=True;threading.Thread(target=server.serve_forever,daemon=True).start()
-def ask(path,**headers):
-    request=urllib.request.Request(f'http://127.0.0.1:{server.server_port}{path}',headers={k.replace('_','-'):v for k,v in headers.items()})
+server=share.Server(('127.0.0.1',0),Quiet);threading.Thread(target=server.serve_forever,daemon=True).start()
+def ask(path,send=None,**headers):
+    request=urllib.request.Request(f'http://127.0.0.1:{server.server_port}{path}',data=send,headers={k.replace('_','-'):v for k,v in headers.items()})
     try:
         with urllib.request.urlopen(request,timeout=10) as answer:return answer.status,answer.headers,answer.read()
     except urllib.error.HTTPError as error:return error.code,error.headers,b''
@@ -41,12 +41,37 @@ def link():
     for run in [said(''),said('100.101.102.103',1),said('192.168.1.5\n'),said('not an address')]:assert share.link_address(run) is None
     def missing(*_,**__):raise FileNotFoundError
     assert share.link_address(missing) is None
+def reports():
+    good=json.dumps({'kind':'starfighter-tablet-report','touch':{}}).encode();here=f'http://127.0.0.1:{server.server_port}';fine={'Origin':here,'Content_Type':'application/json'}
+    with tempfile.TemporaryDirectory() as folder:
+        real,share.REPORTS=share.REPORTS,Path(folder)/'reports';got=lambda:sorted(share.REPORTS.glob('**/*')) if share.REPORTS.exists() else []
+        try:
+            for path,body,headers,answer in [('/__tablet-report',good,{**fine,'Origin':'http://example.com'},403),('/__tablet-report',good,{'Content_Type':'application/json'},403),('/__tablet-report',good,{**fine,'Content_Type':'text/plain'},403),
+                    ('/__tablet-report',b'{}',fine,400),('/__tablet-report',b'not json',fine,400),('/__tablet-report',b'[1]',fine,400),('/game.js',good,fine,404),('/../game.js',good,fine,404)]:
+                assert ask(path,body,**headers)[0]==answer,(path,headers,body)
+            assert not got();most,share.MOST=share.MOST,20
+            try:assert ask('/__tablet-report',good,**fine)[0]==413
+            finally:share.MOST=most
+            assert ask('/__tablet-report',good,**fine)[0]==204 and len(got())==1 and json.loads(got()[0].read_text())['kind']=='starfighter-tablet-report'
+            keep,share.KEEP=share.KEEP,1
+            try:assert ask('/__tablet-report',good,**fine)[0]==507 and len(got())==1
+            finally:share.KEEP=keep
+            Quiet.private_link,Quiet.pretend=True,'192.168.1.20';assert ask('/__tablet-report',good,**fine)[0]==403
+        finally:Quiet.private_link,Quiet.pretend=False,None;share.REPORTS=real
+def helper():
+    page=ask('/')[2].decode();assert page.index('diagnostics.js')<page.index('__tablet-link.js')<page.index('src="game.js');assert ask('/__tablet-link.js')[0]==200
+    info=(root/'index.html').stat();assert ask('/',If_None_Match=f'"{info.st_mtime_ns:x}-{info.st_size:x}"')[0]==200,'a tablet with the plain page gets the new one'
+    assert ask('/',If_None_Match=ask('/')[1]['ETag'])[0]==304
+    assert gzip.decompress(ask('/',Accept_Encoding='gzip')[2]).decode()==page;assert ask('/tools/tablet-link.js')[0]==404
+    for name in ['index.html','flight-school.html','tools/build-windows-playtest.py','tools/package-playtest.py']:assert 'tablet-link' not in (root/name).read_text(encoding='utf-8'),name
 def shortcut():
     text=(root/'Share-To-Tablet.cmd').read_text();assert '--private-link' in text
-    source=(root/'tools/share-to-tablet.py').read_text(encoding='utf-8');assert "'0.0.0.0'" not in source and 'do_POST' not in source and 'do_PUT' not in source
+    source=(root/'tools/share-to-tablet.py').read_text(encoding='utf-8');assert "'0.0.0.0'" not in source and 'do_PUT' not in source and 'do_DELETE' not in source
 test('only game files are handed out',files)
 test('files arrive whole, small and in parts, and repeat visits cost nothing',whole)
 test("the private link answers the owner's devices and nobody else",who)
 test('the address comes from Tailscale itself, and nothing opens without it',link)
-test('the shortcut uses the private link, and nothing can be written',shortcut)
+test('only a report from the game itself is accepted, always as a new file',reports)
+test('the report helper is only on the shared copy',helper)
+test('the shortcut uses the private link, and nothing else can be written',shortcut)
 server.shutdown();print(f'{passed} passed, {failed} failed');sys.exit(bool(failed))

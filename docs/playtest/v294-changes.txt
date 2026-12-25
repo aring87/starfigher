@@ -1,8 +1,8 @@
-STARFIGHTER: LAST SIGNAL - @VERSION@ FRIEND PLAYTEST
+STARFIGHTER: LAST SIGNAL - v294 FRIEND PLAYTEST
 WHAT CHANGED SINCE YOUR v250 BUILD
 
 Close the previous playtest before opening this one. Unzip the entire folder,
-then double-click Starfighter-Playtest-@VERSION@.exe. The artwork, music, voices,
+then double-click Starfighter-Playtest-v294.exe. The artwork, music, voices,
 fonts and game files are embedded in the EXE. No installer, account or internet
 is needed. Use the same Windows account on the same computer to retain your
 playtest saves. You can keep your existing pilot or create a separate one.
@@ -23,6 +23,22 @@ SIXTEEN MISSIONS (no spoilers here)
   on each flight, and each one warns you first.
 - MISSION SELECT shows all sixteen. Fly any of them again once you have beaten it.
 - Rush Mode still has its own ten boss fights.
+
+NEW GEAR (the biggest change)
+- Your ship now carries one gun, one pod and one hull. There are fifteen to find,
+  and each does something you can see: a beam, a pod that hunts, glass panes that
+  stop shots.
+- A part's color tells you how many extras it has, from grey (none) to gold (all
+  of them, plus a special one).
+- Each mission has its own parts. MISSION SELECT shows what a mission drops and
+  the best color you have found, so you can fly it again for a better one. Every
+  boss drops a part, except in Tether Line and Both Engines Out, which have no
+  boss fight.
+- The new Garage shows all fifteen parts and which ones are still missing.
+- NEW GAME asks whether to start empty or keep your gear. Starting empty cannot
+  be undone.
+- Gear from v250 is packed away. It stays in your save, but it no longer makes
+  your ship stronger, so later missions may feel harder. Please tell us if they do.
 
 STORY
 - The story has grown, with a new film after mission 10 and new pictures.

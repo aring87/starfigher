@@ -1,10 +1,11 @@
-"""Share the game with a tablet. Read only, game files only, stops when the window closes.
+"""Share the game with a tablet. Game files only, and nothing in the game can be changed. Stops when the window closes.
 With Tailscale signed in on this computer, only the owner's own signed-in devices can reach it, from anywhere.
-Without it, only devices on the same home network can."""
+Without it, only devices on the same home network can.
+The tablet's pause screen gets a SEND REPORT button. Its reports are the only thing this accepts: artifacts/tablet-reports."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
-import gzip,ipaddress,os,re,shutil,socket,subprocess,sys
+import gzip,hashlib,ipaddress,json,os,re,shutil,socket,subprocess,sys,time
 ROOT=Path(__file__).resolve().parent.parent
 PORT=8770
 LINK=ipaddress.ip_network('100.64.0.0/10')   # The addresses Tailscale gives to one person's devices.
@@ -21,10 +22,17 @@ def allowed(url):
     file=(ROOT/path).resolve()
     return file if ROOT in file.parents and file.is_file() else None
 
+HELPER=ROOT/'tools/tablet-link.js';REPORTS=ROOT/'artifacts/tablet-reports'
+MOST=3_000_000;KEEP=60                         # Largest report, and how many may lie there.
 packed={}
+def page(file):
+    """A page or script as the tablet gets it. The front page also loads the report helper, right after the game's own log."""
+    body=file.read_bytes()
+    if file==ROOT/'index.html':body=re.sub(rb'(<script src="diagnostics\.js[^>]*></script>)',rb'\1\n  <script src="__tablet-link.js"></script>',body,count=1)
+    return body
 def small(file,tag):
     """Code and pages travel at about a quarter of their size. Pictures and sound are packed already."""
-    if packed.get(file,('',))[0]!=tag:packed[file]=(tag,gzip.compress(file.read_bytes(),6))
+    if packed.get(file,('',))[0]!=tag:packed[file]=(tag,gzip.compress(page(file),6))
     return packed[file][1]
 
 class Game(SimpleHTTPRequestHandler):
@@ -32,17 +40,39 @@ class Game(SimpleHTTPRequestHandler):
     extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript','.css':'text/css','.ogg':'audio/ogg','.mp3':'audio/mpeg','.webp':'image/webp','.woff2':'font/woff2'}
     def refuse(self,code):
         self.send_response(code);self.send_header('Content-Length','0');self.end_headers()
+    def welcome(self):
+        who=ipaddress.ip_address(self.client_address[0])
+        return who.is_loopback or(who in LINK if self.private_link else who.is_private)
+    def do_POST(self):
+        """One tablet report, from the game's own page. Always a new file with a name made here."""
+        self.close_connection=True
+        if not self.welcome():return self.refuse(403)
+        if self.path!='/__tablet-report':return self.refuse(404)
+        if self.headers.get('Origin')!='http://'+(self.headers.get('Host') or '') or self.headers.get('Content-Type')!='application/json':return self.refuse(403)
+        length=self.headers.get('Content-Length') or ''
+        if not length.isdigit() or not 0<int(length)<=MOST:return self.refuse(413)
+        try:
+            report=json.loads(self.rfile.read(int(length)))
+            if report['kind']!='starfighter-tablet-report':raise ValueError
+        except(ValueError,KeyError,TypeError,RecursionError):return self.refuse(400)
+        REPORTS.mkdir(parents=True,exist_ok=True)
+        if len(list(REPORTS.glob('*.json')))>=KEEP:return self.refuse(507)
+        name=REPORTS/f"report-{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns()%1000000:06d}.json"
+        with name.open('x',encoding='utf-8') as out:json.dump(report,out,indent=1)
+        self.send_response(204);self.end_headers();print(f'  Report received: {name.name}',flush=True)
     def do_HEAD(self):self.do_GET()
     def do_GET(self):
-        who=ipaddress.ip_address(self.client_address[0])
-        if not(who.is_loopback or(who in LINK if self.private_link else who.is_private)):return self.refuse(403)
-        file=allowed(self.path)
+        if not self.welcome():return self.refuse(403)
+        file=HELPER if urlsplit(self.path).path=='/__tablet-link.js' else allowed(self.path)
         if not file:return self.refuse(404)
         info=file.stat();size=info.st_size;tag=f'"{info.st_mtime_ns:x}-{size:x}"'
+        if file==ROOT/'index.html':tag=f'"{hashlib.sha256(page(file)).hexdigest()[:24]}"'   # The front page is not sent as it lies on disk.
         if self.headers.get('If-None-Match')==tag:
             self.send_response(304);self.send_header('ETag',tag);self.end_headers();return
-        if file.suffix in PAGE|{'.json'} and 'gzip' in(self.headers.get('Accept-Encoding') or ''):
-            body=small(file,tag);self.send_response(200);self.send_header('Content-Type',self.guess_type(str(file)));self.send_header('Content-Encoding','gzip')
+        if file.suffix in PAGE|{'.json'}:
+            pack='gzip' in(self.headers.get('Accept-Encoding') or '');body=small(file,tag) if pack else page(file)
+            self.send_response(200);self.send_header('Content-Type',self.guess_type(str(file)))
+            if pack:self.send_header('Content-Encoding','gzip')
             self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-cache');self.send_header('ETag',tag);self.end_headers()
             if self.command!='HEAD':
                 try:self.wfile.write(body)
@@ -75,6 +105,12 @@ class Game(SimpleHTTPRequestHandler):
         if self.client_address[0] not in self.seen:
             self.seen.add(self.client_address[0]);print(f'  Connected: {self.client_address[0]}',flush=True)
 
+class Server(ThreadingHTTPServer):
+    daemon_threads=True
+    def handle_error(self,request,client_address):
+        # A tablet that closes a page or changes networks drops its connections. That is not worth a page of text.
+        if not isinstance(sys.exc_info()[1],(ConnectionError,TimeoutError)):super().handle_error(request,client_address)
+
 def home_address():
     """This computer's own address on the home network. Nothing is sent."""
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:
@@ -97,9 +133,8 @@ if __name__=='__main__':
     host='127.0.0.1' if only_here else link or home_address()
     if not host or not(only_here or link or ipaddress.ip_address(host).is_private):raise SystemExit('No home network was found. Connect this computer to your home network and try again.')
     Game.private_link=bool(link)
-    try:server=ThreadingHTTPServer((host,PORT),Game)
+    try:server=Server((host,PORT),Game)
     except OSError:raise SystemExit('The game is already being shared in another window. Use that one, or close it first.')
-    server.daemon_threads=True
     where='Works at home and away. Tailscale must be on, on the tablet too.' if link else 'Works on this computer only.' if only_here else 'Works at home only.'
     print(f'\n  STARFIGHTER: LAST SIGNAL\n\n  On the tablet, open Chrome and type:\n\n      http://{host}:{PORT}\n\n  {where}\n  Leave this window open while you play. Close it to stop sharing.\n',flush=True)
     try:server.serve_forever()
