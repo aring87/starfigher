@@ -54,7 +54,7 @@ test('entrances are short: the menu settles inside 1.1 s and every other screen 
   const duration = Number(polish.match(/animation:uiRise ([\d.]+)s cubic-bezier/)[1]);
   assert.ok(duration <= .5);
   assert.ok(settle('#menu.active .menu-identity > ', 8, duration) <= 1.1); assert.ok(settle('.mission-briefing-screen.active .briefing-content > ', 8, duration) <= 1.0);
-  assert.ok(settle('.mission-select-screen.active .mission-card', 10, duration) <= 1.0); assert.ok(settle('.loot-guide-screen.active .loot-guide-card', 11, duration) <= 1.0);
+  assert.ok(settle('.mission-select-screen.active .mission-card', 10, duration) <= 1.0); assert.ok(Number(polish.match(/\.mission-card:nth-child\(n\+11\) \{ animation-delay:([\d.]+)s; \}/)[1]) + duration <= 1.0, 'The last six cards of sixteen'); assert.ok(settle('.loot-guide-screen.active .loot-guide-card', 11, duration) <= 1.0);
   assert.match(polish, /#menu\.active \.menu-topline,#menu\.active \.menu-bottomline \{ animation:uiFade \.6s ease-out \.45s backwards; \}/);
   const later = (selector, nth, first, step) => { const delays = nth.map(i => Number(polish.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:nth-child\\(${i}\\) \\{ animation-delay:([\\d.]+)s; \\}`))[1])); assert.deepEqual(delays, delays.map((_, k) => Number((first + step * k).toFixed(2)))); return delays.at(-1) + duration; };
   assert.ok(later('#gameover.active > ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], .05, .05) <= 1.0, 'Loss screen'); assert.ok(later('.run-complete-screen.active > ', [1, 2, 3, 4, 5], .08, .08) <= 1.0, 'Campaign complete'); assert.ok(later('.upgrade-screen.active .card', [1, 2, 3, 4], .18, .08) <= 1.0, 'Perk and retrofit choices');
@@ -66,8 +66,8 @@ test('the staggers cover every real child of their containers, and only `backwar
     const start = html.indexOf(openTag); assert.ok(start >= 0, openTag); let i = html.indexOf('>', start) + 1, depth = 0, count = 0; const tag = /<(\/?)([a-z][\w-]*)\b[^>]*?(\/?)>/gi; tag.lastIndex = i;
     for (let m; (m = tag.exec(html));) { if (m[1]) { if (depth === 0) break; depth--; } else if (!m[3] && !selfClosing.test(m[2])) { if (depth === 0) count++; depth++; } else if (depth === 0) count++; }
     return count; };
-  assert.equal(children('<div class="menu-identity">'), 8, 'The menu stagger lists 8 items'); assert.equal(children('<div class="briefing-content">'), 8, 'The briefing stagger lists 8 items');
-  assert.equal(children('<section id="gameover"'), 10, 'The loss screen stagger lists 10 items'); assert.equal(children('<section id="run-complete"'), 5, 'The flight report staggers subtitle, title, transmission, stats and actions');
+  assert.equal(children('<div class="menu-identity">'), 8, 'The menu stagger lists 8 items'); assert.equal(children('<div class="briefing-content">'), 9, 'The briefing stagger lists 9 items');
+  assert.equal(children('<section id="gameover"'), 10, 'The loss screen stagger lists 10 items'); assert.equal(children('<section id="run-complete"'), 6, 'The flight report staggers subtitle, title, transmission, stats, parts and actions');
   assert.ok(!/animation:[^;}]*\b(both|forwards)\b/.test(polish), 'No forwards fill'); const declared = [...polish.matchAll(/animation:(ui\w+)([^;}]*)/g)]; assert.equal(declared.length, 6, 'Fade, two rise groups, slide, dialog and backdrop fade'); for (const [, name, rest] of declared) assert.ok(/\bbackwards$/.test(rest.trim()), `${name} uses a backwards fill`);
   assert.match(polish, /\.loot-guide-card \{ transition:transform \.18s ease,box-shadow \.18s ease; \}/); assert.match(polish, /\.loot-guide-card:hover \{ transform:translateY/);
 });

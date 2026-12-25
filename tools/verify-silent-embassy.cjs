@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
 support=support.replace(hook,hook+'currentStage,startStoryLab,checkpointLabel,addEmbassyHazard,addHusk,wakeHusk,sendFleet,sendStrings,hangHusk,habitShip,startOrder,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get heavies(){return epicHeavies},get stats(){return runStats},');
+// The real length of every recorded line, so the talking is timed as it will be heard.
+const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
 const step=1/60;
 function game(seed=1){
-  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})};box.StarfighterScore={voice:{prepare:async()=>{},pending:()=>false,buffer:(c,id)=>({duration:record[id].seconds}),play:()=>({stop(){}})}}}});
   made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
   return{...made,a:made.api,films,pack:made.sandbox.StarfighterEmbassy}
 }
@@ -81,15 +83,21 @@ test('she turns to face Kira, says her piece, and only then starts to shoot',()=
   run(a,()=>a.line?.voice==='S.48',()=>{a.player.inv=1;const c=a.line;if(c&&c.voice!==said.at(-1))said.push(c.voice)},40);assert.deepEqual(said.slice(2),['S.45','S.46','S.47','S.48']);
   let turns=0,was=null;run(a,()=>turns>=3,()=>{a.player.inv=1;if(a.story.gesture&&a.story.gesture!==was){was=a.story.gesture;turns++}},30);assert.ok(turns>=3,'Her light goes out over them');assert.equal(a.enemies.length,0,'Nobody answers it');
 });
-test('when it stops, the Ambassador is still there, everything is said, and Mission 8 begins',()=>{
-  const {a,films}=visit(4);run(a,()=>a.story.zone===2,safe(a),130);assert.equal(a.profile.checkpoint.stageClock,108);run(a,()=>a.foe,safe(a),30);const epics=a.stats.epicBosses,said=[];
-  finish(a);run(a,()=>a.story.step==='after',safe(a),12);assert.equal(a.stats.epicBosses,epics+1);
-  run(a,()=>!a.story,()=>{a.player.inv=1;a.player.x=220;const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(a.story){assert.equal(a.enemies.length,0);assert.equal(a.enemyShots.length,0)}},110);
-  assert.deepEqual(said.map(c=>c.voice),[50,51,52,53,54,55,56,57,58,59,60,61,62,63].map(n=>'S.'+n));for(const c of said)assert.ok(c.text&&c.length>=2,c.line);
+test('when it stops, the wreck opens, nobody speaks over it, and the film follows before Mission 8',()=>{
+  const {a,films}=visit(4);run(a,()=>a.story.zone===2,safe(a),130);assert.equal(a.profile.checkpoint.stageClock,108);run(a,()=>a.foe,safe(a),30);const epics=a.stats.epicBosses;let said=0,time=0,lit=0;
+  finish(a);run(a,()=>a.story.step==='after',safe(a),12);assert.equal(a.stats.epicBosses,epics+1);assert.deepEqual(films,[]);
+  run(a,()=>!a.story,()=>{time+=step;a.player.inv=1;if(a.line)said++;if(a.story){lit=Math.max(lit,a.story.beam);assert.equal(a.enemies.length,0);assert.equal(a.enemyShots.length,0)}},30);
+  assert.equal(said,0);assert.equal(lit,1,'Her light finds the chair');assert.ok(time>6&&time<11,time.toFixed(1));
   assert.equal(a.story,null);assert.equal(a.currentStage().id,8);assert.equal(a.wave,8);assert.equal(a.clock,0);assert.deepEqual(films,[8]);assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,8);
 });
-test('nobody can leave before she has finished speaking, but then flying right is enough',()=>{
-  const {a}=lab(108);run(a,()=>a.foe,safe(a),30);finish(a);run(a,()=>a.story?.step==='after',safe(a),12);let last='',time=0;run(a,()=>!a.story,()=>{time+=step;if(a.line)last=a.line.voice;a.player.x=900},90);assert.equal(last,'S.60');assert.ok(time>30&&time<60,time.toFixed(1));assert.equal(a.state,'bosslab');
+test('the film is the whole talk with the Ambassador, line 50 to line 63, and it ends at Kite Station',()=>{
+  const {chapters}=require(path.join(root,'assets/story/scenes.js')),film=chapters.find(c=>c.before===8);assert.equal(film.title,'Keep Recording');
+  assert.deepEqual(film.shots.map(s=>s.voice).filter(Boolean),[50,51,52,53,54,55,56,57,58,59,60,61,62,63].map(n=>'S.'+n));
+  const quiet=film.shots.filter(s=>!s.voice);assert.deepEqual(quiet.map(s=>s.art),['hand','asking']);assert.equal(film.shots.at(-1),quiet[1]);assert.ok(!film.shots.some(s=>s.action));
+  const total=film.shots.reduce((sum,s)=>sum+s.seconds,0);assert.ok(total>60&&total<80,total.toFixed(1));
+});
+test('Dev Lab shows the film too, because it is the end of the level',()=>{
+  const {a,films}=lab(108);run(a,()=>a.foe,safe(a),30);finish(a);run(a,()=>a.story?.step==='after',safe(a),12);assert.deepEqual(films,[]);run(a,()=>!a.story,safe(a),30);assert.equal(a.state,'bosslab');assert.deepEqual(films,[8]);
 });
 test('both later places are checkpoints, and they load back there',()=>{
   const {a}=visit(6);for(const [zone,clock,label] of [[1,47,/SILENT EMBASSY · THE CUT STRINGS/],[2,108,/SILENT EMBASSY · THE EMPTY COURT/]]){
@@ -104,8 +112,8 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
   assert.ok(!a.story,'It ends');assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
 });
 test('its inside number is never written, and its pictures and script are shipped',()=>{
-  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/116/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
-  for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);assert.equal(pack.calls.length,22);assert.ok(!pack.calls.some(c=>/knock|tap/i.test(c.line)),'Nobody may mention the knocking yet');
+  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/116/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 10 /);
+  for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);assert.equal(pack.calls.length,8);assert.ok(!pack.calls.some(c=>/knock|tap/i.test(c.line)),'Nobody may mention the knocking yet');
   for(const f of ['fleet.jpg','rows.webp','strings.jpg','cables.webp','court.jpg','court-lit.jpg','hulls.webp','machine.webp','seat.webp','open.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/embassy',f)).size>15000,f);
   const html=read('index.html');assert.ok(html.indexOf('silent-embassy.js')>0&&html.indexOf('silent-embassy.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'silent-embassy\.js'/);
 });

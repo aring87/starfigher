@@ -41,10 +41,10 @@ check('New Game departure uses the untouched streamlined default and leaves perm
 });
 
 check('real elite defeat saves a pending service before the victory delay and banks loot once',()=>{
- const g=game(),a=g.api;defeatElite(g);assert.equal(a.state,'playing');assert.ok(a.victoryDelay);assert.equal(a.runStats.miniBosses,1);assert.equal(a.garage.inventory.length,1);assert.equal(a.runLoot.length,0);
+ const g=game(),a=g.api;defeatElite(g);assert.equal(a.state,'playing');assert.ok(a.victoryDelay);assert.equal(a.runStats.miniBosses,1);assert.equal(a.garage.parts.length,1);assert.equal(a.runFinds.length,1);
  assert.equal(a.profile.checkpoint.segment,'module');assert.equal(a.profile.checkpoint.progression.pending,'service');assert.equal(a.profile.checkpoint.progression.pendingWave,1);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));
- const restored=reload(g);assert.equal(restored.api.state,'upgrade');assert.equal(restored.api.garage.inventory.length,1);assert.equal(restored.api.runStats.miniBosses,1);assert.equal(restored.api.player.hp,a.player.hp);assert.deepEqual(plain(restored.api.progression),plain(a.progression));
- a.flushVictoryDelay();assert.equal(a.state,'upgrade');assert.equal(a.garage.inventory.length,1);assert.deepEqual(plain(a.player.retrofits),{});assert.equal(a.player.skillPoints,0);
+ const restored=reload(g);assert.equal(restored.api.state,'upgrade');assert.equal(restored.api.garage.parts.length,1);assert.equal(restored.api.runStats.miniBosses,1);assert.equal(restored.api.player.hp,a.player.hp);assert.deepEqual(plain(restored.api.progression),plain(a.progression));
+ a.flushVictoryDelay();assert.equal(a.state,'upgrade');assert.equal(a.garage.parts.length,1);assert.deepEqual(plain(a.player.retrofits),{});assert.equal(a.player.skillPoints,0);
 });
 
 check('recovery applies exactly one hull, one shield or twelve base DOSE and rejects duplicate callbacks',()=>{
@@ -107,7 +107,7 @@ check('service Garage return preserves pending reward and spent resources while 
 check('real apex defeat saves three stable unowned offers before its delay with no classic reward layers',()=>{
  const g=game(),a=g.api;setPerks(g,['precisionRelay']);defeatApex(g);assert.equal(a.runStats.normalBosses,1);assert.equal(a.player.rank,2);assert.equal(a.player.skillPoints,0);assert.equal(a.player.skillsSpent,0);assert.deepEqual(plain(a.player.skills),{});assert.deepEqual(plain(a.player.retrofits),{});
  const offer=plain(a.progression.offer);assert.equal(offer.length,3);assert.equal(new Set(offer).size,3);assert.ok(!offer.includes('precisionRelay'));assert.equal(a.profile.checkpoint.segment,'doctrine');assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));
- const r=reload(g);assert.equal(r.api.state,'garage');assert.equal(r.find('#garage-launch-btn').textContent,'NEXT: CHOOSE RUN PERK');assert.deepEqual(plain(r.api.progression.offer),offer);assert.equal(r.api.garage.inventory.length,1);r.api.openRoundGarage();r.api.finishRoundGarage();assert.equal(r.api.state,'skilltree');assert.deepEqual(plain(r.api.progression.offer),offer);r.api.saveRunCheckpoint('doctrine');assert.deepEqual(plain(r.api.progression.offer),offer);
+ const r=reload(g);assert.equal(r.api.state,'garage');assert.equal(r.find('#garage-launch-btn').textContent,'NEXT: CHOOSE RUN PERK');assert.deepEqual(plain(r.api.progression.offer),offer);assert.equal(r.api.garage.parts.length,1);r.api.openRoundGarage();r.api.finishRoundGarage();assert.equal(r.api.state,'skilltree');assert.deepEqual(plain(r.api.progression.offer),offer);r.api.saveRunCheckpoint('doctrine');assert.deepEqual(plain(r.api.progression.offer),offer);
  a.flushVictoryDelay();assert.equal(a.state,'garage');assert.deepEqual(plain(a.progression.offer),offer);a.goMenu();a.loadGame();assert.equal(a.state,'garage');assert.deepEqual(plain(a.progression.offer),offer);
 });
 

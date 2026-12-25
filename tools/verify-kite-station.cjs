@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
 support=support.replace(hook,hook+'startStoryLab,checkpointLabel,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},addLadder,currentStage,stageCountdown,');
+// The real length of every recorded line, so the talking is timed as it will be heard.
+const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
 const step=1/120;
 function game(seed=1){
-  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})};box.StarfighterScore={voice:{prepare:async()=>{},pending:()=>false,buffer:(c,id)=>({duration:record[id].seconds}),play:()=>({stop(){}})}}}});
   made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
   return{...made,a:made.api,films,pack:made.sandbox.StarfighterKite}
 }
@@ -35,7 +37,7 @@ test('the search is quiet: no enemies anywhere, and nothing that can hurt inside
 test('every line is read once, in order, for long enough, and none asks for a recording that does not exist',()=>{
   const {a,pack}=home(),said=[];let age=0;run(a,()=>a.clock>=pack.TIME.watch,()=>{const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(c)age=c.length});
   assert.deepEqual([...said.map(c=>c.voice)],['K.93','K.94','K.95','K.96','K.97','K.115','K.116']);
-  for(const c of said){assert.ok(c.text);assert.ok(c.length>=2.5&&c.length>=c.line.length*.055,c.line)}
+  for(const c of said){assert.equal(c.length,record[c.voice].seconds,c.line)}
   const story=require('../assets/story/scenes.js');assert.ok(!story.lines?.some?.(l=>/^K\./.test(l.voice||'')));
   for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);for(const find of pack.finds)assert.ok(find.note.length<=48,find.note);
 });
@@ -75,7 +77,7 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
   run(a,()=>!a.story,()=>{},15);assert.equal(a.story,null);assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
 });
 test('its inside number 113 is never written on the screen',()=>{
-  const {a,sandbox}=home();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/113/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
+  const {a,sandbox}=home();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/113/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 13 /);
 });
 test('the pictures and the script are on the page',()=>{
   for(const f of ['home.jpg','lamp.webp','radio.jpg','shelter.jpg','garden.jpg','sky.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/kite',f)).size>1000,f);

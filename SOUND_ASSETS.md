@@ -69,7 +69,7 @@ The recordings load when Story Theater opens. A shot that ends before its sound 
 
 ## Story voices
 
-Every spoken line is its own recording in `assets/audio/story/voices`, named after the line: `1-4.ogg` is line 4 of scene 1, `r-1.ogg` is a radio call and `b-1.ogg` is a line from the last boss fight. There are 82 lines, about 6 minutes and 3 MB in all.
+Every spoken line is its own recording in `assets/audio/story/voices`, named after the line: `1-4.ogg` is line 4 of scene 1, `r-1.ogg` is a radio call and `b-1.ogg` is a line from the last boss fight. The other letters are `m` and `o` for lines in the missions, `c` for lines added to the films, and `e`, `k` and `s` for the six story levels. There are 209 lines, about 12 minutes and 6 MB in all.
 
 | Character | ElevenLabs voice |
 | --- | --- |
@@ -82,7 +82,7 @@ The ambassador and the flight computer each have their own voice too. The Conduc
 
 Speech follows the **SFX** slider. Music and effects step back while somebody talks. If a recording cannot load within three seconds, the caption plays on without it.
 
-To rebuild the lines from the original recordings, run `node tools/build-story-voices.cjs 8899` and open `http://127.0.0.1:8899/`. [story-voice-cuts.json](tools/story-voice-cuts.json) lists where each line starts and ends.
+To rebuild the lines from the original recordings, run `node tools/build-story-voices.cjs 8899` and open `http://127.0.0.1:8899/`. [story-voice-cuts.json](tools/story-voice-cuts.json) lists where each line starts and ends. Lines with a `from` in [story-voice-assets.json](tools/story-voice-assets.json) were finished in `artifacts/story-voices` and are kept as they are.
 
 ## Compare effects
 

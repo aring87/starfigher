@@ -42,6 +42,8 @@ function loader(frozen) {
     const bytes = zlib.gunzipSync(fs.readFileSync(path.join(root, FROZEN)));
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), FROZEN_SHA, 'The frozen v227 reference must match its recorded bytes');
     support = support.replace("const source = fs.readFileSync(path.join(root, 'game.js'), 'utf8');", () => `const source = ${JSON.stringify(bytes.toString('utf8'))};`);
+    // The v227 build has none of the guns, pods and hulls, so their names are left out of its list.
+    support = support.replace('oldGear, openSkillTree', 'openSkillTree').replace(/garageParts,fitRunParts,[^\n]*?return encounterReward\}, /, '');
   }
   support = support.replace('globalThis.__gameTest = {', `globalThis.__gameTest = {
     get hasPolish(){return typeof poseBlendMix==='function'},

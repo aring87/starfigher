@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
 support=support.replace(hook,hook+'currentStage,startStoryLab,checkpointLabel,addExodusHazard,addRider,sendShip,sendBus,addPod,startReach,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get stats(){return runStats},get points(){return score},');
+// The real length of every recorded line, so the talking is timed as it will be heard.
+const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
 const step=1/60;
 function game(seed=1){
-  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',exodus:true,prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',exodus:true,prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})};box.StarfighterScore={voice:{prepare:async()=>{},pending:()=>false,buffer:(c,id)=>({duration:record[id].seconds}),play:()=>({stop(){}})}}}});
   made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
   return{...made,a:made.api,films,pack:made.sandbox.StarfighterExodus}
 }
@@ -101,7 +103,7 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
   assert.ok(!a.story,'It ends');assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
 });
 test('its inside number is never written, and its pictures and script are shipped',()=>{
-  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/117/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
+  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/117/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 01 /);
   for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);assert.equal(pack.calls.length,5);
   for(const f of ['lane.jpg','storm.jpg','dark.jpg','far.webp','near.webp','wall.webp','ferry.webp','hauler.webp','bus.webp','tanker.webp','mercy.webp','mercy-lit.webp','pod.webp','drum.webp','buoy.webp','crates.webp','bow.webp','stern.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/exodus',f)).size>800,f);
   const html=read('index.html');assert.ok(html.indexOf('exodus-lane.js')>0&&html.indexOf('exodus-lane.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'exodus-lane\.js'/);

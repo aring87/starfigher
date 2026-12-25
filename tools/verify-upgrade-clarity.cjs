@@ -25,7 +25,7 @@ check('a round refit refreshes the offered context without rerolling or closing 
  const g=createGame(),a=g.api;a.start('story');const wrapper=moduleOnly(g,'chargeBaffle'),button=wrapper.children[0],details=wrapper.children[1],original=button.onclick;details.open=true;
  // The shared DOM mock leaves selector traversal to fixtures; use the actual authored card tree.
  g.find('#upgrade-cards').querySelectorAll=selector=>selector==='[data-module]'?walk(g.find('#upgrade-cards')).filter(n=>n.dataset.module):[];button.querySelector=selector=>selector==='.choice-context'?cls(button,'choice-context'):null;
- a.openRoundGarage();const weapon=a.normalizeGearItem({id:'charge-refit',slot:'weapon',tier:2,name:'Charge refit',gunVariant:'siege',power:110,stats:{chargePct:6}});a.garage.inventory.push(weapon);a.garage.equipped.weapon=weapon.id;a.finishRoundGarage();
+ a.oldGear.on=true;a.openRoundGarage();const weapon=a.normalizeGearItem({id:'charge-refit',slot:'weapon',tier:2,name:'Charge refit',gunVariant:'siege',power:110,stats:{chargePct:6}});a.garage.inventory.push(weapon);a.garage.equipped.weapon=weapon.id;a.garageParts.fit(a.garage,a.garageParts.keep(a.garage,a.garageParts.made('lash',0,[])).id);a.finishRoundGarage();
  assert.equal(a.player.chargeSpeed,1.06);assert.equal(g.find('#upgrade-cards').children[0],wrapper);assert.equal(button.onclick,original);assert.equal(details.open,true);assert.equal(cls(button,'choice-context').textContent,'Base full charge: 1.18 seconds.');button.onclick();assert.equal(a.player.chargeSpeed,1.06*1.06);
 });
 check('missing-tool context informs choices without changing costs, effects or progression',()=>{

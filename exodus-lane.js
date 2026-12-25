@@ -8,8 +8,8 @@
   const hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
   const TIME=Object.freeze({ferry:46,last:96});
   const control='FLIGHT CONTROL  //  TRIANGULAM',kira='KIRA  //  PEREGRINE',tower=[85,205],cockpit=[777,232];
-  // Lines 1 to 5 of the script. They are read on screen until the voices are chosen.
-  const say=(id,name,art,at,line,on)=>({voice:'E.'+id,text:true,name,art,at,line,on});
+  // Lines 1 to 5 of the script.
+  const say=(id,name,art,at,line,on)=>({voice:'E.'+id,name,art,at,line,on});
   const calls=[
     say(1,control,'hangar',tower,'All ships, keep moving. Do not stop for anybody.','start'),
     say(2,control,'hangar',tower,'Mercy Four, you’re falling behind. Mercy Four, it’s right on top of you!','behind'),

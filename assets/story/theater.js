@@ -137,7 +137,7 @@
           tapped=e.timeStamp;
         });
         const i=flightInput();
-        pane.querySelector('.ls-sky-hint').textContent=i.device==='controller'?'LEFT STICK  FLY   ·   '+i.keys('fire')+'  LOOP':['up','left','down','right'].map(i.label).join(' ')+'  FLY   ·   '+i.keys('fire')+'  LOOP';
+        pane.querySelector('.ls-sky-hint').textContent=i.device==='touch'?'THUMB STICK  FLY   ·   LOOP BUTTON  LOOP':i.device==='controller'?'LEFT STICK  FLY   ·   '+i.keys('fire')+'  LOOP':['up','left','down','right'].map(i.label).join(' ')+'  FLY   ·   '+i.keys('fire')+'  LOOP';
         focus(dialog);
       }
       dialog.dataset.flight='on';flight.enter(s.flight);
@@ -291,7 +291,10 @@
       match:[990,188,'255,90,190'],sorry:[190,36,'255,176,72'],wings:[1300,328,'255,170,50'],
       daylight:[875,212,'255,198,113'],husk:[1300,194,'255,190,120'],alone:[344,178,'255,170,70'],
       knuckles:[484,254,'255,190,100'],herself:[136,200,'255,190,110'],laugh:[62,184,'255,190,110'],
-      vigil:[1296,70,'255,176,72'],child:[1314,248,'255,190,90']
+      vigil:[1296,70,'255,176,72'],child:[1314,248,'255,190,90'],
+      orchard:[1160,62,'255,190,90'],thread:[462,122,'255,90,200'],armor:[306,238,'255,90,200'],
+      machine:[274,376,'200,225,255'],chair:[790,184,'255,50,90'],face:[90,130,'255,240,210'],nearly:[190,510,'255,60,50'],
+      reels:[1190,264,'255,170,50'],hand:[302,326,'255,170,50'],asking:[1340,150,'255,70,190']
     };
     function glow(ctx,x,y,r,color,intensity){
       const g=ctx.createRadialGradient(x,y,0,x,y,r);

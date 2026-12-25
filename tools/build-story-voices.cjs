@@ -12,7 +12,9 @@ const every=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-cuts.jso
 // ONLY=2.2,3.4 builds just those lines and keeps the rest of the report.
 const only=process.env.ONLY?.split(','),cuts=only?Object.fromEntries(only.map(k=>[k,every[k]])):every;
 if(Object.values(cuts).some(c=>!c))throw Error('ONLY names a line that is not in story-voice-cuts.json');
-const report=only?JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8')):{};
+// Lines with a `from` were finished elsewhere, so a full rebuild keeps them as they are.
+const shipped=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
+const report=only?shipped:Object.fromEntries(Object.entries(shipped).filter(([,line])=>line.from));
 const page=`<!doctype html><meta charset="utf-8"><title>Story voices</title><pre id="log">working</pre><script>(${render.toString()})(${JSON.stringify(cuts)})</script>`;
 function render(cuts){
   const rate=48000,frame=1920,hop=960,log=document.getElementById('log');

@@ -56,6 +56,8 @@ function stockGarage(g) {
   const { api } = g;
   for (let tier = 0; tier <= 4; tier++) for (let i = 0; i < 5; i++) api.garage.inventory.push(api.generateGear(tier, 1, '', { source: 'FUZZ SEED' }));
   for (const slot of ['weapon', 'armor', 'engine', 'pod']) { const item = api.garage.inventory.find(x => x.slot === slot); if (item) api.garage.equipped[slot] = item.id; }
+  // The guns, pods and hulls of the current Garage: every second one, in all colors, with one of each fitted.
+  const parts = api.garageParts; parts.all.forEach((part, i) => { if (i % 2) return; const kept = parts.keep(api.garage, parts.roll(part.id, i % 5)); parts.fit(api.garage, kept.id); });
   api.garage.materials = 137;
 }
 // Golden saves must be identical on every run, or a failing case number could not be reproduced: freeze the game's clock and randomness.
@@ -155,6 +157,14 @@ function checkProfile(api) {
     for (const [k, v] of Object.entries(item.stats)) finite(v, 'gear stat ' + k);
     finite(item.power, 'gear power');
   }
+  const { parts, fitted, best } = api.garage, known = new Map(api.garageParts.all.map(part => [part.id, part.slot]));
+  for (const part of parts) {
+    if (!known.has(part.part) || known.get(part.part) !== part.slot || !Number.isInteger(part.tier) || part.tier < 0 || part.tier > 4) throw new Error('Bad part ' + JSON.stringify(part));
+    if (!Array.isArray(part.extras) || part.extras.length !== Math.min(3, part.tier) || !Number.isSafeInteger(part.level) || part.level < 1) throw new Error('Bad part extras or level ' + JSON.stringify(part));
+    if (!(best[part.part] >= part.tier)) throw new Error('Best color is below an owned part: ' + part.id);
+  }
+  if (new Set(parts.map(part => part.id)).size !== parts.length) throw new Error('The same part is stored twice');
+  for (const slot of ['gun', 'pod', 'hull']) if (fitted[slot] !== null && !parts.some(part => part.id === fitted[slot] && part.slot === slot)) throw new Error('A fitted part is not in the Garage: ' + slot);
 }
 function exercise(entries, rawByKey) {
   const failures = [], fail = (stage, error) => failures.push({ stage, message: String(error?.message ?? error).split('\n')[0].slice(0, 220), stack: String(error?.stack ?? '').split('\n').slice(1, 4).join(' | ').slice(0, 300) });
@@ -209,9 +219,9 @@ function exercise(entries, rawByKey) {
     for (const key of unreadableKeys) if (g.storage.get(key) !== rawByKey.get(key)) throw new Error('An unreadable save was overwritten in storage: ' + key);
   });
   guard('reload-stable', () => {
-    const before = JSON.stringify(api.garage.inventory.map(i => [i.id, i.slot, i.tier, i.power, i.stats])), materials = api.garage.materials;
+    const all = garage => JSON.stringify([garage.inventory.map(i => [i.id, i.slot, i.tier, i.power, i.stats]), garage.parts, garage.fitted, garage.best]), before = all(api.garage), materials = api.garage.materials;
     const again = createGame({ initialStorage: [...g.storage.entries()] });
-    const after = JSON.stringify(again.api.garage.inventory.map(i => [i.id, i.slot, i.tier, i.power, i.stats]));
+    const after = all(again.api.garage);
     if (!unreadableAtBoot && (before !== after || materials !== again.api.garage.materials)) throw new Error('Garage changed across a save and reload');
   });
   return failures;

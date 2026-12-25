@@ -185,9 +185,9 @@ test('practice armor chips health, opens its core, and accepts a real aimed weak
 });
 
 test('one salvage pickup per drill, retries clear practice loot, and no awards reach the Garage',()=>{
-  const g=makePractice();const lifetime=JSON.stringify(g.api.profile.lifetime);g.setup('salvage');g.until(()=>g.observed('gear'),3,'Asterprint collection');assert.equal(g.api.runLoot.length,1);g.advance(6);
-  assert.equal(g.api.runLoot.length,1,'Waiting on Continue must not spawn duplicate salvage');assert.equal(g.api.garage.inventory.length,0);g.setup('salvage');assert.equal(g.api.runLoot.length,0,'Retry resets the practice reward');
-  g.until(()=>g.observed('gear'),3,'retry Asterprint collection');assert.equal(g.api.runLoot.length,1);assert.equal(g.api.garage.inventory.length,0);assert.equal(JSON.stringify(g.api.profile.lifetime),lifetime);assert.equal(g.api.profile.checkpoint,null);g.unchanged();
+  const g=makePractice();const lifetime=JSON.stringify(g.api.profile.lifetime);g.setup('salvage');g.until(()=>g.observed('gear'),3,'the practice part');g.advance(6);
+  assert.equal(g.api.pickups.filter(p=>p.type==='gear'&&!p.dead).length,0,'Waiting on Continue must not spawn another part');assert.equal(g.api.garage.parts.length+g.api.runFinds.length,0);g.setup('salvage');
+  g.until(()=>g.observed('gear'),3,'the practice part again');assert.equal(g.api.garage.parts.length+g.api.runFinds.length,0,'A practice part is never kept');assert.equal(JSON.stringify(g.api.profile.lifetime),lifetime);assert.equal(g.api.profile.checkpoint,null);g.unchanged();
 });
 
 test('workshop scenes remain quiet and finish sends only a completion message',()=>{
@@ -290,8 +290,8 @@ test('a pilot can fly every First Flight instruction straight through to the Gar
   }
   next('missiles');collect('missile');assert.ok(ship.missileLevel>0);
   next('guards');collect('bit');next('guards');collect('shield');assert.ok(ship.bits>0&&ship.shield>0);
-  next('arc');assert.equal(ship.weaponVariant,'arc');g.tap();assert.ok(api.shots.some(s=>s.vy===58));
-  next('dose');collect('gear');assert.equal(api.runLoot.length,1);
+  next('arc');assert.equal(api.gunKit().kind,'lash');g.tap();assert.ok(api.shots.some(s=>s.vy<-20)&&api.shots.some(s=>s.vy>20));
+  next('dose');collect('gear');assert.equal(api.garage.parts.length,0);
   next('delta');assert.equal(ship.dose,100);assert.ok(api.enemies.length>=3);
   g.press('keydown','KeyQ');assert.equal(ship.dose,0);assert.equal(api.enemyShots.length,0);
   assert.ok(api.enemies.every(e=>e.hp<=0));assert.match(g.find('#loot-toast').textContent,/DELTA DISCHARGED/);
@@ -326,9 +326,9 @@ test('a pilot can miss every action, pause, restart and still reach the Garage a
 test('real partial intro and full courses exit without rewards or parent storage changes',()=>{
   for(const course of['intro','full']){
     const g=makePractice({trainingSearch:`?v=159&course=${course}`}),ui=installRealController(g);
-    if(course==='full'){const select=ui.rootElement.querySelector('select');select.value='8';select.change();assert.equal(g.api.trainingSession.id,'salvage');g.until(()=>g.observed('gear'),3,'Full school practice salvage');assert.equal(g.api.runLoot.length,1);}
+    if(course==='full'){const select=ui.rootElement.querySelector('select');select.value='8';select.change();assert.equal(g.api.trainingSession.id,'salvage');g.until(()=>g.observed('gear'),3,'Full school practice part');}
     if(course==='full')ui.button('EXIT SCHOOL').click();else{g.api.pause();g.find('#pause-menu-btn').onclick()}
-    assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,false);assert.equal(g.api.trainingSession,null);assert.equal(g.api.trainingController.active,false);assert.equal(ui.rootElement.children.length,0);assert.equal(g.api.garage.inventory.length,0);assert.equal(g.api.profile.checkpoint,null);assert.equal(g.api.profile.progress.trainingComplete,false);assert.equal(g.api.profile.progress.introComplete,false);g.unchanged();
+    assert.equal(g.messages.length,1);assert.equal(g.messages[0].data.completed,false);assert.equal(g.api.trainingSession,null);assert.equal(g.api.trainingController.active,false);assert.equal(ui.rootElement.children.length,0);assert.equal(g.api.garage.parts.length,0);assert.equal(g.api.profile.checkpoint,null);assert.equal(g.api.profile.progress.trainingComplete,false);assert.equal(g.api.profile.progress.introComplete,false);g.unchanged();
   }
 });
 

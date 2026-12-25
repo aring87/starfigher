@@ -127,20 +127,20 @@ check('untagged classic retry restores legacy skills and consumed guards without
 
 check('repeated attempts never rebook old lifetime kills, bosses, elapsed time or already banked loot',()=>{
   const {api}=game();Object.assign(api.runStats,{normalBosses:4,miniBosses:4,gearCollected:4});api.setRunTotals(1000,40,70);
-  const item=api.normalizeGearItem({id:'failed-attempt-drop',slot:'weapon',tier:2,name:'Retained Drop',gunVariant:'siege',alignment:'AEGIS',power:114,stats:{damagePct:4,chargePct:5},locked:true});api.collectGear(item);
-  api.saveRunCheckpoint('postElite');fatal(api);const first=plain(api.profile.lifetime),inventory=plain(api.garage.inventory);
-  assert.equal(first.kills,40);assert.equal(first.bosses,4);assert.equal(first.gear,5);assert.equal(first.playSeconds,70);assert.equal(inventory.filter(item=>item.id==='failed-attempt-drop').length,1);
-  assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.runLoot.length,0);assert.deepEqual(plain(api.garage.inventory),inventory);
+  api.collectPart(api.garageParts.made('lash',2,['five','bounce']));
+  api.saveRunCheckpoint('postElite');fatal(api);const first=plain(api.profile.lifetime),inventory=plain(api.garage.parts);
+  assert.equal(first.kills,40);assert.equal(first.bosses,4);assert.equal(first.gear,5);assert.equal(first.playSeconds,70);assert.equal(inventory.length,1);
+  assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.runFinds.length,0);assert.deepEqual(plain(api.garage.parts),inventory);
   fatal(api);assert.equal(api.profile.lifetime.runs,first.runs+1);for(const key of['kills','bosses','miniBosses','gear','playSeconds'])assert.equal(api.profile.lifetime[key],first[key],key+' must only add the fresh attempt delta');
-  assert.deepEqual(plain(api.garage.inventory),inventory);assert.equal(api.profile.history.length,2);
+  assert.deepEqual(plain(api.garage.parts),inventory);assert.equal(api.profile.history.length,2);
 });
 
 check('Story apex retry starts at boss arrival rather than repeating the post-elite field or its award',()=>{
   const {api}=game();api.setPostEliteClock(36);api.setTime(100);api.beginApexArrival();
   assert.equal(api.profile.checkpoint.segment,'postElite');assert.ok(api.profile.checkpoint.postEliteClock>=36);
-  api.flushBossArrival();assert.equal(api.boss.type,1);fatal(api);const loot=api.garage.inventory.length;
-  assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.miniBoss,null);api.update(step);assert.ok(api.stageApexIntro>4);assert.equal(api.runStats.miniBosses,0);assert.equal(api.garage.inventory.length,loot);
-  api.flushBossArrival();assert.equal(api.boss.type,1);assert.equal(api.boss.phase,1);assert.equal(api.boss.hp,api.boss.max);assert.equal(api.garage.inventory.length,loot);
+  api.flushBossArrival();assert.equal(api.boss.type,1);fatal(api);const loot=api.garage.parts.length;
+  assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.miniBoss,null);api.update(step);assert.ok(api.stageApexIntro>4);assert.equal(api.runStats.miniBosses,0);assert.equal(api.garage.parts.length,loot);
+  api.flushBossArrival();assert.equal(api.boss.type,1);assert.equal(api.boss.phase,1);assert.equal(api.boss.hp,api.boss.max);assert.equal(api.garage.parts.length,loot);
 });
 
 check('Rush and selected mission replay retry their recorded mode and current mission',()=>{

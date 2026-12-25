@@ -44,8 +44,8 @@ check('rescuing the first copy never grants maximum kit or guarantees its second
 check('normal random missile and Bit upgrades still use actual collection and mission caps',()=>{
  const {api:a}=setup(3);a.player.laserLevel=3;a.player.missileLevel=a.player.bits=1;a.setDropRolls([.005,.999]);a.drop(carrier());assert.equal(collect(a).type,'missile');assert.equal(a.player.missileLevel,2);a.setDropRolls([.009,.999]);a.drop(carrier());assert.equal(collect(a).type,'bit');assert.equal(a.player.bits,2);
 });
-check('a support rescue leaves the independent field gear roll and rolled item intact',()=>{
- const {api:a}=setup();a.setDropRolls([0]);a.drop(carrier());assert.equal(combat(a)[0].type,'missile');const item=a.pickups.find(p=>p.type==='gear');assert.ok(item?.gear);assert.ok(Object.keys(item.gear.stats).length>0);assert.equal(a.player.missileLevel,0);assert.equal(a.runLoot.length,0,'Gear still requires collection');
+check('a support rescue leaves the independent field part roll intact',()=>{
+ const {api:a}=setup();a.setDropRolls([0]);a.drop(carrier());assert.equal(combat(a)[0].type,'missile');const item=a.pickups.find(p=>p.type==='gear');assert.ok(item?.gear);assert.equal(item.gear.part,a.garageParts.homes[3].second);assert.equal(item.gear.tier,0);assert.equal(a.player.missileLevel,0);assert.equal(a.garage.parts.length,0,'A part still requires collection');
 });
 check('checkpoint reload preserves collected support and only rescues what is still missing',()=>{
  const g=setup(),a=g.api;a.drop(carrier());collect(a);a.saveRunCheckpoint('mission');const saved=plain(a.profile.checkpoint);assert.ok(a.validateRunCheckpoint(saved));const reloaded=m.exports.createGame({initialStorage:[...g.storage],ruleset:'streamlined-v1'});reloaded.api.loadGame();const b=reloaded.api;b.setDropRolls([.999]);assert.equal(b.wave,3);assert.equal(b.player.missileLevel,1);b.drop(carrier());assert.equal(combat(b)[0].type,'bit');assert.deepEqual(plain(a.profile.checkpoint),saved);

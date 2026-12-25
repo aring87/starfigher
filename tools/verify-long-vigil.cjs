@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
 support=support.replace(hook,hook+'startStoryLab,checkpointLabel,addVigilHazard,sendVigil,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get stats(){return runStats},currentStage,stageCountdown,');
+// The real length of every recorded line, so the talking is timed as it will be heard.
+const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
 const step=1/60;
 function game(seed=1){
-  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})};box.StarfighterScore={voice:{prepare:async()=>{},pending:()=>false,buffer:(c,id)=>({duration:record[id].seconds}),play:()=>({stop(){}})}}}});
   made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
   return{...made,a:made.api,films,pack:made.sandbox.StarfighterVigil}
 }
@@ -33,7 +35,7 @@ test('six pages open in order, stay long enough to read, and nothing attacks mea
   run(a,()=>a.story?.zone===3,reader(a,s=>{const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(s.page?.show>=1){open.set(s.page.i,(open.get(s.page.i)||0)+step);if(s.page.age>1.5)shotsAtReader+=a.enemyShots.length+a.stageHazards.filter(h=>!h.dead).length}}),260);
   assert.equal(a.story.zone,3);assert.deepEqual([...open.keys()],[0,1,2,3,4,5]);
   for(const [i,time] of open)assert.ok(time>1.5+pack.pages[i].text.length*.05,pack.pages[i].night+' '+time.toFixed(1));
-  assert.equal(shotsAtReader,0);assert.deepEqual(said.map(c=>c.voice),['K.34','K.35','K.117']);for(const c of said)assert.ok(c.text&&c.length>=2,c.line);
+  assert.equal(shotsAtReader,0);assert.deepEqual(said.map(c=>c.voice),['K.34','K.35','K.117']);for(const c of said)assert.equal(c.length,record[c.voice].seconds,c.line);
 });
 test('a player who never touches a light still reaches the end of the notes',()=>{
   const {a}=visit(5);run(a,()=>a.story?.zone===3,()=>{a.player.inv=1;a.player.x=120;a.player.y=470},330);assert.equal(a.story.zone,3);assert.equal(a.story.read,6);
@@ -89,11 +91,16 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
   assert.ok(!a.story,'It ends');assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
 });
 test('its inside number is never written, and its pictures and script are shipped',()=>{
-  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/115/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
+  const {a,sandbox,pack}=visit();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/115/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 09 /);
   for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);assert.equal(pack.stage.zones[0].note,'THIS STATION IS NOT ON ANY MAP.');
   assert.ok(!pack.calls.some(c=>/knock/i.test(c.line))&&!pack.pages.some(p=>/knock/i.test(p.text)),'Nobody may mention the knocking yet');
   for(const f of ['station.webp','ward-dark.jpg','ward-lit.jpg','garden-dark.jpg','garden-lit.jpg','room-grown.jpg','room-bare.jpg'])assert.ok(fs.statSync(path.join(root,'assets/story/vigil',f)).size>40000,f);
   const html=read('index.html');assert.ok(html.indexOf('long-vigil.js')>0&&html.indexOf('long-vigil.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'long-vigil\.js'/);
 });
 function pack0(){return game().pack}
+test('losing in it offers the checkpoint, and names the right level',()=>{
+  const {a,sandbox,find=id=>sandbox.document.querySelector(id)}=visit();a.player.shield=0;a.player.hp=1;a.player.inv=0;a.damage();
+  assert.equal(a.state,'gameover');assert.match(find('#loss-sector').textContent,/STORY +\/ +09 +\/ +LONG VIGIL/);
+  assert.equal(find('#retry-btn').textContent,'RETRY CHECKPOINT');assert.match(find('#retry-details').textContent,/^Long Vigil /);
+});
 console.log(`${passed}/${passed+failed} Long Vigil checks passed`);process.exitCode=failed?1:0;

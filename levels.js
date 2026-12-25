@@ -10,7 +10,7 @@
       // First flight: places turn a little later and random dangers come slower and smaller.
       turn:19,gentle:true,
       zones:[
-        {id:'fleet',name:'THE LOST FLEET',note:'THESE SHIPS NEVER REACHED KITE.',hazard:'wreck',wild:['flares','plating'],
+        {id:'fleet',name:'THE LOST FLEET',note:'SOMEBODY WAS EXPECTING THESE SHIPS.',hazard:'wreck',wild:['flares','plating'],
           layers:[
             {speed:.36,lift:24,alpha:.94,colors:['#04061a','#0b0e2c','#171c48','#2b3170','#6a62b4','#c3a5f4'],paint:'#e4dcff',
               ships:[
@@ -63,7 +63,7 @@
             {texture:'steel',colors:['#070304','#160a09','#2f1813','#563022','#a4623c'],top:18,bottom:22,square:40,spikes:9,spikeLength:52,rough:.7,speed:.94,lift:24,
               glowCount:8,glowInside:true,glowColors:['#ffb45a','#ff7a2a']}
           ]},
-        {id:'glassworks',name:'THE EMPTY GLASSWORKS',note:'TALL CURVED PANES. TOO TALL FOR ANY WINDOW.',hazard:'runner',hazardLabel:'RUNAWAY LADLES',
+        {id:'glassworks',name:'THE EMPTY GLASSWORKS',note:'IT IS STILL MAKING GLASS. WHO FOR?',hazard:'runner',hazardLabel:'RUNAWAY LADLES',
           dark:.21,night:'#100507',glow:2.6,wild:['panes','steam'],
           beats:[{at:24.2,kind:'couriers',count:4,y:.36,hold:.5},{at:29.4,kind:'lurkers',sides:'top',count:3,hold:1.6},{at:33.8,kind:'couriers',count:3,y:.66,hold:.5},{at:36.4,kind:'procession',y:.5,count:7,hold:2.8}],
           layers:[
@@ -182,7 +182,7 @@
             {scene:'orchard',trees:10,pods:'shut',size:.66,girth:8,reach:36,step:80,high:150,shine:1.4,speed:.3,lift:14,alpha:.96,colors:['#071412','#10292a','#214548','#3f6d6a','#86b0a0'],hot:['#4a2c0c','#a8641c','#f0b04a','#ffe9b0'],glowColors:['#ffb452']},
             {texture:'thicket',colors:['#04090a','#0d1a1c','#22302e','#4a5747','#9a9a70'],top:14,bottom:34,spikes:7,spikeLength:26,sharp:1.2,speed:.96,lift:26}
           ]},
-        {id:'clearing',name:'THE CLEARING',note:'SOMEBODY IS ASLEEP IN EVERY ONE.',hazard:'vine',wild:['seeds','briars','saws'],
+        {id:'clearing',name:'THE CLEARING',note:'THE TREES ARE FULL.',hazard:'vine',wild:['seeds','briars','saws'],
           start:.3,drift:.8,grade:[[['#ffeec4','#ffd293','#8a6248'],.58,'source-over'],[['#fff6d8','#ffd79a','#8a6a58'],.62,'soft-light']],rays:{count:8,color:'#fff0c0',power:.8},motes:{count:70,color:'#fff0c8'},heart:2.6,
           beats:[{at:11,kind:'sleepers',count:3,rows:[.27,.72,.3]},{at:18.6,kind:'procession',y:.5,count:7,hold:1.8},{at:21.4,kind:'sleepers',count:4,rows:[.7,.26,.74,.3]},{at:25.6,kind:'choir',count:3,hold:1.8}],
           layers:[
@@ -311,7 +311,7 @@
       ]
     },
     {
-      speaker:'visor',dispatch:'Mara called me Peregrine. She’s never called me that.',
+      speaker:'mara',dispatch:'Kira, I can feel your ship. Why can I feel your ship?',
       id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/levels/level-09-eventide-engine.png',
       lanes:[.48,.73,.28,.61,.36],formation:[0,-52,52,0],
       briefing:'Steer against the pull and stay off the bright rim of each well. If the swarm pushes, look for the gap.',hazard:'gravity',hazardLabel:'GRAVITY WELL',

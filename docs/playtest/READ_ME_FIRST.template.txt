@@ -26,12 +26,15 @@ Controls and rebinding are in FLIGHT MANUAL / CONTROLS. ENCYCLOPEDIA is availabl
 from the main menu, pause, Garage and reward screens. Search DOSE for Delta
 charge, Force Weapons for the colors, and exposure for the weak-spot rule.
 
-NEW SINCE THE LAST PLAYTEST ZIP (v227)
-The story is new, and every spoken line is voiced and captioned. In Story Mode
-a scene plays at departure and after missions 3, 6, 9 and 10; use SKIP SCENE to
-move on. Radio calls also play during missions 7 to 10. STORY THEATER, at the
-lower right of the title screen, replays the scenes and includes the ending.
-Bosses move more smoothly, and most combat and menu sounds are new.
+NEW SINCE THE LAST PLAYTEST ZIP (v250)
+Story Mode is now sixteen missions, counted 1 to 16. The ten you know were
+rebuilt with new places and dangers, and six new story missions join them. A
+new story starts in Mission 1, Exodus Lane.
+Every spoken line is voiced and captioned, and Kira, Mara and Dr. Sen talk by
+radio in every level. A film plays at departure and after missions 4, 7, 10 and
+13, and at the end; use SKIP SCENE to move on. STORY THEATER, at the lower right
+of the title screen, replays the films and includes the ending.
+MISSION SELECT lets you fly any mission again once you have beaten it.
 WHAT CHANGED.txt lists everything.
 
 OPENING A BOSS CORE EARLY
@@ -46,16 +49,18 @@ Main boss -> automatic Garage -> run-perk choice -> depart.
 Miniboss -> recovery choice -> resume. VISIT GARAGE is optional at recovery.
 The final boss leads from the Garage to a final build review and results.
 
-Gear has random rolls, set bonuses and named equipment pairs. SELECTED LOADOUT
-shows combined stats; COMPARE previews the change before you choose EQUIP.
-Refitting does not refill current hull, shields or spent protection. Permanent
-gear stays with your pilot. The three active run perks last only for that run.
-Main Menu keeps your checkpoint and banked gear. Load Game resumes the saved
-run. Restart Run starts the campaign again with permanent gear retained.
+NEW GEAR: your ship carries one gun, one pod and one hull, and there are
+fifteen parts to find. Bosses and elites always drop one. The color says how
+many extras it has. MISSION SELECT shows what each mission drops; fly it again
+to find a better one. Gear from older versions is packed away. It stays in
+your save but no longer changes your ship.
+Fitting a part does not refill hull or shields. Parts stay with your pilot. The
+three run perks last only for that run. Main Menu keeps your checkpoint and
+parts. Load Game resumes the saved run. Restart Run starts the campaign again.
 
 OPTIONAL PLAYTEST DIAGNOSTICS
 Before playing, open FLIGHT MANUAL -> 04 PLAYTEST DIAGNOSTICS and tick
-DIAGNOSTICS LOG. It records performance, applied gear rolls and sets, run perks,
+DIAGNOSTICS LOG. It records performance, your gun, pod and hull, run perks,
 weapon use, actual damage, armor/core hits, enemy kill times, escapes, blocks,
 deaths, retries and targeted-core opening events. It stays on this computer
 and sends nothing automatically. Pilot names, full inventories and save files
@@ -70,8 +75,8 @@ equipment unknown while retaining their recorded effective combat stats.
 
 EXPERIMENTS
 DEV LAB is for testing, with extra resources. It does not represent Story
-difficulty. Prism Beam is currently only in DEV LAB -> WEAPON BENCH. Its Quiet
-Range isolates one target with no return fire. It is not a Story gear drop.
+difficulty. TRY ANY GUN, POD AND HULL there lets you fly every part in every
+color. Nothing you try there is saved.
 
 QUIT
 Close the game window. If needed, use the Starfighter tray icon -> Quit game.

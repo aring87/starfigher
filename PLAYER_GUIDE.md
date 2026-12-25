@@ -2,25 +2,25 @@
 
 You’re Kira, a Federation test pilot in a commandeered **Peregrine**. Fly through the **Dark Bestias** to reach the source of their orders. Your short-range emitter is the only one of its kind. [Read the story](#the-war-so-far) or [find your next boss](#mission-and-enemy-roster).
 
-[Play local v216](http://127.0.0.1:8765/?v=216). New campaigns use a three-slot run-perk track. Random gear rolls, Signal Power, gear sets and intrinsic pairs all contribute to your build.
+[Play local v216](http://127.0.0.1:8765/?v=216). New campaigns use a three-slot run-perk track. Bosses and elites drop guns, pods and hulls in five colors. Fly a mission again to find a better one.
 
-After a main boss, the Garage now opens first: **compare and equip gear → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on equipment.
+After a main boss, the Garage opens first: **fit a part → choose a run perk → depart**. Minibosses go straight to recovery, with an optional Garage visit. The final boss leads from the Garage to your final build and results. Bay cosmetics stay in the menu Garage so between-round visits focus on your parts.
 
 ## Start menu and modes
 
 | Choice | What it does |
 | --- | --- |
-| Story Mode | Ten full missions, each with an approach, an elite/miniboss, a recovery choice, and an apex encounter. Nonfinal apexes offer a run perk; mission ten finishes the Story run. |
+| Story Mode | Sixteen missions in story order. Ten of them have an approach, an elite/miniboss, a recovery choice and an apex encounter. The other six tell more of the story in their own way. Every apex before the last one offers a run perk. Beating the Conductor in Mission 15 leads to the ending, and Mission 16 is a short flight inside it. |
 | Rush Mode | Ten main bosses back to back, with run-perk choices between victories. Starts with red Level 3 Force, dual missiles, two Bits, a ready Delta Weapon, at least eight hull and three shields. No approach waves or minibosses. |
-| New Game | Opens the selected Story/Rush mode's first mission briefing. DEPART starts the new run, keeping your pilot, Garage and permanent unlocks. |
+| New Game | Opens the selected Story/Rush mode's first mission briefing. If your Garage holds parts or Alloy, DEPART asks whether to **Start Empty** or **Keep My Gear**. Your pilot, unlocked missions, records and bay style stay either way. |
 | Load Game | Resumes the active pilot's last safe checkpoint, including the recorded run build, skills, weapons, totals, and pending upgrade choice. |
-| Garage | Equip recovered gear, protect favorites, dismantle unwanted items and customize your bay. Launch with Loadout opens the selected mode's briefing. Ordinary menu changes apply to new runs; a checkpoint keeps its recorded build unless you commit a between-round refit. |
-| Mission Select | Choose a completed mission to review its briefing, then DEPART to replay that full level. The replay ends after its apex. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
+| Garage | See all fifteen parts, fit one gun, one pod and one hull, and customize your bay. Launch with Loadout opens the selected mode's briefing and keeps your parts. Changes made from the menu apply to new runs; a saved run keeps the parts it was flying with unless you fit others between rounds. |
+| Mission Select | Shows all sixteen missions. Choose one you have beaten to review its briefing, then DEPART to fly it again with the parts you have fitted. Each card shows which parts the mission can drop and the best color you have found. The replay ends with that mission and plays no story film. Mission 16 is the last flight from the ending and starts right away. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
 | Profiles | Three independent pilot slots, each with its own Garage, progress, checkpoint and history. New Pilot creates a separate profile. |
-| Story Theater | Replay all five cinematic scenes, step through 88 shots or open a single storyboard. Includes the ending. |
+| Story Theater | Replay all six cinematic scenes, step through 111 shots or open a single storyboard. Includes the ending. |
 | Encyclopedia | Read the five story chapters, identify a Dark Bestia, or look up a boss by mission, callsign or former name. |
 | Loot Guide | Shows the eleven actual pickup appearances and their functions. |
-| Flight School | Optional eleven-lesson practice, including advanced weapons, gear and synergies. Replay any lesson without changing your campaign or Garage. |
+| Flight School | Optional eleven-lesson practice, including advanced weapons, and your gun, pod and hull. Replay any lesson without changing your campaign or Garage. |
 | Flight Manual | Controls, arsenal, boss exposure windows, display options and fullscreen. |
 | Dev Lab | Direct encounter/level tests. Test rewards, skips and clears do not count toward normal progression. |
 
@@ -36,9 +36,9 @@ Cyan brackets follow your fighter. If a projectile caused the loss, an amber tra
 
 Only the playfield is buffered in memory. Clips have no audio and stay out of pilot saves. A retry, new mission or return to the main menu clears the recording. You can try it in **Dev Lab** without using your campaign checkpoint.
 
-**Retry Checkpoint** restores the recorded mission, build, arsenal, hull and run perks. A checkpoint labeled **Apex Approach** returns directly to that boss arrival. Attempt score and combat counters start over because the failed attempt has already been recorded; recovered gear stays banked. Used guard charges remain in their checkpoint state. The immediate retry copy belongs to this pilot and browser session; defeat clears the normal persistent checkpoint until you choose retry. To start over, choose **Restart Campaign** and then **Confirm Restart**. Moving focus away cancels the confirmation. DEV retry restarts only its selected study and never uses a pilot checkpoint.
+**Retry Checkpoint** restores the recorded mission, build, arsenal, hull and run perks. A checkpoint labeled **Apex Approach** returns directly to that boss arrival. Attempt score and combat counters start over because the failed attempt has already been recorded; parts you found stay in the Garage. Used guard charges remain in their checkpoint state. The immediate retry copy belongs to this pilot and browser session; defeat clears the normal persistent checkpoint until you choose retry. To start over, choose **Restart Campaign** and then **Confirm Restart**. Moving focus away cancels the confirmation. DEV retry restarts only its selected study and never uses a pilot checkpoint.
 
-You can also choose **Open Garage** after a loss. Equip recovered items, then choose **Apply & Retry Checkpoint** to use that loadout at the same checkpoint. It keeps checkpoint hull, shields, arsenal, run perks and spent guard charges; lowering maximum hull clamps the recorded hull. It grants no free healing or starting shields. **Back to Flight Report**, Escape or controller B returns to the same loss report. From there, ordinary **Retry Checkpoint** still uses the recorded build; changing Garage equipment alone does not apply it to the retry.
+You can also choose **Open Garage** after a loss. Fit other parts, then choose **Apply & Retry Checkpoint** to use them at the same checkpoint. It keeps checkpoint hull, shields, arsenal, run perks and spent guard charges. It grants no free healing or starting shields. **Back to Flight Report**, Escape or controller B returns to the same loss report. From there, ordinary **Retry Checkpoint** still uses the recorded parts; changing them in the Garage alone does not apply them to the retry.
 
 ## Display settings
 
@@ -46,17 +46,18 @@ In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or
 
 ## Story Theater
 
-[Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 7 minutes and 56 seconds. Every line is voiced.
+[Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 9 minutes and 37 seconds. Every line is voiced.
 
 | Scene | When it plays in Story Mode |
 | --- | --- |
 | Night Shift | On departure at the start of a new story, just before Exodus Lane. **Watch Prologue** in the briefing lets you see it early without starting the run. |
-| Open Channel | After Mission 3, before the next approach |
-| The Greenhouse | After Mission 6, inside the dreadnought |
-| Borrowed Wings | After Mission 9, on approach to Beacon Zero |
+| Open Channel | After Mission 4, before the next approach |
+| The Greenhouse | After Mission 7, inside the dreadnought |
+| Keep Recording | At the end of Mission 10, Silent Embassy |
+| Borrowed Wings | After Mission 13, Kite Station, on approach to Beacon Zero |
 | Two Back | After the final signal, before the final Garage visit |
 
-Three campaign shots wait for you to act. Choose the gold prompt or press **Enter** to continue. Theater replays advance automatically. They leave your save untouched. Rush, Mission Select replays, Flight School and Dev Lab skip the cinematics.
+Three campaign shots wait for you to act. Choose the gold prompt or press **Enter** to continue. Theater replays advance automatically. They leave your save untouched. Rush, Mission Select replays, Flight School and Dev Lab skip the cinematics. The one exception is Silent Embassy in Dev Lab, because the scene is the end of that level.
 
 - **Space** or **P** pauses and resumes. **Left** and **Right** step through shots, including while paused.
 - **M** toggles game sound. Lit dots beside a speaker show the timing of the knocks even with sound off.
@@ -93,15 +94,17 @@ The team fitted one Peregrine with the emitter before the Dark Bestias broke int
 
 Watch the radio line beneath each sector’s hazard warning. After you clear the final Story encounter, the Peregrine sends the signal automatically. Finish your last Garage visit and continue to the results to read the reply.
 
-From Mission 7, some radio calls are voiced. Captions appear at the lower left with the speaker’s name and picture, and turn see-through when you fly behind them. The calls never change the timing of a fight.
+Kira, Mara and Dr. Sen talk by radio in every level. Captions appear at the lower left with the speaker’s name and picture, and turn see-through when you fly behind them. The calls never change the timing of a fight.
+
+After the bosses of Missions 6, 8, 11 and 12 they talk for a while before the Garage opens. Nothing can hurt you then. Hold fire for a moment to move on.
 
 ## Learn before departure
 
-Choose **New Game → Fly First Flight** for a supply run to the Garage. Each radio tip advances as soon as you try its actions. If you miss one, the flight carries on automatically. Steer and fire while range control introduces the cannon, Force colors and mounts, missiles, Bits and shields. Try an Arc Splitter, collect a gear crate, spend a full DOSE meter on a drone formation and practice on an armored target. The radio follows your current controls. Pause to read, or open its **Field guide** for more detail. On the hangar approach, tap fire to dock immediately and open your Garage walkthrough. Select **Depart** in the briefing when you’re ready for Story. Choose **Skip Training** and then **Depart** in the briefing to go straight to the prologue.
+Choose **New Game → Fly First Flight** for a supply run to the Garage. Each radio tip advances as soon as you try its actions. If you miss one, the flight carries on automatically. Steer and fire while range control introduces the cannon, Force colors and mounts, missiles, Bits and shields. Try a Lash Cannon, collect a part, spend a full DOSE meter on a drone formation and practice on an armored target. The radio follows your current controls. Pause to read, or open its **Field guide** for more detail. On the hangar approach, tap fire to dock immediately and open your Garage walkthrough. Select **Depart** in the briefing when you’re ready for Story. Choose **Skip Training** and then **Depart** in the briefing to go straight to the prologue.
 
-The main-menu **Flight School** keeps all eleven optional lessons, including rear mounting, weapon colors, missiles, Bits, shields, Delta, equipment and synergies. Its replay menu lets you revisit a specific lesson. Practice uses an isolated simulator: rewards, equipment and progress stay out of your real Garage and checkpoint.
+The main-menu **Flight School** keeps all eleven optional lessons, including rear mounting, weapon colors, missiles, Bits, shields, Delta, and your gun, pod and hull. Its replay menu lets you revisit a specific lesson. Practice uses an isolated simulator: rewards, parts and progress stay out of your real Garage and checkpoint.
 
-During Story, short notes explain newly earned support weapons and Delta at safe field moments. Recovery and run-perk screens show their exact effects, and Flight School teaches which rewards go where. Gear is explained when you visit the Garage, and an active equipment pair introduces synergies. Classic runs keep their Module/Doctrine guidance. Notes appear one at a time and are remembered per pilot. **Got it** dismisses a note; pausing hides it and preserves its remaining time. Decision notes stay beside their relevant screen until acknowledged or committed.
+During Story, short notes explain newly earned support weapons and Delta at safe field moments. Recovery and run-perk screens show their exact effects, and Flight School teaches which rewards go where. Parts are explained when you visit the Garage. Classic runs keep their Module/Doctrine guidance. Notes appear one at a time and are remembered per pilot. **Got it** dismisses a note; pausing hides it and preserves its remaining time. Decision notes stay beside their relevant screen until acknowledged or committed.
 
 ## Flight and combat
 
@@ -131,7 +134,7 @@ The tables below show defaults. Use **CONTROLS** on the main menu, Pause or Flig
 
 Menus always use stick/D-pad, A/Cross to confirm and B/Circle to go back. Menu/Options also resumes Pause. Flight School uses A/Cross to continue when a lesson is complete; its build workshops use menu navigation. A disconnected active controller pauses the game. Release held controls before resuming or reconnecting. Browser-standard mappings are required; the Controls panel reports connection status.
 
-Controller focus follows the active screen and visible controls. Up/down continues through the current scrolling gear column; left/right moves to visible controls in neighboring columns. Sliders and dropdowns adjust with left/right. Rebinding returns focus to its binding row when saved or canceled; controller B remains available as a gameplay binding while capture is active.
+Controller focus follows the active screen and visible controls. Up/down and left/right move between visible controls. Sliders and dropdowns adjust with left/right. Rebinding returns focus to its binding row when saved or canceled; controller B remains available as a gameplay binding while capture is active.
 
 | Input | Action |
 | --- | --- |
@@ -162,7 +165,7 @@ Damage smoke builds gradually as regular enemies and individual boss sections lo
 
 To test any encounter, choose **DEV LAB** on the main menu, then select an elite, main boss or epic directly. **F2 / ART INSPECT** opens the material study: choose **DAMAGED** and **PLAY MOTION** to preview damage smoke, or **DESTROYED** to inspect the severed silhouette. **RETURN TO TEST** restores the prior encounter.
 
-**DEV LAB → WEAPON BENCH** lets you compare the experimental **Prism Beam** with the **Standard Cannon**. It defaults to **Quiet Range**: one 100-HP target at a time, with no return fire, hazards or support damage. Hold your Fire binding on the same target to raise beam output from 8 to 24 damage per second over 1.6 seconds. The power and heat meters show the buildup. It overheats after 2.4 seconds and needs 1.6 seconds to cool fully. Missing, changing targets or releasing resets its power; missed fire still generates heat. Releasing never fires a charged blast. It stops at the first target and has limited forward reach. Other native field and boss encounters remain selectable; armor reduces damage and exposed cores reward alignment. Both weapons use the same neutral kit. Bench tests grant no loot or progression; the beam is not in Garage drops. Search **Prism Beam** in the Encyclopedia for details.
+**DEV LAB → TRY ANY GUN, POD AND HULL** lets you fly every part in every color before you find it. Pick one of each, choose where to fly, and select **FLY**. While flying, **1**, **2** and **3** swap the gun, the pod and the hull, **4**, **5** and **6** change their colors, and **7** gives you a random drop. Nothing here is saved.
 
 Before a main or secret boss enters, a visual warning names the incoming apex and gives you a protected 4.2-second arrival window. The current music fades down through that window, then the boss theme fades in over 0.65 seconds. This transition always uses music only; the former alarm preference has been removed. **Music** volume, pause, help, tab hiding and master mute apply throughout.
 
@@ -178,9 +181,9 @@ Before a main or secret boss enters, a visual warning names the incoming apex an
 | Orange-tipped missile rack | Adds homing missiles; two pickups give dual launchers. |
 | White-core armored drone | Adds a Defense Bit; maximum two. Its hardware matches the units guarding your ship. |
 | Gold-edged, blue faceted ward | Adds one shield charge, up to four. Each charge absorbs one hit; surplus pickups grant 2% DOSE, or 5% with Delta Reserve. |
-| Grey / green / blue / purple / gold equipment cache | Common / Uncommon / Rare / Super Rare / Exotic Asterprint. Tiny pips also distinguish the five rarities. |
+| Grey / green / blue / purple / gold crate | A Common / Uncommon / Rare / Super Rare / Exotic part. Tiny pips also distinguish the five colors. |
 
-The first colored crystal equips the detachable, indestructible Force gun. Later crystals raise its level, to a maximum of three, and select its color. It blocks colliding pink bullets, damages enemies by contact, and can fight while deployed ahead of the ship. Amber fire pierces Force and Bits. From mission 2, move clear after its attached charge cue begins; the 0.65-second windup is harmless. Destroying its regular carrier cancels the shot. Amber wall volleys mark a safe gap before release. Rear mounting reverses its firing direction.
+The first colored crystal equips the detachable, indestructible Force gun. Later crystals raise its level, to a maximum of three, and select its color. It blocks colliding pink bullets, damages enemies by contact, and can fight while deployed ahead of the ship. Amber fire pierces Force and Bits. From mission 3, move clear after its attached charge cue begins; the 0.65-second windup is harmless. Destroying its regular carrier cancels the shot. Amber wall volleys mark a safe gap before release. Rear mounting reverses its firing direction.
 
 Choose a color for its role. **Red** concentrates damage in a straight lane; Level 3 penetrates one extra regular target. **Blue** spreads damage across angled shots that bank off the upper and lower arena edges. Levels 1–2 fire two shots with one bounce each; Level 3 adds a straight center lane, and its angled shots can bounce twice. Firing near an edge gives a quicker bank. **Yellow** has lower direct output but steers after targets while you move. Guidance does not guarantee a hit, and Force laser shots fade after three seconds. Blue does not reflect hostile bullets or bounce off enemy armor.
 
@@ -193,22 +196,22 @@ Story/Replay pickup limits unlock by mission:
 | 3 | 2 | 2 | 2 |
 | 4–10 | 3 | 2 | 2 |
 
-Pickups above the current limit add score and 2% DOSE, or 5% with the active Delta Reserve perk; crystals still select their color. Rush and direct Dev Lab encounters retain the full kit. Load Game also applies these limits to older Story checkpoints while retaining their recorded gear bonuses, hull and consumed stage defenses.
+Pickups above the current limit add score and 2% DOSE, or 5% with the active Delta Reserve perk; crystals still select their color. Rush and direct Dev Lab encounters retain the full kit. Load Game also applies these limits to older Story checkpoints while keeping their recorded hull and used stage defenses.
 
 Defense Bits hover above and below the fighter. They intercept pink bullets that touch them and add shots when the red Force weapon is selected. The Bit Reclaimer run perk adds 0.4% DOSE per Bit block. Classic runs can retain their corresponding Doctrine upgrade. Bits do not form a continuous barrier around the ship.
 
-In Story and Mission Replay, the larger drone leading a four-enemy formation can help recover missing support weapons. From Mission 2 it carries your first missile launcher if you have none; from Mission 3 it can carry your first Bit once you have a launcher. You must own Force, destroy the leader and collect the pickup. An existing combat pickup must be collected or leave the field before another appears. Further launcher/Bit upgrades remain random and follow the mission limits above.
+In Story and Mission Replay, the larger drone leading a four-enemy formation can help recover missing support weapons. From Mission 3 it carries your first missile launcher if you have none; from Mission 4 it can carry your first Bit once you have a launcher. You must own Force, destroy the leader and collect the pickup. An existing combat pickup must be collected or leave the field before another appears. Further launcher/Bit upgrades remain random and follow the mission limits above.
 
-Regular enemies have a 0.6% equipment-drop chance: 72% Common and 28% Uncommon. A miniboss awards Uncommon gear, with a 12% upgrade chance to Rare. An apex awards Rare gear, with an 18% upgrade chance to Super Rare. Secret epics award Exotic gear. Boss rewards are delivered and banked directly at the victory checkpoint, so they do not need to float across the arena as a pickup crate.
+Elites and bosses always drop a part, and it goes straight to your Garage. Regular enemies drop one very rarely: 0.6% of the time, in missions that have parts. See [Your ship's parts](#your-ships-parts) for what each mission drops.
 
-Collecting equipment grants 6 / 9 / 13 / 18 / 25% DOSE by rarity and a four-second movement/charge Surge, extended to six seconds by Salvage Momentum. A pickup preserves an already longer Surge, including the eight-second ritual reward. DOSE also grows from kills and Force absorption. Delta erases ordinary enemies and hostile bullets while dealing controlled boss damage.
+Finding a part grants 6 / 9 / 13 / 18 / 25% DOSE by color and a four-second movement and charge Surge. It keeps an already longer Surge, including the eight-second ritual reward. DOSE also grows from kills and Force absorption. Delta erases ordinary enemies and hostile bullets while dealing controlled boss damage.
 
 ## Four kinds of progression
 
 1. Combat pickups build the current run's Force, missiles, Bits and shields.
 2. After a miniboss, solid bars show your reserves and stripes show the gain. Choose one free service or skip it. Repair one hull, add a shield (maximum four) or gain 12 percentage points of Delta charge (maximum 100%). Full reserves disable that option. Combat pauses while the music continues.
 3. A nonfinal Apex offers three unowned run perks. Select one to fill an open slot and depart. If all three slots are full, compare the gains and losses for each replacement. Choose **Back to Perk Choices**, press **Escape** or use controller **Back** to cancel the comparison. **Depart With Current Build** skips the reward. Perks reset on a new run.
-4. Asterprint equipment persists in the Garage. The four slots are weapon, armor, engine and Force Pod. Rarity, Signal Power, random stat rolls, intrinsic perks and resonance define the build.
+4. Guns, pods and hulls stay in the Garage. Your ship carries one of each. The part decides what it does, and its color decides how many extras it has.
 
 | Run perk | Exact effect |
 | --- | --- |
@@ -219,50 +222,106 @@ Collecting equipment grants 6 / 9 / 13 / 18 / 25% DOSE by rarity and a four-seco
 | Field Nanites | After defeating an apex, repair one hull, up to maximum hull. |
 | Delta Reserve | Surplus kit pickups generate 5% DOSE instead of 2%. |
 
-Combat DOSE rewards receive equipped DOSE-generation bonuses. Recovery recharge grants exactly 12 percentage points before the 100% cap. Core Surge shares the existing Surge timer and uses the strongest active bonus; overlapping Surges do not multiply.
+Recovery recharge grants exactly 12 percentage points before the 100% cap. Core Surge shares the existing Surge timer and uses the strongest active bonus; overlapping Surges do not multiply.
 
-These are the `streamlined-v1` rules for new campaigns. Loaded classic checkpoints retain their earlier miniboss Field Modules and apex Doctrine tree, including their recorded choices. The gear and combat-stat model remains the same in both routes; the separate foundation workbench's proposed gear migration and elemental effects are future work.
+These are the `streamlined-v1` rules for new campaigns. Loaded classic checkpoints retain their earlier miniboss Field Modules and apex Doctrine tree, including their recorded choices. Parts work the same in both routes.
 
-The Garage holds 32 items in four independently scrolling columns: weapons, armor, engines, and Force Pods. Use the wheel over a column, or focus it with Tab and scroll with arrow/Page Up/Page Down keys. Equipping, locking and dismantling keep your column positions, page position and keyboard focus. After an item is dismantled, focus moves to a nearby item or the empty column. Locks persist after a reload; equipped and locked pieces are protected. The Garage page itself also scrolls so its other sections and launch controls stay reachable. Overflow keeps protected gear and then the strongest remaining pieces; the rest becomes Alloy. Alloy buys bay themes and emblems only. It does not craft, reroll or strengthen combat gear.
+## Your ship's parts
 
-## Equipment pairs and build choices
+Your ship carries one **gun**, one **pod** and one **hull**. There are fifteen parts to find, five of each. A new pilot starts with the plain ones the ship was built with. A fitted pod is there from the start of a mission. Without one, your first colored crystal brings the plain Force.
 
-**GEAR SETS** beneath the equipped cards shows how many Vanguard, Aegis and Vector pieces you have equipped, with progress toward two and four pieces. Open a set to read its current bonuses. Four pieces keep the two-piece benefit. A mixed two-plus-two loadout can activate two sets. Each item also shows its family; a stored candidate previews the resulting count, such as **AEGIS · 1 → 2/4 PIECES**. The set details stay open when you equip or lock an item.
+| Guns | What they do |
+| --- | --- |
+| Peregrine Cannon | One strong, straight shot. The best at full charge. |
+| Lash Cannon | Every shot also fires one up and one down. |
+| Prism Beam | Hold fire for a steady beam. Let go before it overheats. |
+| Spore Cannon | Every hit leaves a spore that bursts a moment later. |
+| Black-Hole Cannon | A charged shot opens a black hole that pulls enemies together. |
 
-Each gear card leads with its main effect, then explains a pair it completes or the partner it needs. A **TRADE-OFF** warning identifies an effect, active pair or alignment bonus you would give up. Power compares the two numbers; it does not declare an item the best choice for your build.
+| Pods | What they do |
+| --- | --- |
+| Force Pod | Blocks pink shots. Throw it ahead or keep it close. |
+| Saw Pod | Spinning blades cut everything they touch. |
+| Jaw Pod | Throw it to hunt enemies. Soon it comes home to rest, and a blue bar shows when it is ready again. |
+| Mirror Pod | Pink shots it blocks fly back. |
+| Bell Pod | Call it back and it rings. The ring wipes out pink shots. |
 
-**SELECTED LOADOUT** shows your combined equipment totals. Choose **COMPARE** on stored gear to preview the totals if equipped, including actual caps and the set/pair bonuses gained or lost. Comparing does not equip it. Choose **EQUIP THIS ITEM** to save the selection. During a run, selected equipment takes effect when you continue from the Garage. **MORE BUILD STATS** expands the details; temporary Surge is excluded, and a live refit shows shields kept rather than new starting shields.
+| Hulls | What they do |
+| --- | --- |
+| Living Armor | Stay unhurt for a while, and lost hull grows back. |
+| Mercy Plate | A rescue drone brings you a new shield now and then. |
+| Razor Fins | Pink shots that just miss you charge your Delta blast. |
+| Second Heart | Once a level, you survive the hit that would destroy you. |
+| Greenhouse Glass | Three panes guard you. Each stops one shot, then regrows. |
 
-Open **STATS & COMPARISON** for the equipped-to-candidate stat rolls, replacement name, source and alignment changes. Those numbers describe the items' rolls rather than your combined fighter stats. **Starting shields** apply to a new run; refitting does not refill them. Expanded details stay open when you equip or lock gear.
+### Colors and extras
 
-Expand **EQUIPMENT PAIRS & RESONANCE** beneath your equipped slots to see active bonuses and missing intrinsics. Both listed pieces must be equipped in the correct slots. Every rarity can complete a pair, including Common; keeping a useful intrinsic can matter more than a small Power increase. Signal Power's fighter calibration stays capped at 5%.
+The color tells you how many extras a part has. Each part has three extras of its own, such as shots that bounce or blades that reach further. A drop picks them by chance, so two blue Lash Cannons can differ.
 
-| Pair | Equip these intrinsics | Extra benefit |
+| Color | Extras |
+| --- | --- |
+| Common, grey | None. The part does its main job. |
+| Uncommon, green | One |
+| Rare, blue | Two |
+| Super Rare, purple | All three |
+| Exotic, gold | All three, and a special gold one |
+
+### Where to find them
+
+The boss drops the first part and the elite drops the second. Mission Select shows the same list, with the best color you have found.
+
+| Mission | Boss | Elite |
 | --- | --- | --- |
-| Absorption Circuit | Pod Synchronizer weapon + Absorption Siphon Force Pod | Another 0.4% DOSE each time the Force blocks a hostile shot. |
-| Charged Bastion | Siege Coil weapon + Capacitor Plating armor | 6% more damage for charged fighter shots while you have a shield. It does not boost normal shots, Force shots or missiles. |
-| Salvage Momentum | Recovery Weave armor + Scavenger Drive engine | Gear Surge lasts six seconds instead of four; longer remaining Surges are kept. |
-| Rear Guard | Vector Governor engine + Rear Relay Force Pod | 8% more rear-mounted Force output and 6% faster Force deployment/recall. |
+| 1 · Exodus Lane | Mercy Plate, a thank-you from the people you helped | |
+| 2 · Shattered Meridian | Lash Cannon | Force Pod |
+| 3 · Cinder Rail | Saw Pod | Peregrine Cannon |
+| 4 · Pelagic Trench | Razor Fins | Bell Pod |
+| 5 · Crystal Vesper | Prism Beam | Mirror Pod |
+| 6 · Iron Orchard | Jaw Pod | Living Armor |
+| 7 · Hollow Engine | Second Heart | Black-Hole Cannon |
+| 8 · Necropolis Relay | Mirror Pod | Spore Cannon |
+| 9 · Long Vigil | Spore Cannon, Rare or better | |
+| 10 · Silent Embassy | Living Armor, Rare or better | |
+| 11 · Helios Scar | Bell Pod | Prism Beam |
+| 12 · Eventide Engine | Black-Hole Cannon | Razor Fins |
+| 13 · Kite Station | Greenhouse Glass, a thank-you from the people you helped | |
+| 15 · Last Signal | Any part, Rare or better | Second Heart |
 
-The Garage’s Equipment Pairs panel flags owned combinations you can try. Open it to see which requirements are equipped, in storage or not owned. Stored matches name the actual item. Both required pieces must be equipped to activate a pair; compare any lost effects, set bonuses and rolls before swapping.
+Tether Line and Both Engines Out have no fight, so they drop nothing. In Rush Mode, each boss drops the same part as in its mission.
 
-Alignment remains a separate choice. Two Vanguard pieces grant 4% weak-point output; four add 3% fighter and Force output. Two Aegis pieces grant a starting shield; four add one Force interception radius. Two Vector pieces grant 5% DOSE generation; four add 4% charge speed and Force deployment/recall speed. Four-piece sets retain their two-piece reward. Refitting does not refill starting shields.
+| Chance of each color | Common | Uncommon | Rare | Super Rare | Exotic |
+| --- | --- | --- | --- | --- | --- |
+| Regular enemy | 75% | 25% | | | |
+| Elite | 50% | 32% | 14% | 4% | |
+| Boss, or a thank-you | 34% | 33% | 22% | 9% | 2% |
+| Bosses of Missions 9, 10 and 15 | | | 60% | 34% | 6% |
+| Secret boss, any part | | | | | 100% |
 
-Run-perk cards state the event that activates each effect. Precision Relay and Core Surge reward core breaks; Bit Reclaimer needs a collected Bit; Delta Reserve matters when your current kit is full. A later draft preserves its offer while you inspect the build or visit the Garage. Full slots require an explicit replacement, or you can keep all three current perks.
+### The Garage
 
-For a blocking build, combine **Absorption Circuit** with Aegis gear and consider **Bit Reclaimer** for your separate defense Bits. For shielded charge fire, use **Charged Bastion** with **Core Surge** and a recovery perk. **Precision Relay** rewards deliberately breaking exposed cores. See [Balance and builds](BALANCE_AND_BUILDS.md) for complete four-slot examples. Classic Module cards and Doctrine paths retain their exact effect details and prerequisite rules on classic checkpoints.
+The top row shows what your ship flies with. Below it are all fifteen parts. A dark one is still missing and names its mission. Pick a part to read what yours do, then choose **FIT**. **TAKE OFF** goes back to the plain one. If you own a part in several colors, each has its own row.
+
+There is no limit on how many parts you can keep. If you find one you already have, with the same color and the same extras, it turns into Alloy: 1 / 2 / 4 / 8 / 16 by color. For now, Alloy buys bay themes and emblems.
+
+### Gear from older versions
+
+Weapons, armor and engines with Power numbers, and their sets and pairs, are packed away. They stay in your save, but they no longer drop or change your ship. A saved run that was flying with them continues with the plain ship. It keeps its perks and pickups.
+
+## Choosing run perks
+
+Run-perk cards state the event that activates each effect. Precision Relay and Core Surge reward core breaks; Bit Reclaimer needs a collected Bit; Delta Reserve matters when your current kit is full. A later draft preserves its offer while you inspect the build or visit the Garage. Full slots require an explicit replacement, or you can keep all three current perks. Classic Module cards and Doctrine paths keep their exact effect details and prerequisite rules on classic checkpoints.
 
 ## Refitting between rounds
 
-On the first visit after a kill, look for the defeated enemy’s name above the new item. **Compare Drop** opens its build preview. The power difference is relative to the item in that slot. Check the stat changes and any lost set bonuses before choosing **Equip This Item**. If a full inventory sends the drop to salvage, the card shows the Alloy received. The bottom buttons stay visible as you scroll.
+On the first visit after a kill, the new part is at the top, with the defeated enemy’s name. Choose **FIT IT**, or pick any other part below.
 
-The Garage opens automatically after main/apex and epic victories in Story, Rush and Mission Replay, including the final boss. Minibosses go straight to recovery; use **VISIT GARAGE** there if you want to compare and equip gear. Loading a pending reward keeps this distinction. Combat stays paused during review. Bay cosmetics are hidden during these visits and remain available from the main menu Garage.
+The Garage opens automatically after main/apex and epic victories in Story, Rush and Mission Replay, including the final boss. Minibosses go straight to recovery; use **VISIT GARAGE** there if you want to fit a part. Loading a pending reward keeps this distinction. Combat stays paused during review. Bay cosmetics are hidden during these visits and remain available from the main menu Garage.
 
-After an apex, **NEXT: CHOOSE RUN PERK** applies selected equipment and leads to your perk choice, then departure for the next mission. The final victory uses **NEXT: FINISH RUN** and your final build. An optional miniboss Garage visit uses **NEXT: CHOOSE RECOVERY**, returning to the same service choice; choose or skip to resume the mission. Classic runs return to their recorded Module/Doctrine reward. If you choose **MAIN MENU** from this Garage, your selected build is committed to the safe checkpoint. **LOAD GAME** restores the pending reward route without awarding loot or recovery again.
+After an apex, **NEXT: CHOOSE RUN PERK** applies the fitted parts and leads to your perk choice, then departure for the next mission. The final victory uses **NEXT: FINISH RUN** and your final build. An optional miniboss Garage visit uses **NEXT: CHOOSE RECOVERY**, returning to the same service choice; choose or skip to resume the mission. Classic runs return to their recorded Module/Doctrine reward. If you choose **MAIN MENU** from this Garage, your selected build is committed to the safe checkpoint. **LOAD GAME** restores the pending reward route without awarding loot or recovery again.
 
-Refitting keeps your collected weapons, Force setup, missiles, Bits, DOSE and active run perks or classic upgrades. Gear bonuses are recalculated without stacking. Current mission arsenal limits and the four-shield bank still apply. Current hull does not increase; if the new maximum is lower, current hull is reduced to fit. Starting-shield equipment does not replace spent shields. Repeated visits provide no free healing or shield refills.
+Refitting keeps your collected weapons, Force setup, missiles, Bits, DOSE and active run perks or classic upgrades. Current mission arsenal limits and the four-shield bank still apply. Fitting a part does not repair the hull or replace spent shields, and a used Second Heart stays used until the next mission. Repeated visits provide no free healing or shield refills.
 
-Equipment changes made through the ordinary menu Garage still apply to new runs. Loading an existing checkpoint uses its recorded build, including any refit you committed between rounds.
+Changes made through the ordinary menu Garage apply to new runs. Loading an existing checkpoint uses its recorded build, including any refit you committed between rounds.
 
 ## Mission and enemy roster
 
@@ -270,20 +329,20 @@ Open **Encyclopedia → Bosses** for [portraits and tactics](docs/screenshots/v2
 
 | Mission | Elite | Main boss | Approach |
 | --- | --- | --- | --- |
-| 01 · Shattered Meridian | Scrapper | Redlash | Shoot through the drifting wreckage or let your Force Pod break it. Walls glow before fire, current or roots reach out of them. |
-| 02 · Cinder Rail | Smelter | Spindle | Line up with the green arrows. Each new piston opens at a different height. In the glassworks, leave a row as soon as its rail lights up. |
-| 03 · Pelagic Trench | Hound | Razorgill | Steer against the current. Shoot a mine to widen the channel. In the wreck, line up with the green arrows before a bulkhead door reaches you. |
-| 04 · Crystal Vesper | Splinter | Thornwheel | Move outside both guide rails. The prism fires along that line after 1.35 seconds. In the caves, fly between the glowing rock teeth. |
-| 05 · Iron Orchard | Briar | Splitjaw | Follow the bend in the cables. The gap changes direction as it crosses the screen. Fly low when the harvester walks through. |
-| 06 · Hollow Engine | Gullet | Undertow | Outside, fly to the row its claws leave dark. Inside, stay near the center of the opening while the jaws close. |
-| 07 · Necropolis Relay | Static | Shatterwing | Shoot the dead dishes to light them. Each relay gate shifts once, so follow its arrows into the new lane. |
-| 08 · Helios Scar | Torch | Deathknell | When the sun flares, get into the shadow. When the bell tolls, get into the light. The opening between the solar fronts rises or falls, so move with it. |
-| 09 · Eventide Engine | Slingshot | Sunfang | Watch the right edge for the next well. Its core travels past the left edge. When the swarm stops shooting and pushes, look for the gap in the line. |
-| 10 · Last Signal | Blackout | Conductor | When rows light up with numbers, they fire in that order. Leave row 1 first, then slip back once it has fired. |
+| 02 · Shattered Meridian | Scrapper | Redlash | Shoot through the drifting wreckage or let your Force Pod break it. Walls glow before fire, current or roots reach out of them. |
+| 03 · Cinder Rail | Smelter | Spindle | Line up with the green arrows. Each new piston opens at a different height. In the glassworks, leave a row as soon as its rail lights up. |
+| 04 · Pelagic Trench | Hound | Razorgill | Steer against the current. Shoot a mine to widen the channel. In the wreck, line up with the green arrows before a bulkhead door reaches you. |
+| 05 · Crystal Vesper | Splinter | Thornwheel | Move outside both guide rails. The prism fires along that line after 1.35 seconds. In the caves, fly between the glowing rock teeth. |
+| 06 · Iron Orchard | Briar | Splitjaw | Follow the bend in the cables. The gap changes direction as it crosses the screen. Fly low when the harvester walks through. |
+| 07 · Hollow Engine | Gullet | Undertow | Outside, fly to the row its claws leave dark. Inside, stay near the center of the opening while the jaws close. |
+| 08 · Necropolis Relay | Static | Shatterwing | Shoot the dead dishes to light them. Each relay gate shifts once, so follow its arrows into the new lane. |
+| 11 · Helios Scar | Torch | Deathknell | When the sun flares, get into the shadow. When the bell tolls, get into the light. The opening between the solar fronts rises or falls, so move with it. |
+| 12 · Eventide Engine | Slingshot | Sunfang | Watch the right edge for the next well. Its core travels past the left edge. When the swarm stops shooting and pushes, look for the gap in the line. |
+| 15 · Last Signal | Blackout | Conductor | When rows light up with numbers, they fire in that order. Leave row 1 first, then slip back once it has fired. |
 
 **Enemies glow in darker places.** The color shows what kind of ship it is: teal wings, pink drones and orange turrets. A second, gold outline means it is tougher than the rest. Armored turrets and special hunters such as Backbite have one.
 
-**A new story run starts in Exodus Lane, the level before Mission 1.** Everybody else is flying the other way, and the swarm is on their hulls. Shoot everything off a ship and it blinks its lights and gets away. The first one leaves you a shield. Ships you cannot help still escape, so nothing here can be lost except your own hull. In the Broken Ferry, fly close to a lifepod and it follows you. Lead the pods inside the ring around a shuttle to bring them home. If you are hit they let go, but they never drift out of reach, and the last shuttle picks up everybody who is left. A panicked shuttle shows its lane before it comes through. Lost cargo leaves a gap, burning fuel runs along its line of drops, and a loose drum explodes as far as its ring. A big ship only pushes you with its engines; it does no damage. At the back of the line, Redlash reaches for the hospital ship. A dotted curve shows where the arm will go. Shoot any part of the arm to make it let go.
+**A new story run starts in Exodus Lane, Mission 1.** Everybody else is flying the other way, and the swarm is on their hulls. Shoot everything off a ship and it blinks its lights and gets away. The first one leaves you a shield. Ships you cannot help still escape, so nothing here can be lost except your own hull. In the Broken Ferry, fly close to a lifepod and it follows you. Lead the pods inside the ring around a shuttle to bring them home. If you are hit they let go, but they never drift out of reach, and the last shuttle picks up everybody who is left. A panicked shuttle shows its lane before it comes through. Lost cargo leaves a gap, burning fuel runs along its line of drops, and a loose drum explodes as far as its ring. A big ship only pushes you with its engines; it does no damage. At the back of the line, Redlash reaches for the hospital ship. A dotted curve shows where the arm will go. Shoot any part of the arm to make it let go.
 
 **Shattered Meridian has three places.** You fly through the Lost Fleet, the rescue ships that never reached Kite, then inside the Rescue Carrier and out into the Feeding Ground, where Redlash ate them. The carrier’s lights are failing, so your headlights come on by themselves. Fuel flares, loose hull plates, live cables, hull breaches and Redlash’s roots turn up in a different order each flight. Each one warns you for more than a second. A hull breach only pushes your ship; it does no damage.
 
@@ -305,21 +364,21 @@ Open **Encyclopedia → Bosses** for [portraits and tactics](docs/screenshots/v2
 
 **In Last Signal the whole swarm moves like an orchestra.** The Conductor calls out the rows by number, then every ship in each row fires in that order. It always starts with the row you are in, no row ever fires twice running, and the volley hurts enemies too. Ships hung on wires mirror you: fly up and they sink. In the second place the lights fail for a few seconds. Your headlights come on by themselves, and the ships that wake up only hold still while your headlights are on them. In the third place somebody taps twice from inside the last light, and everything stops for a moment. Use it. Nothing attacks you after the Conductor falls: the game waits until you press SEND THE SIGNAL, for as long as you like. You can click it, or press Enter, Space or the fire button.
 
-**Long Vigil is a story level between Missions 7 and 8.** Kira finds a station that is not on any map. Lamps come on as she flies past, and six of them shine on a page of notes. Fly into the light to read a page; nothing attacks while it is open, and it closes when you fly on. Old guard buoys outside sweep a beam: stay out of it, or shoot them. Inside, two orange lines mark the gap a lockdown door leaves open, and stripes show which half of the room the cleaning light will burn next. Spore pods burst soon after you come close, so shoot them from a distance. In the growing room, shoot an old speaker and it plays Kira’s own voice: every enemy turns around and stops firing for about five seconds. **Blight** waits in the last room. It fights as it does in its secret battle, but here it and its guardians have less health and attack more slowly, and its poison costs one hull point at a time, at most two after a failed ritual. When it falls, fly right to leave when you are ready. The level takes about five minutes and saves a checkpoint in the growing room and in the last room. To try it by itself, open **Dev Lab** and choose **Long Vigil**, but it gives away part of the story.
+**Long Vigil is Mission 9.** Kira finds a station that is not on any map. Lamps come on as she flies past, and six of them shine on a page of notes. Fly into the light to read a page; nothing attacks while it is open, and it closes when you fly on. Old guard buoys outside sweep a beam: stay out of it, or shoot them. Inside, two orange lines mark the gap a lockdown door leaves open, and stripes show which half of the room the cleaning light will burn next. Spore pods burst soon after you come close, so shoot them from a distance. In the growing room, shoot an old speaker and it plays Kira’s own voice: every enemy turns around and stops firing for about five seconds. **Blight** waits in the last room. It fights as it does in its secret battle, but here it and its guardians have less health and attack more slowly, and its poison costs one hull point at a time, at most two after a failed ritual. When it falls, fly right to leave when you are ready. The level takes about five minutes and saves a checkpoint in the growing room and in the last room. To try it by itself, open **Dev Lab** and choose **Long Vigil**, but it gives away part of the story.
 
-**Silent Embassy comes right after Long Vigil, still before Mission 8.** It is the place the orders came from, and nobody gives them anymore. The ships here are dead: they do nothing until you shoot or touch one, then each fires back once and goes dark for good. A dashed line shows where it will fire. The big ones cannot be destroyed, so use them as cover. When THE LAST ORDER is announced, a pink front passes over the fleet and every dead ship it touches fires one shot straight ahead: stay between the rows. Further in, silver strings only play a note when you fly through them. A pink string holds a ship: touch it and the ship wakes, or shoot the string three times to drop the ship on whatever is below. At the end waits **Requiem**.
+**Silent Embassy is Mission 10, right after Long Vigil.** It is the place the orders came from, and nobody gives them anymore. The ships here are dead: they do nothing until you shoot or touch one, then each fires back once and goes dark for good. A dashed line shows where it will fire. The big ones cannot be destroyed, so use them as cover. When THE LAST ORDER is announced, a pink front passes over the fleet and every dead ship it touches fires one shot straight ahead: stay between the rows. Further in, silver strings only play a note when you fly through them. A pink string holds a ship: touch it and the ship wakes, or shoot the string three times to drop the ship on whatever is below. At the end waits **Requiem**. When it breaks, the scene Keep Recording plays.
 
-**Kite Station is a story level between Missions 9 and 10.** Kira flies home an hour before dawn. The first minute has no enemies. Watch out for the old shield posts, which light up at the bottom before an arc climbs between them: cross above the posts, or go under the arc once it has climbed past you. Inside the dark rooms, point your headlights at things to find out what happened there. Then hold the greenhouse for about two minutes while Dr. Sen follows Mara’s cable. Its five panes are the level’s health, and a broken pane stays broken. Enemy ships hook onto the cable, and a ring closes around each one: shoot it before the ring is full. A dashed line and red corners show which pane a diving ship will hit, so fly low and get in front of it. The armored crawler climbs down the cable itself. The tracing gauge at the bottom moves slower while anything holds the cable. If all five panes break, you can retry from the start of the greenhouse fight. Each pane you save repairs one hull point before Mission 10. To try it by itself, open **Dev Lab** and choose **Kite Station**, but it gives away part of the story.
+**Kite Station is Mission 13.** Kira flies home an hour before dawn. The first minute has no enemies. Watch out for the old shield posts, which light up at the bottom before an arc climbs between them: cross above the posts, or go under the arc once it has climbed past you. Inside the dark rooms, point your headlights at things to find out what happened there. Then hold the greenhouse for about two minutes while Dr. Sen follows Mara’s cable. Its five panes are the level’s health, and a broken pane stays broken. Enemy ships hook onto the cable, and a ring closes around each one: shoot it before the ring is full. A dashed line and red corners show which pane a diving ship will hit, so fly low and get in front of it. The armored crawler climbs down the cable itself. The tracing gauge at the bottom moves slower while anything holds the cable. If all five panes break, you can retry from the start of the greenhouse fight. Each pane you save repairs one hull point before the next mission. To try it by itself, open **Dev Lab** and choose **Kite Station**, but it gives away part of the story.
 
-**Tether Line is a story level between Kite Station and Mission 10.** Kira follows Mara’s cable up through the swarm, and nobody shoots at her. The place itself is the danger. A dashed curve beside the cable shows how far a wave will reach, so leave that side until it has passed. A dotted line between two ships means a spark is coming: go around the pair, or pass while it is dark. Near the empty seat, threads strike along dashed lines at the spot where you were, and heartbeat rings leave the marked lane open. Twice, the ship stops obeying you and drifts toward the seat. Three faint taps sound and a ring starts to close around your ship: tap Fire twice to knock back before the ring is full. Holding the button down does not count. If the ring closes, you lose one hull point and it tries again. The level takes about two and a half minutes and saves a checkpoint at the empty seat. To try it by itself, open **Dev Lab** and choose **Tether Line**, but it gives away part of the story.
+**Tether Line is Mission 14, right after Kite Station.** Kira follows Mara’s cable up through the swarm, and nobody shoots at her. The place itself is the danger. A dashed curve beside the cable shows how far a wave will reach, so leave that side until it has passed. A dotted line between two ships means a spark is coming: go around the pair, or pass while it is dark. Near the empty seat, threads strike along dashed lines at the spot where you were, and heartbeat rings leave the marked lane open. Twice, the ship stops obeying you and drifts toward the seat. Three faint taps sound and a ring starts to close around your ship: tap Fire twice to knock back before the ring is full. Holding the button down does not count. If the ring closes, you lose one hull point and it tries again. The level takes about two and a half minutes and saves a checkpoint at the empty seat. To try it by itself, open **Dev Lab** and choose **Tether Line**, but it gives away part of the story.
 
-**Both Engines Out is a short last flight inside the ending.** Kira tells her old story again, and this time you fly it. For about a minute you are in the little test ship, upside down above the clouds, with both engines dead. There is nothing to shoot, nothing to hit and no score, and you can’t lose. Fly with your normal controls and press **Fire** to loop. The smoke keeps the shape you fly, and the clouds always push the ship back up. Your engine lights by itself when the story gets there. **Skip flight** jumps to the end of it. To try it without finishing the game, open **Dev Lab** and choose **Both Engines Out**, but it shows part of the ending.
+**Both Engines Out is Mission 16, a short last flight inside the ending.** Kira tells her old story again, and this time you fly it. For about a minute you are in the little test ship, upside down above the clouds, with both engines dead. There is nothing to shoot, nothing to hit and no score, and you can’t lose. Fly with your normal controls and press **Fire** to loop. The smoke keeps the shape you fly, and the clouds always push the ship back up. Your engine lights by itself when the story gets there. **Skip flight** jumps to the end of it. To try it without finishing the game, open **Dev Lab** and choose **Both Engines Out**, but it shows part of the ending.
 
-[See all ten approach hazards in mission order](docs/screenshots/v212/sector-hazards.jpg).
+[See an older picture of ten approach hazards, from before the levels were rebuilt](docs/screenshots/v212/sector-hazards.jpg).
 
-**Mission 8** - Deathknell marks its drops with downward arrows. One lane lines up with your ship, even at the far left. Move into a gap and watch for the second beat. Breaking a chain weight clears lanes on its side.
+**Mission 11** - Deathknell marks its drops with downward arrows. One lane lines up with your ship, even at the far left. Move into a gap and watch for the second beat. Breaking a chain weight clears lanes on its side.
 
-**Mission 9** - Steer against the blue arrows to resist the pull. The bright circular rim marks the damaging core. The thin outer disk is safe to cross.
+**Mission 12** - Steer against the blue arrows to resist the pull. The bright circular rim marks the damaging core. The thin outer disk is safe to cross.
 
 **Flying through debris** - Wreckage on the approach can damage you. Parts that you knock off an enemy or boss are harmless. The glow marks the cut, then cools as the piece drifts away. Turn on Reduced Motion to stop the spin.
 
@@ -329,27 +388,27 @@ Wings weave within bounded stage-specific lanes, drones make deliberate transfer
 
 ### Recognizing the Dark Bestias
 
-- **Needle · Armor Piercer** appears from Mission 2 onward. The turret locks onto your position when its muzzle starts glowing. You have 0.65 seconds to move or destroy it. The amber shot pierces the Force Pod and Defense Bits. A shield charge absorbs the hit.
-- **Backbite · Flanking Predator** debuts alone after the Cinder Rail elite. When its hooks light up, two pink bolts curve apart and cross at the brackets marking your last position. Move as soon as the mark appears or shoot the Backbite during its approach. The first takes two starter hits. Returning Backbites take three hits, rising to four in Mission 7.
+- **Needle · Armor Piercer** appears from Mission 3 onward. The turret locks onto your position when its muzzle starts glowing. You have 0.65 seconds to move or destroy it. The amber shot pierces the Force Pod and Defense Bits. A shield charge absorbs the hit.
+- **Backbite · Flanking Predator** debuts alone after the Cinder Rail elite. When its hooks light up, two pink bolts curve apart and cross at the brackets marking your last position. Move as soon as the mark appears or shoot the Backbite during its approach. The first takes two starter hits. Returning Backbites take three hits, rising to four in Mission 8.
 - Watch where it banks after the volley. Three dashes at its nose give you half a second before it fires two spikes down the same row, 0.2 seconds apart. Dodge and hold the new row, or dock your Force Pod on the firing side. It usually shoots from behind. If you hug the left wall, it swings out in front. After the Crystal Vesper elite, an ordinary wing joins from the right. Stay between the ships and a single tap fires the cannon at the wing and a rear-mounted Red Force at the Backbite.
-- **Angler · Area Denial** appears early in Mission 3, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 7 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
+- **Angler · Area Denial** appears early in Mission 4, Pelagic Trench. Watch for more carriers flying solo or peeling off the back of a formation. Each tracks your row until it lowers a buoy on a cable. Start shooting early to land four starter hits before release, or five from Mission 8 onward. One starter shot clears a deployed buoy, even while its pressure wave is traveling.
 - The buoy anchors in place. After 0.4 seconds its three vanes open. Three lights fill, then a coral ring expands to the four arc marks in half a second. Fly beyond the marks or cross behind the passing ring. Give the open vanes room until they fold three seconds after arming.
-- **Crosscut · Interceptor** joins formations from Mission 3 onward. Its wings and engine flash for 0.55 seconds before it cuts toward your lane. Move after the flash or destroy the wing early. It travels up to 96 pixels over 0.8 seconds and cannot follow a second dodge.
-- **Echoshell · Armored Marksman** tracks your row after the Mission 5 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The first shot flies straight after 0.5 seconds. The muzzle turns toward your new position for a second shot 0.4 seconds later. Keep moving or block both with a front Force Pod. The barrel stays open for 1.6 seconds in total.
-- **Stitchwing · Swarm Healer** flies ahead of two wounded drones after the Mission 7 elite. When it stops, the dashed lavender circle shows which ships are in range. Hit the Stitchwing once during its 1.1-second charge to cancel the pulse. Otherwise every wounded enemy ship inside at release recovers up to two hull points. Green crosses show which ships healed. The field is safe to cross. Each Stitchwing gets one attempt.
+- **Crosscut · Interceptor** joins formations from Mission 4 onward. Its wings and engine flash for 0.55 seconds before it cuts toward your lane. Move after the flash or destroy the wing early. It travels up to 96 pixels over 0.8 seconds and cannot follow a second dodge.
+- **Echoshell · Armored Marksman** tracks your row after the Mission 6 elite in Iron Orchard. Closed petals take a quarter of normal damage. Start charging as it brakes, then release into the exposed barrel. A full starter charge can destroy it in one hit. The first shot flies straight after 0.5 seconds. The muzzle turns toward your new position for a second shot 0.4 seconds later. Keep moving or block both with a front Force Pod. The barrel stays open for 1.6 seconds in total.
+- **Stitchwing · Swarm Healer** flies ahead of two wounded drones after the Mission 8 elite. When it stops, the dashed lavender circle shows which ships are in range. Hit the Stitchwing once during its 1.1-second charge to cancel the pulse. Otherwise every wounded enemy ship inside at release recovers up to two hull points. Green crosses show which ships healed. The field is safe to cross. Each Stitchwing gets one attempt.
 
 Open **Encyclopedia → Dark Bestias** to see all six ships. Search by callsign, role or former name to find a specific enemy. Under **Dev Lab → Level Approaches**, select **Backbite / Solo Pass**, **Backbite / Same-Row Pair**, **Angler / Buoy Drop**, **Echoshell / Armor Window**, or **Stitchwing / Repair Pulse** to practice with your chosen loadout.
 
 ## Secrets and hidden encounters — spoilers
 
-The two secret bosses are **Requiem** and **Blight**. Blight also waits at the end of the story level Long Vigil, and Requiem at the end of Silent Embassy.
+The two secret bosses are **Requiem** and **Blight**. Blight also waits at the end of Mission 9, Long Vigil, and Requiem at the end of Mission 10, Silent Embassy.
 
 - Defeat all ten different main bosses on the same pilot profile to unlock secret encounters. Rush victories count toward those apex records, while full-mission replay unlocks remain separate.
 - After unlocking them, each new Story run has a 10% chance to schedule one secret epic. Each epic accounts for 5% of new runs. The selected epic replaces one randomly chosen mission's apex; this is not a separate 10% roll at every level.
 - Rush and Mission Replay keep their stated encounters rather than rolling a random secret replacement.
 - Epics have four phases. After phase 1, destroy one front guardian in 9 seconds. After phase 2, destroy one rear guardian in 10 seconds. After phase 3, destroy both in 16 seconds. Switch your Force Pod to its rear mount to damage the rear guardian. If your kit has no usable Force laser, fly to the left of the rear guardian and fire from there.
 - A successful ritual readies Delta, grants a shield and an eight-second Surge, and protects the next phase from toxin. A failed ritual leaves the next phase exposed to severe toxin damage that bypasses the usual shield/invulnerability safety.
-- Defeating an epic awards Exotic gear. Ordinary enemies and normal bosses cannot award Exotic items.
+- Defeating an epic always awards an Exotic part, and it can be any of the fifteen. Normal bosses drop an Exotic only rarely, and elites and ordinary enemies never do.
 
 Dev Lab exposes both epics for development testing even before normal unlocks, but this does not unlock them or grant their rewards. There are currently no additional coded cheat sequences, hidden mission entrances or collectible Easter eggs. Those can be designed deliberately later rather than being implied by decorative background art.
 

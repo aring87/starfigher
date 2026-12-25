@@ -13,8 +13,8 @@
   const HOLD=Object.freeze({ring:[7.4,6],knock:1.5,ready:.6});
   const kira='KIRA  //  FLIGHT LOG',sen='DR. SEN  //  COALITION RESEARCH',ship='THE FLIGHT COMPUTER',conductor='THE CONDUCTOR';
   const cockpit=[777,232],lab=[1005,212],core=[720,801],panel=[290,700];
-  // Lines 101 to 109 of the script. They are read on screen until the recordings are chosen.
-  const say=(id,name,art,at,line,when)=>({voice:'K.'+id,text:true,name,art,at,line,...when});
+  // Lines 101 to 109 of the script.
+  const say=(id,name,art,at,line,when)=>({voice:'K.'+id,name,art,at,line,...when});
   const calls=[
     say(101,kira,'visor',cockpit,'Nobody’s shooting.',{t:39.2}),
     say(102,sen,'sen',lab,'They’ve been told not to.',{t:42.6}),

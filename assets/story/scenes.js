@@ -15,7 +15,8 @@
     taken: ['calm','empty'], throne: ['conducting','conductor'], breach: ['through','holding'],
     plea: ['plea','failing'], regret: ['match','sorry'], keepsake: ['wings','husk'],
     daybreak: ['daylight','alone'], awake: ['knuckles','herself'], parting: ['laugh','still'],
-    goodnight: ['vigil','child']
+    goodnight: ['vigil','child'], morning: ['orchard','hand'], nerve: ['thread','armor'],
+    requiem: ['machine','chair'], lastwords: ['face','nearly'], asked: ['reels','asking']
   };
   const frames = {};
   for (const [sheets, type] of [[plates,'.png'],[paintings,'.jpg']]) {
@@ -23,7 +24,7 @@
       pair.forEach((id, half) => frames[id] = {src:'assets/story/'+sheet+type, half});
     }
   }
-  const kira = 'Kira', mara = 'Mara  /  Kite Station', sen = 'Dr. Sen  /  Coalition Research', flight = 'Coalition Flight Control';
+  const kira = 'Kira', mara = 'Mara  /  Kite Station', sen = 'Dr. Sen  /  Coalition Research', flight = 'Coalition Flight Control', envoy = 'The Ambassador';
   // mood picks the live chords. voice is the recorded line, heard .25 s into the shot unless voiceAt says otherwise.
   // cueAt holds a sound effect and its signal lamps until later in the shot.
   // flight names the part of Both Engines Out that is flown during the shot. The picture stands in for it on the storyboard.
@@ -46,7 +47,7 @@
         shot('alone','Peregrine  /  Open channel','[ Three taps ]',2.6,'three','hush'),
         shot('still','No answer','[ Silence ]',3.2,'','hush'),
         shot('glass',kira,'It was five, Mara. I broke all five.',6.9,'','hush',{voice:'5.18'}),
-        shot('dawn',kira,'Everyone she hid under that shield walked out alive. Some nights, the little ones can’t sleep. So I knock on the wall.',10.2,'dawn','light',{voice:'5.19',voiceAt:0.9,place:'Kite Station',time:'Months later'}),
+        shot('dawn',kira,'There are people at Kite again. Some nights, the little ones can’t sleep. So I knock on the wall.',8.6,'dawn','light',{voice:'C.86',voiceAt:.9,place:'Kite Station',time:'Months later'}),
         shot('vigil',kira,'[ Three taps ]',2.4,'three','light'),
         shot('child','A child at Kite Station','[ Two taps ]',4.5,'two','light')
       ]
@@ -63,7 +64,7 @@
   const afterTheSignal = [
     shot('wave',kira,'It took five years to get here. The signal lasted less than a second.',7.4,'pulse','light',{voice:'5.1',voiceAt:1,place:'Beacon Zero',time:'Transmission complete'}),
     shot('adrift','Peregrine  /  Flight computer','Drive offline. Emergency radio on reserve power.',5.6,'cut','hush',{voice:'5.2',voiceAt:0.7}),
-    shot('daylight',flight,'Peregrine! Every ship in the swarm just stopped! Kite’s people are walking out into the daylight! Do you hear me?',8,'voice','home',{voice:'5.3',place:'Kite Station',time:'First light'}),
+    shot('orchard',flight,'Peregrine! Every ship in the swarm just stopped! The sleepers are waking up! They’re walking out into the daylight! Do you hear me?',8.9,'voice','home',{voice:'C.74',place:'Iron Orchard',time:'First light'}),
     shot('visor',kira,'I heard you.',2.3,'','home',{voice:'5.4'}),
     shot('husk',kira,'The Conductor had broken open. Mara was inside. She wasn’t moving.',6.2,'','dusk',{voice:'5.5'}),
     shot('radio',kira,'I had enough left to ask one question.',3.6,'','hush',{voice:'5.6',action:'Send three taps'}),
@@ -88,6 +89,7 @@
         shot('radio',kira,'What kind of something?',2.6,'','hush',{voice:'1.7'}),
         shot('shadow',mara,'It’s blocking out the stars. Kira… Get away from the glass! Everybody, get…',6.9,'cut','dread',{voice:'1.8',cueAt:5.66}),
         shot('cup',kira,'Mara? Kite Station, come in. Mara, knock. Just… knock.',7.6,'','hush',{voice:'1.9'}),
+        shot('radio',kira,'They said the rescue fleet got there too late. Everyone at Kite was dead. I called her every night anyway.',8.4,'','hush',{voice:'C.110'}),
         shot('envoy',kira,'The Federation sent ambassadors. The Dark Bestias took their ships apart while they were still saying hello.',7.6,'hull','dread',{voice:'1.10',place:'First contact',time:'Federation diplomatic channel'}),
         shot('sen',sen,'It isn’t static. Listen to it. It’s grammar! Every living ship in that swarm is taking orders from one mind.',9.1,'','sea',{voice:'1.11',place:'Project Peregrine',time:'Triangulam galaxy   /   Present day'}),
         shot('emitter',sen,'Only your Peregrine can carry the emitter. Get it close to the hive, and you could silence all of them. At once.',7.5,'charge','rise',{voice:'1.12'}),
@@ -98,7 +100,7 @@
         shot('turn',kira,'I heard you.',3.3,'burn','light',{voice:'1.17',voiceAt:0.35})
       ]
     },{
-      title:'Open Channel',site:'Pelagic Trench',when:'After Mission 03',before:4,cover:'wreck',
+      title:'Open Channel',site:'Pelagic Trench',when:'After Mission 04',before:4,cover:'wreck',
       logline:'A distress beacon is still drawing power on the trench floor. Its last recording has two voices.',
       shots:[
         shot('wreck',kira,'Sen… I found the ambassador’s ship. One of her beacons is still running.',6.1,'water','sea',{voice:'2.1',voiceAt:0.6,place:'Pelagic Trench',time:'Diplomatic vessel   /   Recovery channel'}),
@@ -107,13 +109,14 @@
         shot('envoy','Ambassador  /  Flight recorder','Keep recording. Whatever happens, keep…',4.8,'cut','dread',{voice:'2.4',cueAt:3.67}),
         shot('families','Unknown  /  Beneath the recording','…north greenhouse is holding. Send the next families down to the pumps. Little ones first.',7.6,'voice','sea',{voice:'2.5'}),
         shot('listen',kira,'Stop. Go back. I know that voice.',4.6,'','hush',{voice:'2.6'}),
+        shot('listen',kira,'That’s my sister. My sister is dead.',5,'','hush',{voice:'C.111',voiceAt:.6}),
         shot('listen',kira,'Sen… when did they record this?',3.6,'','hush',{voice:'2.7'}),
         shot('scope',sen,'The ambassador? Five years ago. The woman underneath her? Seventeen minutes.',7,'beacon','dusk',{voice:'2.8'}),
         shot('radio',kira,'She’s awake.',2.7,'','rise',{voice:'2.9'}),
         shot('scope',sen,'There’s something under her signal. It breathes when she does.',6.1,'voice','dread',{voice:'2.10'})
       ]
     },{
-      title:'The Greenhouse',site:'Hollow Engine',when:'After Mission 06',before:7,cover:'ribs',
+      title:'The Greenhouse',site:'Hollow Engine',when:'After Mission 07',before:7,cover:'ribs',
       logline:'Inside the living dreadnought, Kira finds a way to tell a memory from a live voice.',
       shots:[
         shot('ribs',kira,'See that crooked weld on the feed arm? Dad did that. He swore it was straight. That dish is from Kite.',8.9,'hull','home',{voice:'3.1',voiceAt:0.6,place:'Hollow Engine',time:'Inside the dreadnought'}),
@@ -133,15 +136,43 @@
         shot('sleeper','Kite Station  /  That night','[ Mara sleeps. Her hand does not. ]',4.2,'','dread')
       ]
     },{
-      title:'Borrowed Wings',site:'Beacon Zero',when:'After Mission 09',before:10,cover:'visor',
+      title:'Keep Recording',site:'Silent Embassy',when:'After Mission 10',before:8,cover:'machine',
+      logline:'The machine lets go of the first person who ever talked to it.',
+      shots:[
+        shot('machine',kira,'Ambassador? Can you hear me?',5,'hull','dusk',{voice:'S.50',voiceAt:1.6,place:'Silent Embassy',time:'Deep in the swarm'}),
+        shot('face',envoy,'Hello. Forgive me for not getting up.',4.3,'','hush',{voice:'S.51',voiceAt:.7}),
+        shot('visor',kira,'Stay still. I’m going to get you out.',3.5,'','hush',{voice:'S.52'}),
+        shot('face',envoy,'No, I don’t think so. Tell me something instead. Did they get home?',7,'','home',{voice:'S.53',voiceAt:.6}),
+        // Too long a pause before the lie.
+        shot('visor',kira,'Every one of them.',4.6,'','hush',{voice:'S.54',voiceAt:2.2}),
+        shot('nearly',envoy,'That was kind of you.',4,'','home',{voice:'S.55',voiceAt:1.1}),
+        shot('visor',kira,'Why did you say yes?',3,'','hush',{voice:'S.56',voiceAt:.5}),
+        shot('chair',envoy,'It never takes you. It waits until you have somebody to save. I thought I could make peace from in here.',9,'','dusk',{voice:'S.57',voiceAt:.8}),
+        shot('reels',envoy,'Is your recorder on?',2.1,'','hush',{voice:'S.58',voiceAt:.6}),
+        shot('reels',kira,'Always.',2,'','hush',{voice:'S.59',voiceAt:.3}),
+        shot('nearly',envoy,'Good. Keep recording.',4,'','home',{voice:'S.60',voiceAt:.4}),
+        shot('hand','Peregrine  /  Flight recorder','[ The light keeps blinking ]',4.2,'','hush'),
+        shot('sorry',sen,'They aren’t home, Peregrine.',3.3,'','dusk',{voice:'S.61',voiceAt:.6}),
+        shot('visor',kira,'Then I’d better hurry.',2.9,'','dusk',{voice:'S.62'}),
+        shot('doubt',sen,'If it’s finished with her, who is it asking now?',5.6,'','dread',{voice:'S.63',voiceAt:.6}),
+        shot('asking','Kite Station  /  Now','[ She can hear it ask ]',5,'wind','dread')
+      ]
+    },{
+      title:'Borrowed Wings',site:'Beacon Zero',when:'After Mission 13',before:10,cover:'visor',
       logline:'Kira reaches the one mind behind the swarm. It already knows her knock.',
       shots:[
         shot('heart',kira,'I’ve got the source. Sen… why is my engine pulsing in time with it?',6.8,'hull','dread',{voice:'4.1',voiceAt:0.6,place:'Beacon Zero',time:'Edge of the command field'}),
         shot('emitter',sen,'We grew your armor around a Bestia nerve. It’s reached the drive.',5.7,'charge','dusk',{voice:'4.2'}),
         shot('visor',kira,'And you were going to tell me when?',3.7,'','dusk',{voice:'4.3'}),
+        shot('doubt',sen,'They told me that nerve came from a wreck.',3.9,'','hush',{voice:'C.119',voiceAt:.6}),
+        shot('visor',kira,'It came from her.',2.6,'','hush',{voice:'C.120',voiceAt:.5}),
+        // Night 380, from the notes in Long Vigil. The same thread, twice.
+        shot('thread','Kite Station  /  Night 380','[ They lift one thread out of her arm while she sleeps ]',4.4,'','dread'),
+        shot('armor','Peregrine  /  Under the armor','[ The same thread ]',3.8,'','dread'),
         shot('heart','Beacon Zero  /  Command signal','[ Three taps ]',2.6,'three','hush'),
         shot('approach',kira,'Three. Sen, that isn’t a pulse. It’s knocking.',5.8,'','hush',{voice:'4.5'}),
         shot('match',sen,'The hive needed a new voice. Someone who could keep frightened people moving in the dark. The Conductor is Mara.',8.8,'voice','dread',{voice:'4.6'}),
+        shot('visor',kira,'She said yes. To get me out.',4,'','hush',{voice:'C.100',voiceAt:.7}),
         // What happened to Mara while Kira was flying, told without a word.
         shot('feel','Kite Station  /  The first night','[ She feels every ship ]',2.6,'','dread'),
         shot('tether','Kite Station  /  The second night','[ She ties down her own hand ]',2.6,'','dread'),
@@ -168,16 +199,108 @@
   const duration = chapter => chapter.shots.reduce((sum,s)=>sum+s.seconds,0);
   // Calls heard in flight, by mission. The real Mara says "Kira". The machine using her voice says "Peregrine".
   // at is the centre of the portrait inside the picture. breaksIn cuts off whoever is speaking.
+  // The first word says when: at the start of the mission, in one of its places (after so many seconds there),
+  // during the last fight, or after it. rest is the pause after a line before the next one of the same talk.
   const call = (on, voice, name, art, at, line, extra={}) => ({on, voice, name, art, at, line, ...extra});
-  const cockpit = [777,232], core = [720,801];
+  const say = (on, voice, who, line, extra) => call(on, voice, ...who, line, extra);
+  const cockpit = [777,232], core = [720,801], tape = [290,700];
+  const pilot = ['KIRA  //  FLIGHT LOG','visor',cockpit], lab = ['DR. SEN  //  COALITION RESEARCH','sen',[1005,212]], computer = ['THE FLIGHT COMPUTER','radio',tape];
+  const feel = ['MARA  //  KITE STATION','feel',[965,766]], claimed = ['MARA  //  KITE STATION','claimed',[930,756]];
+  // Her old, happy picture. By then nobody is behind it.
+  const pretender = ['MARA?  //  KITE STATION','mara',[595,749]];
+  // Kira's own calls to a station that never answered. Somebody kept them.
+  const firstYear = ['KIRA  //  FIVE YEARS AGO','radio',tape], laterThen = ['KIRA  //  LATER THAT YEAR','radio',tape], lastWeek = ['KIRA  //  LAST WEEK','radio',tape];
   const radio = {
-    7:[call('start','R.1','MARA  //  KITE STATION','feel',[965,766],'I hear you. I’ve moved everyone under the relay shield. Kira… I can feel where all their ships are.')],
-    8:[call('start','R.2','MARA  //  KITE STATION','claimed',[930,756],'Keep talking to me. I can’t fall asleep. When I sleep, it uses my hands.')],
+    1:[
+      say('start','O.18',lab,'Sen here. I saw you turn. I’ll keep the channel open.',{rest:0.4}),
+      say('fleet','M.6',pilot,'This is the rescue fleet. They weren’t too late. They never got there.',{rest:0.4,after:8}),
+      say('carrier','M.7',pilot,'They made the beds, Sen. Every single one.',{rest:0.4,after:6.5}),
+      say('arrival','M.8',pilot,'You again.',{rest:0.4})
+    ],
+    2:[
+      say('start','O.19',pilot,'Kite used to buy glass here. The furnaces are still hot.',{rest:0.4}),
+      say('glassworks','M.9',pilot,'That isn’t window glass. It’s curved, like it goes around something.',{rest:0.35,after:7}),
+      say('glassworks','M.10',lab,'Around what?',{rest:0.4,after:7})
+    ],
+    3:[
+      say('start','O.20',pilot,'A Federation beacon. Something’s calling from under the water.',{rest:0.4})
+    ],
+    4:[
+      say('start','O.31',lab,'Fly between the crystals. I can trace her signal.',{rest:0.4}),
+      say('cathedral','M.11',firstYear,'Kite Station, this is Peregrine. Anybody.',{rest:0.4,after:7.5}),
+      say('lightless','M.12',laterThen,'They had your funeral today, Mara. You’d have hated it.',{rest:0.4,after:6.5}),
+      say('geode','M.13',lastWeek,'It’s late there, Mara. Goodnight.',{rest:0.9,after:5.5}),
+      say('geode','M.14',pilot,'That’s me. That’s every night I called.',{rest:0.5,after:5.5}),
+      say('geode','M.15',lab,'Somebody kept them, Peregrine. Every one.',{rest:0.5,after:5.5}),
+      say('geode','M.16',pilot,'Not the somebody I was calling.',{rest:0.4,after:5.5})
+    ],
+    5:[
+      say('start','O.32',pilot,'That’s Kite steel in their hulls. I know the mill stamp.',{rest:0.4}),
+      say('clearing','M.17',lab,'They aren’t dead. They’re asleep. And every heart is beating at the same time.',{rest:0.6,after:5.5}),
+      say('clearing','M.18',pilot,'So that’s what the glass was for.',{rest:0.4,after:5.5}),
+      say('after','M.19',pilot,'Can we wake them up?',{rest:0.5}),
+      say('after','M.20',lab,'Not one at a time. Something is telling all of them to sleep.',{rest:0.6}),
+      say('after','M.21',pilot,'Then I’ll go and talk to it.',{rest:1.2})
+    ],
+    6:[
+      say('start','M.22',pilot,'It’s blocking out the stars. Sen, that’s what Mara said.',{rest:0.4}),
+      say('start','M.23',lab,'The signal is strongest inside it. I’m not suggesting anything.',{rest:0.25}),
+      say('start','M.24',pilot,'Yes, you are.',{rest:0.4}),
+      say('throat','O.33',pilot,'The walls are breathing. I’m inside one of them.',{rest:0.4,after:5.5})
+    ],
+    7:[
+      say('start','R.1',feel,'I hear you. I’ve moved everyone under the relay shield. Kira… I can feel where all their ships are.',{rest:.5}),
+      say('start','M.112',pilot,'They told me you were dead, Mara. For five years.',{rest:0.5}),
+      say('start','M.113',feel,'Five years? Kira, it’s been one winter.',{rest:0.4}),
+      say('calls','M.25',pilot,'Can you unplug yourself?',{rest:0.3,after:2}),
+      say('calls','M.26',feel,'Sure. Then the heat goes off, and the water. So no.',{rest:0.5,after:2}),
+      say('calls','M.27',lab,'Somebody else is on her wire. The signal is one of ours.',{rest:0.4,after:2}),
+      say('lit','M.28',feel,'Oh, that’s better. You sound like you’re in the next room.',{rest:0.4,next:'M.27'}),
+      say('after','M.29',feel,'The shield’s up. It can’t find a single one of them.',{rest:0.35}),
+      say('after','M.30',pilot,'Or you.',{rest:0.9}),
+      say('after','M.31',feel,'I can’t go under it with them. The wire would lead it straight here.',{rest:0.6}),
+      say('after','M.32',pilot,'Mara.',{rest:0.7}),
+      say('after','M.33',feel,'It’s fine. Somebody has to sit up.',{rest:1.1}),
+      say('after','M.114',lab,'I can only find one person on that station. It must be the shield.',{rest:1.2})
+    ],
+    8:[
+      say('start','R.2',claimed,'Keep talking to me. I can’t fall asleep. When I sleep, it uses my hands.',{rest:.4}),
+      say('start','M.64',pilot,'So there I am, upside down…',{rest:0.12}),
+      say('start','M.65',claimed,'No. Save it. Tell me when you get here.',{rest:0.4}),
+      say('scar','M.66',claimed,'Give me something easy. Dad’s tomato soup.',{rest:0.35,after:5}),
+      say('scar','M.67',pilot,'The one that caught fire?',{rest:0.35,after:5}),
+      say('scar','M.68',claimed,'Soup can’t catch fire. He explained that to us. While it was on fire.',{rest:0.4,after:5}),
+      say('worn','M.69',claimed,'It’s warm in here, Kira. It’s so quiet when I stop…',{rest:0.3}),
+      say('worn','M.70',pilot,'Mara! How many panes did I break?',{rest:0.7}),
+      say('worn','M.71',claimed,'Five.',{rest:0.25}),
+      say('worn','M.72',pilot,'Four.',{rest:0.15}),
+      say('worn','M.73',claimed,'Five, Kira.',{rest:0.4}),
+      say('after','M.74',pilot,'Whatever it offers you, say no. Promise me.',{rest:0.7}),
+      say('after','M.75',claimed,'Who told you it was going to offer me something?',{rest:0.7}),
+      say('after','M.76',pilot,'Somebody who said yes.',{rest:0.8}),
+      say('after','M.77',claimed,'I promise. Big sisters don’t lie.',{rest:0.5}),
+      say('after','M.78',pilot,'You tell me it’s fine every single time.',{rest:0.4}),
+      say('after','M.79',claimed,'Eyes on the road, Kira.',{rest:0.9}),
+      say('after','M.80',lab,'That’s the emitter full. One shot, Peregrine. We don’t get another.',{rest:1.2})
+    ],
     9:[
-      call('start','R.3','MARA?  //  KITE STATION','calm',[705,215],'Everyone here is calm now, Peregrine. You should come home.'),
-      call('start','R.4','KIRA  //  FLIGHT LOG','visor',cockpit,'She’s never called me that.')
+      say('start','M.81',claimed,'Kira, I can feel your ship. Why can I feel your ship?',{rest:0.35}),
+      say('start','M.82',pilot,'Sen?',{rest:0.9}),
+      say('start','M.83',lab,'Watch your speed. The pull starts early here.',{rest:0.4}),
+      say('pushed','M.84',pilot,'They aren’t trying to hit me. They’re pushing me.',{rest:0.4,next:'M.83'}),
+      say('pushed','M.85',lab,'Time runs slowly down there. A minute for you is hours for her. Get out of there!',{rest:0.4,next:'M.83'}),
+      say('after','M.86',computer,'Engines at full power. We are still falling.',{rest:0.9}),
+      say('after','M.87',pilot,'Mara, if you can hear me, don’t worry. It’s fine.',{rest:2.4}),
+      say('after','M.88',claimed,'No, it isn’t.',{rest:1.3}),
+      say('after','M.89',claimed,'Little ones first, Kira.',{rest:2.2}),
+      say('after','M.90',pilot,'They’re letting me go. Why are they letting me go?',{rest:0.6}),
+      say('after','M.91',lab,'That was three minutes for you. She felt you fall all night.',{rest:0.6}),
+      say('after','M.92',pilot,'Mara? I’m out. I’m all right. Mara?',{rest:1.7}),
+      say('after','R.3',pretender,'Everyone here is calm now, Peregrine. You should come home.',{rest:1}),
+      say('after','R.4',pilot,'She’s never called me that.',{rest:1.4})
     ],
     10:[
+      say('start','O.65',pilot,'One clear shot. Keep recording, Sen.',{rest:0.4}),
       call('arrival','B.1','THE CONDUCTOR','conductor',core,'All ships. Bring down the Peregrine.'),
       call('arrival','B.2','KIRA  //  OPEN CHANNEL','visor',cockpit,'Hold on, Mara. I’m coming to get you.'),
       call('half','B.3','THE CONDUCTOR','conductor',core,'She was so tired, Peregrine. She begged for sleep. We let her sleep.'),

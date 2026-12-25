@@ -231,13 +231,15 @@ function completeLesson(h, id) {
       api.note('gear');
       break;
     case 'synergy':
-      h.card('CORE BORER').click();
-      h.card('CAPACITOR PLATING').click();
+      h.card('LASH CANNON').click();
+      h.card('SAW POD').click();
       h.waiting();
-      assert.match(h.root.querySelector('.sf-training-feedback').textContent, /does not activate/);
-      h.card('SIEGE COIL').click();
-      assert.equal(h.card('CORE BORER').getAttribute('aria-pressed'), 'false');
-      assert.equal(h.card('SIEGE COIL').getAttribute('aria-pressed'), 'true');
+      assert.match(h.root.querySelector('.sf-training-feedback').textContent, /One more place/);
+      h.card('SPORE CANNON').click();
+      h.waiting();
+      assert.equal(h.card('LASH CANNON').getAttribute('aria-pressed'), 'false');
+      assert.equal(h.card('SPORE CANNON').getAttribute('aria-pressed'), 'true');
+      h.card('MERCY PLATE').click();
       assert.equal(h.root.querySelector('.sf-training-combo').dataset.active, 'true');
       break;
     case 'progression':
@@ -383,7 +385,7 @@ if (require.main === module) {
       assert.equal(progress.value,introLessonIds.indexOf(id));
     }
     const pickup=(type,color)=>api.note('pickup',{type,color});
-    const shoot=(charge,variant)=>api.note('shot',{charge,variant});
+    const shoot=(charge,gun)=>api.note('shot',{charge,gun});
     check('move',{x:100,y:100,precision:true});
     shoot(0);check('fire',{x:120,y:100});
     shoot(.25);api.note('radioGuideClosed');check('fire');
@@ -396,7 +398,7 @@ if (require.main === module) {
     api.note('forceShot',{color:'yellow'});check('missiles');
     pickup('missile');check('guards');pickup('shield');pickup('shield');check('guards');
     pickup('bit');check('arc');
-    shoot(.8,'arc');shoot(0,'standard');check('arc');shoot(0,'arc');check('dose');
+    shoot(.8);shoot(0,'peregrine');check('arc');shoot(0,'lash');check('dose');
     check('dose',{dose:100});api.note('gear');check('delta');
     check('delta',{dose:100});api.note('delta');check('cores');
     api.note('armorHit');check('cores');api.note('weakHit');shoot(0);check('hangar');
@@ -471,12 +473,14 @@ if (require.main === module) {
     h.ready();
     h.select('synergy');
     h.api.tick(0, {paused: true});
-    h.card('SIEGE COIL').click();
-    h.card('CAPACITOR PLATING').click();
+    h.card('LASH CANNON').click();
+    h.card('SAW POD').click();
+    h.card('MERCY PLATE').click();
     h.waiting();
     h.api.tick(0, {paused: false});
-    h.card('SIEGE COIL').click();
-    h.card('CAPACITOR PLATING').click();
+    h.card('LASH CANNON').click();
+    h.card('SAW POD').click();
+    h.card('MERCY PLATE').click();
     h.ready();
   });
 
@@ -502,7 +506,7 @@ if (require.main === module) {
     const h = createHarness();
     h.api.start();
     h.select('synergy');
-    h.card('SIEGE COIL').click();
+    h.card('LASH CANNON').click();
     h.select('fire');
     assert.equal(h.calls.scenes.join(','), 'move,synergy,fire');
     h.api.close();

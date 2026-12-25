@@ -61,6 +61,8 @@
   function sanitizeBuild(raw){
     if(!raw||typeof raw!=='object')return null;
     const equipment=[],equipmentKnown=raw.equipmentKnown===true;
+    // The fitted gun, pod and hull, as name/color/extras. Anything that does not look like that is left out.
+    const parts={};for(const slot of ['gun','pod','hull']){const code=raw.parts?.[slot];parts[slot]=typeof code==='string'&&/^[a-z]{3,12}\/[0-4]\/[a-z+]{0,40}$/.test(code)?code:null}
     for(const slot of equipmentKnown?['weapon','armor','engine','pod']:[]){
       const item=(Array.isArray(raw.equipment)?raw.equipment.find(item=>item?.slot===slot):raw.equipment?.[slot]);
       if(!item||typeof item!=='object')continue;
@@ -73,7 +75,7 @@
     const effective=numericFields(raw.effective,EFFECTIVE);for(const key of ['podAuto','salvageRepair','ablativeOwned','ablativeReady','secondChance','secondChanceReady'])if(typeof raw.effective?.[key]==='boolean')effective[key]=raw.effective[key];
     const arsenal=numericFields(raw.arsenal,['forceLevel','missiles','bits']);arsenal.forceColor=choice(raw.arsenal?.forceColor,new Set(['red','blue','yellow']));arsenal.weaponVariant=choice(raw.arsenal?.weaponVariant,new Set(['standard','arc','siege','core','vigil','null','sync','beam']));
     const resources=numericFields(raw.resources,['hp','maxHp','shields','dose']);
-    return{mode:choice(raw.mode,MODES,'unknown'),mission:number(raw.mission,1,10),diagnostic:raw.diagnostic===true,runId:number(raw.runId,0,1e9),ruleset:choice(raw.ruleset,new Set(['streamlined-v1','classic-v1'])),equipmentKnown,equipmentBasis:equipmentKnown?'applied':'checkpoint-unknown',equipment,perks,sets:equipmentKnown?sets:[],pairs:equipmentKnown?pairs:[],effective,arsenal,resources};
+    return{mode:choice(raw.mode,MODES,'unknown'),mission:number(raw.mission,1,10),diagnostic:raw.diagnostic===true,runId:number(raw.runId,0,1e9),ruleset:choice(raw.ruleset,new Set(['streamlined-v1','classic-v1'])),equipmentKnown,equipmentBasis:equipmentKnown?'applied':'checkpoint-unknown',parts,equipment,perks,sets:equipmentKnown?sets:[],pairs:equipmentKnown?pairs:[],effective,arsenal,resources};
   }
   function combatState(){return{seconds:0,run:0,currentBuild:0,nextBuild:0,nextSnapshot:0,nextTarget:0,active:0,targets:new WeakMap(),groups:new Map(),sources:new Map(),eventTotals:new Map(),eventCounts:{},contexts:new Map(),builds:[],buildSnapshots:[],buildKeys:new Map(),phases:[],events:[],
     totals:{seen:0,killed:0,escaped:0,phaseClears:0,abandoned:0,contact:0,scripted:0,mixedBuildTargets:0,mixedBuildKills:0,hits:0,attemptedDamage:0,damage:0,unappliedDamage:0},
@@ -115,7 +117,7 @@
         // Configuration identity deliberately excludes resources, location and
         // temporary readiness/timers. Repeated pickups cannot consume build IDs.
         const stableEffective=Object.fromEntries(Object.entries(value.effective).filter(([key])=>!TRANSIENT.has(key)));
-        const signature=JSON.stringify({ruleset:value.ruleset,equipmentKnown:value.equipmentKnown,equipment:value.equipment,perks:[...value.perks].sort(),sets:value.sets,pairs:[...value.pairs].sort(),effective:stableEffective,arsenal:value.arsenal});
+        const signature=JSON.stringify({ruleset:value.ruleset,parts:value.parts,equipmentKnown:value.equipmentKnown,equipment:value.equipment,perks:[...value.perks].sort(),sets:value.sets,pairs:[...value.pairs].sort(),effective:stableEffective,arsenal:value.arsenal});
         let id=c.buildKeys.get(signature);
         if(!id){
           id=++c.nextBuild;c.buildKeys.set(signature,id);c.builds.push(freeze({id,t:round(c.seconds,4),reason:why,run:c.run,...value}));

@@ -10,8 +10,8 @@
   // The greenhouse in screen units. The painted frame and the live glass share these numbers.
   const GLASS=Object.freeze({x:250,y:398,step:112,h:102,count:5}),POST=Object.freeze({x:540,y:303});
   const kira='KIRA  //  FLIGHT LOG',sen='DR. SEN  //  COALITION RESEARCH',cockpit=[777,232],lab=[1005,212];
-  // Lines 93 to 99, 115 and 116 of the script. They are read on screen until they are recorded.
-  const say=(id,name,art,at,line,when)=>({voice:'K.'+id,text:true,name,art,at,line,...when});
+  // Lines 93 to 99, 115 and 116 of the script.
+  const say=(id,name,art,at,line,when)=>({voice:'K.'+id,name,art,at,line,...when});
   const calls=[
     say(93,kira,'visor',cockpit,'I’m home, Mara. Where are you?',{t:5.8}),
     say(94,kira,'visor',cockpit,'Her lamp’s still smoking. We only just missed her.',{t:26.4}),

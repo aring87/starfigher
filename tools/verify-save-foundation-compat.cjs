@@ -33,7 +33,7 @@ check('the one-level original archive survives repeated normalization, metadata 
 check('same-intrinsic stat variants retain separate IDs, rolls, sets and live locks through banking',()=>{
  const g=createGame(),a=g.api.normalizeGearItem(sourceGear({id:'variant-a',alignment:'AEGIS',stats:{damagePct:4,chargePct:6},locked:true})),b=g.api.normalizeGearItem(sourceGear({id:'variant-b',alignment:'VECTOR',stats:{weakPct:5,chargePct:4},locked:false}));
  g.api.garage.inventory=[a,b];g.api.garage.equipped.weapon=b.id;g.api.saveProfile();
- const reload=createGame({initialStorage:[...g.storage]}),api=reload.api;api.collectGear(api.normalizeGearItem(sourceGear({id:'new-drop',tier:0,stats:{damagePct:3},locked:false})));api.bankRunLoot();api.renderGarage();api.saveProfile();
+ const reload=createGame({initialStorage:[...g.storage]}),api=reload.api;api.collectPart(api.garageParts.made('lash',0,[]));api.renderGarage();api.saveProfile();
  for(const expected of[a,b]){const item=api.garage.inventory.find(item=>item.id===expected.id);assert.ok(item);assert.deepEqual(plain(item.stats),plain(expected.stats));assert.equal(item.alignment,expected.alignment);assert.equal(item.locked,expected.locked);assert.deepEqual(plain(item.legacySource.item),plain(expected.legacySource.item))}
  assert.equal(api.garage.equipped.weapon,'variant-b');assert.equal(api.garage.inventory.filter(item=>item.id==='variant-a'||item.id==='variant-b').length,2);
 });
@@ -47,7 +47,7 @@ check('pre-v5 rarity migration records the original tier schema exactly once',()
 check('future or malformed profile versions preserve every backing-store alias during ordinary saves and loot banking',()=>{
  for(const version of[7,999,-1,1.5,'6',null,{}]){
   const profile=fresh();profile.version=version;profile.name='PRESERVE UNSUPPORTED';profile.garage.inventory=[sourceGear()];const entries=stored(profile,true),game=createGame({initialStorage:entries}),api=game.api;
-  assert.equal(api.storage.sessionOnly,true,'Rejected version '+JSON.stringify(version)+' must protect storage');api.saveProfile();api.renderGarage();api.collectGear(api.normalizeGearItem(sourceGear({id:'session-drop',tier:0,stats:{damagePct:3}})));api.bankRunLoot();
+  assert.equal(api.storage.sessionOnly,true,'Rejected version '+JSON.stringify(version)+' must protect storage');api.saveProfile();api.renderGarage();api.collectPart(api.garageParts.made('lash',0,[]));
   for(const[key,raw]of entries)assert.equal(game.storage.get(key),raw,key+' must retain its raw persisted data for '+JSON.stringify(version));
  }
  const old=fresh();delete old.version;const legacy=createGame({initialStorage:stored(old)});assert.equal(legacy.api.profile.version,6);assert.equal(legacy.api.storage.sessionOnly,false,'Missing version still means the supported legacy version0');

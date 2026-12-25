@@ -299,7 +299,7 @@ function createGame(options = {}) {
   sandbox.window = sandbox;
   const context = vm.createContext(sandbox);
   options.prepare?.(sandbox);
-  for(const script of ['assets/destruction/manifest.js','assets/destruction/joint-caps.js','destruction.js','input-bindings.js','gamepad.js','controls-ui.js','run-progression.js','run-rewards-ui.js','encounter-tactics.js','stage-rhythm.js','combat-loss.js','ui-text.js','diagnostics.js','sfx-samples.js','field-guide.js','core-exposure.js','beam-weapon.js'])if(fs.existsSync(path.join(root,script)))vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
+  for(const script of ['assets/destruction/manifest.js','assets/destruction/joint-caps.js','destruction.js','input-bindings.js','gamepad.js','controls-ui.js','run-progression.js','run-rewards-ui.js','encounter-tactics.js','stage-rhythm.js','combat-loss.js','ui-text.js','diagnostics.js','sfx-samples.js','gun-parts.js','pod-parts.js','hull-parts.js','garage-parts.js','field-guide.js','core-exposure.js','beam-weapon.js'])if(fs.existsSync(path.join(root,script)))vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
   vm.runInContext(fs.readFileSync(path.join(root, 'levels.js'), 'utf8'), context, { filename: 'levels.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'biomes.js'), 'utf8'), context, { filename: 'biomes.js' });
   vm.runInContext(fs.readFileSync(path.join(root, 'kite-station.js'), 'utf8'), context, { filename: 'kite-station.js' });
@@ -319,7 +319,7 @@ function createGame(options = {}) {
     get bossAudioFade(){return bossAudioFade},get stageApexIntro(){return stageApexIntro},
     setEpicEncounter(value){runEpicEncounter=value},
     flushBossArrival(){for(let step=0;stageApexIntro>=0&&step<600;step++)update(1/120)},
-    validateRunCheckpoint,saveRunCheckpoint,completeRun,advanceAfterApex,handleBossDefeat,learnSkill,
+    checkpointLabel,validateRunCheckpoint,saveRunCheckpoint,completeRun,advanceAfterApex,handleBossDefeat,learnSkill,
     finishTether:typeof finishTether==='function'?finishTether:null, finishVigil:typeof finishVigil==='function'?finishVigil:null, finishEmbassy:typeof finishEmbassy==='function'?finishEmbassy:null, finishExodus:typeof finishExodus==='function'?finishExodus:null, finishStoryLevel:typeof finishStoryLevel==='function'?finishStoryLevel:null,
     get runMode(){return runMode},get selectedMode(){return selectedMode},get runStartWave(){return runStartWave},get runSegment(){return runSegment},get runActive(){return runActive},
     get skillPaths(){return skillPaths},get checkpointVersion(){return RUN_CHECKPOINT_VERSION},
@@ -332,8 +332,8 @@ function createGame(options = {}) {
     openLootGuide,renderLootGuide,drawPickupSprite,gearDropSprite,recolorGearDropMaterial,
     skipBossLabSegment, presentTacticalRetrofit, chooseTacticalRetrofit, tacticalRetrofitChoices,
     update, draw, hud, loop, damage, updateEpicToxin, releaseCharge, pause,
-    openSkillTree, closeSkillTree, normalizeGearItem, generateGear, gearComboStates,
-    bankRunLoot, renderGarage, goMenu, playLevelMusic, playBossMusic, playEpicBossMusic, collectCombatPickup,collectGear,fire,particlesAt,debrisAt,addParticle,
+    oldGear, openSkillTree, closeSkillTree, normalizeGearItem, generateGear, gearComboStates,
+    garageParts,fitRunParts,awardPart,giftPart,collectPart,shipKit,gunKit,podKit,hullKit,openGarage,get runParts(){return runParts},get runFinds(){return runFinds},get encounterReward(){return encounterReward}, renderGarage, goMenu, playLevelMusic, playBossMusic, playEpicBossMusic, collectCombatPickup,fire,particlesAt,debrisAt,addParticle,
     spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,
     stageCountdown,get missionPacing(){return{firstElite:LEVEL_ONE_ELITE_TIME,firstPost:LEVEL_ONE_POST_TIME,elite:STAGE_ELITE_TIME,post:STAGE_POST_ELITE_TIME,apex:STAGE_ELITE_TIME+STAGE_POST_ELITE_TIME}},get postEliteClock(){return stagePostEliteClock},setPostEliteClock(value){stagePostEliteClock=value},
     storage, saveProfile, readProfileSlot, loadBossAsset, preloadBossAssets,
@@ -370,7 +370,7 @@ function createGame(options = {}) {
     get runStats(){return runStats}, get kills(){return kills}, get garage(){return garage},
     skipRecovery(){chooseRunService('skip')},
     get profile(){return profile}, get time(){return t}, get runElapsed(){return runElapsed},
-    get runLoot(){return runLoot}, get mouse(){return mouse}, get keys(){return keys},
+    get mouse(){return mouse}, get keys(){return keys},
     get stageHazards(){return stageHazards},
     get sfx(){return sfx}, get soundtrack(){return soundtrack},
     get muted(){return muted}, get wave(){return wave},
@@ -514,16 +514,16 @@ test('Flight polish requires a deliberate restart and cancels confirmation on bl
   button.onclick();assert.equal(a.state,'playing');assert.equal(a.player.hp,a.player.maxHp);
 });
 
-test('Flight polish offers the actual boss drop for comparison only during its own refit',()=>{
+test('Flight polish offers to fit the actual boss drop only during its own refit',()=>{
   const {api:a,find}=createGame({ruleset:'streamlined-v1'});
   a.start('story');a.makeBoss();a.handleBossDefeat(a.boss);a.flushVictoryDelay();
   assert.equal(a.state,'garage');assert.equal(find('#refit-reward').hidden,false);
   assert.match(find('#refit-origin').textContent,/REDLASH/);
-  assert.equal(a.garage.inventory.length,1);
-  const drop=a.garage.inventory[0];
-  assert.ok(find('#refit-power').textContent.includes(String(drop.power)));
+  assert.equal(a.garage.parts.length,1);
+  const drop=a.garage.parts[0];
+  assert.match(find('#refit-gear').textContent,/LASH CANNON/);assert.equal(find('#refit-power').textContent,'NEW PART');
   find('#refit-compare-btn').onclick();
-  assert.equal(find('#garage-compare-equip').dataset.gearId,drop.id);
+  assert.equal(a.garage.fitted.gun,drop.id);assert.equal(find('#refit-power').textContent,'FITTED');assert.equal(find('#refit-compare-btn').hidden,true);
   a.finishRoundGarage();a.goMenu();a.renderGarage();
   assert.equal(find('#refit-reward').hidden,true);
 });
@@ -546,6 +546,29 @@ test('Apex order agrees across briefings, Story, Replay, practice and epic repla
     assert.ok(buttons[index].innerHTML.includes(name));
     buttons[index].onclick();assert.equal(a.wave,index+1);assert.equal(a.boss.def.name,name);
   }
+});
+
+test('Dev Lab lists all sixteen levels as missions 1 to 16, in story order',()=>{
+  const {api:a,find}=createGame({ruleset:'streamlined-v1',exodus:true,prepare(box){box.StarfighterTheater={create:()=>({startBefore(){},library(){},play(){},flight(){}})}}});find('#boss-lab-menu-btn').onclick();
+  const order=['EXODUS LANE','SHATTERED MERIDIAN','CINDER RAIL','PELAGIC TRENCH','CRYSTAL VESPER','IRON ORCHARD','HOLLOW ENGINE','NECROPOLIS RELAY','LONG VIGIL','SILENT EMBASSY','HELIOS SCAR','EVENTIDE ENGINE','KITE STATION','TETHER LINE','LAST SIGNAL','BOTH ENGINES OUT'];
+  const list=find('#level-lab-grid').children;
+  for(const button of list){const [,number,name]=button.innerHTML.match(/<b>MISSION (\d\d)<\/b><span>(.+)<\/span>/);assert.equal(order[Number(number)-1],name)}
+  assert.equal(list.map(b=>b.innerHTML.match(/<span>(.+)<\/span>/)[1]).join(),order.join());
+  list.find(b=>b.innerHTML.includes('CRYSTAL VESPER')).onclick();assert.equal(a.wave,4,'The title changed, not the level it opens');
+  // Inside, every level shows the number it has in the list. The last one is a scene in the ending.
+  for(let i=0;i<15;i++){
+    const number=String(i+1).padStart(2,'0');find('#level-lab-grid').children[i].onclick();a.pause();
+    assert.match(find('#pause-sector').textContent,new RegExp('DEV LAB +/ +'+number+' +/'),order[i]);
+    a.update(1/60);assert.ok(find('#level').textContent.startsWith(number+' / '+order[i]),order[i]+': '+find('#level').textContent);find('#boss-lab-menu-btn').onclick();
+  }
+});
+test('Mission Select, saves and the next-level line use the same sixteen numbers; Rush counts its own ten',()=>{
+  const numbers=['02','03','04','05','06','07','08','11','12','15'],{api:a,find}=createGame({ruleset:'streamlined-v1',exodus:true});
+  a.profile.progress.missionsCleared.fill(true);a.renderMissionSelect();
+  assert.deepEqual(Array.from(find('#mission-grid').children,b=>b.innerHTML.match(/MISSION (\d\d)/)[1]),Array.from({length:16},(_,i)=>String(i+1).padStart(2,'0')));
+  a.start('story');assert.match(a.checkpointLabel(a.profile.checkpoint),/^STORY · 01 EXODUS LANE /);a.advanceAfterApex(2);
+  for(let wave=1;wave<=10;wave++){a.setWave(wave);a.saveRunCheckpoint('mission');assert.match(a.checkpointLabel(a.profile.checkpoint),new RegExp('^STORY · '+numbers[wave-1]+' '))}
+  a.start('rush');a.setWave(8);a.saveRunCheckpoint('apex');assert.match(a.checkpointLabel(a.profile.checkpoint),/^BOSS RUSH · 08 /);
 });
 
 test('Peregrine story link opens the archive over the menu without starting a run',()=>{
@@ -572,7 +595,7 @@ test('Peregrine archive returns to the same briefing without choosing a tutorial
 
 test('Story Theater has timed, illustrated shots and a visible cue for each radio response',()=>{
   const {chapters,frames,duration}=require('../assets/story/scenes.js');
-  assert.deepEqual(chapters.map(c=>c.before),[1,4,7,10,11]);
+  assert.deepEqual(chapters.map(c=>c.before),[1,4,7,8,10,11]);
   const shots=chapters.flatMap(c=>c.shots);
   assert.equal(shots.filter(s=>s.action).length,3);
   assert.deepEqual(shots.map(s=>s.cue).filter(c=>['three','two','five'].includes(c)),['three','two','five','three','three','two','three','three','two']);
@@ -613,26 +636,31 @@ test('Story Theater waits to launch, saves the next mission first and grants the
   a.openMissionBriefing('story',1);find('#briefing-skip-intro-btn').onclick();a.departMission();
   assert.equal(a.state,'briefing');assert.equal(a.profile.checkpoint,null);
   finishFilm();assert.equal(a.state,'playing');
-  for(const wave of [2,4,7,10]){
+  for(const wave of [2,4,7,8,10]){
     a.advanceAfterApex(wave);
     assert.equal(a.profile.checkpoint.wave,wave);
+    if(wave===8){
+      // Two story levels come first. The film is the end of the second one.
+      a.finishVigil();assert.equal(a.profile.checkpoint.story,'embassy');assert.deepEqual(seen,[1,4,7]);
+      a.finishEmbassy();assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,8);assert.deepEqual(seen,[1,4,7,8]);
+    }
     if(wave===10){
       // Kira goes home first. The film waits until she leaves Kite Station.
-      assert.equal(a.profile.checkpoint.story,'kite');assert.deepEqual(seen,[1,4,7]);
+      assert.equal(a.profile.checkpoint.story,'kite');assert.deepEqual(seen,[1,4,7,8]);
       a.finishStoryLevel();
       // The film plays, then she follows the cable. Mission 10 is saved when that flight ends.
-      assert.equal(a.profile.checkpoint.story,'tether');assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,10]);
+      assert.equal(a.profile.checkpoint.story,'tether');assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,8,10]);
     }
     if(wave!==2)finishFilm();
-    if(wave===10){a.finishTether();assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,10])}
+    if(wave===10){a.finishTether();assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,10);assert.deepEqual(seen,[1,4,7,8,10])}
   }
   a.makeBoss();a.handleBossDefeat(a.boss);a.flushVictoryDelay();
-  const rank=a.player.rank,gear=a.profile.garage.inventory.length;
+  const rank=a.player.rank,gear=a.profile.garage.parts.length;
   assert.equal(a.profile.checkpoint.segment,'doctrine');
   finishFilm();leaveBossGarage(a);a.closeSkillTree();
   assert.equal(a.state,'complete');assert.equal(a.profile.checkpoint,null);
-  assert.equal(a.player.rank,rank);assert.equal(a.profile.garage.inventory.length,gear);
-  assert.deepEqual(seen,[1,4,7,10,11]);
+  assert.equal(a.player.rank,rank);assert.equal(a.profile.garage.parts.length,gear);
+  assert.deepEqual(seen,[1,4,7,8,10,11]);
 });
 
 test('Story Theater preview counts once for this briefing and Rush skips all films',()=>{
@@ -655,7 +683,7 @@ test('Peregrine transmits at the final Story victory, including an epic replacem
     a.update(1/120);a.draw();a.settings.reducedMotion=true;a.draw();
     a.flushVictoryDelay();leaveBossGarage(a);a.closeSkillTree();
     assert.equal(a.state,'complete');assert.equal(find('#complete-story').hidden,false);
-    assert.match(find('#complete-story').textContent,/Federation colony/);
+    assert.match(find('#complete-story').textContent,/DR\. SEN: .+\nMERCY FOUR: /);
   }
 });
 
@@ -823,17 +851,23 @@ test('fast projectile crossing an enemy uses swept collision', () => {
   assert.equal(target.hp, 1);
 });
 
-test('garage renders and banking preserve every rarity', () => {
-  api.start();
-  const gear = Array.from({ length: 5 }, (_, tier) => api.generateGear(tier));
-  gear.forEach(item => { item.slot = 'weapon'; api.garage.inventory.push(item); });
+// Puts one part in the Garage and on the ship, and returns its id.
+function fitPart(api, id, tier = 0, extras = []) {
+  const kept = api.garageParts.keep(api.garage, api.garageParts.made(id, tier, extras)); api.garageParts.fit(api.garage, kept.id); return kept.id;
+}
+
+test('garage renders and saving preserve every color', () => {
+  const game = createGame(), { api } = game; api.start();
+  for (let tier = 0; tier < 5; tier++) fitPart(api, 'lash', tier);
   for (let pass = 0; pass < 3; pass++) api.renderGarage();
-  gear.forEach((item, tier) => assert.equal(item.tier, tier));
-  api.runLoot.push(api.generateGear(1)); api.bankRunLoot();
-  gear.forEach((item, tier) => assert.equal(item.tier, tier));
+  api.saveProfile();
+  for (const garage of [api.garage, createGame({ initialStorage: [...game.storage] }).api.garage]) assert.deepEqual(Array.from(garage.parts, part => part.tier), [0, 1, 2, 3, 4]);
 });
 
+// The old weapons, armor and engines are packed away. Their numbers still work behind a switch, and only these tests turn it on.
+
 function equipPairBuild(api, pieces, tier = 0, power = 100) {
+  api.oldGear.on = true;
   api.garage.inventory = []; api.garage.equipped = { weapon: null, armor: null, engine: null, pod: null };
   pieces.forEach(([slot, intrinsic], index) => {
     const gear = api.normalizeGearItem({ ...api.generateGear(tier), id: `${slot}-${intrinsic}-${tier}`, slot, stats: {}, power, alignment: ['VANGUARD', 'AEGIS', 'VECTOR'][index % 3], gunVariant: intrinsic, trait: intrinsic });
@@ -893,95 +927,20 @@ test('gear combo fields survive checkpoints with bounded values and older-save c
   }
 });
 
-function garageActionFixture(counts = { weapon: 4, armor: 4, engine: 4, pod: 4 }) {
-  const game = createGame(), { api, document, find } = game;
-  // Model browser scroll clamping, removed DOM children and active focus for
-  // the inventory controls; simulation-only elements elsewhere stay unchanged.
-  function instrument(node) {
-    let markup = node.innerHTML, scroll = 0;
-    Object.defineProperties(node, {
-      innerHTML: { configurable: true, get() { return markup; }, set(value) { markup = String(value); this.children = []; } },
-      clientHeight: { get() { return this.id === 'garage' ? 540 : this.dataset.garageColumn === 'true' ? 160 : 0; } },
-      scrollHeight: { get() { return this.id === 'garage' ? 2000 : this.dataset.garageColumn === 'true' ? Math.max(160, this.children.length * 120) : 0; } },
-      scrollTop: { get() { return scroll; }, set(value) { scroll = Math.max(0, Math.min(Number(value) || 0, this.scrollHeight - this.clientHeight)); } },
-    });
-    node.focus = function(options) { document.activeElement = this; this.lastFocusOptions = options; if (!options?.preventScroll) find('#garage').scrollTop = 0; };
-    return node;
-  }
-  const createElement = document.createElement;
-  document.createElement = tag => instrument(createElement(tag));
-  for (const id of ['garage', 'gear-inventory', 'equipped-gear']) instrument(find('#' + id));
-  api.garage.inventory = []; api.garage.equipped = { weapon: null, armor: null, engine: null, pod: null };
-  for (const [slot, count] of Object.entries(counts)) {
-    for (let index = 0; index < count; index++) {
-      const gear = api.generateGear(1);
-      Object.assign(gear, { id: `${slot}-${index}`, slot, name: `${slot.toUpperCase()} TEST ${index}`, power: 150 - index, locked: false });
-      api.garage.inventory.push(api.normalizeGearItem(gear));
-    }
-  }
-  find('#garage-menu-btn').onclick();
-  const column = slot => find('#gear-inventory').children.find(group => group.dataset.garageSlot === slot).children.find(child => child.dataset.garageColumn === 'true');
-  const action = (slot, id, verb) => column(slot).children.find(card => card.dataset.gearId === id)?.children.flatMap(child => child.children).find(button => button.dataset.gearAction === verb);
-  return { ...game, column, action };
-}
-
-test('garage locks persist across reload and protect the live inventory item', () => {
-  const game = garageActionFixture(), { api, action } = game;
-  const staleDiscard = action('weapon', 'weapon-0', 'dismantle');
-  action('weapon', 'weapon-0', 'lock').onclick();
-  assert.equal(api.garage.inventory.find(item => item.id === 'weapon-0').locked, true);
-  assert.equal(action('weapon', 'weapon-0', 'dismantle').disabled, true);
-  assert.equal(api.readProfileSlot(0).garage.inventory.find(item => item.id === 'weapon-0').locked, true);
-  const reloaded = createGame({ initialStorage: [...game.storage] });
-  assert.equal(reloaded.api.garage.inventory.find(item => item.id === 'weapon-0').locked, true);
-  staleDiscard.onclick();
-  assert.ok(api.garage.inventory.some(item => item.id === 'weapon-0'), 'A stale dismantle action must respect the current lock');
-  action('weapon', 'weapon-0', 'lock').onclick();
-  assert.equal(api.readProfileSlot(0).garage.inventory.find(item => item.id === 'weapon-0').locked, false);
-  assert.equal(action('weapon', 'weapon-0', 'dismantle').disabled, false);
-});
-
-test('garage equip and lock keep every column scroll and the focused action', () => {
-  const { api, document, find, column, action } = garageActionFixture();
-  const positions = { weapon: 288, armor: 152, engine: 204, pod: 65 };
-  for (const [slot, position] of Object.entries(positions)) column(slot).scrollTop = position;
-  find('#garage').scrollTop = 232;
-  for (const verb of ['equip', 'lock']) {
-    const button = action('weapon', 'weapon-2', verb); button.focus({ preventScroll: true }); button.onclick();
-    assert.equal(api.garage.equipped.weapon, 'weapon-2');
-    assert.equal(document.activeElement, action('weapon', 'weapon-2', verb));
-    assert.equal(document.activeElement.lastFocusOptions.preventScroll, true);
-    assert.ok(document.activeElement.getAttribute('aria-label').includes('WEAPON TEST 2'));
-    assert.equal(find('#garage').scrollTop, 232);
-    for (const [slot, position] of Object.entries(positions)) assert.equal(column(slot).scrollTop, position, `${slot} column must retain its own position`);
-  }
-  column('armor').focus({ preventScroll: true }); api.renderGarage();
-  assert.equal(document.activeElement, column('armor'), 'Keyboard focus on a scroll region must survive a render');
-  assert.equal(find('#garage').scrollTop, 232);
-});
-
-test('garage dismantling clamps scroll and moves focus to a neighbor or empty column', () => {
-  const { document, find, column, action } = garageActionFixture({ weapon: 3, armor: 1, engine: 1, pod: 1 });
-  column('weapon').scrollTop = 200; find('#garage').scrollTop = 200;
-  for (const [id, remaining, expectedScroll] of [['weapon-2', 'weapon-1', 80], ['weapon-1', 'weapon-0', 0], ['weapon-0', null, 0]]) {
-    const button = action('weapon', id, 'dismantle'); button.focus({ preventScroll: true }); button.onclick();
-    assert.equal(column('weapon').scrollTop, expectedScroll);
-    assert.equal(find('#garage').scrollTop, 200);
-    assert.equal(document.activeElement, remaining ? action('weapon', remaining, 'dismantle') : column('weapon'));
-    assert.equal(document.activeElement.lastFocusOptions.preventScroll, true);
-  }
-});
-
-test('garage stale actions cannot duplicate salvage or dismantle newly equipped gear', () => {
-  const { api, action } = garageActionFixture();
-  const discard = action('weapon', 'weapon-0', 'dismantle'), equipRemoved = action('weapon', 'weapon-0', 'equip'), lockRemoved = action('weapon', 'weapon-0', 'lock'), before = api.garage.materials;
-  discard.onclick(); const after = api.garage.materials; assert.ok(after > before);
-  discard.onclick(); equipRemoved.onclick(); lockRemoved.onclick();
-  assert.equal(api.garage.materials, after); assert.equal(api.garage.equipped.weapon, null);
-  assert.ok(!api.garage.inventory.some(item => item.id === 'weapon-0'));
-  const staleDiscard = action('weapon', 'weapon-1', 'dismantle'); action('weapon', 'weapon-1', 'equip').onclick(); staleDiscard.onclick();
-  assert.equal(api.garage.equipped.weapon, 'weapon-1'); assert.ok(api.garage.inventory.some(item => item.id === 'weapon-1'));
-  assert.equal(api.garage.materials, after);
+test('garage: Fit and Take Off save at once, keep the focus and hold one part per place', () => {
+  const game = createGame(), { api, find } = game;
+  fitPart(api, 'lash', 0); const exotic = fitPart(api, 'lash', 4), saw = fitPart(api, 'saw', 2); api.garage.fitted = { gun: null, pod: null, hull: null };
+  const all = node => [node, ...(node.children || []).flatMap(all)], card = find('#garage-part-card');
+  const cell = id => all(find('#garage-collection')).find(node => node.dataset?.part === id), action = id => all(card).find(node => node.dataset?.copy === id);
+  let focused = null; card.querySelector = selector => { const node = action(selector.match(/"(.+)"/)[1]); node.focus = () => { focused = node }; return node };
+  find('#garage-menu-btn').onclick(); assert.equal(api.state, 'garage'); assert.equal(find('#garage-count').textContent, '2 / 15 PARTS FOUND');
+  assert.equal(all(find('#garage-collection')).filter(node => node.dataset?.part).length, 15);
+  cell('lash').onclick(); assert.equal(all(card).filter(node => node.dataset?.copy).length, 2, 'Both colors of one part have their own row');
+  action(exotic).onclick(); assert.equal(api.garage.fitted.gun, exotic); assert.equal(api.readProfileSlot(0).garage.fitted.gun, exotic);
+  assert.equal(focused === action(exotic), true, 'The button that replaces the pressed one takes the focus'); assert.equal(action(exotic).textContent, 'TAKE OFF');
+  cell('saw').onclick(); action(saw).onclick(); assert.deepEqual({ ...api.garage.fitted }, { gun: exotic, pod: saw, hull: null });
+  cell('lash').onclick(); action(exotic).onclick(); assert.equal(api.readProfileSlot(0).garage.fitted.gun, null); assert.equal(api.garage.parts.length, 3, 'Taking a part off never loses it');
+  cell('glass').onclick(); assert.match(all(card).map(node => node.textContent || '').join(' '), /Not found yet\. .*MISSION 13/i);
 });
 
 test('typing profile names does not activate flight shortcuts', () => {
@@ -1204,7 +1163,7 @@ test('damaged numbers in a stored profile become safe values instead of NaN', ()
     assert.ok(!Object.prototype.hasOwnProperty.call(gear.stats, '__proto__') && !Object.prototype.hasOwnProperty.call(gear.stats, 'constructor'), 'only real stat names survive');
   }
   const view = createGame({ initialStorage: [['starfighterProfileSlot1', JSON.stringify(stored)]] });
-  view.api.renderGarage(); assert.match(view.find('#garage-run-stats').innerHTML, /NO SAVED COMBAT RECORD/); assert.doesNotMatch(view.find('#garage-run-stats').innerHTML, /undefined|NaN/);
+  view.api.renderGarage(); assert.match(view.find('#garage-run-stats').innerHTML, /NOTHING RECORDED YET/); assert.doesNotMatch(view.find('#garage-run-stats').innerHTML, /undefined|NaN/);
 });
 
 test('damaged names and labels become readable defaults instead of [object Object]', () => {
@@ -1228,7 +1187,7 @@ test('a last run with damaged fields still shows a readable summary', () => {
   const view = createGame({ initialStorage: [['starfighterProfileSlot1', JSON.stringify(stored)]] });
   view.api.renderGarage();
   const text = view.find('#garage-run-stats').innerHTML;
-  assert.doesNotMatch(text, /undefined|NaN|\[object/); assert.match(text, /LAST RUN<\/b> - WAVE 0 \/\/ SCORE 0 \/\/ 0 KILLS/); assert.match(text, /0 COMMON/);
+  assert.doesNotMatch(text, /undefined|NaN|\[object/); assert.match(text, /LAST RUN<\/b> SCORE 0 · 0 DESTROYED/); assert.match(text, /0 PARTS FOUND/);
 });
 
 test('a stored garage that cannot be used is preserved, not silently replaced by an empty one', () => {
@@ -1786,7 +1745,7 @@ test('all ten direct miniboss tests use the halved campaign budget without savin
     assert.equal(art.miniBoss.type,index);assert.equal(art.miniBoss.max,index===0?120:110+(index+1)*12);
     assert.equal(art.player.laserLevel,3);assert.equal(art.player.pod.owned,true);
     art.player.inv=1e6;art.skipBossLabSegment();isolated.simulate(1.5);
-    assert.equal(art.state,'bosslab');assert.equal(art.runLoot.length,0);
+    assert.equal(art.state,'bosslab');assert.equal(art.runFinds.length,0);
     assert.equal(JSON.stringify(art.profile),profile,'Direct testing must not mutate real progression or gear');
   }
 });
@@ -2111,8 +2070,8 @@ test('gear runtime: Siege-Capacitor bonus needs a shield and never boosts normal
   const{api}=createGame();api.start('story');api.player.critChance=0;api.player.shieldedChargeBonus=.06;api.player.shield=1;api.fire(1);const boosted=api.shots[0].d;api.shots.length=0;api.player.shield=0;api.fire(1);const bare=api.shots[0].d;assert.ok(Math.abs(boosted/bare-1.06)<1e-9);api.shots.length=0;api.player.shield=1;api.fire(0);assert.equal(api.shots[0].d,api.player.damage);
 });
 
-test('gear runtime: salvage pair extends gear Surge without shortening a stronger existing buff',()=>{
-  const{api}=createGame();api.start('story');api.player.lootSurgeDuration=6;api.collectGear(api.generateGear(0));assert.equal(api.player.lootSurge,6);api.player.lootSurge=8;api.collectGear(api.generateGear(0));assert.equal(api.player.lootSurge,8);
+test('gear runtime: a found part starts a Surge without shortening a stronger existing buff',()=>{
+  const{api}=createGame();api.start('story');api.player.lootSurgeDuration=6;api.collectPart(api.garageParts.made('lash',0,[]));assert.equal(api.player.lootSurge,6);api.player.lootSurge=8;api.collectPart(api.garageParts.made('lash',0,[]));assert.equal(api.player.lootSurge,8);
 });
 
 test('charging adds no circular ship indicator while shields, Force art, and charged fire remain intact',()=>{
@@ -2254,7 +2213,7 @@ function fieldEnemyLab(button,{force='',hz=120}={}){
   const {api:a,find,sandbox,document}=createGame({ruleset:'streamlined-v1'});
   find('#boss-lab-menu-btn').onclick();
   const kit=find('#lab-loadout');
-  for(const [name,value] of Object.entries({gear:'none',gun:'standard',cannon:'1',force,forceLevel:'1',missiles:'0',bits:'0',shields:'0',dose:'0'})){
+  for(const [name,value] of Object.entries({gun:'none',pod:'none',hull:'none',cannon:'1',force,forceLevel:'1',missiles:'0',bits:'0',shields:'0',dose:'0'})){
     kit.querySelector(`select[name="${name}"]`).value=value;
   }
   find(button).onclick();
@@ -2902,8 +2861,8 @@ test('native materials: palette cache shares samples and bounds its native RGBA 
 });
 
 test('Loot Guide uses eleven real pickup previews without awarding loot or touching run saves',()=>{
-  const game=createGame(),{api}=game;api.start();api.goMenu();const before=JSON.stringify({profile:api.profile,garage:api.garage,stats:api.runStats,loot:api.runLoot}),main=api.drawingContext;main.trace=[];api.openLootGuide();assert.equal(api.state,'lootguide');assert.equal(game.find('#loot-guide-grid').children.length,11);assert.equal(main.trace.length,0,'Guide previews must draw into their own canvas contexts');
-  assert.equal(JSON.stringify({profile:api.profile,garage:api.garage,stats:api.runStats,loot:api.runLoot}),before);
+  const game=createGame(),{api}=game;api.start();api.goMenu();const before=JSON.stringify({profile:api.profile,garage:api.garage,stats:api.runStats,loot:api.runFinds}),main=api.drawingContext;main.trace=[];api.openLootGuide();assert.equal(api.state,'lootguide');assert.equal(game.find('#loot-guide-grid').children.length,11);assert.equal(main.trace.length,0,'Guide previews must draw into their own canvas contexts');
+  assert.equal(JSON.stringify({profile:api.profile,garage:api.garage,stats:api.runStats,loot:api.runFinds}),before);
   const preview=element('canvas').getContext('2d');preview.trace=[];for(const tier of[0,1,2,3,4])api.drawPickupSprite({type:'gear',gear:{tier},x:0,y:0},preview);assert.equal(preview.trace.filter(item=>item.op==='drawImage').length,5);assert.equal(main.trace.length,0);main.trace=null;
 });
 
@@ -2913,14 +2872,33 @@ test('Loot Guide rarity palettes preserve native metal and alpha while giving al
   assert.equal(new Set(colors).size,5);const grey=colors[0].split(',').map(Number),green=colors[1].split(',').map(Number),blue=colors[2].split(',').map(Number),purple=colors[3].split(',').map(Number),gold=colors[4].split(',').map(Number);assert.ok(Math.max(...grey)-Math.min(...grey)<30);assert.ok(green[1]>green[0]&&green[1]>green[2]);assert.ok(blue[2]>blue[0]&&blue[2]>blue[1]);assert.ok(purple[0]>purple[1]&&purple[2]>purple[1]);assert.ok(gold[0]>gold[1]&&gold[1]>gold[2]);
 });
 
-test('mode: Story is selected by default and New Game keeps the pilot and Garage',()=>{
+test('mode: Story is selected by default and New Game can keep the pilot and Garage',()=>{
   const game=createGame(),{api,find,sandbox}=game;
   assert.equal(api.selectedMode,'story');assert.equal(find('#story-mode-btn').getAttribute('aria-pressed'),'true');assert.equal(find('#load-game-btn').disabled,true);assert.equal(find('#missions-menu-btn').disabled,true);
-  const gear=api.generateGear(2);api.garage.inventory.push(gear);api.garage.equipped[gear.slot]=gear.id;api.profile.name='VETERAN';api.profile.progress.missionsCleared[2]=true;api.saveProfile();
-  find('#start-btn').onclick();assert.equal(api.state,'briefing');assert.equal(api.profile.checkpoint,null);find('#briefing-skip-intro-btn').onclick();find('#briefing-depart-btn').onclick();assert.equal(api.state,'playing');assert.equal(api.runMode,'story');assert.equal(api.wave,1);assert.equal(api.boss,null);assert.equal(api.bossLab,false);
-  assert.equal(api.profile.name,'VETERAN');assert.equal(api.garage.inventory[0].id,gear.id);assert.equal(api.profile.progress.missionsCleared[2],true);assert.ok(api.validateRunCheckpoint(api.profile.checkpoint));
-  const checkpoint=JSON.stringify(api.profile.checkpoint);api.goMenu();find('#rush-mode-btn').onclick();find('#start-btn').onclick();assert.equal(api.state,'briefing');find('#briefing-depart-btn').onclick();assert.equal(api.state,'briefing','Cancelling departure must retain the saved run');assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);
-  sandbox.confirm=()=>true;find('#briefing-depart-btn').onclick();assert.equal(api.runMode,'rush');assert.equal(api.profile.name,'VETERAN');assert.equal(api.garage.inventory[0].id,gear.id);
+  const gear=fitPart(api,'lash',2);api.profile.name='VETERAN';api.profile.progress.missionsCleared[2]=true;api.saveProfile();
+  find('#start-btn').onclick();assert.equal(api.state,'briefing');assert.equal(api.profile.checkpoint,null);find('#briefing-skip-intro-btn').onclick();find('#briefing-depart-btn').onclick();assert.equal(api.state,'briefing');find('#briefing-keep-garage-btn').onclick();assert.equal(api.state,'playing');assert.equal(api.runMode,'story');assert.equal(api.wave,1);assert.equal(api.boss,null);assert.equal(api.bossLab,false);
+  assert.equal(api.profile.name,'VETERAN');assert.equal(api.garage.fitted.gun,gear);assert.equal(api.gunKit().kind,'lash');assert.equal(api.profile.progress.missionsCleared[2],true);assert.ok(api.validateRunCheckpoint(api.profile.checkpoint));
+  const checkpoint=JSON.stringify(api.profile.checkpoint);api.goMenu();find('#rush-mode-btn').onclick();find('#start-btn').onclick();assert.equal(api.state,'briefing');find('#briefing-depart-btn').onclick();assert.equal(api.state,'briefing','Asking about the Garage must retain the saved run');assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);
+  sandbox.confirm=()=>{throw new Error('The Garage question already covers the saved run')};find('#briefing-keep-garage-btn').onclick();assert.equal(api.runMode,'rush');assert.equal(api.profile.name,'VETERAN');assert.equal(api.garage.fitted.gun,gear);
+});
+
+test('mode: New Game asks once about gear, and only Start Empty clears the Garage',()=>{
+  const setUp=()=>{const game=createGame(),{api}=game,gear=fitPart(api,'lash',2);api.garage.inventory.push(api.generateGear(2));api.garage.materials=24;Object.assign(api.garage.cosmetics,{theme:'void',owned:['signal','void'],bayName:'KIRA BAY'});api.profile.name='VETERAN';api.profile.progress.missionsCleared[2]=true;api.profile.lifetime.runs=5;api.saveProfile();return{...game,gear}};
+  const open=game=>{game.find('#start-btn').onclick();if(!game.find('#briefing-intro-choice').hidden)game.find('#briefing-skip-intro-btn').onclick();game.find('#briefing-depart-btn').onclick()};
+  for(const mode of['story','rush']){
+    const game=setUp(),{api,find,gear}=game,before=JSON.stringify(api.garage);if(mode==='rush')find('#rush-mode-btn').onclick();
+    open(game);assert.equal(api.state,'briefing');assert.equal(find('#briefing-garage-choice').hidden,false);assert.equal(find('#briefing-depart-btn').disabled,true);assert.match(find('#briefing-garage-note').textContent,/1 part and 24 Alloy.*for good\.$/);
+    find('#briefing-back-btn').onclick();assert.equal(api.state,'menu');assert.equal(JSON.stringify(api.garage),before,'Backing out changes nothing');find('#briefing-empty-garage-btn').onclick();assert.equal(JSON.stringify(api.garage),before,'A stale button changes nothing');
+    open(game);find('#briefing-empty-garage-btn').onclick();assert.equal(api.state,'playing');assert.equal(api.runMode,mode);
+    assert.deepEqual([api.garage.parts.length,api.garage.materials,...Object.values(api.garage.fitted)],[0,0,null,null,null]);assert.equal(api.gunKit(),null);assert.equal(api.garage.inventory.length,1,'The packed-away gear stays');
+    assert.equal(api.profile.name,'VETERAN');assert.equal(api.profile.progress.missionsCleared[2],true);assert.equal(api.profile.lifetime.runs,5);assert.equal(api.garage.cosmetics.theme,'void');assert.equal(api.garage.cosmetics.bayName,'KIRA BAY');
+    const stored=api.readProfileSlot?.(0);if(stored)assert.equal(stored.garage.parts.length,0,'The empty Garage is saved');
+    api.goMenu();find('#start-btn').onclick();if(mode==='story')find('#briefing-skip-intro-btn').onclick();let asked='';game.sandbox.confirm=text=>{asked=text;return true};find('#briefing-depart-btn').onclick();assert.equal(find('#briefing-garage-choice').hidden,true,'Nothing to ask about when it is empty');assert.match(asked,/checkpoint will be replaced/);assert.equal(api.state,'playing');
+  }
+  // Launch With Loadout never asks and never clears.
+  const kept=setUp();kept.find('#garage-menu-btn').onclick();kept.find('#garage-launch-btn').onclick();kept.find('#briefing-skip-intro-btn').onclick();kept.find('#briefing-depart-btn').onclick();assert.equal(kept.api.state,'playing');assert.equal(kept.api.garage.fitted.gun,kept.gear);assert.equal(kept.api.garage.materials,24);
+  // However much old gear is packed away, it never stops a run.
+  for(const keep of[true,false]){const full=setUp();while(full.api.garage.inventory.length<=32)full.api.garage.inventory.push(full.api.generateGear(0));open(full);full.find(keep?'#briefing-keep-garage-btn':'#briefing-empty-garage-btn').onclick();assert.equal(full.api.state,'playing');assert.equal(full.api.garage.inventory.length,33);assert.equal(full.api.garage.parts.length,keep?1:0)}
 });
 
 test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlocks full missions',()=>{
@@ -2930,7 +2908,7 @@ test('mode: Rush fights ten real apex bosses with a ready arsenal and never unlo
     api.flushBossArrival();assert.equal(api.wave,index+1);assert.equal(api.boss.type,expectedApexOrder[index]);assert.equal(api.miniBoss,null);assert.equal(api.enemies.length,0);assert.equal(api.stageHazards.length,0);
     api.boss.hp=0;api.handleBossDefeat(api.boss);assert.equal(api.profile.checkpoint.segment,'doctrine');api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');api.closeSkillTree();
   }
-  assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.boss,null);assert.equal(api.profile.checkpoint,null);assert.equal(api.runStats.normalBosses,10);assert.equal(api.runStats.miniBosses,0);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.bosses,10);assert.equal(api.profile.lastRun.result,'complete');assert.equal(api.profile.lastRun.mode,'rush');assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(game.find('#missions-menu-btn').disabled,true);assert.ok(api.garage.inventory.length>=10);
+  assert.equal(api.state,'complete');assert.equal(api.wave,10);assert.equal(api.boss,null);assert.equal(api.profile.checkpoint,null);assert.equal(api.runStats.normalBosses,10);assert.equal(api.runStats.miniBosses,0);assert.equal(api.profile.lifetime.runs,1);assert.equal(api.profile.lifetime.bosses,10);assert.equal(api.profile.lastRun.result,'complete');assert.equal(api.profile.lastRun.mode,'rush');assert.equal(api.profile.progress.normalBossesDefeated.filter(Boolean).length,10);assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,0);assert.equal(game.find('#missions-menu-btn').disabled,true);assert.ok(api.runStats.gearCollected>=10);assert.ok(api.garage.parts.length+api.garage.materials>=10);
   assert.equal(api.profile.progress.epicUnlocked,true,'The existing all-ten-actual-boss unlock must remain intact');
 });
 
@@ -2945,7 +2923,7 @@ test('mode: Story ends after mission ten and records each full-stage clear',()=>
 
 test('mode: Mission Select gates individual full clears and a replay finishes after one mission',()=>{
   const game=createGame(),{api,find}=game;api.openMissionSelect();assert.equal(api.state,'menu');api.profile.progress.normalBossesDefeated[1]=true;api.renderRunMenu();assert.equal(find('#missions-menu-btn').disabled,true,'A boss-only clear must not open a mission replay');
-  api.profile.progress.missionsCleared[3]=true;api.renderRunMenu();api.openMissionSelect();assert.equal(api.state,'missions');const tiles=find('#mission-grid').children;assert.equal(tiles.length,10);assert.equal(tiles[0].disabled,true);assert.equal(tiles[3].disabled,false);
+  api.profile.progress.missionsCleared[3]=true;api.renderRunMenu();api.openMissionSelect();assert.equal(api.state,'missions');const tiles=find('#mission-grid').children;assert.equal(tiles.length,16);assert.equal(tiles[0].disabled,true,'Exodus Lane comes first');assert.equal(tiles[3].disabled,true);assert.equal(tiles[4].disabled,false,'The game\'s own mission four is the fifth card');
   api.startMissionReplay(0);assert.equal(api.state,'missions');api.startMissionReplay(3);assert.equal(api.state,'briefing');find('#briefing-depart-btn').onclick();assert.equal(api.state,'playing');assert.equal(api.runMode,'replay');assert.equal(api.wave,4);assert.equal(api.boss,null,'A replay must include the approach, not launch a direct boss test');assert.equal(api.bossLab,false);
   api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);api.flushVictoryDelay();leaveBossGarage(api);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.runStats.miniBosses,1);api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();assert.equal(api.state,'complete');assert.equal(api.wave,4);assert.equal(api.profile.lastRun.normalBosses,1);assert.equal(api.profile.lastRun.mode,'replay');assert.equal(api.profile.progress.missionsCleared.filter(Boolean).length,1);
 });
@@ -2976,17 +2954,17 @@ test('boss music fade: later Story and secret apexes fade into their correct the
 
 test('refit: a cleared round offers Garage without resetting the run or awarding its loot twice',()=>{
   const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(find('#tree-garage-btn').hidden,false);
-  const player=api.player,stats=JSON.stringify(api.runStats),loot=api.garage.inventory.length,rank=player.rank;player.hp=2;player.shield=1;player.dose=61;player.pod.owned=true;player.laserColor='blue';player.laserLevel=1;player.bits=1;player.missileLevel=1;
+  const player=api.player,stats=JSON.stringify(api.runStats),loot=api.garage.parts.length,rank=player.rank;player.hp=2;player.shield=1;player.dose=61;player.pod.owned=true;player.laserColor='blue';player.laserLevel=1;player.bits=1;player.missileLevel=1;
   find('#tree-garage-btn').onclick();assert.equal(api.state,'garage');assert.equal(api.runActive,true);assert.match(find('#garage-launch-btn').textContent,/NEXT:/);assert.equal(find('#garage-return-note').hidden,false);
-  const weapon=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:114,stats:{damagePct:4},gunVariant:'arc',alignment:'VANGUARD'});api.garage.inventory.push(weapon);api.garage.equipped.weapon=weapon.id;
-  find('#garage-launch-btn').onclick();assert.equal(api.state,'skilltree');assert.equal(find('#hud').classList.contains('hidden'),false);assert.equal(api.player,player);assert.ok(player.damage>1);assert.equal(player.weaponVariant,'arc');assert.equal(player.hp,2);assert.equal(player.shield,1);assert.equal(player.dose,61);assert.equal(player.laserLevel,1);assert.equal(player.bits,1);assert.equal(player.missileLevel,1);assert.equal(player.rank,rank);assert.equal(JSON.stringify(api.runStats),stats);assert.equal(api.garage.inventory.length,loot+1);
-  const damage=player.damage;find('#tree-garage-btn').onclick();find('#garage-launch-btn').onclick();assert.equal(player.damage,damage);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.runStats.normalBosses,1);assert.equal(api.garage.inventory.length,loot+1);
+  fitPart(api,'spore',2);
+  find('#garage-launch-btn').onclick();assert.equal(api.state,'skilltree');assert.equal(find('#hud').classList.contains('hidden'),false);assert.equal(api.player,player);assert.equal(api.gunKit().kind,'spore');assert.equal(player.hp,2);assert.equal(player.shield,1);assert.equal(player.dose,61);assert.equal(player.laserLevel,1);assert.equal(player.bits,1);assert.equal(player.missileLevel,1);assert.equal(player.rank,rank);assert.equal(JSON.stringify(api.runStats),stats);assert.equal(api.garage.parts.length,loot+1);
+  const damage=player.damage;find('#tree-garage-btn').onclick();find('#garage-launch-btn').onclick();assert.equal(player.damage,damage);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.runStats.normalBosses,1);assert.equal(api.garage.parts.length,loot+1);
 });
 
 test('refit: checkpoint stores the new build and Main Menu resumes the pending round once',()=>{
   const game=createGame(),{api,find}=game;api.start('story');api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);api.openRoundGarage();
-  const engine=api.normalizeGearItem({...api.generateGear(1),slot:'engine',power:109,stats:{speedPct:4},trait:'vector',alignment:'VECTOR'});api.garage.inventory.push(engine);api.garage.equipped.engine=engine.id;api.saveProfile();find('#garage-back-btn').onclick();assert.equal(api.state,'menu');assert.equal(api.profile.checkpoint.segment,'doctrine');assert.ok(api.profile.checkpoint.player.speed>255);const loot=api.garage.inventory.length,build=JSON.stringify(api.profile.checkpoint.player);
-  const reloaded=createGame({initialStorage:Array.from(game.storage)});reloaded.api.loadGame();assert.equal(reloaded.api.state,'garage');leaveBossGarage(reloaded.api);assert.equal(reloaded.api.state,'skilltree');assert.equal(JSON.stringify(reloaded.api.profile.checkpoint.player),build);assert.equal(reloaded.api.garage.inventory.length,loot);reloaded.api.closeSkillTree();assert.equal(reloaded.api.wave,2);assert.equal(reloaded.api.runStats.normalBosses,1);assert.equal(reloaded.api.garage.inventory.length,loot);
+  fitPart(api,'spore',1);api.saveProfile();find('#garage-back-btn').onclick();assert.equal(api.state,'menu');assert.equal(api.profile.checkpoint.segment,'doctrine');assert.match(api.profile.checkpoint.player.parts.gun,/^spore\/1\//);const loot=api.garage.parts.length,build=JSON.stringify(api.profile.checkpoint.player);
+  const reloaded=createGame({initialStorage:Array.from(game.storage)});reloaded.api.loadGame();assert.equal(reloaded.api.state,'garage');leaveBossGarage(reloaded.api);assert.equal(reloaded.api.state,'skilltree');assert.equal(JSON.stringify(reloaded.api.profile.checkpoint.player),build);assert.equal(reloaded.api.garage.parts.length,loot);reloaded.api.closeSkillTree();assert.equal(reloaded.api.wave,2);assert.equal(reloaded.api.runStats.normalBosses,1);assert.equal(reloaded.api.garage.parts.length,loot);
 });
 
 test('refit: Field Module Garage preserves choices, music and the frozen battlefield',()=>{
@@ -2997,9 +2975,9 @@ test('refit: Field Module Garage preserves choices, music and the frozen battlef
 });
 
 test('refit: rebuilding replaces traits without stacking Doctrine, modules, recovery or stage guards',()=>{
-  const {api}=createGame();const weaponA=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:4},gunVariant:'sync',alignment:'VANGUARD'}),weaponB=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:5},gunVariant:'arc',alignment:'VANGUARD'}),armor=api.normalizeGearItem({...api.generateGear(2),slot:'armor',power:100,stats:{hull:1,shields:1},trait:'ablative',alignment:'AEGIS'});
+  const {api}=createGame();api.oldGear.on=true;const weaponA=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:4},gunVariant:'sync',alignment:'VANGUARD'}),weaponB=api.normalizeGearItem({...api.generateGear(2),slot:'weapon',power:100,stats:{damagePct:5},gunVariant:'arc',alignment:'VANGUARD'}),armor=api.normalizeGearItem({...api.generateGear(2),slot:'armor',power:100,stats:{hull:1,shields:1},trait:'ablative',alignment:'AEGIS'});
   api.garage.inventory.push(weaponA,weaponB,armor);api.garage.equipped.weapon=weaponA.id;api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=2;api.learnSkill(api.skillPaths[0].nodes[0]);api.learnSkill(api.skillPaths[0].nodes[1]);api.presentTacticalRetrofit();leaveBossGarage(api);const module=api.tacticalRetrofitChoices().find(item=>item.category==='VANGUARD');api.chooseTacticalRetrofit(module);
-  const player=api.player,pod=player.pod;player.hp=2;player.shield=0;player.dose=48;player.ablativeReady=false;pod.owned=true;pod.mode='deployed';pod.x=290;pod.y=163;const spent=player.skillsSpent,retrofits=JSON.stringify(player.retrofits);api.garage.equipped.weapon=weaponB.id;api.rebuildRunLoadout();assert.equal(player.podAuto,false);assert.equal(player.weaponVariant,'arc');const damage=player.damage,weak=player.weakDamage;
+  const player=api.player,pod=player.pod;player.hp=2;player.shield=0;player.dose=48;player.ablativeReady=false;pod.owned=true;pod.mode='deployed';pod.x=290;pod.y=163;const spent=player.skillsSpent,retrofits=JSON.stringify(player.retrofits);api.garage.equipped.weapon=weaponB.id;api.rebuildRunLoadout();assert.equal(player.podAuto,false);const damage=player.damage,weak=player.weakDamage;
   for(let i=0;i<4;i++)api.rebuildRunLoadout();assert.equal(api.player,player);assert.equal(player.pod,pod);assert.equal(player.damage,damage);assert.equal(player.weakDamage,weak);assert.equal(player.skillsSpent,spent);assert.equal(JSON.stringify(player.retrofits),retrofits);assert.equal(player.hp,2);assert.equal(player.shield,0);assert.equal(player.dose,48);assert.equal(pod.x,290);assert.equal(pod.y,163);assert.equal(pod.mode,'deployed');assert.equal(player.ablativeReady,false);
   api.garage.equipped.armor=null;api.rebuildRunLoadout();assert.equal(player.ablativeOwned,false);api.garage.equipped.armor=armor.id;api.rebuildRunLoadout();assert.equal(player.ablativeReady,false,'Changing armor must not refresh a consumed same-stage guard');
 });
@@ -3011,7 +2989,7 @@ test('refit: Rush keeps its hull floor and developer or inspection screens do no
 test('briefing: preview and Escape preserve a saved run and return to Mission Select',()=>{
   const game=createGame(),{api,find,sandbox}=game;api.profile.progress.missionsCleared[3]=true;api.start('story');api.goMenu();api.openMissionSelect();
   const before=JSON.stringify(api.profile),stats=JSON.stringify(api.runStats),music=api.soundtrack;music.currentTime=26;const loads=music.loadCount,plays=music.playCount;
-  api.startMissionReplay(3);assert.equal(api.state,'briefing');assert.equal(find('#briefing-title').textContent,'CRYSTAL VESPER');assert.match(find('#briefing-sector').textContent,/MISSION 04/);assert.match(find('#briefing-hazard').textContent,/REFRACTION/);
+  api.startMissionReplay(3);assert.equal(api.state,'briefing');assert.equal(find('#briefing-title').textContent,'CRYSTAL VESPER');assert.match(find('#briefing-sector').textContent,/MISSION 05/);assert.match(find('#briefing-hazard').textContent,/REFRACTION/);
   assert.equal(JSON.stringify(api.profile),before);assert.equal(JSON.stringify(api.runStats),stats);assert.equal(api.runActive,false);assert.equal(music.currentTime,26);assert.equal(music.loadCount,loads);assert.equal(music.playCount,plays);assert.equal(music.paused,false);
   sandbox.dispatchEvent({type:'keydown',code:'Escape',target:game.document.body});assert.equal(api.state,'missions');assert.equal(JSON.stringify(api.profile),before);
 });
@@ -3029,10 +3007,10 @@ test('briefing: Garage Back restores the Garage and Rush describes its actual st
   assert.equal(api.profile.checkpoint,null);find('#briefing-depart-btn').onclick();assert.equal(api.runMode,'rush');assert.equal(api.state,'playing');assert.equal(api.boss,null);api.flushBossArrival();assert.equal(api.boss.type,0);assert.equal(api.miniBoss,null);
 });
 
-test('briefing: departure revalidates mission locks and capacity before replacing a checkpoint',()=>{
+test('briefing: departure revalidates mission locks, and packed-away gear never blocks it',()=>{
   const game=createGame(),{api,sandbox}=game;api.start('story');api.goMenu();api.profile.progress.missionsCleared[2]=true;api.openMissionSelect();api.startMissionReplay(2);const checkpoint=JSON.stringify(api.profile.checkpoint);
   api.profile.progress.missionsCleared[2]=false;api.departMission();assert.equal(api.state,'menu');assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);
-  api.launchNewRun();while(api.garage.inventory.length<=32)api.garage.inventory.push(api.generateGear(0));let confirmations=0;sandbox.confirm=()=>{confirmations++;return true};api.departMission();assert.equal(api.state,'garage');assert.equal(confirmations,0);assert.equal(JSON.stringify(api.profile.checkpoint),checkpoint);assert.match(game.find('#profile-save-status').textContent,/DISMANTLE/);
+  api.launchNewRun();while(api.garage.inventory.length<=32)api.garage.inventory.push(api.generateGear(0));let confirmations=0;sandbox.confirm=()=>{confirmations++;return true};game.find('#briefing-skip-intro-btn').onclick();api.departMission();assert.equal(api.state,'playing');assert.equal(confirmations,1);assert.equal(api.garage.inventory.length,33);
 });
 
 test('briefing: abandoning a preview cannot launch its stale selection from another screen or pilot',()=>{
@@ -3055,13 +3033,13 @@ test('mode: checkpoint reload restores the complete run build and totals without
 });
 
 test('mode: module and doctrine checkpoints resume their pending choices without repeating rewards',()=>{
-  const game=createGame(),{api}=game;api.start();api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);assert.equal(api.profile.checkpoint.segment,'module');const gear=api.garage.inventory.length,minis=api.runStats.miniBosses;api.goMenu();api.loadGame();assert.equal(api.state,'upgrade');assert.equal(api.garage.inventory.length,gear);assert.equal(api.runStats.miniBosses,minis);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.profile.checkpoint.segment,'postElite');const module=JSON.stringify(api.player.retrofits);api.goMenu();api.loadGame();assert.equal(api.state,'playing');assert.equal(api.miniBoss,null);assert.equal(JSON.stringify(api.player.retrofits),module);
-  api.makeBoss();api.handleBossDefeat(api.boss);const rank=api.player.rank,points=api.player.skillPoints,bosses=api.runStats.normalBosses,secured=api.garage.inventory.length;assert.equal(api.profile.checkpoint.segment,'doctrine');api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.rank,rank);assert.equal(api.player.skillPoints,points);assert.equal(api.runStats.normalBosses,bosses);assert.equal(api.garage.inventory.length,secured);api.learnSkill(api.skillPaths[0].nodes[0]);const weak=api.player.weakDamage;api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.player.skillPoints,0);assert.equal(api.player.weakDamage,weak);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');
+  const game=createGame(),{api}=game;api.start();api.makeMiniBoss();api.miniBoss.hp=0;api.update(1/120);assert.equal(api.profile.checkpoint.segment,'module');const gear=api.garage.parts.length,minis=api.runStats.miniBosses;assert.equal(gear,1);api.goMenu();api.loadGame();assert.equal(api.state,'upgrade');assert.equal(api.garage.parts.length,gear);assert.equal(api.runStats.miniBosses,minis);api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);assert.equal(api.profile.checkpoint.segment,'postElite');const module=JSON.stringify(api.player.retrofits);api.goMenu();api.loadGame();assert.equal(api.state,'playing');assert.equal(api.miniBoss,null);assert.equal(JSON.stringify(api.player.retrofits),module);
+  api.makeBoss();api.handleBossDefeat(api.boss);const rank=api.player.rank,points=api.player.skillPoints,bosses=api.runStats.normalBosses,secured=api.garage.parts.length;assert.equal(api.profile.checkpoint.segment,'doctrine');api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.rank,rank);assert.equal(api.player.skillPoints,points);assert.equal(api.runStats.normalBosses,bosses);assert.equal(api.garage.parts.length,secured);api.learnSkill(api.skillPaths[0].nodes[0]);const weak=api.player.weakDamage;api.goMenu();api.loadGame();assert.equal(api.state,'garage');leaveBossGarage(api);assert.equal(api.player.skillPoints,0);assert.equal(api.player.weakDamage,weak);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');
 });
 
 test('mode: checkpoint reload preserves spent and ready stage guards through repeated saves',()=>{
   for(const spent of[false,true]){
-    const game=createGame(),{api}=game,armor=api.normalizeGearItem({...api.generateGear(0),slot:'armor',trait:'ablative',stats:{},alignment:'VANGUARD'});
+    const game=createGame(),{api}=game,armor=api.normalizeGearItem({...api.generateGear(0),slot:'armor',trait:'ablative',stats:{},alignment:'VANGUARD'});api.oldGear.on=true;
     api.garage.inventory=[armor];api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=6;
     for(const node of api.skillPaths[1].nodes)api.learnSkill(node);
     api.player.shield=0;
@@ -3078,7 +3056,7 @@ test('mode: checkpoint reload preserves spent and ready stage guards through rep
 });
 
 test('mode: advancing to the next mission refreshes guards while the current Doctrine stop does not',()=>{
-  const{api}=createGame(),armor=api.normalizeGearItem({...api.generateGear(0),slot:'armor',trait:'ablative',stats:{},alignment:'VANGUARD'});
+  const{api}=createGame(),armor=api.normalizeGearItem({...api.generateGear(0),slot:'armor',trait:'ablative',stats:{},alignment:'VANGUARD'});api.oldGear.on=true;
   api.garage.inventory=[armor];api.garage.equipped.armor=armor.id;api.start('story');api.player.skillPoints=6;for(const node of api.skillPaths[1].nodes)api.learnSkill(node);
   api.player.shield=0;api.player.inv=0;api.damage(1);api.player.hp=1;api.player.inv=0;api.damage(1);assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
   api.makeBoss();api.handleBossDefeat(api.boss);api.flushVictoryDelay();leaveBossGarage(api);assert.equal(api.state,'skilltree');assert.equal(api.player.ablativeReady,false);assert.equal(api.player.secondChanceReady,false);
@@ -3117,9 +3095,9 @@ test('epic ritual sentinels retain native machinery art and distinct active, idl
 });
 
 test('mode: a secret epic replacing a Story apex clears that full mission and banks exactly one Exotic',()=>{
-  const game=createGame(),{api}=game;api.profile.progress.normalBossesDefeated=Array(10).fill(true);api.profile.progress.epicUnlocked=true;api.start('story');api.makeEpicBoss(0,0);const before=api.garage.inventory.length;api.handleBossDefeat(api.boss);
-  assert.equal(api.profile.progress.missionsCleared[0],true);assert.equal(api.profile.progress.missionsCleared[1],false);assert.equal(api.runStats.epicBosses,1);assert.equal(api.runStats.normalBosses,0);assert.equal(api.garage.inventory.length,before+1);assert.equal(api.garage.inventory.at(-1).tier,4);assert.equal(api.profile.checkpoint.segment,'doctrine');
-  api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');assert.equal(api.garage.inventory.length,before+1);
+  const game=createGame(),{api}=game;api.profile.progress.normalBossesDefeated=Array(10).fill(true);api.profile.progress.epicUnlocked=true;api.start('story');api.makeEpicBoss(0,0);const before=api.garage.parts.length;api.handleBossDefeat(api.boss);
+  assert.equal(api.profile.progress.missionsCleared[0],true);assert.equal(api.profile.progress.missionsCleared[1],false);assert.equal(api.runStats.epicBosses,1);assert.equal(api.runStats.normalBosses,0);assert.equal(api.garage.parts.length,before+1);assert.equal(api.garage.parts.at(-1).tier,4);assert.equal(api.profile.checkpoint.segment,'doctrine');
+  api.flushVictoryDelay();leaveBossGarage(api);api.closeSkillTree();assert.equal(api.wave,2);assert.equal(api.profile.checkpoint.segment,'mission');assert.equal(api.garage.parts.length,before+1);
 });
 
 test('sector pressure: ten mission tiers rise smoothly with fixed threat caps and one-hit damage',()=>{

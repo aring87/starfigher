@@ -1,0 +1,42 @@
+STARFIGHTER: LAST SIGNAL - @VERSION@ FRIEND PLAYTEST
+WHAT CHANGED SINCE YOUR v250 BUILD
+
+Close the previous playtest before opening this one. Unzip the entire folder,
+then double-click Starfighter-Playtest-@VERSION@.exe. The artwork, music, voices,
+fonts and game files are embedded in the EXE. No installer, account or internet
+is needed. Use the same Windows account on the same computer to retain your
+playtest saves. You can keep your existing pilot or create a separate one.
+
+SIXTEEN MISSIONS (no spoilers here)
+- Story Mode now has sixteen missions, and every screen counts them 1 to 16.
+  What used to be mission 1, Shattered Meridian, is now mission 2.
+- Six missions are new: Exodus Lane (1), Long Vigil (9), Silent Embassy (10),
+  Kite Station (13), Tether Line (14) and Both Engines Out (16). Some of them
+  play very differently from a normal fight.
+- The ten missions you know were rebuilt. Each one now passes through several
+  places that fit the story, such as a dead rescue carrier, unlit caves and the
+  inside of a living ship.
+- In dark places your headlights come on by themselves and enemies glow. A
+  second, gold outline marks a tougher enemy.
+- New dangers belong to each place: lightning, molten metal, falling crystal,
+  undertows, rising acid, sun flares and more. They turn up in a different order
+  on each flight, and each one warns you first.
+- MISSION SELECT shows all sixteen. Fly any of them again once you have beaten it.
+- Rush Mode still has its own ten boss fights.
+
+STORY
+- The story has grown, with a new film after mission 10 and new pictures.
+  STORY THEATER now has six films. PLAY ALL runs about 10 minutes and includes
+  the ending, so finish Story Mode first if you do not want it spoiled.
+- Kira, Mara and Dr. Sen now talk by radio in every level. Every line is voiced.
+- The Conductor has a new voice, and Dr. Sen is clearer.
+
+MUSIC
+- Twelve new songs: six for the levels, five for bosses and one for secret
+  bosses. Three older songs are gone.
+
+TOUCH SCREENS (new, please tell us how it feels)
+- If your computer has a touch screen, touch it and flying buttons appear: a
+  thumb stick, FIRE, POD, DELTA, FLIP and PAUSE. Press a key, move the mouse or
+  use a controller and they go away again.
+- Without a touch screen, nothing changes.

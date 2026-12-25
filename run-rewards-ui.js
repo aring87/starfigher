@@ -88,7 +88,7 @@
     rows(panel,snapshot.main);
     const details=add(doc,panel,'details','reward-build-details');add(doc,details,'summary','','MORE BUILD STATS');rows(details,snapshot.details);
     add(doc,details,'p','','Base damage multipliers are before charge, Force color and level, rear mounting, critical hits and enemy armor. Temporary Surge is excluded from base flight and charge time.');
-    add(doc,details,'p','reward-build-note','These stats include your equipped gear. Return to the Garage if you want to change equipment before departing.');
+    add(doc,details,'p','reward-build-note','Go back to the Garage if you want to fit other parts before you depart.');
   }
   function renderPerkPreview(doc,parent,perks,id,replaceId,player){
     const preview=perkPreview(perks,id,replaceId,player),box=add(doc,parent,'span','run-effect-preview');
@@ -155,7 +155,7 @@
         add(doc,slot,'small','',`SLOT ${index+1}${perk?' · CURRENT':''}`);add(doc,slot,'b','',perk?.name||'OPEN PERK SLOT');
         if(perk&&!selected){add(doc,slot,'p','',perk.description);addPerkContext(doc,slot,perk.id,contextPlayer,true)}
       }
-      if(!offered.length){add(doc,container,'p','run-perk-note',final?'This build is complete. Its perks are retained for this run only; recovered gear stays in the Garage.':owned.length?'Your next apex victory offers another perk. Three active perks is the limit; new choices replace an existing perk.':'No run perks chosen yet. Defeat an apex boss to choose your first perk.');return}
+      if(!offered.length){add(doc,container,'p','run-perk-note',final?'This build is complete. Its perks are retained for this run only; your parts stay in the Garage.':owned.length?'Your next apex victory offers another perk. Three active perks is the limit; new choices replace an existing perk.':'No run perks chosen yet. Defeat an apex boss to choose your first perk.');return}
       if(selected){
         const incoming=lookup.get(selected),preview=add(doc,container,'div','run-perk-proposal');add(doc,preview,'small','','ADD TO YOUR BUILD');add(doc,preview,'b','',incoming.name);add(doc,preview,'p','',incoming.description);addPerkContext(doc,preview,incoming.id,contextPlayer,false);
         add(doc,container,'p','run-perk-note','Three perks are active. Choose one to replace. Its effect will be removed.');

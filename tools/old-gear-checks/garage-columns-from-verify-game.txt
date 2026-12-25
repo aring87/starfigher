@@ -1,0 +1,91 @@
+function garageActionFixture(counts = { weapon: 4, armor: 4, engine: 4, pod: 4 }) {
+  const game = createGame(), { api, document, find } = game;
+  // Model browser scroll clamping, removed DOM children and active focus for
+  // the inventory controls; simulation-only elements elsewhere stay unchanged.
+  function instrument(node) {
+    let markup = node.innerHTML, scroll = 0;
+    Object.defineProperties(node, {
+      innerHTML: { configurable: true, get() { return markup; }, set(value) { markup = String(value); this.children = []; } },
+      clientHeight: { get() { return this.id === 'garage' ? 540 : this.dataset.garageColumn === 'true' ? 160 : 0; } },
+      scrollHeight: { get() { return this.id === 'garage' ? 2000 : this.dataset.garageColumn === 'true' ? Math.max(160, this.children.length * 120) : 0; } },
+      scrollTop: { get() { return scroll; }, set(value) { scroll = Math.max(0, Math.min(Number(value) || 0, this.scrollHeight - this.clientHeight)); } },
+    });
+    node.focus = function(options) { document.activeElement = this; this.lastFocusOptions = options; if (!options?.preventScroll) find('#garage').scrollTop = 0; };
+    return node;
+  }
+  const createElement = document.createElement;
+  document.createElement = tag => instrument(createElement(tag));
+  for (const id of ['garage', 'gear-inventory', 'equipped-gear']) instrument(find('#' + id));
+  api.garage.inventory = []; api.garage.equipped = { weapon: null, armor: null, engine: null, pod: null };
+  for (const [slot, count] of Object.entries(counts)) {
+    for (let index = 0; index < count; index++) {
+      const gear = api.generateGear(1);
+      Object.assign(gear, { id: `${slot}-${index}`, slot, name: `${slot.toUpperCase()} TEST ${index}`, power: 150 - index, locked: false });
+      api.garage.inventory.push(api.normalizeGearItem(gear));
+    }
+  }
+  find('#garage-menu-btn').onclick();
+  const column = slot => find('#gear-inventory').children.find(group => group.dataset.garageSlot === slot).children.find(child => child.dataset.garageColumn === 'true');
+  const action = (slot, id, verb) => column(slot).children.find(card => card.dataset.gearId === id)?.children.flatMap(child => child.children).find(button => button.dataset.gearAction === verb);
+  return { ...game, column, action };
+}
+
+test('garage locks persist across reload and protect the live inventory item', () => {
+  const game = garageActionFixture(), { api, action } = game;
+  const staleDiscard = action('weapon', 'weapon-0', 'dismantle');
+  action('weapon', 'weapon-0', 'lock').onclick();
+  assert.equal(api.garage.inventory.find(item => item.id === 'weapon-0').locked, true);
+  assert.equal(action('weapon', 'weapon-0', 'dismantle').disabled, true);
+  assert.equal(api.readProfileSlot(0).garage.inventory.find(item => item.id === 'weapon-0').locked, true);
+  const reloaded = createGame({ initialStorage: [...game.storage] });
+  assert.equal(reloaded.api.garage.inventory.find(item => item.id === 'weapon-0').locked, true);
+  staleDiscard.onclick();
+  assert.ok(api.garage.inventory.some(item => item.id === 'weapon-0'), 'A stale dismantle action must respect the current lock');
+  action('weapon', 'weapon-0', 'lock').onclick();
+  assert.equal(api.readProfileSlot(0).garage.inventory.find(item => item.id === 'weapon-0').locked, false);
+  assert.equal(action('weapon', 'weapon-0', 'dismantle').disabled, false);
+});
+
+test('garage equip and lock keep every column scroll and the focused action', () => {
+  const { api, document, find, column, action } = garageActionFixture();
+  const positions = { weapon: 288, armor: 152, engine: 204, pod: 65 };
+  for (const [slot, position] of Object.entries(positions)) column(slot).scrollTop = position;
+  find('#garage').scrollTop = 232;
+  for (const verb of ['equip', 'lock']) {
+    const button = action('weapon', 'weapon-2', verb); button.focus({ preventScroll: true }); button.onclick();
+    assert.equal(api.garage.equipped.weapon, 'weapon-2');
+    assert.equal(document.activeElement, action('weapon', 'weapon-2', verb));
+    assert.equal(document.activeElement.lastFocusOptions.preventScroll, true);
+    assert.ok(document.activeElement.getAttribute('aria-label').includes('WEAPON TEST 2'));
+    assert.equal(find('#garage').scrollTop, 232);
+    for (const [slot, position] of Object.entries(positions)) assert.equal(column(slot).scrollTop, position, `${slot} column must retain its own position`);
+  }
+  column('armor').focus({ preventScroll: true }); api.renderGarage();
+  assert.equal(document.activeElement, column('armor'), 'Keyboard focus on a scroll region must survive a render');
+  assert.equal(find('#garage').scrollTop, 232);
+});
+
+test('garage dismantling clamps scroll and moves focus to a neighbor or empty column', () => {
+  const { document, find, column, action } = garageActionFixture({ weapon: 3, armor: 1, engine: 1, pod: 1 });
+  column('weapon').scrollTop = 200; find('#garage').scrollTop = 200;
+  for (const [id, remaining, expectedScroll] of [['weapon-2', 'weapon-1', 80], ['weapon-1', 'weapon-0', 0], ['weapon-0', null, 0]]) {
+    const button = action('weapon', id, 'dismantle'); button.focus({ preventScroll: true }); button.onclick();
+    assert.equal(column('weapon').scrollTop, expectedScroll);
+    assert.equal(find('#garage').scrollTop, 200);
+    assert.equal(document.activeElement, remaining ? action('weapon', remaining, 'dismantle') : column('weapon'));
+    assert.equal(document.activeElement.lastFocusOptions.preventScroll, true);
+  }
+});
+
+test('garage stale actions cannot duplicate salvage or dismantle newly equipped gear', () => {
+  const { api, action } = garageActionFixture();
+  const discard = action('weapon', 'weapon-0', 'dismantle'), equipRemoved = action('weapon', 'weapon-0', 'equip'), lockRemoved = action('weapon', 'weapon-0', 'lock'), before = api.garage.materials;
+  discard.onclick(); const after = api.garage.materials; assert.ok(after > before);
+  discard.onclick(); equipRemoved.onclick(); lockRemoved.onclick();
+  assert.equal(api.garage.materials, after); assert.equal(api.garage.equipped.weapon, null);
+  assert.ok(!api.garage.inventory.some(item => item.id === 'weapon-0'));
+  const staleDiscard = action('weapon', 'weapon-1', 'dismantle'); action('weapon', 'weapon-1', 'equip').onclick(); staleDiscard.onclick();
+  assert.equal(api.garage.equipped.weapon, 'weapon-1'); assert.ok(api.garage.inventory.some(item => item.id === 'weapon-1'));
+  assert.equal(api.garage.materials, after);
+});
+

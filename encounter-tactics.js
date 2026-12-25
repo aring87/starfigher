@@ -68,6 +68,10 @@
   const bossCounts=[[8,8],[3,4],[3,4],[3,4],[3,4],[5,6],[3,4],[3,4],[3,4],[3,5]],epicCounts=[[3,4,5,7],[3,4,5,7]];
   // Campaign order is independent of the permanent art, damage and save IDs.
   const bossRotation=freeze([0,2,3,4,1,5,6,7,8,9]);
+  // What the player reads. The game itself counts the ten boss missions (wave, stage id, saves);
+  // on screen all sixteen levels count in story order, so six numbers belong to the story levels.
+  const missionNumbers=freeze([2,3,4,5,6,7,8,11,12,15]),storyNumbers=freeze({exodus:1,vigil:9,embassy:10,kite:13,tether:14,flight:16});
+  const missionNumber=wave=>missionNumbers[wave-1]||wave;
   const callsign=([title,previous,role])=>({title,previous,role,name:title.toUpperCase()});
   const catalogue=freeze([
     ...miniNames.map((row,type)=>({id:'mini-'+type,kind:'mini',type,mission:type+1,...callsign(row),tactic:miniTactics[type]})),
@@ -127,5 +131,5 @@
       destroyed:item.indices.length>0&&item.indices.every(index=>Number.isInteger(index)&&index>=0&&Object.hasOwn(nodes,index)&&nodes[index]?.destroyed===true)
     })));
   }
-  return freeze({version:1,catalogue,bossRotation,describe,status});
+  return freeze({version:1,catalogue,bossRotation,missionNumber,storyNumbers,describe,status});
 });

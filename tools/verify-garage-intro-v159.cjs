@@ -14,7 +14,7 @@ let prefix=fs.readFileSync(harnessPath,'utf8').split('\nconst game = createGame(
 assert.ok(prefix.includes('globalThis.__gameTest = {'));
 prefix=prefix.replace('globalThis.__gameTest = {',`globalThis.__gameTest = {
   openFlightSchool,closeFlightSchool,openGarage,finishGarageIntro,moveGarageIntro,
-  switchProfile,reset,menuBack,garageGearAction,onboardingAllowed,formatInputLesson,
+  switchProfile,reset,menuBack,onboardingAllowed,formatInputLesson,
   get garageIntroContext(){return garageIntroContext},get pendingBriefing(){return pendingBriefing},
   get trainingFrame(){return trainingFrame},get lossGarageContext(){return lossGarageContext},
 `);
@@ -37,13 +37,13 @@ function before(g){return{garage:json(g.api.garage),checkpoint:json(g.api.profil
 
 test('completed intro visits the actual empty Garage and all four steps preserve the pending Story briefing and gameplay',()=>{
   const g=createGame({ruleset:'streamlined-v1'}),original=before(g);const {api,find,briefing}=begin(g);
-  assert.equal(find('#garage').classList.contains('active'),true);assert.equal(find('#garage-intro-guide').hidden,false);assert.equal(api.garageIntroContext.profile,api.profile);assert.equal(api.profile.progress.introComplete,true);assert.equal(api.profile.progress.trainingComplete,false);assert.equal(api.pendingBriefing,briefing);assert.equal(briefing.introChoice,'play');assert.equal(find('#garage-intro-prev-btn').disabled,true);assert.equal(find('#equipped-gear').classList.contains('garage-tour-target'),true);noGameplayChange(g,original);
+  assert.equal(find('#garage').classList.contains('active'),true);assert.equal(find('#garage-intro-guide').hidden,false);assert.equal(api.garageIntroContext.profile,api.profile);assert.equal(api.profile.progress.introComplete,true);assert.equal(api.profile.progress.trainingComplete,false);assert.equal(api.pendingBriefing,briefing);assert.equal(briefing.introChoice,'play');assert.equal(find('#garage-intro-prev-btn').disabled,true);assert.equal(find('#garage-slots').classList.contains('garage-tour-target'),true);noGameplayChange(g,original);
   const titles=[];
   for(let step=0;step<4;step++){
-    assert.equal(api.garageIntroContext.step,step);titles.push(find('#garage-intro-title').textContent);assert.equal(find('#garage-intro-sample').hidden,step!==1);noGameplayChange(g,original);
+    assert.equal(api.garageIntroContext.step,step);titles.push(find('#garage-intro-title').textContent);noGameplayChange(g,original);
     if(step<3)find('#garage-intro-next-btn').onclick();
   }
-  assert.equal(new Set(titles).size,4);assert.match(find('#garage-intro-copy').textContent,/LOCK.*DISMANTLE.*cosmetic Alloy.*32.*Main bosses.*before your run perk and departure.*Minibosses go straight to recovery.*optional Garage visit.*Refits keep current hull and shields/);assert.equal(api.onboardingAllowed('gear'),false);assert.equal(api.onboardingAllowed('synergy'),false);
+  assert.equal(new Set(titles).size,4);assert.match(find('#garage-intro-copy').textContent,/every mission you have beaten again from Mission Select.*better color.*stay with this pilot/);assert.equal(api.onboardingAllowed('gear'),false);assert.equal(api.onboardingAllowed('synergy'),false);
   find('#garage-intro-prev-btn').onclick();assert.equal(api.garageIntroContext.step,2);find('#garage-intro-next-btn').onclick();find('#garage-intro-next-btn').onclick();
   assert.equal(api.state,'briefing');assert.equal(api.pendingBriefing,briefing);assert.equal(briefing.introChoice,'play');assert.equal(find('#briefing-depart-btn').disabled,false);assert.equal(find('#briefing-intro-choice').hidden,true);assert.equal(api.garageIntroContext,null);assert.equal(find('#garage-intro-guide').hidden,true);noGameplayChange(g,original);
   api.departMission();assert.equal(api.state,'playing');assert.equal(api.runMode,'story');assert.equal(api.wave,1);
@@ -57,12 +57,12 @@ test('Skip, Garage Return, Back and controller Back return to the same briefing 
   }
 });
 
-test('real Equip autosaves without advancing the guide, applying combat stats or awarding gear',()=>{
-  const g=createGame({ruleset:'streamlined-v1'}),{api,find}=g,item=api.normalizeGearItem({...api.generateGear(2),id:'tour-real-weapon',slot:'weapon',power:108,stats:{chargePct:4}});
-  api.garage.inventory.push(item);const originalPlayer=playerSnapshot(api.player),checkpoint=json(api.profile.checkpoint),guided=begin(g);find('#garage-intro-next-btn').onclick();
-  assert.equal(find('#garage-intro-sample').hidden,true);assert.equal(api.garageIntroContext.step,1);const inventorySize=api.garage.inventory.length;
-  api.garageGearAction('weapon',item.id,'equip');assert.equal(api.garage.equipped.weapon,item.id);assert.equal(api.garageIntroContext.step,1);assert.equal(find('#garage-intro-guide').hidden,false);assert.equal(find('#gear-inventory').classList.contains('garage-tour-target'),true);assert.equal(api.garage.inventory.length,inventorySize);assert.equal(playerSnapshot(api.player),originalPlayer);assert.equal(json(api.profile.checkpoint),checkpoint);
-  const stored=JSON.parse(g.storage.get('starfighterProfileSlot1'));assert.equal(stored.garage.equipped.weapon,item.id);find('#garage-intro-skip-btn').onclick();assert.equal(api.pendingBriefing,guided.briefing);assert.equal(api.garage.equipped.weapon,item.id);
+test('a real Fit autosaves without advancing the guide, applying combat stats or awarding gear',()=>{
+  const g=createGame({ruleset:'streamlined-v1'}),{api,find}=g,item=api.garageParts.keep(api.garage,api.garageParts.made('lash',2,['five','bounce'])),all=node=>[node,...(node.children||[]).flatMap(all)];
+  const originalPlayer=playerSnapshot(api.player),checkpoint=json(api.profile.checkpoint),guided=begin(g);find('#garage-intro-next-btn').onclick();
+  assert.equal(api.garageIntroContext.step,1);const inventorySize=api.garage.parts.length;
+  all(find('#garage-part-card')).find(node=>node.dataset?.copy===item.id).onclick();assert.equal(api.garage.fitted.gun,item.id);assert.equal(api.garageIntroContext.step,1);assert.equal(find('#garage-intro-guide').hidden,false);assert.equal(find('#garage-collection').classList.contains('garage-tour-target'),true);assert.equal(api.garage.parts.length,inventorySize);assert.equal(playerSnapshot(api.player),originalPlayer);assert.equal(json(api.profile.checkpoint),checkpoint);
+  const stored=JSON.parse(g.storage.get('starfighterProfileSlot1'));assert.equal(stored.garage.fitted.gun,item.id);find('#garage-intro-skip-btn').onclick();assert.equal(api.pendingBriefing,guided.briefing);assert.equal(api.garage.fitted.gun,item.id);
 });
 
 test('aborted intro, full practice, direct practice and a stale different-profile completion do not enter the tour',()=>{
@@ -83,13 +83,13 @@ test('menu, reset, profile switching and new pilot creation invalidate the tour 
   }
 });
 
-test('tour exit preserves the existing capacity and checkpoint replacement guards on Depart',()=>{
+test('tour exit preserves the checkpoint replacement guard on Depart, and packed-away gear never blocks it',()=>{
   const g=createGame({ruleset:'streamlined-v1'});g.api.start('story');g.api.goMenu();const checkpoint=json(g.api.profile.checkpoint);const guided=begin(g);g.find('#garage-intro-skip-btn').onclick();assert.equal(g.api.pendingBriefing,guided.briefing);g.api.departMission();assert.equal(g.api.state,'briefing');assert.equal(json(g.api.profile.checkpoint),checkpoint);
-  for(let i=0;i<33;i++)g.api.garage.inventory.push(g.api.normalizeGearItem({...g.api.generateGear(0),id:'over-'+i}));g.api.departMission();assert.equal(g.api.state,'garage');assert.equal(g.api.garageIntroContext,null);assert.equal(g.find('#garage-launch-btn').disabled,true);assert.match(g.find('#profile-save-status').textContent,/DISMANTLE TO 32/);assert.equal(json(g.api.profile.checkpoint),checkpoint);
+  for(let i=0;i<33;i++)g.api.garage.inventory.push(g.api.normalizeGearItem({...g.api.generateGear(0),id:'over-'+i}));g.sandbox.confirm=()=>true;g.api.departMission();assert.equal(g.api.state,'playing');assert.equal(g.api.garageIntroContext,null);assert.equal(g.api.garage.inventory.length,33);
 });
 
 test('ordinary Garage and optional cleared-round recovery refits retain their routes after the tour',()=>{
-  const g=begin(),{api,find}=g;find('#garage-intro-skip-btn').onclick();api.goMenu();find('#garage-menu-btn').onclick();assert.equal(find('#garage-intro-guide').hidden,true);assert.equal(find('#garage-launch-btn').textContent,'LAUNCH WITH LOADOUT');assert.equal(find('#garage-back-btn').textContent,'MAIN MENU');find('#garage-back-btn').onclick();assert.equal(api.state,'menu');
+  const g=begin(),{api,find}=g;find('#garage-intro-skip-btn').onclick();api.goMenu();find('#garage-menu-btn').onclick();assert.equal(find('#garage-intro-guide').hidden,true);assert.equal(find('#garage-launch-btn').textContent,'LAUNCH');assert.equal(find('#garage-back-btn').textContent,'MAIN MENU');find('#garage-back-btn').onclick();assert.equal(api.state,'menu');
   api.start('story');api.presentTacticalRetrofit();assert.equal(api.state,'upgrade');const player=api.player;player.hp=2;player.shield=1;const saved=before(g);api.openRoundGarage();assert.equal(api.state,'garage');assert.equal(api.garageIntroContext,null);assert.ok(api.garageRunContext);assert.equal(find('#garage-launch-btn').textContent,'NEXT: CHOOSE RECOVERY');find('#garage-launch-btn').onclick();assert.equal(api.state,'upgrade');assert.equal(api.player,player);assert.equal(api.player.hp,2);assert.equal(api.player.shield,1);assert.equal(json(api.garage),saved.garage);
 });
 

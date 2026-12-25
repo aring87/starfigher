@@ -2,7 +2,7 @@
 
 The Coalition ordered a retreat. You turned around.
 
-In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through ten sectors, turn their technology against them and get close enough to disrupt the command that drives the hive.
+In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through sixteen missions, turn their technology against them and get close enough to disrupt the command that drives the hive.
 
 [Cannon mix in v229](#cannon-mix-in-v229) · [Smoother bosses in v228](#smoother-bosses-in-v228) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
 
@@ -59,10 +59,10 @@ To see the new boss introductions, choose **Rush Mode → New Game → Depart**.
 | [Redlash on approach](docs/screenshots/v215/contact.jpg) | [Hull breakup](docs/screenshots/v215/shatter.jpg) |
 | --- | --- |
 | ![Redlash and a tip for opening gaps in its barrage](docs/screenshots/v215/contact.jpg) | ![The last pieces of Redlash separate around its core](docs/screenshots/v215/shatter.jpg) |
-| [Mission 8 on pause](docs/screenshots/v215/boss-pause.jpg) | [The first refit](docs/screenshots/v215/debrief.jpg) |
+| [Helios Scar on pause](docs/screenshots/v215/boss-pause.jpg) | [The first refit](docs/screenshots/v215/debrief.jpg) |
 | ![Helios Scar, current hull and how to break Deathknell’s chains](docs/screenshots/v215/boss-pause.jpg) | ![Recovered armor, its power gain and the next run perk button](docs/screenshots/v215/debrief.jpg) |
 
-The Garage puts the latest boss drop first. Use **Compare Drop** to see what changes before equipping it. The next step stays at the bottom of the screen while you browse. Restarting an active run from Pause now asks for confirmation.
+The Garage puts the part from the last fight first. Choose **Fit It** to fly with it. The next step stays at the bottom of the screen while you browse. Restarting an active run from Pause now asks for confirmation.
 
 ## Play on Windows
 
@@ -146,7 +146,7 @@ Select-String -Path .\index.html -SimpleMatch 'game.js?v='
 
 [Browse all audio prompts](AUDIO_PROMPTS.md) · [14 original effects](AUDIO_PROMPTS.md#original-effects) · [3 original music briefs](AUDIO_PROMPTS.md#original-music) · [6 Sound Studio presets](AUDIO_PROMPTS.md#sound-studio-presets)
 
-The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. The game uses seven MP3s and twenty-six WAVs. Story Theater adds 14 recorded effects of its own. **Twin Thunder** plays when you start a run or a flight test. It stays silent between levels. In **Flight School → Lesson 2**, tap Fire to hear **Flux Pulse** and hold it for the charged shot. Shots that hit ordinary enemies play **Carapace Crack**. A killing shot adds **Shell Burst**. Listen for **Static Sting** when drones and turrets shoot back and **Leviathan** during heavy enemy volleys. Deploy and recall the Force Pod to hear **Deadbolt** release and lock back into place. In **Flight School → Lesson 7**, press **Q** at 100% DOSE to hear **Depth Charge** when Delta fires. In **Lesson 8**, listen for the two rising sirens of **Red Alert** as the miniboss arrives. Shoot the sealed target to hear **Heavy Slate**. Listen for **Rotary Gate** as the core opens, then hit it to hear **Clear Quartz**. **Solar Lance** plays when Razorgill fires its Refraction Lance or Sunfang fires its phase-two beam. **Deep Current A** plays at +2 dB when a Bell Buoy releases its ring. **Stitchwing Cure** plays when the Mission 7 healer completes its cast. **Bit Rush** plays when you collect a missile, Defense Bit, shield, Force crystal or cannon upgrade. **Level Up** plays when the repair, upgrade and perk screens open and when you choose an upgrade. **Star Skill** plays when you choose a perk or unlock a skill. Every menu button makes a soft key press. **Continue** plays when your ship is destroyed. Breaking parts and picking up gear still use their original recordings. In **Dev Lab → Weapon Bench → Test Prism Beam**, hold Fire to hear **Gravity Well** until you release it or the beam overheats at 2.4 seconds. **Boiler Vent** releases a short burst of steam only when the beam overheats. The game still synthesizes the 24% charge cue and menu clicks.
+The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including alternate takes. The game uses seven MP3s and twenty-six WAVs. Story Theater adds 14 recorded effects of its own. **Twin Thunder** plays when you start a run or a flight test. It stays silent between levels. In **Flight School → Lesson 2**, tap Fire to hear **Flux Pulse** and hold it for the charged shot. Shots that hit ordinary enemies play **Carapace Crack**. A killing shot adds **Shell Burst**. Listen for **Static Sting** when drones and turrets shoot back and **Leviathan** during heavy enemy volleys. Deploy and recall the Force Pod to hear **Deadbolt** release and lock back into place. In **Flight School → Lesson 7**, press **Q** at 100% DOSE to hear **Depth Charge** when Delta fires. In **Lesson 8**, listen for the two rising sirens of **Red Alert** as the miniboss arrives. Shoot the sealed target to hear **Heavy Slate**. Listen for **Rotary Gate** as the core opens, then hit it to hear **Clear Quartz**. **Solar Lance** plays when Razorgill fires its Refraction Lance or Sunfang fires its phase-two beam. **Deep Current A** plays at +2 dB when a Bell Buoy releases its ring. **Stitchwing Cure** plays when the Mission 8 healer completes its cast. **Bit Rush** plays when you collect a missile, Defense Bit, shield, Force crystal or cannon upgrade. **Level Up** plays when the repair, upgrade and perk screens open and when you choose an upgrade. **Star Skill** plays when you choose a perk or unlock a skill. Every menu button makes a soft key press. **Continue** plays when your ship is destroyed. Breaking parts and picking up gear still use their original recordings. In **Dev Lab → Weapon Bench → Test Prism Beam**, hold Fire to hear **Gravity Well** until you release it or the beam overheats at 2.4 seconds. **Boiler Vent** releases a short burst of steam only when the beam overheats. The game still synthesizes the 24% charge cue and menu clicks.
 
 **Listen for the difference.** Striking an exposed core plays the core hit if it survives. Destroying the part plays the core break. If you had the game open before updating, press **Ctrl+F5** on the title screen. Use the audio mixer to turn down music while comparing. The [sound check](SOUND_ASSETS.md#compare-effects) lets you play the clips separately.
 
@@ -158,7 +158,7 @@ Three knocks meant “You awake?” When they were children, Kira’s sister Mar
 
 Kira flies the Peregrine. On the radio, Flight Control and Dr. Sen call her by the ship’s name. Only Mara calls her Kira.
 
-Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. Every line is voiced and captioned. **Play all** runs for 7 minutes and 56 seconds and gives away the ending. Replays leave your pilot, equipment and checkpoint alone.
+Open **Story Theater** at the lower right of the title screen. Choose **Play scene** for the prologue or **Storyboard** to jump to any shot. Every line is voiced and captioned. **Play all** runs for 9 minutes and 37 seconds and gives away the ending. Replays leave your pilot, equipment and checkpoint alone.
 
 The [storyboard PDF](docs/Starfighter-Last-Signal-Storyboards.pdf) shows an earlier script with a different ending. Use the storyboard in the game for the current one.
 
@@ -168,9 +168,9 @@ With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=216&
 | --- | --- |
 | ![Five campaign scenes with Mara at Kite Station](docs/screenshots/v214/theater.jpg) | ![The sisters’ radio code and the night the station fell](docs/screenshots/v214/storyboards.jpg) |
 
-In **Story Mode**, the prologue plays at departure. Scenes follow Missions 3, 6, 9 and 10. The game waits for the pilot at three moments. Press the gold button to act, or **Skip scene** to continue. [See the playback controls](PLAYER_GUIDE.md#story-theater).
+In **Story Mode**, the prologue plays at departure. Scenes follow Missions 4, 7, 10, 13 and 15. The game waits for the pilot at three moments. Press the gold button to act, or **Skip scene** to continue. [See the playback controls](PLAYER_GUIDE.md#story-theater).
 
-| [The retreat order](docs/screenshots/v214/pilot.jpg) | [Mission 1 transmission](docs/screenshots/v215/launch.jpg) |
+| [The retreat order](docs/screenshots/v214/pilot.jpg) | [Shattered Meridian transmission](docs/screenshots/v215/launch.jpg) |
 | --- | --- |
 | ![The pilot has to decide when to turn toward the hive](docs/screenshots/v214/pilot.jpg) | ![Dr. Sen calls the Peregrine over Shattered Meridian](docs/screenshots/v215/launch.jpg) |
 
@@ -178,7 +178,7 @@ In **Story Mode**, the prologue plays at departure. Scenes follow Missions 3, 6,
 
 When the outer colonies of the Federation of Planets went dark, the first ships sent to reach them carried ambassadors. The Dark Bestias attacked every one. In the Triangulam galaxy, Coalition scientists found something in the interference that followed each attack. They could hear the hive giving orders.
 
-Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. In Missions 7 to 9 you hear Mara herself, and the last boss fight has its own voiced lines. Pausing stops the voice and resuming picks it up again. The **SFX** slider sets how loud the voices are. The emitter fires automatically after the last Story fight.
+Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. In Missions 8, 11 and 12 you hear Mara herself, and the last boss fight has its own voiced lines. Pausing stops the voice and resuming picks it up again. The **SFX** slider sets how loud the voices are. The emitter fires automatically after the last Story fight.
 
 | [Your briefing](docs/screenshots/v215/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
 | --- | --- |
@@ -190,10 +190,10 @@ Choose **Story Mode → New Game → Fly First Flight** to learn the controls on
 
 | Mode | What you'll fly |
 | --- | --- |
-| **Story Mode** | Ten missions. Fight through the approach, defeat an elite, choose a recovery option and face the sector's apex boss. Clear a mission to unlock its replay in **Mission Select**. |
+| **Story Mode** | Sixteen missions, counted in story order. In ten of them you fight through the approach, defeat an elite, choose a recovery option and face the sector's apex boss. The other six tell more of the story in their own way. Clear a mission to fly it again from **Mission Select**. |
 | **Rush Mode** | Fight the ten apex bosses back to back. Start with a powered-up fighter and pick a perk between victories. |
 
-| Shattered Meridian · Mission 1 | Redlash · First apex |
+| Shattered Meridian · Mission 2 | Redlash · First apex |
 | --- | --- |
 | ![Peregrine banking above the first formation with a charged shot ready](docs/screenshots/v215/flight.jpg) | ![Redlash facing the player with its phase health below the fight](docs/screenshots/v215/bloodstar.jpg) |
 | The cyan arcs show your shields. The white pips beneath your fighter show your hull. | Watch for **Weakpoints Exposed** beneath the fight. Aim at a bright core. Armor takes a quarter of normal damage. |
@@ -202,7 +202,7 @@ To open a weak spot early, land four quick hits or one fully charged cannon shot
 
 The first five standard bosses in Story and Rush are **Redlash → Spindle → Razorgill → Thornwheel → Splitjaw**. See the [full mission roster](PLAYER_GUIDE.md#mission-and-enemy-roster) for all ten encounters.
 
-**Load Game** resumes your pilot's last safe checkpoint. Starting a new run replaces that checkpoint when you confirm departure. Your pilot keeps their Garage. For a fresh inventory, create a new pilot under **Profiles**.
+**Load Game** resumes your pilot's last safe checkpoint. Starting a new run replaces that checkpoint when you confirm departure. If your Garage holds parts or Alloy, **New Game** asks whether to **Start Empty** or **Keep My Gear**. Starting empty can't be undone. Your pilot, unlocked missions, records and bay style stay either way.
 
 ## Controls
 
@@ -226,7 +226,7 @@ Use **Controls** to rebind actions or **Options** to turn on Clear Combat, Reduc
 
 Watch the two green arrows at the edge of each passage. They mark the opening as it moves. In **Cinder Rail**, line up early with the next piston gap. In **Hollow Engine**, the jaws close around the middle of the passage. In **Helios Scar**, keep moving with the gap between the solar fronts. After the elite, the routes reverse vertically.
 
-[See all ten sectors in mission order](docs/screenshots/v212/sector-hazards.jpg) or [read the flight tips](PLAYER_GUIDE.md#mission-and-enemy-roster).
+[See an older picture of ten sectors, from before they were rebuilt](docs/screenshots/v212/sector-hazards.jpg) or [read the flight tips](PLAYER_GUIDE.md#mission-and-enemy-roster).
 
 When you break a boss part, follow the flash at the joint. The loose piece carries the boss's momentum and tumbles away. You can fly through it safely. Keep an eye on the surviving parts and their attack cues. **Reduced Motion** stops the spin, and **Clear Combat** cuts down on sparks and smoke.
 
@@ -236,7 +236,7 @@ When you break a boss part, follow the flash at the joint. The loose piece carri
 
 ## Enemy encounters
 
-Federation pilots give each Dark Bestia a callsign based on its shape or fighting style. **Encyclopedia → Bosses** pairs each mission’s elite and apex with portraits and tactics. Search for a former name like **Gravebell** to find **Deathknell**, or enter a mission number such as **Mission 8**. Secret encounters appear once unlocked.
+Federation pilots give each Dark Bestia a callsign based on its shape or fighting style. **Encyclopedia → Bosses** pairs each mission’s elite and apex with portraits and tactics. Search for a former name like **Gravebell** to find **Deathknell**, or enter a mission number such as **Mission 11**. Secret encounters appear once unlocked.
 
 ![Boss portraits and tactics in mission order, starting with Scrapper and Redlash](docs/screenshots/v213/bosses.jpg)
 
@@ -244,29 +244,29 @@ Open **Encyclopedia → Dark Bestias** to match each ship to its callsign and le
 
 | Callsign | Role | First mission | What to watch for |
 | --- | --- | --- | --- |
-| **Needle** | Armor Piercer | 2 | Move when the muzzle lights up. The amber shot pierces your Force Pod. |
-| **Backbite** | Flanking Predator | 2 | After the crossing shots, watch for a second pass from behind. |
-| **Angler** | Area Denial | 3 | Shoot the buoy to break the pressure wave. |
-| **Crosscut** | Interceptor | 3 | Change rows after the engine flash. It only turns once. |
-| **Echoshell** | Armored Marksman | 5 | The barrel aims again after the first shot. Keep moving. |
-| **Stitchwing** | Swarm Healer | 7 | Hit it when it stops to cancel the group heal. |
+| **Needle** | Armor Piercer | 3 | Move when the muzzle lights up. The amber shot pierces your Force Pod. |
+| **Backbite** | Flanking Predator | 3 | After the crossing shots, watch for a second pass from behind. |
+| **Angler** | Area Denial | 4 | Shoot the buoy to break the pressure wave. |
+| **Crosscut** | Interceptor | 4 | Change rows after the engine flash. It only turns once. |
+| **Echoshell** | Armored Marksman | 6 | The barrel aims again after the first shot. Keep moving. |
+| **Stitchwing** | Swarm Healer | 8 | Hit it when it stops to cancel the group heal. |
 
 [View the illustrated roster](docs/screenshots/v213/dark-bestias.jpg)
 
 To practice without changing your campaign, open **Dev Lab → Level Approaches** and choose a drill. These combat screenshots use Dev Lab loadouts, so your starting gear in Story may differ.
 
-### Backbite · Mission 2, Cinder Rail
+### Backbite · Mission 3, Cinder Rail
 
 Two starter shots can stop the first Backbite before it fires. If it slips past you, watch for three dashes at its nose. It fires twice down that line, so stay off it until the second spike passes.
 
-| Solo Pass · Mission 2 | Same-Row Pair · Mission 4 |
+| Solo Pass · Mission 3 | Same-Row Pair · Mission 5 |
 | --- | --- |
 | ![Pink brackets above the fighter mark where the Backbite's curved shots will cross](docs/screenshots/v208/hook-volley.jpg) | ![The fighter fires a red Force shot at the Backbite behind it and a cannon shot at the escort ahead](docs/screenshots/v208/wake-jackal.jpg) |
 | Move out of the pink brackets as soon as they appear. The two curved bolts cross at your old position. | Stay between the two ships. With a red Force Pod, press **V** to switch to the rear mount. Tap Fire to hit both ships. |
 
-### Angler · Mission 3, Pelagic Trench
+### Angler · Mission 4, Pelagic Trench
 
-Start firing while the carrier approaches. It takes four starter hits to bring it down, or five from Mission 7 onward. Once the buoy drops, switch targets.
+Start firing while the carrier approaches. It takes four starter hits to bring it down, or five from Mission 8 onward. Once the buoy drops, switch targets.
 
 | Buoy drop | Pressure wave |
 | --- | --- |
@@ -277,12 +277,12 @@ Start firing while the carrier approaches. It takes four starter hits to bring i
 
 The Echoshell rewards a charged shot. One quick hit on the stationary Stitchwing can stop a whole group from healing.
 
-| Echoshell · Mission 5, Iron Orchard | Stitchwing · Mission 7, Necropolis Relay |
+| Echoshell · Mission 6, Iron Orchard | Stitchwing · Mission 8, Necropolis Relay |
 | --- | --- |
 | ![The Echoshell aims up toward the fighter as the first shot passes below](docs/screenshots/v209/scarab-follow.jpg) | ![Green crosses mark two drones healed by the Stitchwing’s pulse](docs/screenshots/v211/stitchwing-heal.jpg) |
 | Start charging as it brakes. The petals stay open for **1.6 seconds**. The first shot comes after **0.5 seconds**. Watch the muzzle and keep moving as it aims the second shot at your new position. | When the Stitchwing stops, a [lavender circle](docs/screenshots/v211/stitchwing-charge.jpg) outlines its reach. Hit it within **1.1 seconds** or every wounded enemy inside recovers up to two hull points. The circle is safe to cross. |
 
-### Razorgill · Mission 3 boss, Pelagic Trench
+### Razorgill · Mission 4 boss, Pelagic Trench
 
 The **Refraction Lance** locks its aim when the dashed line appears. It can fire diagonally. Move clear of the line during the **1.35-second warning** and stay clear for the **1.25-second blast**. The strip beneath the fight shows the attack, phase and remaining boss health.
 
@@ -292,20 +292,20 @@ The **Refraction Lance** locks its aim when the dashed line appears. It can fire
 
 ### Deathknell and gravity wells
 
-| Deathknell · Mission 8, Helios Scar | Gravity wells · Mission 9, Eventide Engine |
+| Deathknell · Mission 11, Helios Scar | Gravity wells · Mission 12, Eventide Engine |
 | --- | --- |
 | ![Pink and white arrows mark the next falling shots while the fighter slips between two drops](docs/screenshots/v213/deathknell.jpg) | ![Blue arrows point toward the black hole and its bright orange rim](docs/screenshots/v209/gravity-well.jpg) |
 | Even the back edge gets rain. Slide sideways between the marked lanes. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. It travels all the way past the left edge. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
 
-## Garage and gear
+## Guns, pods and hulls
 
-The Peregrine can turn captured technology into weapons and armor. After an elite fight, choose a recovery option or select **Visit Garage** first. An apex victory opens the **Garage** automatically. Equip your gear there before choosing a run perk and departing for the next sector.
+Your ship carries one gun, one pod and one hull. There are fifteen parts to find, and each one changes how you fly: shots that bounce, a pod that hunts, armor that grows back.
 
-Select **Compare** on a stored item to preview the change. In this example, the **Kestrel Pulse Lens** raises the exposed-core bonus from **4% to 18.8%**, but full charges take longer and the pilot loses **Charged Bastion** and the two-piece **Vanguard** bonus. Select **Equip This Item** to make the swap or **Back to Gear** to keep looking.
+Bosses and elites always drop a part. The color tells you how many extras it has: none on grey, one on green, two on blue, three on purple, and a special one on gold. **Mission Select** shows what each mission drops and the best color you have found. Fly it again to find a better one.
 
-| Sample pilot's loadout | Comparing a replacement |
-| --- | --- |
-| ![Garage showing four equipped items and the pilot's active set bonuses](docs/screenshots/v208/garage.jpg) | ![Kestrel Pulse Lens comparison showing the exposed-core gain and lost charged-shot bonuses](docs/screenshots/v208/gear-compare.jpg) |
+The **Garage** shows all fifteen parts. A dark one is still missing and names its mission. After an apex victory the Garage opens by itself. Fit your new part there before you choose a run perk and depart.
+
+See [Your ship's parts](PLAYER_GUIDE.md#your-ships-parts) for every part, mission and drop chance.
 
 ## Playtest feedback
 
@@ -313,14 +313,14 @@ Select **Compare** on a stored item to preview the change. In this example, the 
 2. Play until you see the issue. Note the mission, enemy and what happened.
 3. Return to **Options** and select **Save Diagnostics File**. Share the `starfighter-diagnostics-*.json` file with your notes. For a visual issue, include a screenshot or a short recording if possible.
 
-The log records performance, gear, shots, damage and encounter timing locally. It excludes pilot names and saves. You choose what to share. Record video separately.
+The log records performance, your fitted parts, shots, damage and encounter timing locally. It excludes pilot names and saves. You choose what to share. Record video separately.
 
 ![Options showing the Diagnostics Log switch and Save Diagnostics File button](docs/screenshots/v208/options.jpg)
 
 <details>
 <summary>Jump straight to an enemy or boss for a playtest</summary>
 
-In **Dev Lab**, choose **No gear**, **Standard Cannon**, and **Cannon level 1**. Set Force, missiles and Defense Bits to **Off**. Scroll to **Level Approaches** and try **Backbite / Solo Pass**. For **Same-Row Pair**, switch Force to **Red**.
+In **Dev Lab**, set the gun, pod and hull to **Plain**, and choose **Cannon level 1**. Set Force, missiles and Defense Bits to **Off**. Scroll to **Level Approaches** and try **Backbite / Solo Pass**. For **Same-Row Pair**, switch Force to **Red**.
 
 Try **Echoshell / Armor Window** to practice the double shot or **Stitchwing / Repair Pulse** to interrupt a group heal. Under **Standard Apex Bosses**, choose **Test 03 / Razorgill** for the beam, **Test 05 / Splitjaw** for the jaw fans or **Test 08 / Deathknell** for the rain.
 
@@ -332,5 +332,5 @@ Try **Echoshell / Armor Window** to practice the double shot or **Stitchwing / R
 
 - [Player guide](PLAYER_GUIDE.md) and [Flight School](TRAINING_GUIDE.md) cover weapons, pickups and practice.
 - [Enemy encounters](ENEMY_ROADMAP.md) and [boss tactics](BOSS_TACTICS.md) explain attack cues and openings.
-- [Gear and builds](BALANCE_AND_BUILDS.md) covers equipment and synergies.
+- [Balance and equipment builds](BALANCE_AND_BUILDS.md) describes the older gear, up to v250.
 - [Development history through v187](DEVELOPMENT_HISTORY.md) preserves the earlier screenshots, release notes and verification instructions.

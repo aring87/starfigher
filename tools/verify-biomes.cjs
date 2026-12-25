@@ -413,6 +413,7 @@ check('clock hands, gears, falling wrecks, orbiting rocks and the edge stay insi
 check('slow time and the clock at home hurt nobody: fire crawls inside, the ship does not',()=>{
   const stage=rebuilt.find(stage=>stage.zones.some(zone=>zone.clock));if(!stage)return 'no clock yet';
   for(const name of ['updatePocket','slowTime','updateKiteClock'])assert.ok(!/strikeStageHazard|damage\(|player\.(hp|speed|x|y)\s*[-+]?=|state=/.test(bodyOf(name)),name+' only reports');
+  assert.ok(!/strikeStageHazard|damage\(|player\.hp|state=/.test(bodyOf('updateHoleHold')),'The hole only holds the ship while they talk');
   let last=0;for(const zone of stage.zones){assert.ok(zone.clock.range[0]>=last&&zone.clock.range[1]>zone.clock.range[0]&&(zone.clock.fight||zone.clock.range[1])<28,'the hours run forward');last=zone.clock.range[1]}
   const {api:a}=production(11);a.rhythmSetup(stage.id,false,18.5);let pocket;
   for(let tick=0;tick<1200&&!(pocket&&pocket.x<700);tick++){bare(a);a.player.inv=9;a.player.x=170;a.player.y=80;a.update(step);pocket=a.stageHazards.find(h=>h.type==='pocket')}

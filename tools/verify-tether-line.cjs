@@ -5,10 +5,12 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
 support=support.replace(hook,hook+'startStoryLab,checkpointLabel,finishStoryLevel,addTetherHazard,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},currentStage,stageCountdown,');
+// The real length of every recorded line, so the talking is timed as it will be heard.
+const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
 const step=1/60;
 function game(seed=1){
-  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})}}});
+  const films=[],made=holder.exports.createGame({ruleset:'streamlined-v1',prepare(box){box.StarfighterTheater={create:()=>({startBefore:w=>films.push(w),library(){},play(){},flight(){}})};box.StarfighterScore={voice:{prepare:async()=>{},pending:()=>false,buffer:(c,id)=>({duration:record[id].seconds}),play:()=>({stop(){}})}}}});
   made.sandbox.__roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};vm.runInContext('Math.random=globalThis.__roll',vm.createContext(made.sandbox));
   return{...made,a:made.api,films,pack:made.sandbox.StarfighterTether}
 }
@@ -30,7 +32,7 @@ test('nobody shoots, nobody attacks, and every line is read once and in order',(
     const {a,films}=climb(seed),said=[];let foes=0;
     run(a,()=>!a.story,()=>{a.player.inv=1;foes+=a.enemies.length+a.enemyShots.length;const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(a.story?.hold&&a.story.hold.age>1.5)press(a,2)});
     assert.equal(foes,0);assert.deepEqual([...said.map(c=>c.voice)],['K.101','K.102','K.103','K.104','K.105','K.106','K.107','K.108','K.109']);
-    for(const c of said){assert.ok(c.text);assert.ok(c.length>=2.4||c.line.length<9,c.line)}
+    for(const c of said){assert.equal(c.length,record[c.voice].seconds,c.line)}
     assert.equal(a.story,null);assert.equal(a.currentStage().id,10);assert.equal(a.clock,0);assert.deepEqual(films,[10],'The film does not play twice');
     assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,10);
   }
@@ -82,7 +84,7 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
   assert.equal(a.story,null);assert.equal(a.state,'bosslab');assert.equal(JSON.stringify(a.profile.checkpoint),before);
 });
 test('its inside number is never written, and its pictures and script are shipped',()=>{
-  const {a,sandbox,pack}=climb();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/114/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/STORY LEVEL/);
+  const {a,sandbox,pack}=climb();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/114/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 14 /);
   for(const zone of pack.stage.zones)assert.ok(zone.note.length<=48,zone.note);
   for(const f of ['ships.webp','ball.webp','limb.webp','moon.webp','haze.webp','beacon.webp','chair.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/tether',f)).size>1000,f);
   const html=read('index.html');assert.ok(html.indexOf('tether-line.js')>0&&html.indexOf('tether-line.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'tether-line\.js'/);

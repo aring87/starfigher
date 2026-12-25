@@ -1,5 +1,7 @@
 # Balance and equipment builds
 
+> This page describes the older gear, up to v250: weapons, armor, engines and pods with Power, sets and pairs. Guns, pods and hulls have replaced it. See [Your ship's parts](PLAYER_GUIDE.md#your-ships-parts).
+
 This pass makes campaign pressure rise smoothly and gives equipment intrinsics useful partners. It also keeps the Garage stable while you compare pieces. Controls, modes, saves and secret encounters are covered in the [Player Guide](PLAYER_GUIDE.md).
 
 Development v160 corrects biased random stat sampling for future gear and adds current-kit/guard context to run perks. Scavenger Drive's description now states its existing 10% pickup Surge (six seconds with Salvage Momentum); Vector Governor applies to both Force mounting sides. [Build context review](BUILD_CONTEXT.md) records the exact scope and evidence. Existing rolls, rarity odds, authored bounds and combat budgets stay in place.

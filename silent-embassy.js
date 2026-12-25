@@ -7,9 +7,9 @@
   const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
   const hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
   const TIME=Object.freeze({strings:47,court:108});
-  const kira='KIRA  //  FLIGHT LOG',sen='DR. SEN  //  COALITION RESEARCH',envoy='THE AMBASSADOR',taken='THE AMBASSADOR  //  TAKEN OVER',cockpit=[777,232],lab=[1005,212],bridge=[760,150];
-  // Lines 42 to 63 of the script. They are read on screen until the voices are chosen.
-  const say=(id,name,art,at,line,on)=>({voice:'S.'+id,text:true,name,art,at,line,on});
+  const kira='KIRA  //  FLIGHT LOG',sen='DR. SEN  //  COALITION RESEARCH',taken='THE AMBASSADOR  //  TAKEN OVER',cockpit=[777,232],lab=[1005,212],bridge=[760,150];
+  // Lines 42 to 49 of the script. Lines 50 to 63 are the film that follows, Keep Recording.
+  const say=(id,name,art,at,line,on)=>({voice:'S.'+id,name,art,at,line,on});
   const calls=[
     say(42,sen,'sen',lab,'This is where the orders came from. It’s gone quiet.','quiet'),
     say(43,kira,'visor',cockpit,'There’s the chair from the wreck. Sen, somebody’s in it.','chair'),
@@ -18,21 +18,7 @@
     say(46,sen,'sen',lab,'None of the ships are listening to her. It’s finished with her.','named'),
     say(47,kira,'visor',cockpit,'Then why is it still shooting at me?','named'),
     say(48,sen,'sen',lab,'Nobody told it to stop.','named'),
-    say(49,taken,'ambassador',bridge,'Thank you for your patience. Nobody is afraid anymore.','half'),
-    say(50,kira,'visor',cockpit,'Ambassador? Can you hear me?','keep'),
-    say(51,envoy,'ambassador',bridge,'Hello. Forgive me for not getting up.','keep'),
-    say(52,kira,'visor',cockpit,'Stay still. I’m going to get you out.','keep'),
-    say(53,envoy,'ambassador',bridge,'No, I don’t think so. Tell me something instead. Did they get home?','keep'),
-    say(54,kira,'visor',cockpit,'Every one of them.','keep'),
-    say(55,envoy,'ambassador',bridge,'That was kind of you.','keep'),
-    say(56,kira,'visor',cockpit,'Why did you say yes?','keep'),
-    say(57,envoy,'ambassador',bridge,'It never takes you. It waits until you have somebody to save. I thought I could make peace from in here.','keep'),
-    say(58,envoy,'ambassador',bridge,'Is your recorder on?','keep'),
-    say(59,kira,'visor',cockpit,'Always.','keep'),
-    say(60,envoy,'ambassador',bridge,'Good. Keep recording.','keep'),
-    say(61,sen,'sen',lab,'They aren’t home, Peregrine.','asks'),
-    say(62,kira,'visor',cockpit,'Then I’d better hurry.','asks'),
-    say(63,sen,'sen',lab,'If it’s finished with her, who is it asking now?','asks')
+    say(49,taken,'ambassador',bridge,'Thank you for your patience. Nobody is afraid anymore.','half')
   ];
   const labels={derelict:'DRIFTING CRUISER',reactor:'DYING REACTOR',guard:'HONOR GUARD MINES',swing:'LOOSE CABLE',spark:'SPARKS FROM CUT ENDS'};
   const none=[{texture:'steel',colors:['#05070b','#10151c','#222b35','#46525d','#8d9aa3'],square:46,spikes:0,spikeLength:0,rough:.6,speed:0,lift:0,top:-90,bottom:-90}];
@@ -92,17 +78,14 @@
       }
       if(story.wreck){const d=smooth(story.age/4);ctx.globalAlpha=.42*d;ctx.fillStyle='#010409';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;swarm(view)}
     }
-    // Far away the rest of the swarm flies on, and its light swings toward one small lamp.
+    // Far behind the wreck the rest of the swarm flies on, as if nothing had happened.
     function swarm({ctx,story,calm}){
-      const u=story.asks;if(!(u>0))return;const sx=128,sy=96,now=story.now;ctx.save();ctx.globalCompositeOperation='lighter';
-      // They come in from far behind her, over the wreck, and then they stop and wait around it.
-      for(let i=0;i<300;i++){
-        const v=clamp((u*.19-hash(i,1)*.95)*1.25,0,1);if(v<=0)continue;
-        const ring=17+58*Math.pow(hash(i,8),1.5),a=hash(i,9)*Math.PI*2+(calm?0:now*(.12+.3*hash(i,10))*(i%2?1:-1)),gx=sx+Math.cos(a)*ring*1.35,gy=sy+10+Math.sin(a)*ring*.78,k=smooth(v),lift=Math.sin(k*Math.PI)*(46+44*hash(i,5));
-        const x=mix(W+70+hash(i,2)*50,gx,k),y=mix(60+hash(i,3)*120,gy,k)-lift+(calm?0:Math.sin(now*1.3+i)*3);
-        spark(ctx,'#ff5aa8',x,y,2.1+2.4*hash(i,6)+(i%23===0?2.6:0),(.4+.55*hash(i,7))*clamp(v*8,0,1))
+      const u=story.age-1.2;if(!(u>0))return;ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<220;i++){
+        const x=W+30+hash(i,2)*760-u*(150+50*hash(i,1)),y=54+hash(i,3)*150+hash(i,4)*40+(calm?0:Math.sin(story.now*1.3+i)*3);if(x>W+20||x<-20)continue;
+        spark(ctx,'#ff5aa8',x,y,2.1+2.4*hash(i,6)+(i%23===0?2.6:0),.35+.5*hash(i,7))
       }
-      const lamp=smooth(u/1.5);spark(ctx,'#ffb44a',sx,sy,30+(calm?0:3*Math.sin(now*2.1)),.8*lamp);spark(ctx,'#ffd89a',sx,sy,8,lamp);ctx.restore()
+      ctx.restore()
     }
 
     // ---- dead ships --------------------------------------------------------
@@ -176,7 +159,6 @@
         // Kira's own light finds the chair.
         const x=hero.x+24,y=hero.y+1,[tx,ty]=story.seat,far=Math.hypot(tx-x,ty-y);if(tx>x+40){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.rotate(Math.atan2(ty-y,tx-x));const g=ctx.createLinearGradient(0,0,far+60,0);g.addColorStop(0,'#dcebff');g.addColorStop(.6,'#bcd6ff70');g.addColorStop(1,'#bcd6ff00');ctx.fillStyle=g;ctx.globalAlpha=.2*story.beam;ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(far+60,-88);ctx.lineTo(far+60,88);ctx.lineTo(0,4);ctx.closePath();ctx.fill();ctx.restore()}
       }
-      if(story.told>0){ctx.save();ctx.textAlign='center';ctx.font='700 22px Oxanium, sans-serif';ctx.letterSpacing='2px';ctx.lineJoin='round';ctx.globalAlpha=clamp(story.told*1.6,0,1);ctx.lineWidth=6;ctx.strokeStyle='#05070be0';ctx.fillStyle='#ffe2b4';ctx.strokeText('[ SHE CAN HEAR IT ASK ]',290,212);ctx.fillText('[ SHE CAN HEAR IT ASK ]',290,212);ctx.restore()}
       if(story.dark>0){ctx.save();ctx.globalAlpha=clamp(story.dark,0,1);ctx.fillStyle='#010306';ctx.fillRect(0,0,W,H);ctx.restore()}
     }
     // Nobody obeys her, so she drags them in front of her instead.

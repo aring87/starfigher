@@ -689,7 +689,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     const{api,storage}=createNativeGame({ruleset:'streamlined-v1'}),heard=[];
     api.sfx.sample=key=>{heard.push(key);return true};api.startMiniBossLab(0);heard.length=0;
     const privateStorage=JSON.stringify([...storage]);
-    api.collectGear(api.generateGear(1));assert.deepEqual(heard,['pickup-confirm']);heard.length=0;
+    api.collectPart(api.garageParts.made('lash',1,['five']));assert.deepEqual(heard,['pickup-confirm']);heard.length=0;
     for(const type of ['missile','bit','shield','power','crystal']){
       api.collectCombatPickup({type,color:'blue'});
       assert.deepEqual(heard,['combat-powerup'],type+' plays Bit Rush once, never the gear sound');heard.length=0;

@@ -100,6 +100,41 @@ kbd { padding:.22em .45em; border:1px solid #415166; background:#11192a; color:#
 .lab-loadout-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:.55rem .7rem; }
 .lab-loadout-fields label { display:grid; gap:.25rem; color:#dce9f6; font-size:.69rem; }
 .lab-loadout-fields select { width:100%; min-width:0; padding:.35rem; border:1px solid #435b75; background:#101d30; color:#fff; font:inherit; }
+.gun-lab { box-sizing:border-box; width:min(890px,100%); min-width:0; margin:0 0 1rem; padding:.9rem 1rem 1rem; border:1px solid #2f6276; background:linear-gradient(125deg,#0d2130,#0a121e); text-align:left; }
+.gun-lab h3 { margin:0; font:700 1.25rem 'Oxanium',system-ui,sans-serif; letter-spacing:.04em; }
+.gun-lab p { margin:.2rem 0 .7rem; color:#b9cddb; font-size:.92rem; }
+.gun-lab button { font-family:'Oxanium',system-ui,sans-serif; }
+.gun-lab-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin-bottom:.5rem; }
+.gun-lab-slot { display:flex; align-items:center; gap:.7rem; min-width:0; padding:.35rem .7rem; border:1px solid #2a4152; background:#0a1420; text-align:left; }
+.gun-lab-slot img { width:40px; height:40px; object-fit:contain; }
+.gun-lab-slot small { display:block; color:#b9cddb; font-size:.76rem; font-weight:600; letter-spacing:.06em; }
+.gun-lab-slot b { display:block; font-size:.92rem; line-height:1.2; }
+.gun-lab-slot:hover { border-color:#cfeaf5; }
+.gun-lab-slot[aria-pressed="true"] { border-color:#eaf8fc; background:#173042; box-shadow:inset 0 0 0 1px #eaf8fc; }
+.gun-lab-guns[hidden] { display:none; }
+.gun-lab-guns, .gun-lab-tiers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; }
+.gun-lab-gun { display:grid; justify-items:center; gap:.25rem; min-width:0; padding:.4rem .3rem .5rem; border:1px solid #2a4152; background:#0a1420; color:#eaf8fc; font-weight:700; font-size:.8rem; line-height:1.2; text-align:center; }
+.gun-lab-gun img { width:64px; height:64px; object-fit:contain; }
+.gun-lab-tiers { margin-top:.5rem; }
+.gun-lab-tier { min-width:0; padding:.5rem .2rem; border:1px solid #2a4152; background:#0a1420; font-weight:700; font-size:.8rem; }
+.gun-lab-gun:hover, .gun-lab-tier:hover { border-color:#cfeaf5; }
+.gun-lab-gun[aria-pressed="true"], .gun-lab-tier[aria-pressed="true"] { border-color:currentColor; background:#173042; box-shadow:inset 0 0 0 1px currentColor; }
+.gun-lab-card { display:grid; grid-template-columns:96px minmax(0,1fr) auto; gap:1rem; align-items:center; min-height:9.6rem; margin-top:.7rem; padding:.7rem .9rem; border:2px solid; background:#08111b; }
+.gun-lab-card > img { width:96px; height:96px; object-fit:contain; }
+.gun-lab-card h4 { margin:0; font:700 1.3rem 'Oxanium',system-ui,sans-serif; letter-spacing:.03em; }
+.gun-lab-card p { margin:.15rem 0 .35rem; color:#f1fbff; font-size:1rem; }
+.gun-lab-card ul { margin:0; padding:0 0 0 1.1rem; color:#cfe3ee; font-size:.95rem; line-height:1.45; }
+.gun-lab-card li.gold { color:#ffd166; } .gun-lab-card li.none { margin-left:-1.1rem; color:#93a9b8; list-style:none; }
+.gun-lab-rolls { display:grid; gap:.5rem; }
+.gun-lab-rolls button { margin:0; padding:.7rem 1rem; border:1px solid #4a6c82; background:#12283a; color:#eaf8fc; font-size:.85rem; font-weight:700; }
+.gun-lab-rolls button:not(:disabled):hover { border-color:#cfeaf5; background:#1a3a50; }
+.gun-lab-rolls button:disabled { opacity:.4; cursor:default; }
+.gun-lab-go { display:flex; align-items:center; gap:.8rem; margin-top:.8rem; }
+.gun-lab-go label { font-weight:600; font-size:.95rem; }
+.gun-lab-go select { flex:1; min-width:0; padding:.55rem; border:1px solid #435b75; background:#101d30; color:#fff; font:inherit; font-size:.92rem; }
+.gun-lab-go .primary { min-width:130px; padding:.7rem 1.4rem; font-size:1rem; }
+.gun-lab .gun-lab-keys { margin:.7rem 0 0; }
+@media (max-width:640px) { .gun-lab-card { grid-template-columns:64px minmax(0,1fr); } .gun-lab-card > img { width:64px; height:64px; } .gun-lab-rolls { grid-column:1/-1; grid-template-columns:1fr 1fr; } .gun-lab-gun { font-size:.68rem; } .gun-lab-tier { font-size:.64rem; } }
 .boss-lab-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:.55rem; width:min(890px,100%); }
 .boss-lab-boss { min-height:72px; padding:.6rem .7rem; border:1px solid #30445d; background:linear-gradient(145deg,#111a2de8,#080d1aee); text-align:left; transition:.16s; clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px)); }
 .boss-lab-boss:hover { border-color:#b58cff; transform:translateY(-3px); box-shadow:0 8px 22px #0009,inset 0 0 20px #9b5cff18; }
@@ -496,11 +531,11 @@ canvas:focus { outline:0; }
 .mission-select-screen h2,.loot-guide-screen h2 { margin:0; font-size:3.15cqw; line-height:1.1; text-align:left; letter-spacing:.035em; }
 .archive-mark { color:#315668; font:700 3.7cqw 'Oxanium',sans-serif; letter-spacing:-.06em; }
 .mission-select-status,.loot-guide-subtitle { margin:.9cqw 0 1.6cqw; color:#8eaabb; font-size:clamp(.6rem,.8cqw,.96rem); text-align:left; line-height:1.5; letter-spacing:.02em; }
-.mission-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1cqw; }
-.mission-card { min-width:0; position:relative; min-height:13.7cqw; padding:6.5cqw 1cqw 1cqw; border:1px solid #47667b; border-top:2px solid #81d8df; background-image:linear-gradient(0deg,#07121ff5 0%,#07121fdf 42%,#07121f22 100%),var(--mission-art,linear-gradient(#152437,#0b1523)); background-size:cover; background-position:center; text-align:left; color:#dcecf4; transition:.18s; }
+.mission-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8cqw; }
+.mission-card { min-width:0; position:relative; min-height:7.6cqw; padding:3.3cqw 1cqw .6cqw; border:1px solid #47667b; border-top:2px solid #81d8df; background-image:linear-gradient(0deg,#07121ff5 0%,#07121fdf 42%,#07121f22 100%),var(--mission-art,linear-gradient(#152437,#0b1523)); background-size:cover; background-position:center; text-align:left; color:#dcecf4; transition:.18s; }
 .mission-card .mission-number { position:absolute; top:.8cqw; left:1cqw; padding:.28cqw .4cqw; color:#c1ebef; background:#07121fbe; font-size:.8cqw; letter-spacing:.12em; }
-.mission-card .mission-name { display:block; min-height:2.7em; color:#dfedf4; font-size:clamp(.6rem,.84cqw,.98rem); line-height:1.35; letter-spacing:.05em; }
-.mission-card .mission-state { display:block; margin-top:.65cqw; color:#84d2d9; font:600 clamp(.49rem,.62cqw,.75rem) 'Chakra Petch',sans-serif; letter-spacing:.1em; }
+.mission-card .mission-name { display:block; color:#dfedf4; font-size:clamp(.6rem,.84cqw,.98rem); line-height:1.35; letter-spacing:.05em; }
+.mission-card .mission-state { display:block; margin-top:.35cqw; color:#84d2d9; font:600 clamp(.49rem,.62cqw,.75rem) 'Chakra Petch',sans-serif; letter-spacing:.1em; }
 .mission-card:not(:disabled):hover { transform:translateY(-3px); border-color:#a0eff0; box-shadow:0 10px 25px #0006,inset 0 0 20px #4ef5ff0d; }
 .mission-card:disabled { border-color:#293e50; border-top-color:#405163; background-image:linear-gradient(135deg,#0d1a28,#08111c); color:#506779; cursor:default; }
 .mission-card:disabled::after { content:''; position:absolute; top:1.5cqw; right:1.1cqw; width:1.1cqw; height:.9cqw; border:1px solid #4f6373; border-radius:1px; box-shadow:0 -.42cqw 0 -.1cqw #0b1724,0 -.47cqw 0 0 #4f6373; opacity:.5; }
@@ -1131,6 +1166,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .mission-briefing-screen.active .briefing-content > :nth-child(6) { animation-delay:0.33s; }
 .mission-briefing-screen.active .briefing-content > :nth-child(7) { animation-delay:0.38s; }
 .mission-briefing-screen.active .briefing-content > :nth-child(8) { animation-delay:0.43s; }
+.mission-briefing-screen.active .briefing-content > :nth-child(9) { animation-delay:0.43s; }
 .mission-briefing-screen.active .briefing-visual { animation:uiSlideIn .55s cubic-bezier(.2,.75,.25,1) .2s backwards; }
 .mission-select-screen.active .mission-card:nth-child(1) { animation-delay:0.10s; }
 .mission-select-screen.active .mission-card:nth-child(2) { animation-delay:0.14s; }
@@ -1142,6 +1178,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .mission-select-screen.active .mission-card:nth-child(8) { animation-delay:0.38s; }
 .mission-select-screen.active .mission-card:nth-child(9) { animation-delay:0.42s; }
 .mission-select-screen.active .mission-card:nth-child(10) { animation-delay:0.46s; }
+.mission-select-screen.active .mission-card:nth-child(n+11) { animation-delay:0.48s; }
 .loot-guide-screen.active .loot-guide-card:nth-child(1) { animation-delay:0.10s; }
 .loot-guide-screen.active .loot-guide-card:nth-child(2) { animation-delay:0.14s; }
 .loot-guide-screen.active .loot-guide-card:nth-child(3) { animation-delay:0.17s; }
@@ -1174,6 +1211,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .run-complete-screen.active > :nth-child(3) { animation-delay:0.24s; }
 .run-complete-screen.active > :nth-child(4) { animation-delay:0.32s; }
 .run-complete-screen.active > :nth-child(5) { animation-delay:0.40s; }
+.run-complete-screen.active > :nth-child(6) { animation-delay:0.48s; }
 .upgrade-screen.active .card:nth-child(1) { animation-delay:0.18s; }
 .upgrade-screen.active .card:nth-child(2) { animation-delay:0.26s; }
 .upgrade-screen.active .card:nth-child(3) { animation-delay:0.34s; }
@@ -1236,14 +1274,14 @@ html[data-ui-text="large"] .encounter-strip { font-size:clamp(14px,1.22cqw,19px)
 
 #briefing-log-btn {border-color:#54848d;color:#acf6ee;white-space:nowrap}
 #briefing-log-btn[hidden],#complete-story[hidden] {display:none}
-#complete-story {margin:1cqw auto .25cqw;max-width:min(66cqw,56ch);font-size:clamp(.83rem,1.35cqw,1.4rem);line-height:1.6;color:#dbfff8}
+#complete-story {white-space:pre-line;margin:1cqw auto .25cqw;max-width:min(66cqw,56ch);font-size:clamp(.83rem,1.35cqw,1.4rem);line-height:1.6;color:#dbfff8}
 .mission-briefing-screen #briefing-record {color:#c0d8e3;font-size:clamp(.74rem,1.02cqw,1.13rem);line-height:1.5}
 .mission-briefing-screen #briefing-headline {font-size:2.14cqw}
 .briefing-actions {flex-wrap:wrap;gap:1cqw}
 @media(max-width:760px){
   .mission-briefing-screen #briefing-record {font-size:clamp(.65rem,1.45cqw,.95rem)}
   .mission-briefing-screen #briefing-headline {font-size:2.7cqw}
-  .briefing-intro-choice > b,.briefing-intro-choice > p {display:none}
+  .briefing-intro-choice:not(.garage-choice) > b,.briefing-intro-choice:not(.garage-choice) > p {display:none}
   .briefing-intro-actions .secondary {font-size:1.6cqw}
 }
 @media(max-width:540px){
@@ -1255,3 +1293,79 @@ html[data-ui-text="large"] .encounter-strip { font-size:clamp(14px,1.22cqw,19px)
 #send-signal {position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:4;padding:1.25cqw 3cqw;border:1px solid #ffd9a0;border-radius:3px;background:#1a0f0ae8;color:#ffedd2;font:700 1.7cqw Oxanium,sans-serif;letter-spacing:.16em;cursor:pointer;box-shadow:0 0 2.6cqw #ff9a4a55}
 #send-signal[hidden] {display:none}
 #send-signal:hover,#send-signal:focus-visible {background:#ffcf8c;color:#1a0f0a;outline:2px solid #fff4e0;outline-offset:3px}
+
+/* The Garage: what the ship flies with, all fifteen parts, and the chosen one. */
+#garage { padding-top:1.2cqw; scrollbar-gutter:stable; }
+#garage h2 { margin:0 0 .3cqw; font-size:2.5cqw; line-height:1.15; }
+#garage-summary { margin-bottom:.8cqw; display:flex; justify-content:center; gap:1.6em; color:#b9cddb; font:600 clamp(11px,.95cqw,17px) 'Oxanium',sans-serif; letter-spacing:.08em; }
+#garage-summary b { color:#eaf8fc; }
+.garage-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8cqw; width:min(100%,1120px); margin:.2cqw 0 .9cqw; }
+.garage-slot { display:flex; align-items:center; gap:.9cqw; min-width:0; margin:0; padding:.55cqw 1cqw; border:1px solid #3a586b; background:#0b1826; color:#eaf8fc; text-align:left; letter-spacing:0; }
+.garage-slot img { width:clamp(38px,4.6cqw,72px); aspect-ratio:1; object-fit:contain; flex:none; }
+.garage-slot span { min-width:0; }
+.garage-slot small { display:block; color:#b9cddb; font:600 clamp(10px,.8cqw,14px) 'Oxanium',sans-serif; letter-spacing:.07em; }
+.garage-slot b { display:block; margin-top:.15em; font:700 clamp(12px,1.12cqw,20px) 'Oxanium',sans-serif; line-height:1.2; }
+.garage-slot.empty { border-style:dashed; } .garage-slot.empty b { color:#b9cddb; font-weight:600; }
+.garage-slot:hover { border-color:#cfeaf5; background:#10273a; }
+.garage-bench { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:.9cqw; align-items:start; width:min(100%,1120px); text-align:left; }
+.garage-collection { display:grid; gap:.5cqw; }
+.garage-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5cqw; }
+.garage-row h3 { grid-column:1/-1; margin:0; color:#b9cddb; font:600 clamp(10px,.8cqw,14px) 'Oxanium',sans-serif; letter-spacing:.1em; }
+.garage-part { position:relative; display:grid; justify-items:center; align-content:start; gap:.15cqw; min-width:0; margin:0; padding:.4cqw .3cqw .5cqw; border:1px solid #2a4152; background:#0a1420; color:#eaf8fc; text-align:center; letter-spacing:0; }
+.garage-part img { width:clamp(36px,4.7cqw,76px); aspect-ratio:1; object-fit:contain; }
+.garage-part b { font:700 clamp(10px,.85cqw,15px) 'Oxanium',sans-serif; line-height:1.2; }
+.garage-part small { font:600 clamp(9px,.76cqw,13px) 'Oxanium',sans-serif; line-height:1.2; }
+.garage-part.missing img { filter:grayscale(1) brightness(.42); } .garage-part.missing :is(b,small) { color:#93a9b8; }
+.garage-part > i { position:absolute; top:.35cqw; right:.35cqw; padding:.15em .4em; font:700 clamp(8px,.62cqw,11px) 'Oxanium',sans-serif; letter-spacing:.04em; }
+.garage-part > i.on { background:#eaf8fc; color:#07121f; } .garage-part > i.new { background:#ffd166; color:#241a02; }
+.garage-part:hover { border-color:#cfeaf5; }
+.garage-part[aria-pressed="true"] { border-color:#eaf8fc; background:#173042; box-shadow:inset 0 0 0 1px #eaf8fc; }
+.garage-part-card { min-width:0; padding:.9cqw 1.1cqw 1.1cqw; border:2px solid #3b5364; background:#08111b; outline:none; }
+.garage-part-card .part-top { display:grid; grid-template-columns:clamp(56px,7cqw,112px) minmax(0,1fr); gap:1cqw; align-items:center; }
+.garage-part-card .part-top img { width:100%; aspect-ratio:1; object-fit:contain; }
+.garage-part-card.missing .part-top img { filter:grayscale(1) brightness(.5); }
+.garage-part-card h3 { margin:0; color:#fff; font:700 clamp(15px,1.45cqw,25px) 'Oxanium',sans-serif; }
+.garage-part-card p { margin:.25em 0 .4em; color:#f1fbff; font-size:clamp(12px,1.04cqw,18px); line-height:1.35; }
+.garage-part-card .part-top small { display:block; color:#b9cddb; font-size:clamp(11px,.88cqw,15px); line-height:1.4; }
+.part-copies { display:grid; gap:.5cqw; margin-top:.8cqw; }
+.part-copy { display:flex; align-items:center; justify-content:space-between; gap:1cqw; padding:.6cqw .8cqw; border:1px solid #2a4152; background:#0c1a29; }
+.part-copy.on { border-color:#8fb4c7; background:#12293a; }
+.part-copy > div { min-width:0; } .part-copy b { font:700 clamp(11px,.92cqw,16px) 'Oxanium',sans-serif; letter-spacing:.04em; }
+.part-copy ul { margin:.2em 0 0; padding:0 0 0 1.1em; color:#cfe3ee; font-size:clamp(11px,.95cqw,16px); line-height:1.4; } .part-copy li.gold { color:#ffd166; }
+.part-copy p { margin:.15em 0 0; color:#93a9b8; }
+.part-copy button { flex:none; margin:0; min-width:6.4em; padding:.75em .9em; font-size:clamp(11px,.88cqw,15px); letter-spacing:.05em; }
+.part-copy button.secondary { border:1px solid #6d8c9e; color:#dcecf4; }
+.garage-bay { width:min(100%,1120px); margin:1.1cqw 0 1.6cqw; text-align:left; }
+.garage-bay summary { padding:.7em .2em; color:#b9cddb; font:600 clamp(10px,.82cqw,14px) 'Oxanium',sans-serif; letter-spacing:.08em; cursor:pointer; }
+.garage-bay summary:hover { color:#fff; }
+.garage-old-gear { margin:.7em 0 0; color:#b9cddb; font-size:clamp(11px,.9cqw,15px); line-height:1.4; }
+#refit-pic { width:clamp(44px,5cqw,80px); aspect-ratio:1; object-fit:contain; flex:none; }
+.garage-tour-target:is(.garage-slots,.garage-collection,.garage-part-card) { outline:2px solid var(--garage-accent); outline-offset:3px; }
+
+/* Which parts a mission can drop: on its card, in the briefing, and after the flight. */
+.mission-select-screen { padding-top:2.2%; }
+.mission-card { padding-top:2.9cqw; padding-bottom:.45cqw; }
+.mission-drops { display:grid; gap:.1cqw; margin-top:.35cqw; }
+.drop-label { display:flex; align-items:center; gap:.45cqw; min-width:0; font:600 clamp(9px,.72cqw,13px) 'Oxanium',sans-serif; line-height:1.2; letter-spacing:.02em; }
+.drop-label img { width:clamp(18px,1.9cqw,32px); aspect-ratio:1; object-fit:contain; flex:none; }
+.drop-label b { color:#eaf8fc; font-weight:700; }
+.drop-label i { margin-left:auto; color:#b9cddb; font-style:normal; text-align:right; }
+.drop-label.missing img { filter:grayscale(1) brightness(.6); }
+.briefing-parts-row { grid-column:1/-1; }
+.briefing-encounter.briefing-parts-row dd { display:flex; flex-wrap:wrap; gap:.4cqw 2cqw; color:#c7e2ed; }
+.briefing-parts-row .drop-label { font-size:clamp(10px,.86cqw,15px); } .briefing-parts-row .drop-label i { margin-left:.2cqw; }
+.result-parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5cqw 1.4cqw; width:47cqw; margin:0 0 1.6cqw; text-align:left; }
+.result-parts[hidden] { display:none; }
+.result-part { display:grid; grid-template-columns:clamp(30px,3.2cqw,54px) minmax(0,1fr); align-items:center; column-gap:.7cqw; padding:.4cqw .7cqw; background:#071524d9; }
+.result-part img { grid-row:1/3; width:100%; aspect-ratio:1; object-fit:contain; }
+.result-part b { align-self:end; font:700 clamp(11px,1cqw,17px) 'Oxanium',sans-serif; line-height:1.2; }
+.result-part span { align-self:start; color:#cfe3ee; font-size:clamp(10px,.85cqw,14px); }
+.result-parts p { grid-column:1/-1; margin:0; color:#cfe3ee; font-size:clamp(10px,.9cqw,15px); }
+@container (max-width:760px) {
+  .garage-bench { grid-template-columns:minmax(0,1fr); }
+  .garage-slot { flex-direction:column; align-items:flex-start; gap:2px; padding:6px; }
+  .garage-part-card { padding:9px; } .part-copy { padding:7px; }
+  .result-parts { width:min(92cqw,100%); }
+  .mission-card { padding-top:6.5cqw; padding-bottom:1cqw; }
+  .drop-label { flex-wrap:wrap; }
+}

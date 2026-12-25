@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 // Production loss, Garage, retry and persistence paths in disposable VM pilots.
+// The refit rules are tested with the packed-away gear switched on, because its hull, shield and damage numbers make
+// mistakes visible. verify-garage-parts.cjs tests the same visit with guns, pods and hulls.
 // This never opens a browser, accesses a real pilot, or changes shipped source.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const filename=path.resolve(__dirname,'verify-game.cjs');
@@ -22,7 +24,7 @@ support=support.slice(0,support.indexOf('\ntest(')).replace('globalThis.__gameTe
 `);
 const isolated=new Module(filename,module);isolated.filename=filename;isolated.paths=Module._nodeModulePaths(__dirname);
 isolated._compile(support+'\nmodule.exports={createGame};\n',filename);
-const {createGame}=isolated.exports,results=[];
+const createGame=options=>{const g=isolated.exports.createGame(options);g.api.oldGear.on=true;return g},results=[];
 const plain=value=>JSON.parse(JSON.stringify(value)),near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,`${actual} != ${expected}`);
 function check(name,fn){if(process.env.STARFIGHTER_RETRY_REFIT_FILTER&&!name.includes(process.env.STARFIGHTER_RETRY_REFIT_FILTER))return;try{fn();results.push({name,passed:true});console.log('PASS '+name)}catch(error){results.push({name,passed:false,error:error.stack});console.error('FAIL '+name+'\n'+error.stack)}}
 function game(ruleset='streamlined-v1'){const g=createGame({ruleset:'streamlined-v1'});g.api.start('story',1,ruleset);g.api.retryRefitFixture();return g}
@@ -52,7 +54,7 @@ check('Apply and Retry restores checkpoint resources and kit before rebuilding a
   const g=game(),a=g.api;a.installPerks(['precisionRelay','secondChance','deltaReserve']);
   Object.assign(a.player,{hp:2,shield:1,dose:43,laserColor:'blue',laserLevel:3,missileLevel:2,bits:2,secondChanceReady:false,ablativeOwned:true,ablativeReady:false});a.player.pod.owned=true;a.player.pod.dockSide=a.player.pod.returnSide='rear';
   const saved=saveLoss(g),life=plain(a.profile.lifetime);open(g);equip(g,gear(g,'armor','refit-hull',{hull:1,shields:1},'ablative'));equip(g,gear(g,'weapon','refit-siege',{damagePct:7}));apply(g);
-  assert.equal(a.state,'playing');assert.equal(a.wave,5);assert.equal(a.runSegment,'postElite');assert.equal(a.runRuleset,'streamlined-v1');assert.equal(a.player.maxHp,4);assert.equal(a.player.hp,2);assert.equal(a.player.shield,1);assert.equal(a.player.dose,43);assert.equal(a.player.ablativeReady,false);assert.equal(a.player.secondChanceReady,false);assert.equal(a.player.laserLevel,3);assert.equal(a.player.missileLevel,2);assert.equal(a.player.bits,2);assert.equal(a.player.pod.dockSide,'rear');assert.equal(a.player.weaponVariant,'siege');assert.ok(a.player.damage>saved.player.damage);
+  assert.equal(a.state,'playing');assert.equal(a.wave,5);assert.equal(a.runSegment,'postElite');assert.equal(a.runRuleset,'streamlined-v1');assert.equal(a.player.maxHp,4);assert.equal(a.player.hp,2);assert.equal(a.player.shield,1);assert.equal(a.player.dose,43);assert.equal(a.player.ablativeReady,false);assert.equal(a.player.secondChanceReady,false);assert.equal(a.player.laserLevel,3);assert.equal(a.player.missileLevel,2);assert.equal(a.player.bits,2);assert.equal(a.player.pod.dockSide,'rear');assert.ok(a.player.damage>saved.player.damage);
   assert.deepEqual(plain(a.progression),saved.progression);assert.deepEqual(plain(a.profile.lifetime),life);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));assert.equal(a.profile.checkpoint.player.maxHp,4);assert.equal(a.profile.checkpoint.player.damage,a.player.damage);assert.equal(a.profile.checkpoint.player.shield,1);assert.equal(a.profile.checkpoint.stageClock,saved.stageClock);assert.equal(a.profile.checkpoint.postEliteClock,saved.postEliteClock);assert.equal(a.lossGarageContext,null);assert.equal(a.retryPoint,null);
   const restored=reload(g).api;assert.equal(restored.state,'playing');assert.equal(restored.wave,5);assert.equal(restored.player.damage,a.player.damage);assert.equal(restored.player.hp,2);assert.equal(restored.player.shield,1);assert.equal(restored.player.secondChanceReady,false);assert.equal(restored.player.ablativeReady,false);assert.deepEqual(plain(restored.progression),saved.progression);
 });
@@ -64,7 +66,7 @@ check('lower maximum hull clamps once and repeated Apply retries add no healing,
 });
 
 check('explicit Apply rebuilds equipped gear even if no gear changed during this Garage visit',()=>{
-  const g=game(),a=g.api;saveLoss(g);equip(g,gear(g,'weapon','already-equipped-after-checkpoint',{damagePct:6}));open(g);apply(g);assert.equal(a.state,'playing');assert.equal(a.player.weaponVariant,'siege');assert.ok(a.player.damage>1);assert.equal(a.profile.checkpoint.player.weaponVariant,'siege');
+  const g=game(),a=g.api;saveLoss(g);equip(g,gear(g,'weapon','already-equipped-after-checkpoint',{damagePct:6}));open(g);apply(g);assert.equal(a.state,'playing');assert.ok(a.player.damage>1);assert.equal(a.profile.checkpoint.player.damage,a.player.damage);
 });
 
 check('plain Retry keeps the exact recorded build after visiting Garage and changing equipped gear',()=>{
@@ -76,10 +78,10 @@ check('classic retry refit preserves its ruleset, skills and modules without reg
   assert.equal(a.state,'playing');assert.equal(a.runRuleset,'classic-v1');assert.equal(a.profile.checkpoint.ruleset,'classic-v1');assert.equal(a.profile.checkpoint.progression,undefined);assert.equal(a.player.hp,2);assert.equal(a.player.shield,0);assert.equal(a.player.dose,21);assert.equal(a.player.ablativeReady,false);assert.equal(a.player.secondChanceReady,false);assert.deepEqual(plain(a.player.skills),saved.player.skills);assert.deepEqual(plain(a.player.retrofits),saved.player.retrofits);assert.equal(a.player.skillsSpent,2);near(a.player.chargeSpeed,1.06);near(a.player.weakDamage,1.04*1.04);assert.ok(a.validateRunCheckpoint(a.profile.checkpoint));
 });
 
-check('failed attempt loot and lifetime totals are counted once across Garage visits and repeated refit deaths',()=>{
-  const g=game(),a=g.api;Object.assign(a.runStats,{normalBosses:4,miniBosses:4,gearCollected:4});a.setRunTotals(900,40,70);const item=gear(g,'weapon','bank-once-drop',{damagePct:5});a.garage.inventory=a.garage.inventory.filter(gear=>gear.id!==item.id);a.collectGear(item);saveLoss(g);const first=plain(a.profile.lifetime),inventory=plain(a.garage.inventory);assert.equal(inventory.filter(gear=>gear.id===item.id).length,1);assert.equal(first.kills,40);assert.equal(first.bosses,4);assert.equal(first.gear,5);assert.equal(first.playSeconds,70);
-  open(g);g.find('#garage-back-btn').onclick();open(g);equip(g,a.garage.inventory.find(gear=>gear.id===item.id));apply(g);assert.deepEqual(plain(a.profile.lifetime),first);assert.equal(a.runLoot.length,0);assert.equal(a.runStats.gearCollected,0);assert.equal(a.runStats.normalBosses,0);assert.equal(a.runElapsed,0);assert.equal(a.profile.checkpoint.score,0);assert.equal(a.profile.checkpoint.kills,0);assert.equal(a.profile.checkpoint.elapsed,0);assert.equal(a.profile.checkpoint.cleared,0);
-  for(let attempt=0;attempt<2;attempt++){fatal(g);assert.equal(a.profile.lifetime.runs,first.runs+attempt+1);for(const key of['kills','bosses','miniBosses','gear','playSeconds'])assert.equal(a.profile.lifetime[key],first[key],key+' must not be booked twice');assert.deepEqual(plain(a.garage.inventory),inventory);open(g);apply(g)}
+check('parts found in a failed attempt and lifetime totals are counted once across Garage visits and repeated refit deaths',()=>{
+  const g=game(),a=g.api;Object.assign(a.runStats,{normalBosses:4,miniBosses:4,gearCollected:4});a.setRunTotals(900,40,70);a.collectPart(a.garageParts.made('lash',1,['five']));const item=a.garage.parts[0];saveLoss(g);const first=plain(a.profile.lifetime),inventory=()=>a.garage.parts.map(part=>part.id).join();const found=inventory();assert.equal(a.garage.parts.length,1);assert.equal(first.kills,40);assert.equal(first.bosses,4);assert.equal(first.gear,5);assert.equal(first.playSeconds,70);
+  open(g);g.find('#garage-back-btn').onclick();open(g);a.garageParts.fit(a.garage,item.id);apply(g);assert.match(a.player.parts.gun,/^lash\/1\//);assert.deepEqual(plain(a.profile.lifetime),first);assert.equal(a.runFinds.length,0);assert.equal(a.runStats.gearCollected,0);assert.equal(a.runStats.normalBosses,0);assert.equal(a.runElapsed,0);assert.equal(a.profile.checkpoint.score,0);assert.equal(a.profile.checkpoint.kills,0);assert.equal(a.profile.checkpoint.elapsed,0);assert.equal(a.profile.checkpoint.cleared,0);
+  for(let attempt=0;attempt<2;attempt++){fatal(g);assert.equal(a.profile.lifetime.runs,first.runs+attempt+1);for(const key of['kills','bosses','miniBosses','gear','playSeconds'])assert.equal(a.profile.lifetime[key],first[key],key+' must not be booked twice');assert.equal(inventory(),found);open(g);apply(g)}
 });
 
 check('Rush and mission replay refit retry the current checkpoint mode and mission',()=>{
@@ -87,8 +89,8 @@ check('Rush and mission replay refit retry the current checkpoint mode and missi
   const replay=createGame({ruleset:'streamlined-v1'});replay.api.profile.progress.missionsCleared[3]=true;replay.api.start('replay',4);replay.api.retryRefitFixture(4);saveLoss(replay,'mission');open(replay);equip(replay,gear(replay,'weapon','replay-siege',{damagePct:5}));apply(replay);assert.equal(replay.api.state,'playing');assert.equal(replay.api.runMode,'replay');assert.equal(replay.api.runStartWave,4);assert.equal(replay.api.wave,4);
 });
 
-check('overcapacity Garage disables Apply and direct activation cannot consume the retry point',()=>{
-  const g=game(),a=g.api;saveLoss(g);open(g);const point=a.retryPoint;for(let i=0;i<33;i++)gear(g,'weapon','capacity-'+i);a.renderGarage();assert.equal(g.find('#garage-launch-btn').disabled,true);apply(g);assert.equal(a.state,'garage');assert.equal(a.retryPoint,point);assert.equal(a.profile.checkpoint,null);g.find('#garage-back-btn').onclick();assert.equal(a.state,'gameover');assert.equal(a.retryPoint,point);
+check('any amount of packed-away gear leaves Apply and Retry open',()=>{
+  const g=game(),a=g.api;saveLoss(g);open(g);const point=a.retryPoint;for(let i=0;i<33;i++)gear(g,'weapon','capacity-'+i);a.renderGarage();assert.equal(a.retryPoint,point);assert.equal(g.find('#garage-launch-btn').disabled,false);apply(g);assert.equal(a.state,'playing');assert.equal(a.garage.inventory.length,33);
 });
 
 check('stale profile, epoch, retry identity and malformed snapshots cannot overwrite or launch another checkpoint',()=>{

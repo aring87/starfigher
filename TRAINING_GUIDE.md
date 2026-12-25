@@ -2,15 +2,15 @@
 
 Story **New Game → Fly First Flight** launches a continuous supply run to the Garage. Range control introduces each mechanic alongside a pickup, incoming shot or target. The ship, music, equipment and meters carry through to the hangar. Completing the current instruction brings up the next transmission immediately. The radio bar tracks completed sections. A missed action advances after a short stretch of active flight. Pause holds the transmission for reading. On approach, tap fire to dock or open the weapon guide before landing.
 
-The route starts with steering and cannon fire. A red crystal introduces the Force Pod, followed by pink-shot interception, rear fire, blue ricochets and yellow guidance. A missile rack, Bit, shield and trial Arc Splitter arrive before the Delta range. A gear crate demonstrates DOSE gain, then the range tops up the meter so every pilot can try Delta. An armored target demonstrates timed and pilot-triggered openings before the Garage. The radio’s Field guide opens the reference for the current topic. Its Weapon guide groups all five Story gun traits.
+The route starts with steering and cannon fire. A red crystal introduces the Force Pod, followed by pink-shot interception, rear fire, blue ricochets and yellow guidance. A missile rack, Bit, shield and trial Lash Cannon arrive before the Delta range. A part crate demonstrates DOSE gain, then the range tops up the meter so every pilot can try Delta. An armored target demonstrates timed and pilot-triggered openings before the Garage. The radio’s Field guide opens the reference for the current topic. Its Weapon guide groups all five guns.
 
-The [current game](http://127.0.0.1:8765/) teaches permanent rolled Garage gear, miniboss recovery and the small run-perk track. New campaigns use `streamlined-v1`: up to three unique active perks from six, with replacement or keep-current-build choices after nonfinal apexes. Classic loaded checkpoints retain their earlier Module/Doctrine rules.
+The [current game](http://127.0.0.1:8765/) teaches guns, pods and hulls that stay in the Garage, miniboss recovery and the small run-perk track. New campaigns use `streamlined-v1`: up to three unique active perks from six, with replacement or keep-current-build choices after nonfinal apexes. Classic loaded checkpoints retain their earlier Module/Doctrine rules.
 
 The radio displays the active keyboard or controller binding. The optional drills also list alternate bindings and individual movement directions. Changing a binding updates the current prompt in place. Practice uses its own pilot and equipment. The child can share control preferences with its parent through a source-checked, same-origin message.
 
 The main-menu **Flight School** opens the eleven optional lessons below. A pilot can replay, retry or skip these drills. Completing their objectives earns Flight School graduation.
 
-Every new Story run offers First Flight or Skip Intro. Arriving at the end of First Flight opens the actual Garage. Four concise steps highlight permanent slots, item effects/random rolls/equipping, set and named-pair synergies, and inventory protection/dismantling. A reading example is shown only when there is no owned gear; it is never added to inventory. Finish, Skip Guide, Back or Escape returns to the exact pending briefing, where **Depart** starts Story after the ordinary checkpoint confirmation. Aborted practice and the optional full school keep their existing return paths. Short-intro completion (`introComplete`) and full-school completion (`trainingComplete`) are separate. The simulator owns temporary storage, rewards and equipment; parent checkpoints and equipment remain outside it.
+Every new Story run offers First Flight or Skip Intro. Arriving at the end of First Flight opens the actual Garage. Four concise steps show the three places on the ship, the collection of fifteen parts, what a part's color means, and flying missions again for a better one. The tour never adds a part. Finish, Skip Guide, Back or Escape returns to the exact pending briefing, where **Depart** starts Story after the ordinary checkpoint confirmation. Aborted practice and the optional full school keep their existing return paths. Short-intro completion (`introComplete`) and full-school completion (`trainingComplete`) are separate. The simulator owns temporary storage, rewards and equipment; parent checkpoints and equipment remain outside it.
 
 ## Lessons
 
@@ -24,13 +24,13 @@ Every new Story run offers First Flight or Skip Intro. Arriving at the end of Fi
 | `support` | Collect and fire missiles, collect a Bit and block a shot, collect a shield and absorb a hit |
 | `delta` | Fill the practice meter from 80% and activate Delta |
 | `cores` | Hit armor, then an exposed core |
-| `salvage` | Collect a practice Asterprint |
-| `synergy` | Select Siege Coil and Capacitor Plating to assemble Charged Bastion |
-| `progression` | Route permanent equipment to Garage, miniboss rewards to recovery, and nonfinal apex rewards to run perks |
+| `salvage` | Collect a practice part |
+| `synergy` | Fit one gun, one pod and one hull |
+| `progression` | Route parts to the Garage, miniboss rewards to recovery, and nonfinal apex rewards to run perks |
 
-The workshop uses real equipped-slot requirements from `game.js`: the Siege Coil weapon intrinsic plus the Capacitor Plating armor intrinsic activate **Charged Bastion**, adding 6% charged fighter-shot damage while a shield remains. Selecting a different real intrinsic demonstrates why power or rarity alone cannot activate that pair. These cards only change the local workbench.
+The Garage lesson keeps its old ID, `synergy`, so older pilot records still count. Its cards only change the practice ship. Parts are never saved from a lesson.
 
-The reward lesson distinguishes a one-time recovery service from a run perk. Miniboss recovery offers repair one hull, one shield up to four, or up to 12% DOSE up to 100%; it can be skipped. Apex perks occupy at most three slots, with no ranks or prerequisites. The six are Precision Relay, Core Surge, Bit Reclaimer, Second Chance, Field Nanites and Delta Reserve; the [Player Guide](PLAYER_GUIDE.md) lists their exact effects. Random gear affixes, Signal Power calibration, current two-/four-piece sets and intrinsic pairs stay in the live game. The full foundation workbench and elemental combat remain separate future work.
+The reward lesson distinguishes a one-time recovery service from a run perk. Miniboss recovery offers repair one hull, one shield up to four, or up to 12% DOSE up to 100%; it can be skipped. Apex perks occupy at most three slots, with no ranks or prerequisites. The six are Precision Relay, Core Surge, Bit Reclaimer, Second Chance, Field Nanites and Delta Reserve; the [Player Guide](PLAYER_GUIDE.md) lists their exact effects. The parts themselves are listed under [Your ship's parts](PLAYER_GUIDE.md#your-ships-parts).
 
 ## Controller bridge
 
@@ -75,14 +75,14 @@ During First Flight the radio sits above the playfield and HUD in both portrait 
 
 `show(id)` queues an unseen catalogue hint. `tick(dt)` advances visible time, `dismiss()` acknowledges a visible note, `close()` clears pending UI, and `dispose()` removes the controller. `activeId` and `queuedIds` expose presentation state. The original persisted IDs include missile, bit, shield, delta, gear, module, doctrine and synergy; classic decision guidance stays compatible with older pilot records. New recovery/perk screens explain their own exact effects.
 
-Floating Story notes wait until a safe field interval and last nine visible seconds or until acknowledged. Decision notes mount in normal flow and remain until acknowledged or committed, so timed collapse cannot move a choice beneath the pointer. Gear waits for the Garage; synergy waits for a real equipped pair. One hint appears at a time. Pause/help/training hide and freeze notes, and changing profile scopes clears old queues. Learned IDs are normalized and saved in `progress.onboardingSeen`; full-school graduates already know the advanced guidance.
+Floating Story notes wait until a safe field interval and last nine visible seconds or until acknowledged. Decision notes mount in normal flow and remain until acknowledged or committed, so timed collapse cannot move a choice beneath the pointer. The gear note waits for the Garage and for a first part. The old synergy note is no longer shown. One hint appears at a time. Pause/help/training hide and freeze notes, and changing profile scopes clears old queues. Learned IDs are normalized and saved in `progress.onboardingSeen`; full-school graduates already know the advanced guidance.
 
 ## Verification
 
 - `node tools/verify-training.cjs`: full and intro routes, evidence gates, replay, pause/retry, skip safety, completion and cleanup.
 - `node tools/verify-training-integration.cjs`: continuous flight, automatic supply collection, both firing directions, a real Delta discharge, practice core damage, passive arrival, URL validation and parent save isolation.
 - `node tools/verify-onboarding.cjs`: bounded queues, visible dwell, decision anchors, pause, scope isolation and cleanup.
-- `node tools/verify-onboarding-integration.cjs`: pickup/threshold hooks, boss/pause gates, classic decision commits, Garage pairs, per-pilot persistence and developer/Rush exclusions.
+- `node tools/verify-onboarding-integration.cjs`: pickup/threshold hooks, boss/pause gates, classic decision commits, the Garage note, per-pilot persistence and developer/Rush exclusions.
 - `node tools/verify-streamlined-integration.cjs`: the live recovery/perk route, checkpoint continuity and the new-run ruleset boundary.
 
-Browser review should fly the supply route, spend Delta, visit the Garage and return to the briefing, access optional advanced lessons, assemble a real equipment pair and inspect recovery/perk instructions. Also check pickup-tip pause/resume and classic decision guidance when loading an older checkpoint. Private review pilots must not import or change the real pilot's equipment or checkpoint.
+Browser review should fly the supply route, spend Delta, visit the Garage and return to the briefing, access optional advanced lessons, fit a gun, a pod and a hull, and inspect recovery/perk instructions. Also check pickup-tip pause/resume and classic decision guidance when loading an older checkpoint. Private review pilots must not import or change the real pilot's equipment or checkpoint.

@@ -21,8 +21,8 @@
     {night:'NIGHT 1,700',cold:true,text:'New words in her sleep: “Nobody is afraid anymore.” We have orders to leave. She stays.'}
   ]);
   const kira='KIRA  //  FLIGHT LOG',sen='DR. SEN  //  COALITION RESEARCH',cockpit=[777,232],lab=[1005,212];
-  // Lines 34 to 41, 117 and 118 of the script. They are read on screen until the voices are chosen.
-  const say=(id,name,art,at,line,on)=>({voice:'K.'+id,text:true,name,art,at,line,on});
+  // Lines 34 to 41, 117 and 118 of the script.
+  const say=(id,name,art,at,line,on)=>({voice:'K.'+id,name,art,at,line,on});
   const calls=[
     say(34,kira,'visor',cockpit,'Mara told me that. Those exact words.','words'),
     say(35,sen,'sen',lab,'These are our people. Nobody ever told me about this.','words'),

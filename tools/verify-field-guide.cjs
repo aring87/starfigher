@@ -42,30 +42,26 @@ function fixture(options={}){
 }
 
 test('all guide entries have stable unique identities, valid categories and nonempty summaries',()=>{
-  assert.equal(guide.entries.length,94,'Current weapon, enemy, pickup, gear and reward reference coverage');
+  assert.equal(guide.entries.length,77,'Current weapon, enemy, pickup, gear and reward reference coverage');
   assert.equal(new Set(guide.entries.map(item=>item.id)).size,guide.entries.length);
   assert.ok(Object.isFrozen(guide.entries));assert.ok(Object.isFrozen(guide.entries[0].details));
   for(const item of guide.entries){assert.ok(guide.categories.some(category=>category.id===item.category));assert.ok(item.title&&item.summary);assert.ok(Array.isArray(item.details))}
 });
-test('every actual random-roll stat has a searchable explanation',()=>{
-  const affixes=declaration('gearAffixes','  const gunVariants='),ids={damagePct:'fighter-damage',chargePct:'charge-speed',critPct:'critical-chance',weakPct:'core-damage',hull:'maximum-hull',shields:'starting-shields',evadePct:'evasion',speedPct:'flight-speed',profilePct:'smaller-profile',podDamagePct:'pod-damage',podSize:'pod-size'};
-  const actual=new Set(Object.values(affixes).flat().map(item=>item[0]));assert.deepEqual([...actual].sort(),Object.keys(ids).sort());
-  for(const key of actual)assert.ok(guide.searchEntries({query:key}).some(item=>item.id===ids[key]),key+' maps to its actual stat explanation');
-});
-test('every runtime weapon intrinsic and armor, engine and Pod intrinsic is explained',()=>{
-  const weapons=declaration('gunVariants','  const gearTraits='),traits=declaration('gearTraits','  const gearCombos=');
-  for(const intrinsic of[...weapons,...Object.values(traits).flat()]){
-    const matches=guide.searchEntries({query:intrinsic.name,category:'gear'});
-    assert.ok(matches.some(item=>item.title.toLowerCase()===intrinsic.name.toLowerCase()),intrinsic.name);
+test('every gun, pod and hull is explained in the words of the part itself, with all its extras and its gold one',()=>{
+  for(const [file,list] of[['gun','guns'],['pod','pods'],['hull','hulls']]){
+    const parts=require('../'+file+'-parts.js')[list];assert.equal(parts.length,5);
+    for(const part of parts){
+      const entry=guide.entries.find(item=>item.id==='part-'+part.id);assert.ok(entry,part.id);assert.equal(entry.title.toUpperCase(),part.name);assert.equal(entry.summary,part.does);
+      for(const extra of part.extras)assert.ok(entry.details[0].includes(extra.text),part.id+' '+extra.id);assert.ok(entry.details[1].includes(part.gold.text),part.id+' gold');
+      assert.ok(guide.searchEntries({query:part.name,category:'gear'}).some(item=>item.id===entry.id));
+    }
   }
 });
-test('every actual named equipment pair lists both required effects',()=>{
-  const combos=declaration('gearCombos','  const gearNames=');
-  for(const combo of combos){const item=guide.entries.find(item=>item.title.toLowerCase()===combo.name.toLowerCase());assert.ok(item,combo.name);for(const[,,name]of combo.requires)assert.ok([item.summary,...item.details].join(' ').toLowerCase().includes(name.toLowerCase()),combo.name+' requires '+name)}
+test('the packed-away gear is no longer explained as if it still worked',()=>{
+  const words=JSON.stringify(guide.entries);assert.doesNotMatch(words,/Signal Power|intrinsic|resonance|(Vanguard|Aegis|Vector) set|Charged Bastion|Siege Coil|random roll/i);
 });
-test('every current run perk and alignment set is covered without revealing secret encounters',()=>{
+test('every current run perk is covered without revealing secret encounters',()=>{
   const progression=require('../run-progression.js');for(const perk of progression.catalogue)assert.ok(guide.searchEntries({query:perk.name,category:'rewards'}).some(item=>item.title===perk.name));
-  for(const alignment of['Vanguard','Aegis','Vector'])assert.ok(guide.entries.some(item=>item.title===alignment+' set'));
   assert.doesNotMatch(JSON.stringify(guide.entries),/NULL CATHEDRAL|MIASMA THRONE|10% scheduling|secret boss/i);
 });
 test('blue ricochets from level one and exact level patterns keep their shared mission limits',()=>{
@@ -109,7 +105,7 @@ test('pilot callsigns, former names, pairings and locked encounters use one cata
   const portraits=guide.searchEntries({category:'bosses',unlocked:true}).map(row=>row.portrait);
   assert.deepEqual(portraits.sort((a,b)=>a-b),catalogue.map((_,index)=>index));
   for(let mission=1;mission<=10;mission++){
-    const pair=guide.searchEntries({category:'bosses',query:'Mission '+mission});
+    const pair=guide.searchEntries({category:'bosses',query:'Mission '+[2,3,4,5,6,7,8,11,12,15][mission-1]});
     assert.deepEqual(pair,rows.slice(2*(mission-1),2*mission));
   }
   for(const row of catalogue){
@@ -154,8 +150,8 @@ test('new enemy topics explain their own cues, saved aim, limits and counterplay
   assert.match(text(scarab),/0\.5 seconds/);assert.match(text(scarab),/0\.4 seconds/);
   assert.match(text(guide.searchEntries({query:'gravebell'})[0]),/chain weight/);
   assert.match(text(guide.searchEntries({query:'black hole'})[0]),/bright rim/);
-  assert.match(text(sentry),/mission 2/);assert.match(text(sentry),/turret/);assert.match(text(sentry),/muzzle charges for 0\.65 seconds/);assert.match(text(sentry),/one amber piercing shot/);assert.match(text(sentry),/position you occupied when the charge began/);assert.match(text(sentry),/does not follow your later movement/);assert.match(text(sentry),/Move after the charge cue starts, or destroy the Needle before release/);assert.match(text(sentry),/Force and Defense Bits cannot stop/);
-  assert.match(text(interceptor),/mission 3/);assert.match(text(interceptor),/fragile formation wing/);assert.match(text(interceptor),/engine-and-wing cue lasts 0\.55 seconds/);assert.match(text(interceptor),/one lane change over 0\.8 seconds/);assert.match(text(interceptor),/at most 96 pixels/);assert.match(text(interceptor),/lane saved when its cue began/);assert.match(text(interceptor),/Move clear after the cue, or destroy the wing early/);assert.match(text(interceptor),/does not track your later movement or add new bullets/);
+  assert.match(text(sentry),/mission 3/);assert.match(text(sentry),/turret/);assert.match(text(sentry),/muzzle charges for 0\.65 seconds/);assert.match(text(sentry),/one amber piercing shot/);assert.match(text(sentry),/position you occupied when the charge began/);assert.match(text(sentry),/does not follow your later movement/);assert.match(text(sentry),/Move after the charge cue starts, or destroy the Needle before release/);assert.match(text(sentry),/Force and Defense Bits cannot stop/);
+  assert.match(text(interceptor),/mission 4/);assert.match(text(interceptor),/fragile formation wing/);assert.match(text(interceptor),/engine-and-wing cue lasts 0\.55 seconds/);assert.match(text(interceptor),/one lane change over 0\.8 seconds/);assert.match(text(interceptor),/at most 96 pixels/);assert.match(text(interceptor),/lane saved when its cue began/);assert.match(text(interceptor),/Move clear after the cue, or destroy the wing early/);assert.match(text(interceptor),/does not track your later movement or add new bullets/);
   assert.doesNotMatch(text(sentry)+' '+text(interceptor),/targeting line|NULL CATHEDRAL|MIASMA THRONE|secret boss/i);
   for(const query of['muzzle tell','saved aim','engine tell','lane change'])assert.ok(guide.searchEntries({query,category:'combat'}).some(item=>item.id==='amber-sentry'||item.id==='interceptor-wing'),query+' finds enemy counterplay');
 });
@@ -174,11 +170,11 @@ test('diagnostics retain the bounded combat roles and reject arbitrary role stri
 test('search handles multiple terms, case, diacritics, and missing matches',()=>{
   assert.ok(guide.searchEntries({query:'DÓSE'}).some(item=>item.id==='dose'));
   assert.ok(guide.searchEntries({query:'BLUE LASER'}).some(item=>item.id==='blue-force'));
-  assert.ok(guide.searchEntries({query:'critical chance'}).some(item=>item.id==='critical-chance'));
+  assert.ok(guide.searchEntries({query:'JAW pod'}).some(item=>item.id==='part-jaw'));
   assert.equal(guide.searchEntries({query:'blue laser',category:'rewards'}).length,0);assert.equal(guide.searchEntries({query:'zzzz-unused'}).length,0);
 });
-test('beam prototype explains its binding, heat trade-off and limited availability without changing normal weapon help',()=>{
- const e=guide.entries.find(e=>e.id==='prism-beam');assert.ok(e);const text=[e.summary,...e.details].join(' ');assert.match(text,/hold \{fire\}/);assert.match(text,/560 pixels/);assert.match(text,/1\.6 seconds/);assert.match(text,/2\.4 seconds/);assert.match(text,/8 to 24/);assert.match(text,/Quiet Range/);assert.match(text,/not in random drops/);assert.match(guide.currentKit({weaponStudy:true,weaponVariant:'beam'}),/RELEASE TO COOL/);assert.match(guide.currentKit({weaponStudy:true,weaponVariant:'standard'}),/TAP OR CHARGE/);
+test('the weapon bench line still explains how to use the beam and the cannon',()=>{
+ assert.match(guide.currentKit({weaponStudy:true,weaponVariant:'beam'}),/RELEASE TO COOL/);assert.match(guide.currentKit({weaponStudy:true,weaponVariant:'standard'}),/TAP OR CHARGE/);
 });
 test('opening pauses before showing, limits initial topics, and closes back to its trigger once',()=>{
   const f=fixture();assert.equal(f.api.isOpen,false);assert.equal(f.api.open(),true);assert.deepEqual(f.lifecycle,['pause','show']);

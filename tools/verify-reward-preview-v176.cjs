@@ -35,7 +35,7 @@ check('every full three-slot replacement shows all removed and gained effects fr
 
 check('recovery renders exact one-time and capped arrows beside current fighter stats',()=>{
  const g=game(),a=g.api;a.player.hp=2;a.player.maxHp=3;a.player.shield=3;a.player.dose=97;a.player.doseGain=1.5;a.presentTacticalRetrofit();
- assert.equal(a.state,'upgrade');assert.match(text(service(g,'repair')),/Hull 2 \/ 3 → 3 \/ 3/);assert.match(text(service(g,'shield')),/Shields 3 \/ 4 → 4 \/ 4/);assert.match(text(service(g,'dose')),/Delta charge 97% → 100%/);assert.ok(byClass(g.find('#upgrade-cards'),'reward-build-snapshot'));assert.match(text(g.find('#upgrade-cards')),/These stats include your equipped gear/);
+ assert.equal(a.state,'upgrade');assert.match(text(service(g,'repair')),/Hull 2 \/ 3 → 3 \/ 3/);assert.match(text(service(g,'shield')),/Shields 3 \/ 4 → 4 \/ 4/);assert.match(text(service(g,'dose')),/Delta charge 97% → 100%/);assert.ok(byClass(g.find('#upgrade-cards'),'reward-build-snapshot'));assert.match(text(g.find('#upgrade-cards')),/Go back to the Garage if you want to fit other parts/);
  const before=state(g);freeze(a.player);for(let n=0;n<5;n++)a.renderRunService();assert.equal(state(g),before);
 });
 

@@ -11,7 +11,7 @@ test('radio guidance explains weapons and DOSE alongside each encounter',()=>{
   for(const [cue,words] of Object.entries({
     fire:['cannon','release'],force:['red','Force Pod'],mount:['pink','DOSE','amber'],
     rear:['rear','forward'],blue:['bounce'],yellow:['bend'],missiles:['homing'],
-    guards:['Bit','shield'],arc:['diagonal'],dose:['Delta Weapon','gear crate','Kills','Force blocks','core hits','surplus'],
+    guards:['Bit','shield'],arc:['one up and one down','missiles'],dose:['Delta Weapon','crate','Kills','Force blocks','core hits','surplus'],
     delta:['100%','hostile shots','ordinary enemies','bosses'],cores:['four quick shots','bright core'],hangar:['Garage','weapon guide']
   })){
     for(const word of words)assert.ok(notes[cue].includes(word),cue+' explains '+word);
@@ -25,10 +25,10 @@ test('firing Delta hands the radio directly to the armored target',()=>{
   assert.equal(h.api.lessonId,'cores');assert.match(h.root.textContent,/bright core/);
   h.api.close();assert.equal(h.calls.finishes.length,0);
 });
-test('the weapon guide opens the five Story gun traits as a single group',()=>{
+test('the encyclopedia lists the five guns as a single group',()=>{
   const guide=require('../field-guide.js');
-  assert.deepEqual(guide.searchEntries({category:'gear',query:'Weapon intrinsics'}).map(item=>item.title),
-    ['Arc Splitter','Siege Coil','Core Borer','Null Lance','Pod Synchronizer']);
+  assert.deepEqual(guide.entries.filter(item=>item.section==='Guns').map(item=>item.title),
+    ['Peregrine Cannon','Lash Cannon','Prism Beam','Spore Cannon','Black-Hole Cannon']);
 });
-test('advanced practice describes current rolls, set thresholds and exit banking',()=>{const h=createHarness();h.api.start();h.select('salvage');assert.match(h.root.textContent,/random stat rolls/);assert.match(h.root.textContent,/menu exit, restart and normal page close/);h.select('synergy');assert.match(h.root.textContent,/two or four matching alignments/);assert.match(h.root.textContent,/four pieces keep the two-piece/)});
+test('advanced practice describes the crate, its color and the three places on the ship',()=>{const h=createHarness();h.api.start();h.select('salvage');assert.match(h.root.textContent,/a gun, a pod or a hull inside/);assert.match(h.root.textContent,/color says how many extras/);h.select('synergy');assert.match(h.root.textContent,/one gun, one pod and one hull/);assert.doesNotMatch(h.root.textContent,/alignment|set bonus|Siege Coil/)});
 fs.writeFileSync('artifacts/intro-recap-v159.json',JSON.stringify({passed,failed:0,sourceSha256:crypto.createHash('sha256').update(fs.readFileSync('training.js')).digest('hex'),limits:'Controller lifecycle and current-copy contracts; native simulator, input and parent save isolation are covered separately.'},null,2));console.log(passed+' intro recap checks passed, 0 failed');

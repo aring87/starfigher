@@ -24,7 +24,7 @@ function arm(a,color,level=1,side='front'){Object.assign(a.player,{laserColor:co
 function emit(a,color,level=1,charge=0,side='front'){arm(a,color,level,side);assert.equal(a.fireForceLaser(charge),true);return a.shots.filter(b=>b.pod)}
 function sum(rows){return rows.reduce((n,b)=>n+b.d,0)}
 function advance(a,seconds){for(let i=0;i<Math.round(seconds/DT);i++)a.update(DT)}
-function equip(a,pieces){a.garage.inventory=[];a.garage.equipped={weapon:null,armor:null,engine:null,pod:null};pieces.forEach(([slot,intrinsic],i)=>{const item=a.normalizeGearItem({...a.generateGear(0),id:`force179-${slot}`,slot,stats:{},power:100,alignment:['VANGUARD','AEGIS','VECTOR'][i%3],gunVariant:intrinsic,trait:intrinsic});a.garage.inventory.push(item);a.garage.equipped[slot]=item.id})}
+function equip(a,pieces){a.oldGear.on=true;a.garage.inventory=[];a.garage.equipped={weapon:null,armor:null,engine:null,pod:null};pieces.forEach(([slot,intrinsic],i)=>{const item=a.normalizeGearItem({...a.generateGear(0),id:`force179-${slot}`,slot,stats:{},power:100,alignment:['VANGUARD','AEGIS','VECTOR'][i%3],gunVariant:intrinsic,trait:intrinsic});a.garage.inventory.push(item);a.garage.equipped[slot]=item.id})}
 
 check('all colors preserve exact level, charge, color-stat and rear-mount emitted budgets',()=>{
  const{api:a}=boot(),budgets={red:[0,.45,.72,1.05],blue:[0,.34,.60,.87],yellow:[0,.26,.46,.66]},counts={red:[0,1,1,1],blue:[0,2,2,3],yellow:[0,1,2,3]};let volleys=0;
