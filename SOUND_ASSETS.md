@@ -119,6 +119,42 @@ Run `python tools/build-sfx-audition.py` from the game folder and open `artifact
 
 Run `node tools/verify-sfx-samples.cjs` and `node tools/verify-sampled-sfx-integration.cjs` to check caching, file hashes, gameplay triggers and fallback. These tests use a simulated decoder. Use the browser preview to confirm decoding and listen to the mix.
 
+## Music
+
+The game shuffles three separate lists. Every song in a list plays once before any song repeats. The title screen uses `music/menu-intro.mp3`.
+
+| List | Songs | Files |
+| --- | ---: | --- |
+| Levels | 17 | `music/level1.mp3` to `level10.mp3`, `level11.ogg` to `level16.ogg` and `galaxy-groove.ogg` |
+| Bosses | 14 | `music/bosses/`: `boss1.mp3`, `boss3.mp3`, `boss4.mp3`, `boss11.mp3` to `boss14.mp3`, `boss15.ogg` to `boss19.ogg`, `deep-space-808.ogg` and `galactic-house.ogg` |
+| Secret bosses | 6 | `music/epic/`: `epic1.mp3`, `epic2.mp3`, `epic4.mp3` to `epic6.mp3` and `epic7.ogg` |
+
+`epic3.mp3` was the same recording as `epic1.mp3`, so it was deleted. The other songs keep their numbers.
+
+### Songs added on December 24, 2026
+
+| Supplied file | Game file | Length | Volume change |
+| --- | --- | ---: | ---: |
+| level.wav | music/level11.ogg | 1:31 | +1.9 dB |
+| level2.wav | music/level12.ogg | 1:25 | +1.3 dB |
+| level3.wav | music/level13.ogg | 1:30 | +1.4 dB |
+| level4.wav | music/level14.ogg | 1:47 | +1.3 dB |
+| level5.wav | music/level15.ogg | 1:04 | +1.6 dB |
+| level6.wav | music/level16.ogg | 1:19 | +1.6 dB |
+| boss.wav | music/bosses/boss15.ogg | 1:51 | +2.1 dB |
+| boss2.wav | music/bosses/boss16.ogg | 1:30 | +2.4 dB |
+| boss3.wav | music/bosses/boss17.ogg | 1:02 | +2.1 dB |
+| boss4.wav | music/bosses/boss18.ogg | 1:10 | +2.1 dB |
+| boss5.wav | music/bosses/boss19.ogg | 1:57 | +1.8 dB |
+| epic boss.wav | music/epic/epic7.ogg | 1:59 | +1.8 dB |
+
+- Each song keeps its full length, its stereo sound and its own mix. The only change is one steady volume change, so it is as loud as the older songs in its list.
+- Loudness targets: −13.6 LUFS for levels, −13.3 for bosses and −12.9 for secret bosses. These are the middle values of the older songs. No new file peaks above −1.7 dB.
+- The game files are stereo Ogg Opus at about 130 kbps. The WAV originals sit beside them with the same names. They are not in the repository. The Windows build skips every WAV in `music/`, because the game never plays them.
+- Every new song has an ending, with up to 0.9 seconds of near silence. A song that is still playing when it ends starts again from the beginning.
+
+To add more songs, place the WAV in its folder under a free name, list it in [music-songs.json](tools/music-songs.json), run `node tools/build-music.cjs` and open the printed page. Then add the name to its shuffle list in [game.js](game.js). `node tools/build-music.cjs --measure` reports the loudness of every song.
+
 ## Earlier WAV preparation
 
 The following v151 notes describe the original set. The game currently uses the core break and gear confirmation from this set. Rebuilding the WAVs leaves the MP3s intact.

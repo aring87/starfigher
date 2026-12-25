@@ -18,7 +18,7 @@ for folder in ['assets','music']:
  for p in sorted((r/folder).rglob('*')):
   if p.is_file() and p.suffix.lower() in (['.mp3','.wav','.ogg'] if folder=='music' else ['.png','.jpg','.jpeg','.webp','.json','.js','.css','.ttf','.woff2','.mp3','.wav','.ogg','.txt','.svg']):
    if p.name=='google-fonts-source.css':continue
-   if folder=='music' and p.suffix.lower()=='.wav' and any(p.with_suffix(ext).is_file() for ext in ('.mp3','.ogg')):continue
+   if folder=='music' and p.suffix.lower()=='.wav':continue
    files[p.relative_to(r).as_posix()]=p.read_bytes()
 sample_paths=re.findall(r"""['"](assets/audio/sfx/[^'"]+)['"]""",files['sfx-samples.js'].decode('utf-8'))
 missing=sorted(set(sample_paths)-files.keys())

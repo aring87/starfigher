@@ -11,6 +11,7 @@ tracks=[
     {'title':'Deep Space 808','path':'music/bosses/deep-space-808.ogg','start':39.1},
     {'title':'Galactic House','path':'music/bosses/galactic-house.ogg','start':12.7},
 ]
+tracks=[t for t in tracks if (root/t['path']).is_file()] # Songs can leave the game.
 def default_volume(name):
     return float(re.search(r"savedVolume\('starfighter"+name+r"Volume',([.\d]+)\)",source)[1])
 

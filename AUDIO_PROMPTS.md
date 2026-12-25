@@ -538,7 +538,7 @@ Instrumental retro-futurist title theme, 108 BPM, D major with a shadow of B min
 
 ## Sector music
 
-The 11 level tracks shuffle. These names are writing ideas inspired by the sectors, not fixed mission assignments. Use [Against the Retreat](#against-the-retreat) for `music/level1.mp3`. The other ten slots follow.
+The 17 level tracks shuffle. These names are writing ideas inspired by the sectors, not fixed mission assignments. Use [Against the Retreat](#against-the-retreat) for `music/level1.mp3`. Ten more slots follow. The six newest songs, `music/level11.ogg` to `music/level16.ogg`, are finished and have no prompt here. See [music files](SOUND_ASSETS.md#music).
 
 ### Cinder Rail
 
@@ -622,7 +622,7 @@ Instrumental cosmic disco house, 124 BPM. Elastic syncopated bass, dry four-on-t
 
 ## Apex music
 
-The 11 Apex tracks shuffle separately. Use [The Hive Turns](#the-hive-turns) for `music/bosses/boss1.mp3`. The remaining numbers follow the shipped files. The game fades the previous music down over 4.2 seconds and the incoming theme up over 0.65 seconds. Start with momentum and leave out the arrival alarm.
+The 14 Apex tracks shuffle separately. Use [The Hive Turns](#the-hive-turns) for `music/bosses/boss1.mp3`. The remaining numbers follow the shipped files. The prompts for `boss9` and `boss10` stay here, but those two songs are no longer in the game. The five newest songs, `music/bosses/boss15.ogg` to `music/bosses/boss19.ogg`, are finished and have no prompt here. The game fades the previous music down over 4.2 seconds and the incoming theme up over 0.65 seconds. Start with momentum and leave out the arrival alarm.
 
 ### Double Jaw
 
@@ -706,7 +706,7 @@ Instrumental dark electro house at 130 BPM. Firm four-on-the-floor pulse, offbea
 
 ## Epic music
 
-The six secret encounter slots shuffle. `epic1.mp3` and `epic3.mp3` currently contain identical audio, confirmed by matching SHA-256 hashes. If you want one new track to remove the duplicate, start with **Broken Constellation** for slot 3.
+The six secret encounter songs shuffle. The newest, `music/epic/epic7.ogg`, is a finished song and has no prompt here. `epic3.mp3` contained the same audio as `epic1.mp3`, confirmed by matching SHA-256 hashes, so it was deleted and slot 3 is empty. If you want one new track for slot 3, start with **Broken Constellation**.
 
 ### The Last Stand · opening
 
@@ -726,7 +726,7 @@ Instrumental high-speed symphonic breaks, 160 BPM. Interlock a fast snare patter
 
 ### Broken Constellation
 
-**Suno · 138 BPM** · `music/epic/epic3.mp3` · Suggested replacement for the duplicate.
+**Suno · 138 BPM** · `music/epic/epic3.mp3` · Suggested new song for the unused slot 3.
 
 ```text
 Instrumental cosmic ritual in 6/8, dotted-quarter pulse at 138 BPM. Open with deep frame drums and a bowed bass circling one unresolved note. A fragile celesta plays three isolated rising notes, answered by two low distorted horn tones. Add a restless rolling synth pattern underneath. Preserve the swaying pulse through the loop, with silence between melodic phrases. No choir, words, alarms or sound effects.

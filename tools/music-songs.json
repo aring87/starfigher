@@ -1,0 +1,275 @@
+{
+ "bitrate": 128000,
+ "ceiling": -1.5,
+ "loudness": {
+  "level": -13.6,
+  "boss": -13.3,
+  "epic": -12.9
+ },
+ "songs": {
+  "level11": {
+   "kind": "level",
+   "original": "level.wav",
+   "file": "music/level11.ogg",
+   "made": {
+    "bytes": 1474937,
+    "sha256": "441d073a3de99e4f531569dd50f3cf8e473dd7f6c6f0654bbc758fe184dfc822",
+    "seconds": 91.08,
+    "channels": 2,
+    "gain": 1.85,
+    "loudness": -13.6,
+    "peak": -2.47,
+    "match": 0.9897,
+    "kbps": 130,
+    "master": {
+     "seconds": 91.08,
+     "channels": 2,
+     "loudness": -15.45,
+     "peak": -4.46
+    }
+   }
+  },
+  "level12": {
+   "kind": "level",
+   "original": "level2.wav",
+   "file": "music/level12.ogg",
+   "made": {
+    "bytes": 1373361,
+    "sha256": "7d392e8d60376d19b0eb9a1979d573c66edab6d3240b1b4312e695c77c01cef8",
+    "seconds": 84.8,
+    "channels": 2,
+    "gain": 1.28,
+    "loudness": -13.59,
+    "peak": -2.72,
+    "match": 0.9873,
+    "kbps": 130,
+    "master": {
+     "seconds": 84.8,
+     "channels": 2,
+     "loudness": -14.88,
+     "peak": -4.49
+    }
+   }
+  },
+  "level13": {
+   "kind": "level",
+   "original": "level3.wav",
+   "file": "music/level13.ogg",
+   "made": {
+    "bytes": 1456800,
+    "sha256": "732b5a73c71d40de879d7f95ee3dbf62f40e626d880ec3767f23fda193968d5c",
+    "seconds": 89.96,
+    "channels": 2,
+    "gain": 1.42,
+    "loudness": -13.6,
+    "peak": -2.6,
+    "match": 0.9902,
+    "kbps": 130,
+    "master": {
+     "seconds": 89.96,
+     "channels": 2,
+     "loudness": -15.02,
+     "peak": -4.64
+    }
+   }
+  },
+  "level14": {
+   "kind": "level",
+   "original": "level4.wav",
+   "file": "music/level14.ogg",
+   "made": {
+    "bytes": 1728728,
+    "sha256": "82062fa34008acf4f58bf760da22d65340cbef5c885bf2845cec3cfffd0abdcd",
+    "seconds": 106.76,
+    "channels": 2,
+    "gain": 1.31,
+    "loudness": -13.59,
+    "peak": -3.05,
+    "match": 0.9898,
+    "kbps": 130,
+    "master": {
+     "seconds": 106.76,
+     "channels": 2,
+     "loudness": -14.91,
+     "peak": -4.68
+    }
+   }
+  },
+  "level15": {
+   "kind": "level",
+   "original": "level5.wav",
+   "file": "music/level15.ogg",
+   "made": {
+    "bytes": 1043200,
+    "sha256": "4e9f8a4da27b19ad91fdb28d1162e01f1edb8874d87c0503b64c4f157964f762",
+    "seconds": 64.4,
+    "channels": 2,
+    "gain": 1.62,
+    "loudness": -13.6,
+    "peak": -2.16,
+    "match": 0.9909,
+    "kbps": 130,
+    "master": {
+     "seconds": 64.4,
+     "channels": 2,
+     "loudness": -15.22,
+     "peak": -4.28
+    }
+   }
+  },
+  "level16": {
+   "kind": "level",
+   "original": "level6.wav",
+   "file": "music/level16.ogg",
+   "made": {
+    "bytes": 1276333,
+    "sha256": "7a7abec67fd4042e4c802212511177acb2ea513f53d014f58f4ab1b7cdcdedf3",
+    "seconds": 78.8,
+    "channels": 2,
+    "gain": 1.61,
+    "loudness": -13.59,
+    "peak": -2.38,
+    "match": 0.9914,
+    "kbps": 130,
+    "master": {
+     "seconds": 78.8,
+     "channels": 2,
+     "loudness": -15.21,
+     "peak": -4.59
+    }
+   }
+  },
+  "boss15": {
+   "kind": "boss",
+   "original": "boss.wav",
+   "file": "music/bosses/boss15.ogg",
+   "made": {
+    "bytes": 1800683,
+    "sha256": "0c0028e712202816170ee3286413ed4a881cacdcba22f41038bf25d85c47aac5",
+    "seconds": 111.2,
+    "channels": 2,
+    "gain": 2.11,
+    "loudness": -13.29,
+    "peak": -1.84,
+    "match": 0.9887,
+    "kbps": 130,
+    "master": {
+     "seconds": 111.2,
+     "channels": 2,
+     "loudness": -15.41,
+     "peak": -4.55
+    }
+   }
+  },
+  "boss16": {
+   "kind": "boss",
+   "original": "boss2.wav",
+   "file": "music/bosses/boss16.ogg",
+   "made": {
+    "bytes": 1450371,
+    "sha256": "da6472938414fb33443dcc517a1ba1760167f98242a854ec2dda47a993e898e5",
+    "seconds": 89.56,
+    "channels": 2,
+    "gain": 2.4,
+    "loudness": -13.3,
+    "peak": -1.84,
+    "match": 0.9871,
+    "kbps": 130,
+    "master": {
+     "seconds": 89.56,
+     "channels": 2,
+     "loudness": -15.7,
+     "peak": -4.97
+    }
+   }
+  },
+  "boss17": {
+   "kind": "boss",
+   "original": "boss3.wav",
+   "file": "music/bosses/boss17.ogg",
+   "made": {
+    "bytes": 1001828,
+    "sha256": "94bb1b3b0b02856384c8fd5070b2154cb04fab7d5dd43a0e07c856b7682d46d3",
+    "seconds": 61.84,
+    "channels": 2,
+    "gain": 2.14,
+    "loudness": -13.29,
+    "peak": -1.78,
+    "match": 0.9894,
+    "kbps": 130,
+    "master": {
+     "seconds": 61.84,
+     "channels": 2,
+     "loudness": -15.44,
+     "peak": -4.48
+    }
+   }
+  },
+  "boss18": {
+   "kind": "boss",
+   "original": "boss4.wav",
+   "file": "music/bosses/boss18.ogg",
+   "made": {
+    "bytes": 1127386,
+    "sha256": "e53d2fb035b4522366f7a610427bc7396c376de74fbe17550a235c597d2b2fce",
+    "seconds": 69.6,
+    "channels": 2,
+    "gain": 2.07,
+    "loudness": -13.29,
+    "peak": -1.79,
+    "match": 0.9889,
+    "kbps": 130,
+    "master": {
+     "seconds": 69.6,
+     "channels": 2,
+     "loudness": -15.37,
+     "peak": -4.37
+    }
+   }
+  },
+  "boss19": {
+   "kind": "boss",
+   "original": "boss5.wav",
+   "file": "music/bosses/boss19.ogg",
+   "made": {
+    "bytes": 1897707,
+    "sha256": "a332c7ded905bcbb19c8ccdb6cc6274021ede18c04139becacfa914e2ebba40f",
+    "seconds": 117.2,
+    "channels": 2,
+    "gain": 1.75,
+    "loudness": -13.29,
+    "peak": -1.89,
+    "match": 0.9892,
+    "kbps": 130,
+    "master": {
+     "seconds": 117.2,
+     "channels": 2,
+     "loudness": -15.05,
+     "peak": -4.17
+    }
+   }
+  },
+  "epic7": {
+   "kind": "epic",
+   "original": "epic boss.wav",
+   "file": "music/epic/epic7.ogg",
+   "made": {
+    "bytes": 1923503,
+    "sha256": "662a6f553670daf1b556dd79afc4ffa33d0cd188d7668422c467a40b7f4fd77f",
+    "seconds": 118.8,
+    "channels": 2,
+    "gain": 1.83,
+    "loudness": -12.89,
+    "peak": -2,
+    "match": 0.9906,
+    "kbps": 130,
+    "master": {
+     "seconds": 118.8,
+     "channels": 2,
+     "loudness": -14.73,
+     "peak": -4.92
+    }
+   }
+  }
+ }
+}

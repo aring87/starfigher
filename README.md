@@ -150,7 +150,7 @@ The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including
 
 **Listen for the difference.** Striking an exposed core plays the core hit if it survives. Destroying the part plays the core break. If you had the game open before updating, press **Ctrl+F5** on the title screen. Use the audio mixer to turn down music while comparing. The [sound check](SOUND_ASSETS.md#compare-effects) lets you play the clips separately.
 
-The title uses **Space Blaster**. The game shuffles 11 sector tracks, 11 Apex tracks and six epic slots independently. Music continues through recovery. At an Apex arrival, the previous theme fades down for 4.2 seconds and the next fades in over 0.65 seconds.
+The title uses **Space Blaster**. The game shuffles 17 sector tracks, 14 Apex tracks and six epic tracks independently. Music continues through recovery. At an Apex arrival, the previous theme fades down for 4.2 seconds and the next fades in over 0.65 seconds.
 
 ## Story Theater
 

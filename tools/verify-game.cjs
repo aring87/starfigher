@@ -333,7 +333,7 @@ function createGame(options = {}) {
     skipBossLabSegment, presentTacticalRetrofit, chooseTacticalRetrofit, tacticalRetrofitChoices,
     update, draw, hud, loop, damage, updateEpicToxin, releaseCharge, pause,
     openSkillTree, closeSkillTree, normalizeGearItem, generateGear, gearComboStates,
-    bankRunLoot, renderGarage, goMenu, collectCombatPickup,collectGear,fire,particlesAt,debrisAt,addParticle,
+    bankRunLoot, renderGarage, goMenu, playLevelMusic, playBossMusic, playEpicBossMusic, collectCombatPickup,collectGear,fire,particlesAt,debrisAt,addParticle,
     spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,
     stageCountdown,get missionPacing(){return{firstElite:LEVEL_ONE_ELITE_TIME,firstPost:LEVEL_ONE_POST_TIME,elite:STAGE_ELITE_TIME,post:STAGE_POST_ELITE_TIME,apex:STAGE_ELITE_TIME+STAGE_POST_ELITE_TIME}},get postEliteClock(){return stagePostEliteClock},setPostEliteClock(value){stagePostEliteClock=value},
     storage, saveProfile, readProfileSlot, loadBossAsset, preloadBossAssets,
@@ -387,7 +387,22 @@ function createGame(options = {}) {
   const runtimeSource=options.ruleset==='streamlined-v1'?source:source.replace("DEFAULT_RUN_RULESET='streamlined-v1'","DEFAULT_RUN_RULESET='classic-v1'");
   const end = runtimeSource.lastIndexOf('})();');
   assert.ok(end > 0, 'Game IIFE closure must be present');
-  vm.runInContext(runtimeSource.slice(0, end) + accessors + runtimeSource.slice(end), context, { filename: 'game.js' });
+  // Shuffling a song list draws random numbers. Checks with a fixed seed were written when the lists held 11, 11
+  // and 6 songs, so the shuffle keeps drawing that many here and gets its own numbers for the real work.
+  // Songs can then come and go without changing which enemies a seeded flight meets. Frozen old builds that pass
+  // a plain count keep their own.
+  const steadySongs = `
+  if(typeof nextMusicTrack==='function'){
+    const deal=nextMusicTrack,usual={level:11,boss:11,epic:6},left={level:0,boss:0,epic:0};let dice=20261224;
+    nextMusicTrack=function(kind,source){
+      if(!left[kind]){left[kind]=Array.isArray(source)?usual[kind]:source;for(let i=1;i<left[kind];i++)Math.random()}
+      left[kind]--;const random=Math.random;
+      Math.random=()=>{dice=(Math.imul(dice,1664525)+1013904223)>>>0;return dice/4294967296};
+      try{return deal(kind,source)}finally{Math.random=random}
+    };
+  }
+  `;
+  vm.runInContext(runtimeSource.slice(0, end) + accessors + steadySongs + runtimeSource.slice(end), context, { filename: 'game.js' });
   const api = sandbox.__gameTest;
   function simulate(seconds, drawEvery = 30) {
     for (let frame = 0; frame < Math.ceil(seconds * 60); frame++) {
@@ -409,6 +424,14 @@ function test(name, fn) {
   catch (error) { fail(error); }
 }
 const nextTick = () => new Promise(resolve => setImmediate(resolve));
+// Every song each shuffle list must hold: the older ones, and all songs in tools/music-songs.json.
+const addedSongs = Object.values(JSON.parse(fs.readFileSync(path.join(root, 'tools/music-songs.json'), 'utf8')).songs);
+const songList = (kind, older) => [...older.map(file => 'music/' + file), ...addedSongs.filter(song => song.kind === kind).map(song => song.file)].sort();
+const songLists = {
+  level: songList('level', [1,2,3,4,5,6,7,8,9,10].map(n => `level${n}.mp3`).concat('galaxy-groove.ogg')),
+  boss: songList('boss', [1,3,4,11,12,13,14].map(n => `bosses/boss${n}.mp3`).concat('bosses/deep-space-808.ogg', 'bosses/galactic-house.ogg')),
+  epic: songList('epic', [1,2,4,5,6].map(n => `epic/epic${n}.mp3`)),
+};
 
 function weakpointPaint(api,enemy){
   const ctx=api.drawingContext,materials=api.materialContext,bloodstar=enemy.kind==='boss'&&!enemy.epic&&enemy.type===0,scratch=api.bloodstarContext;ctx.trace=[];materials.trace=[];scratch.trace=[];ctx.resetTransform();api.setShake(0);
@@ -1402,7 +1425,7 @@ test('Spotify music: CONNECT loads the module on demand, and Spotify and the gam
   assert.deepEqual(s.log, ['create', 'bind', ['level', .3, false], ['away', false], 'connect']);
   find('#spotify-connect').dispatchEvent({ type: 'click' }); await nextTick(); assert.equal(s.log.filter(item => item === 'create').length, 1, 'The module is created once');
   s.ctl.hold = true; s.changed(); assert.equal(music.paused, true, 'The soundtrack steps aside the moment Spotify plays');
-  api.start('story'); assert.match(music.src, /^music\/(?:level\d+\.mp3|galaxy-groove\.ogg)$/); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
+  api.start('story'); assert.ok(songLists.level.includes(music.src), music.src); assert.equal(music.paused, true, 'Level music is prepared but never fights Spotify'); api.goMenu(); api.start('rush');
   find('#music-volume').value = 50; find('#music-volume').dispatchEvent({ type: 'input' }); assert.deepEqual(s.log.at(-1), ['level', .5, false], 'The MUSIC slider moves Spotify too');
   find('#sound-btn').onclick(); assert.deepEqual(s.log.at(-1), ['level', .5, true], 'SOUND: OFF mutes Spotify'); find('#sound-btn').onclick();
   const before = s.log.length; api.flushBossArrival();
@@ -1539,11 +1562,25 @@ test('menu intro uses the supplied track and stays continuous through front-end 
 
 test('menu intro yields to gameplay and returns without interfering with pause or Field Modules',()=>{
   const game=createGame(),{api}=game,music=api.soundtrack;
-  api.start('story');assert.match(music.src,/^music\/(?:level\d+\.mp3|galaxy-groove\.ogg)$/);const level=music.src;music.currentTime=18;
+  api.start('story');assert.ok(songLists.level.includes(music.src),music.src);const level=music.src;music.currentTime=18;
   api.presentTacticalRetrofit();leaveBossGarage(api);assert.equal(music.src,level);assert.equal(music.paused,false);
   api.chooseTacticalRetrofit(api.tacticalRetrofitChoices()[0]);api.pause();assert.equal(music.paused,true);
   game.sandbox.dispatchEvent({type:'focus'});assert.equal(music.paused,true);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');assert.equal(music.paused,false);
-  api.start('rush');api.flushBossArrival();assert.match(music.src,/^music\/bosses\/(?:boss\d+\.mp3|(?:deep-space-808|galactic-house)\.ogg)$/);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
+  api.start('rush');api.flushBossArrival();assert.ok(songLists.boss.includes(music.src),music.src);api.goMenu();assert.equal(music.src,'music/menu-intro.mp3');
+});
+
+test('music lists: every song plays once before a repeat, every file is there, and added songs are stereo and match their record',()=>{
+  const {api,sandbox}=createGame(),music=api.soundtrack,play={level:api.playLevelMusic,boss:api.playBossMusic,epic:api.playEpicBossMusic};
+  for(const [kind,list] of Object.entries(songLists)){
+    assert.equal(new Set(list).size,list.length);
+    for(let round=0;round<3;round++)assert.deepEqual(list.map(()=>{play[kind]();return music.src}).sort(),list,kind+' songs, round '+round);
+    for(const file of list){requestedAssets.add(file);assert.ok(fs.statSync(path.join(root,file)).size>9e5,file)}
+  }
+  for(const song of addedSongs){
+    const bytes=fs.readFileSync(path.join(root,song.file));assert.equal(bytes.toString('latin1',0,4)+bytes.toString('latin1',28,36),'OggSOpusHead',song.file);assert.equal(bytes[37],2,song.file+' is stereo');
+    assert.equal(require('crypto').createHash('sha256').update(bytes).digest('hex'),song.made.sha256,song.file);
+    assert.ok(Math.abs(song.made.seconds-song.made.master.seconds)<.01&&song.made.peak<-1,song.file);
+  }
 });
 
 test('menu intro retries browser-blocked autoplay on clicks and keyboard input',()=>{
@@ -3163,8 +3200,8 @@ test('mission pacing: developer next-segment controls advance later levels throu
 test('all runtime requested and shipping entry assets exist', () => {
   for (const match of html.matchAll(/(?:src|href)="((?!https?:)[^"]+)"/g)) requestedAssets.add(match[1]);
   for (let index = 1; index <= 10; index++) requestedAssets.add(`music/level${index}.mp3`);
-  for (const index of [1, 3, 4, 9, 10, 11, 12, 13, 14]) requestedAssets.add(`music/bosses/boss${index}.mp3`);
-  for (let index = 1; index <= 6; index++) requestedAssets.add(`music/epic/epic${index}.mp3`);
+  for (const index of [1, 3, 4, 11, 12, 13, 14]) requestedAssets.add(`music/bosses/boss${index}.mp3`);
+  for (const index of [1, 2, 4, 5, 6]) requestedAssets.add(`music/epic/epic${index}.mp3`);
   const missing = [...requestedAssets].filter(asset => {
     const clean = asset.split('?')[0];
     return clean && !clean.startsWith('data:') && !fs.existsSync(path.join(root, clean));
