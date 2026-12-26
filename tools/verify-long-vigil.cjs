@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),harness=path.join(__dirname,'verify-game.cjs');
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
-support=support.replace(hook,hook+'startStoryLab,checkpointLabel,addVigilHazard,sendVigil,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get stats(){return runStats},currentStage,stageCountdown,');
+support=support.replace(hook,hook+'startStoryLab,beginEpicRitual,epicRitualObjective,togglePodMount,get guardians(){return epicHeavies},checkpointLabel,addVigilHazard,sendVigil,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get stats(){return runStats},currentStage,stageCountdown,');
 // The real length of every recorded line, so the talking is timed as it will be heard.
 const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
@@ -69,6 +69,44 @@ test('Blight wakes in the last room, and its poison can hurt only twice after a 
   const b=a.foe;b.phase=2;b.ritual=null;b.toxinProtected=false;b.toxinHits=0;b.toxinTick=2.6;p.hp=8;p.inv=0;let time=0;const falls=[];let hp=8;
   run(a,()=>b.toxinProtected||time>20,()=>{time+=step;a.enemyShots.length=0;a.stageHazards.length=0;b.cool=9;b.x=1400;p.x=120;p.y=500;b.phase=2;if(p.hp<hp){falls.push(+time.toFixed(1));hp=p.hp}},25);
   assert.equal(falls.length,2,falls.join());assert.equal(p.hp,6);assert.ok(falls[1]-falls[0]>4);
+});
+// Previous coverage skipped intermissions by reducing boss HP directly. These
+// tests use the actual mount recall, shot trajectories, cadence and timer.
+function guardianTrial(phase,color,level=1,pod=true){
+  const {a}=lab(360),p=a.player;run(a,()=>a.foe,safe(a),12);
+  const b=a.foe;b.phase=phase;b.hp=b.max*(1-phase*.25);b.intro=0;b.buildScale=1.45;
+  p.x=500;p.y=270;p.inv=99;p.gun=3;p.damage=1;p.critChance=0;p.bits=0;p.missileLevel=0;
+  Object.assign(p,{laserColor:color,laserLevel:pod?level:0,podDamage:1,rearForce:1,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,forceFireTimer:0,forcePendingCharge:0});
+  Object.assign(p.pod,{owned:pod,mode:'docked',dockSide:'front',returnSide:'front',x:p.x+50,y:p.y});
+  a.beginEpicRitual(b);return{a,p,b,back:a.guardians.find(h=>h.side==='rear')};
+}
+for(const phase of [2,3])for(const color of ['red','blue','yellow']){
+  test(`Vigil phase ${phase}: level-one ${color} rear Force breaks the ritual with time to spare`,()=>{
+    const {a,p,b,back}=guardianTrial(phase,color);
+    assert.ok(back.rearForceOnly&&back.rearForceVulnerability>1);
+    const hp=back.hp;a.shots.push({x:back.x,y:back.y,vx:0,vy:0,r:3,d:500});a.update(step);
+    assert.equal(back.hp,hp,'A forward shot cannot bypass the rear shield');
+    assert.match(a.epicRitualObjective(b),/FLIP/);
+    a.togglePodMount();let waited=0;while(p.pod.mode!=='docked'&&waited<2){a.update(step);waited+=step}
+    assert.equal(p.pod.dockSide,'rear');assert.equal(p.pod.mode,'docked');
+    assert.match(a.epicRitualObjective(b),/REAR FORCE BONUS/);
+    let time=0,next=0;while(b.ritual?.result===null&&time<30){
+      p.inv=99;p.y=270;if(time>=next){a.releaseCharge();next+=.36}a.update(step);time+=step
+    }
+    assert.equal(b.ritual.result,true,`remaining ${b.ritual.timer.toFixed(2)}, rear health ${back.hp.toFixed(2)}`);
+    assert.ok(b.ritual.timer>1,`Only ${b.ritual.timer.toFixed(2)} seconds left`);
+    console.log(`  ${color} phase ${phase}: cleared in ${(b.ritual.max-b.ritual.timer).toFixed(2)}s of ${b.ritual.max}s`);
+    run(a,()=>!b.ritual,safe(a),2);assert.equal(b.toxinProtected,true,'The poison stays off');
+  });
+}
+test('Vigil rear guardian remains vulnerable to the fighter when no Force laser is owned',()=>{
+  const {a,p,b,back}=guardianTrial(2,'red',1,false);assert.equal(back.rearForceOnly,false);p.x=back.x-90;
+  let time=0,next=0;while(b.ritual?.result===null&&time<20){p.inv=99;if(time>=next){a.releaseCharge();next+=.3}a.update(step);time+=step}
+  assert.equal(b.ritual.result,true);
+});
+test('ordinary Epic encounters retain the original ritual rules and rear-only shield',()=>{
+  const {a}=game();a.startEpicBossLab(1);const b=a.boss,p=a.player;b.phase=2;p.pod.owned=true;p.laserLevel=1;a.beginEpicRitual(b);
+  assert.equal(b.ritual.max,10);assert.equal(a.guardians[0].rearForceOnly,true);assert.equal(a.guardians[0].rearForceVulnerability,1);
 });
 test('when it falls, the wall is cleared, everything is said, and Silent Embassy begins',()=>{
   const {a,films}=visit(4);a.player.hp=8;run(a,()=>a.story.zone===3,reader(a),260);assert.equal(a.profile.checkpoint.stageClock,360);run(a,()=>a.foe,safe(a),12);const epics=a.stats.epicBosses,gear=a.profile.inventory?.length||0;finish(a);run(a,()=>a.story.step==='after',safe(a),12);
