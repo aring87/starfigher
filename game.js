@@ -4349,7 +4349,7 @@
     const count=beat.count||1,flip=beat.flip?-1:1;
     if(beat.kind==='procession'){
       // One glowing line. Each ship flies the exact curve of the ship ahead.
-      for(let i=0;i<count;i++)zoneEnemy(i?'wing':'drone',W+34+i*41,H*beat.y,{speed:128*sectorThreat().movementScale,cool:i?99:1.5,serpent:{y:H*beat.y,reach:112*flip,wave:W*.62}})
+      for(let i=0;i<count;i++)zoneEnemy(i?'wing':'drone',W+34+i*41,H*beat.y,{speed:128*sectorThreat().movementScale,cool:i?99:1.5,serpent:{y:H*beat.y,reach:(beat.rise||112)*flip,wave:beat.span||W*.62}})
     }else if(beat.kind==='lurkers'){
       // Asleep on the rock. Light or company wakes them.
       for(let i=0;i<count;i++){
@@ -6583,6 +6583,19 @@
       return
     }
     ctx.translate(h.x,h.y);
+    // Show the pull boundary before it reaches the fighter. The solid orange
+    // rim is still the contact hazard. No reliance on a pulse or color alone.
+    ctx.save();
+    const sector=Math.atan2(player.y-h.y,player.x-h.x),reach=GRAVITY_PULL_RANGE;
+    ctx.rotate(sector);ctx.lineWidth=1.5;ctx.strokeStyle='#89e8ff98';
+    ctx.beginPath();ctx.arc(0,0,reach,-.34,.34);ctx.stroke();
+    if(Math.hypot(player.x-h.x,player.y-h.y)<reach)for(const a of [-.31,0,.31]){
+      ctx.save();ctx.rotate(a);ctx.beginPath();
+      ctx.moveTo(reach+4,-4);ctx.lineTo(reach-3,0);ctx.lineTo(reach+4,4);
+      ctx.lineWidth=4;ctx.strokeStyle='#050d21';ctx.stroke();
+      ctx.lineWidth=2;ctx.strokeStyle='#a7faff';ctx.stroke();ctx.restore()
+    }
+    ctx.restore();
     const glow=ctx.createRadialGradient(0,0,r,0,0,r*2.7);
     glow.addColorStop(0,'#ff814adc');glow.addColorStop(.26,'#ec466c68');
     glow.addColorStop(.64,'#8e49e933');glow.addColorStop(1,'#5029bf00');
@@ -8073,7 +8086,18 @@
     }
     c.restore()
   }
+  const fieldPickupArt=new Map();
   function drawPickupSprite(p,target=ctx){
+    const icon=p.type==='crystal'?'force-'+p.color:p.type;
+    if(['force-red','force-blue','force-yellow','missile','bit','shield'].includes(icon)){
+      let sprite=fieldPickupArt.get(icon);
+      if(!sprite){sprite=loadBossAsset('assets/field/pickups/'+icon+'.png',true);fieldPickupArt.set(icon,sprite);sprite.preload()}
+      if(sprite.ready&&sprite.naturalWidth){
+        target.save();target.translate(p.x,p.y);target.imageSmoothingEnabled=true;
+        if(!settings.reducedMotion)target.rotate(.07*Math.sin((p.spin||0)*1.5));
+        target.drawImage(sprite,-24,-24,48,48);target.restore();return
+      }
+    }
     const c=target,tier=clamp(Math.floor(p.gear?.tier||0),0,4),spin=p.spin||0,color=p.type==='gear'?gearColor(p.gear):p.type==='crystal'?forceColors[p.color]:p.type==='missile'?'#ff9b4f':p.type==='bit'?'#d9f8ff':'#ffd166';
     c.save();c.translate(p.x,p.y);c.shadowColor=color;c.shadowBlur=12;c.strokeStyle=color;c.fillStyle='#091322';c.lineWidth=1.6;
     if(p.type==='gear'){
@@ -9058,6 +9082,95 @@
       drawMaterialSocketSample(asset,sourceRect,{x:offset.dx,y:offset.dy,w:rx*2,h:ry*2},{frameBounds:{x:col*sw,y:row*sh,w:sw,h:sh},...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,hue:miniBossMaterialHues[e.type]?.[index],hueSpread:42,lowLight:true,seed:index+e.type*3})
     }
   }
+// The game owns vulnerability. Shutter travel never opens or extends a damage window.
+const signalShutters=(()=>{
+  const tracking=new WeakMap(),cache=new Map();
+  const sat=n=>Math.max(0,Math.min(1,n)),ease=t=>t*t*(3-2*t);
+  const spectra=['#37e5ff','#d58aff','#ff436d','#ff9941','#72ff96','#86acff'];
+  const hues=[2,3,1,0,4,0,1,1,3,2],small=[0,3,4,1,0,4,1,3,5,2];
+  function color(e,i){
+    if(e.kind==='mini')return e.type===0&&i===1?1:small[e.type]??0;
+    return e.epic?(e.epicId===0?1:4):hues[e.type]??1
+  }
+  function read(e,n,local,open,calm){
+    const prior=tracking.get(n),tm=e.clock||0;
+    const pre=e.kind==='mini'?.52:e.type===0&&!e.epic?(e.phase===1?.55:.42):0;
+    const timed=e.weakTelegraph>0?sat(1-e.weakTelegraph/(pre||.42)):
+      !pre&&!e.weakOpen&&Number.isFinite(e.weakTimer)&&e.weakTimer>0?sat(1-e.weakTimer/.29):0;
+    const tell=Math.max(timed,local.state==='opening'?sat(local.telegraph):0);
+    const valid=prior&&prior.phase===e.phase&&prior.owner===e&&tm>=prior.tm&&tm-prior.tm<.25;
+    let part=0;
+    if(open){
+      const at=valid&&prior.open?prior.at:tm;
+      part=calm?1:.68+.32*ease(sat((tm-at)/.083));
+      tracking.set(n,{owner:e,phase:e.phase,tm,at,open,part});
+    }else{
+      part=calm?0:.62*ease(tell);
+      if(valid&&!calm&&prior.part>part)part=Math.max(part,prior.part-(tm-prior.tm)*7.5);
+      tracking.set(n,{owner:e,phase:e.phase,tm,open,part});
+    }
+    return {step:Math.round(part*14),live:open,warn:!open&&tell>0,stress:local.stress>.48}
+  }
+  function texture(tone,s){
+    const key=tone*1000+s.step*8+(s.live?4:s.warn?2:s.stress?1:0);
+    if(cache.has(key))return cache.get(key);
+    const tex=document.createElement('canvas');tex.width=tex.height=100;
+    const b=tex.getContext('2d'),u=s.step/14,hot=spectra[tone],edge=s.live?'#f4ffff':s.warn?hot:'#6783a8';
+    b.translate(50,50);
+    function poly(points,fill,stroke,l=1){
+      b.beginPath();for(let i=0;i<points.length;i+=2)i?b.lineTo(points[i],points[i+1]):b.moveTo(points[i],points[i+1]);
+      b.closePath();b.fillStyle=fill;b.fill();if(stroke){b.lineWidth=l;b.strokeStyle=stroke;b.stroke()}
+    }
+    function grad(y,z,colors){const g=b.createLinearGradient(0,y,0,z);colors.forEach((c,j)=>g.addColorStop(j/(colors.length-1),c));return g}
+    // Tapered internal cavity, guides and two opposing armor leaves.
+    const mouth=[-40,0,-25,-21,12,-24,35,-13,40,0,25,21,-12,24,-35,13];
+    poly(mouth,'#050712','#090e1d',4);
+    b.save();b.clip();
+    const light=b.createRadialGradient(0,0,1,0,0,32);
+    light.addColorStop(0,s.live?'#ffffff':s.warn?hot:'#243450');
+    light.addColorStop(.5,s.live?hot:s.warn?hot+'6a':'#121a32');
+    light.addColorStop(1,s.live?hot+'40':'#040615');b.fillStyle=light;b.fillRect(-43,-30,86,60);
+    if(s.live){
+      b.shadowColor=hot;b.shadowBlur=9;
+      poly([-30,0,-9,-13,10,-12,30,0,8,13,-11,11],hot,'#ffffff',2);
+      poly([-21,0,-7,-9,5,-9,20,0,6,9,-7,9],'#ffffff');
+      b.shadowBlur=0
+    }
+    b.restore();
+    for(let j=0;j<2;j++){
+      b.save();if(j)b.rotate(Math.PI);
+      b.translate(u*5,-u*18);b.rotate(u*.06);
+      const steel=grad(-23,3,j?['#0b101e','#1c2437','#373f5a','#101628']:['#8797b2','#45546c','#1d2639','#0b1020']);
+      poly([-41,-1,-29,-17,-7,-24,23,-21,36,-9,39,0,8,0,2,-4,-6,0],steel,'#060914',3);
+      poly([-36,-3,-27,-15,-6,-21,20,-18,8,-15,-23,-12],j?'#3b475d':'#aab9d4');
+      poly([-23,-4,-15,-12,18,-12,29,-4,7,-5,2,-9,-7,-4],'#080e1c');
+      poly([-13,-8,-9,-11,13,-11,17,-8],s.warn||s.live||s.stress?hot:'#354866');
+      poly([-33,-2,-6,-3,1,-6,8,-3,32,-2,9,0,2,-3,-6,0],edge);
+      b.restore()
+    }
+    if(s.live){
+      b.globalCompositeOperation='lighter';b.fillStyle='#ebffff';b.fillRect(-29,-1.4,58,2.8)
+    }
+    cache.set(key,tex);return tex
+  }
+  function draw(c,e,nodes,point,view,exposed,calm,angle=0){
+    for(let i=0;i<nodes.length;i++){
+      const n=nodes[i];if(n.destroyed||n.hp<=0){tracking.delete(n);continue}
+      const p=point(e,n);if(!p||!Number.isFinite(p.x+p.y+p.r))continue;
+      const s=read(e,n,view(e,n),exposed(e,n),calm);
+      const side=e.kind==='mini'?i!==1:e.type===2?i<2:false;
+      const w=p.r*(side?1.86:2.42),h=p.r*(side?1.6:2.05);
+      c.save();c.translate(p.x,p.y);c.rotate(angle+(side?(i===0?.45:-.45):-.06));
+      c.imageSmoothingEnabled=true;c.drawImage(texture(color(e,i),s),-w/2,-h/2,w,h);c.restore()
+    }
+  }
+  return {draw,read}
+})();
+
+  function drawSignalShutters(e){
+    if(!e||!bossDamageAllowed(e)||e.leaving!=null&&e.kind==='boss'&&e.leaving>0)return;
+    signalShutters.draw(ctx,e,activeWeakNodes(e),worldWeakNode,(actor,n)=>coreExposure.view(actor,n),nodeIsExposed,settings.reducedMotion,bossVisualAngle(e))
+  }
   function drawMiniBossWeakPoints(e){ctx.save();applyEnemyPose(e,true);paintMiniBossWeakPoints(e);ctx.restore()}
   function drawWeakPoints(e){
     const isBoss=e.kind==='boss';if(!isBoss){drawMiniBossWeakPoints(e);return}
@@ -9343,7 +9456,7 @@
       if(!drawNativeFracturedBody(miniBoss,()=>paintMiniBossNativeBody(miniBoss))){
         atlasCell(2,2,0,0,miniBoss.def.w,miniBoss.def.h);
       }
-      ctx.restore();drawMiniBossFireFlash(miniBoss)
+      ctx.restore();drawSignalShutters(miniBoss);drawMiniBossFireFlash(miniBoss)
     }
     if(boss&&!boss.hidden){
       const d=boss.def,c=boss.epic?(boss.epicId===0?'#ee4cff':'#78ff56'):(boss.phase===1?d.c1:d.c2),hit=boss.hitFlash||0,frame=Math.floor(boss.clock*5)%2,row=boss.epic?0:boss.phase-1,size=boss.epic?292:boss.type===4?262:boss.type===5?232:boss.type===6?prismWardenRenderWidth:boss.type===7?gravebellRenderSize:boss.type===8?solarHydraRenderSize:boss.type===9?omegaHeartRenderSize:224;
@@ -9357,7 +9470,7 @@
         drawRefractionLine(beam,warning,true);
         drawEmitterCharge(beam.x,beam.y,warning?beam.age/REFRACTION_WARN:1,beam.color);
       }
-      drawWeakPoints(boss);if(boss.type===0)drawBloodstarAttackCue(boss);
+      drawWeakPoints(boss);drawSignalShutters(boss);if(boss.type===0)drawBloodstarAttackCue(boss);
     }
     drawBrokenJoints(miniBoss);drawBrokenJoints(boss);
     debris.forEach(drawScrap);

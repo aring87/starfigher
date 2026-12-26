@@ -129,6 +129,22 @@
       ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
       if(!broken){
         if(!lit){
+          // A single reflection crosses all five panes as the craft flies past.
+          // The clipped light disappears with broken glass, leaving the cracks clear.
+          const offset=view.calm?0:((view.heroX??W*.5)-W*.5)*.32;
+          const center=GLASS.x+GLASS.step*2.3+offset;
+          const sheen=ctx.createLinearGradient(center-115,y,center+115,y+85);
+          sheen.addColorStop(0,'#a7e6ff00');
+          sheen.addColorStop(.38,'#a7e6ff10');
+          sheen.addColorStop(.48,'#caf4ff45');
+          sheen.addColorStop(.51,'#eafaff6a');
+          sheen.addColorStop(.54,'#9fccf322');
+          sheen.addColorStop(1,'#a7e6ff00');
+          ctx.fillStyle=sheen;ctx.fillRect(x,y,w,h);
+          const rim=ctx.createLinearGradient(0,y,0,y+h);
+          rim.addColorStop(0,'#06142c87');rim.addColorStop(.22,'#06142c00');
+          rim.addColorStop(.9,'#e8c69500');rim.addColorStop(1,'#e8c69542');
+          ctx.fillStyle=rim;ctx.fillRect(x,y,w,h);
           ctx.fillStyle='#9fc4ea1c';ctx.fillRect(x,y,w,h);
           ctx.fillStyle='#e4f2ff26';for(const [a,b] of [[.08,.17],[.3,.05]]){ctx.beginPath();ctx.moveTo(x+w*(a+.42),y);ctx.lineTo(x+w*(a+.42+b),y);ctx.lineTo(x+w*(a+b),y+h);ctx.lineTo(x+w*a,y+h);ctx.closePath();ctx.fill()}
         }else{

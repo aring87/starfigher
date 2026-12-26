@@ -1192,6 +1192,57 @@
       }catch{toolsFailed=true}
       return !toolsFailed
     }
+    // A stage owns its decoded art. The procedural renderer remains the fallback
+    // for slow or missing images. A late callback can only touch its own kit.
+    const fieldZones=new Set('fleet carrier feeding trains glassworks furnace shelf drop bridge cathedral lightless geode canopy harvest clearing shape throat chamber dead calls shield mirrors scar bell clockwork slow edge turned quiet inside'.split(' '));
+    function loadPlate(kit,path,install){
+      if(typeof Image!=='function')return;
+      const pic=new Image();
+      pic.decoding='async';
+      pic.onload=()=>{
+        pic.onload=pic.onerror=null;
+        if(!kit.disposed&&pic.naturalWidth)install(pic)
+      };
+      pic.onerror=()=>{pic.onload=pic.onerror=null};
+      pic.src=path
+    }
+    function dressZone(kit,zone){
+      if(!fieldZones.has(zone.id))return;
+      const wall=zone.layers?.[0],panel=kit.strips[0];
+      loadPlate(kit,'assets/field/scenery/'+zone.id+'.jpg',pic=>{
+        if(wall?.fill&&panel){
+          // Leave the queued raster alone. It can finish in either order.
+          let art=pic;
+          if(wall.marks){
+            art=canvasOf(pic.naturalWidth,pic.naturalHeight);
+            const brush=art.getContext('2d');brush.drawImage(pic,0,0);
+            brush.scale(art.width*GRAIN/STRIP,art.height*GRAIN/H);
+            brush.shadowColor='#070912';brush.shadowBlur=3;stencil(brush,wall,null)
+          }
+          panel.plate=art
+        }else kit.plate=pic
+      });
+      const piece=(name,slot=name,frame=false)=>loadPlate(kit,'assets/field/set-pieces/'+name+'.webp',pic=>{
+        kit[slot]=frame?{ready:true,canvas:pic}:pic
+      });
+      if(zone.space?.shape)piece('shape','shape',true);
+      if(zone.bell)piece('bell','bell',true);
+      if(zone.lantern)piece('petal');
+      if(zone.swarm)piece('watcher','swarm');
+      if(zone.watchers){piece('watcher');piece('asleep')}
+      if(zone.id==='calls')loadPlate(kit,'assets/story/tether/moon.webp',pic=>{kit.moon=pic})
+    }
+    function paintPlate(view,zone){
+      const plate=stripsOf(view.stage,zone).plate;if(!plate)return;
+      // Slow, bounded camera travel keeps unique landmarks from repeating.
+      const {ctx}=view,k=Math.max(W/plate.naturalWidth,H/plate.naturalHeight)*1.04;
+      const w=k*plate.naturalWidth,h=k*plate.naturalHeight;
+      const pan=view.calm?.5:.5+.46*Math.sin(view.scroll*.00043);
+      const lift=view.calm?.5:clamp(.5+(view.heroY/H-.5)*.34,0,1);
+      ctx.save();ctx.imageSmoothingEnabled=true;
+      ctx.globalAlpha=zone.space?.80:.96;
+      ctx.drawImage(plate,(W-w)*pan,(H-h)*lift,w,h);ctx.restore()
+    }
     function stripsOf(stage,zone){
       const key=stage.id+'/'+zone.id;let kit=built.get(key);
       if(!kit){
@@ -1211,11 +1262,12 @@
           kit.strips=(zone.layers||[]).map((layer,index)=>buildStrip(layer,seed+index*97,H)).filter(Boolean);
           const front=zone.layers?.[zone.layers.length-1];if(front)kit.curtain=buildCurtain(front,seed+5,H)
         }catch{kit.strips=[]}
+        dressZone(kit,zone)
       }
       return kit
     }
     function prepare(stage){
-      for(const [key,kit] of built)if(!key.startsWith(stage.id+'/')){for(const strip of kit.strips)strip.painting.cancelled=true;if(kit.curtain)kit.curtain.cancelled=true;for(const part of ['shape','star','corona','bell'])if(kit[part])kit[part].cancelled=true;if(kit.core)kit.core.live.cancelled=kit.core.still.cancelled=true;for(const part of ['body','leg','farLeg'])if(kit.machine?.[part])kit.machine[part].cancelled=true;built.delete(key)}
+      for(const [key,kit] of built)if(!key.startsWith(stage.id+'/')){kit.disposed=true;for(const strip of kit.strips)strip.painting.cancelled=true;if(kit.curtain)kit.curtain.cancelled=true;for(const part of ['shape','star','corona','bell'])if(kit[part])kit[part].cancelled=true;if(kit.core)kit.core.live.cancelled=kit.core.still.cancelled=true;for(const part of ['body','leg','farLeg'])if(kit.machine?.[part])kit.machine[part].cancelled=true;built.delete(key)}
       if(!stage.zones?.length)return;
       tools();for(const zone of stage.zones){if(zone.art)image(zone.art)?.preload?.();stripsOf(stage,zone);if(zone.fog)fogTile(zone.fog.tint)}
     }
@@ -1242,10 +1294,12 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
-      const wall=stripsOf(view.stage,zone).strips[0];if(wall?.fill&&wall.ready)return;
+      const wall=stripsOf(view.stage,zone).strips[0];if(wall?.fill&&(wall.ready||wall.plate))return;
       if(zone.space){paintSpace(view,zone);if(zone.star)paintStar(view,zone);if(zone.hole)paintHole(view,zone);if(zone.swarm)paintSwarm(view,zone);if(zone.world)paintWorld(view,zone.world);if(zone.tether)paintTether(view,zone);if(zone.lantern)paintLantern(view,zone);if(zone.watchers)paintWatchers(view,zone);if(zone.aurora)paintAurora(view,zone.aurora);if(zone.kite)paintKite(view,zone.kite);return}
       const {ctx,stage}=view,art=image(zone.art||stage.art);
-      if(!art?.ready||!art.naturalWidth){const sky=ctx.createLinearGradient(0,0,0,H);stage.sky.forEach((color,i)=>sky.addColorStop(i/2,color));ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);return}
+      if(stripsOf(view.stage,zone).plate)paintPlate(view,zone);
+      else if(!art?.ready||!art.naturalWidth){const sky=ctx.createLinearGradient(0,0,0,H);stage.sky.forEach((color,i)=>sky.addColorStop(i/2,color));ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);return}
+      else {
       // Every second copy is mirrored, so any painting scrolls without a visible join.
       const tall=H*1.05,wide=art.naturalWidth*tall/art.naturalHeight,travel=view.calm?0:view.scroll*FAR_SPEED*(zone.drift??1);
       const lift=view.calm?-H*.025:-H*.025-clamp((view.heroY-H/2)/H,-.5,.5)*H*.04;
@@ -1260,6 +1314,7 @@
         ctx.save();ctx.globalCompositeOperation=mode;ctx.globalAlpha=alpha;
         if(Array.isArray(color)){const wash=ctx.createLinearGradient(0,0,0,H);color.forEach((c,i)=>wash.addColorStop(i/(color.length-1),c));ctx.fillStyle=wash}else ctx.fillStyle=color;
         ctx.fillRect(0,0,W,H);ctx.restore()
+      }
       }
       if(zone.storm)paintStorm(view,zone.storm);
       if(zone.aurora)paintAurora(view,zone.aurora);if(zone.kite)paintKite(view,zone.kite);
@@ -1419,6 +1474,7 @@
     function paintSpace(view,zone){
       const {ctx}=view,{space}=zone,shape=stripsOf(view.stage,zone).shape,lift=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5);
       const sky=ctx.createLinearGradient(0,0,W*.5,H);space.sky.forEach((c,i)=>sky.addColorStop(i/(space.sky.length-1),c));ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      paintPlate(view,zone);
       const drift=view.calm?0:view.scroll;ctx.save();
       for(let i=0;i<space.stars;i++){
         const depth=hash(i,3),wide=W+20,x=((hash(i,1)*wide-drift*(.015+depth*.05))%wide+wide)%wide-10,y=hash(i,2)*H+lift*8*depth,big=hash(i,4);
@@ -1431,13 +1487,15 @@
           ctx.save();ctx.translate(x,y);ctx.rotate(-.34);ctx.strokeStyle=m.ring;
           for(const [k,alpha,wide] of [[1.5,.5,3],[1.66,.75,5],[1.86,.35,3]]){ctx.globalAlpha=alpha;ctx.lineWidth=wide;ctx.beginPath();ctx.ellipse(0,0,m.r*k,m.r*k*.2,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke()}ctx.restore()
         };
-        ring(false);const ball=ctx.createRadialGradient(x-m.r*.45,y-m.r*.4,m.r*.1,x,y,m.r);m.colors.forEach((c,i)=>ball.addColorStop(i/(m.colors.length-1),c));ctx.fillStyle=ball;ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.fill();
-        ctx.save();ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.16;ctx.fillStyle=m.colors[m.colors.length-1];for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(x+(hash(i,8)-.5)*m.r,y+(i-2.5)*m.r*.34,m.r*1.2,m.r*(.05+.06*hash(i,9)),-.3,0,Math.PI*2);ctx.fill()}ctx.restore();ring(true)
+        const moon=stripsOf(view.stage,zone).moon;
+        if(moon)ctx.drawImage(moon,x-m.r*1.9,y-m.r*1.9,3.8*m.r,3.8*m.r);
+        else{ring(false);const ball=ctx.createRadialGradient(x-m.r*.45,y-m.r*.4,m.r*.1,x,y,m.r);m.colors.forEach((c,i)=>ball.addColorStop(i/(m.colors.length-1),c));ctx.fillStyle=ball;ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.fill();
+        ctx.save();ctx.beginPath();ctx.arc(x,y,m.r,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.16;ctx.fillStyle=m.colors[m.colors.length-1];for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(x+(hash(i,8)-.5)*m.r,y+(i-2.5)*m.r*.34,m.r*1.2,m.r*(.05+.06*hash(i,9)),-.3,0,Math.PI*2);ctx.fill()}ctx.restore();ring(true)}
       }
       if(shape?.ready){
         // It is never fast. It only never stops.
         const u=view.calm?.52:clamp((view.t-space.shape.from)/space.shape.over,0,1),x=W+30-u*(W+30+SHAPE.rim+60),y=-30+lift*22,breathe=view.calm?.5:.5+.5*Math.sin(view.t*1.1);
-        ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(shape.canvas,x,y,SHAPE.w,SHAPE.h);
+        ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(shape.canvas,x,y,SHAPE.w,SHAPE.h);
         const glow=dot(space.shape.heart);if(glow&&!view.clear){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2+.16*breathe;const r=210+30*breathe;ctx.imageSmoothingEnabled=true;ctx.drawImage(glow,x+SHAPE.rim+330-r,y+290-r,r*2,r*2)}
         ctx.restore()
       }
@@ -1470,7 +1528,7 @@
         // It hangs where the sun should be. When the fight starts, it is no longer hanging.
         const post=view.post??0,near=view.calm?.7:smooth((post-1)/28),gone=view.fight?1:0;bellAway+=clamp(gone-bellAway,-.05,.012);if(!view.fight)bellAway=0;
         const size=(.84+.3*near)*(1+.5*bellAway),toll=view.calm?0:.13*Math.sin(sun.toll*4.4)*Math.exp(-sun.toll*.85)+.012*Math.sin(view.t*.8);
-        if(bellAway<1){ctx.translate(x-6,-40-bellAway*330);ctx.rotate(toll);ctx.scale(size,size);ctx.globalAlpha=1-smooth(bellAway*1.2-.2);ctx.imageSmoothingEnabled=false;ctx.drawImage(bell.canvas,-BELL.w/2,y/size-189+40/size,BELL.w,BELL.h)}
+        if(bellAway<1){ctx.translate(x-6,-40-bellAway*330);ctx.rotate(toll);ctx.scale(size,size);ctx.globalAlpha=1-smooth(bellAway*1.2-.2);ctx.imageSmoothingEnabled=true;ctx.drawImage(bell.canvas,-BELL.w/2,y/size-189+40/size,BELL.w,BELL.h)}
       }
       ctx.restore();
       if(zone.bell){
@@ -1495,7 +1553,7 @@
           ctx.globalAlpha=(.12+.5*u)*Math.min(1,(1-u)*8);ctx.lineWidth=.9+1.1*hash(i,6);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()
         }
       }
-      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=size<1;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore()
+      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore()
     }
     // The swarm. It closes in from both sides until there is no way left. Then every ship turns at once.
     function paintSwarm(view,zone){
@@ -1593,11 +1651,11 @@
     // An anchored strip starts at its own left edge, so its landmark arrives on time.
     function stripAt(view,strip){return view.calm?0:-(((strip.anchored&&current?view.scroll-entered:view.scroll)*strip.speed)%STRIP)}
     function paintStrip(view,strip,swell=0){
-      if(!strip.ready)return;
-      const {ctx}=view;ctx.save();ctx.globalAlpha=strip.alpha;ctx.imageSmoothingEnabled=false;
+      if(!strip.ready&&!strip.plate)return;
+      const {ctx}=view;ctx.save();ctx.globalAlpha=strip.alpha;ctx.imageSmoothingEnabled=!!strip.plate;
       const y=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*strip.lift;
       for(let x=stripAt(view,strip);x<W;x+=STRIP){
-        if(!strip.sway||view.calm){ctx.drawImage(strip.canvas,x,y-strip.lift/2-swell,STRIP,H+strip.lift+swell*2);continue}
+        if(!strip.sway||view.calm){ctx.drawImage(strip.plate||strip.canvas,x,y-strip.lift/2-swell,STRIP+(strip.plate?1:0),H+strip.lift+swell*2);continue}
         // Weed leans with the water: a band at a time, further toward the tips.
         const rows=strip.canvas.height,band=12,scale=(H+strip.lift)/rows,left=Math.max(0,Math.floor((-x-60)/STRIP*strip.canvas.width)),wide=Math.min(strip.canvas.width-left,Math.ceil((W+120)/STRIP*strip.canvas.width));if(wide<=0)continue;
         for(let r=0;r<rows;r+=band){
@@ -1611,6 +1669,14 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}});
+      // Lower the scenery contrast behind the ship and ordnance only.
+      if(!view.story&&fieldZones.has(current.id)){
+        const c=view.ctx;c.save();
+        const shade=c.createLinearGradient(0,0,0,H);
+        shade.addColorStop(0,'#03071608');shade.addColorStop(.24,'#030716b0');
+        shade.addColorStop(.76,'#030716b0');shade.addColorStop(1,'#03071608');
+        c.globalAlpha=view.clear?.69:view.fight?.53:.38;c.fillStyle=shade;c.fillRect(0,0,W,H);c.restore()
+      }
       // Clear combat never draws the foreground, so there the join is hidden from behind the fight.
       if(view.clear)paintJoin(view);
       return true
