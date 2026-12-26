@@ -1,0 +1,18 @@
+#garage .garage-actions #skin-btn {border-left:5px solid var(--paint);color:#f1f9ff}
+#skin-shop {box-sizing:border-box;width:min(94vw,950px);max-height:95dvh;overflow:auto;margin:auto;padding:clamp(14px,2vw,32px);color:#eefaff;background:linear-gradient(120deg,#102239,#050c16);border:1px solid #49718a;box-shadow:0 24px 90px #000b;font-family:Oxanium,sans-serif;text-align:left}
+#skin-shop::backdrop {background:#020613df}
+#skin-shop header {display:flex;align-items:center;gap:1rem;border-bottom:1px solid #395269;padding-bottom:10px}
+#skin-shop h2,#skin-shop h3 {color:#effaff;letter-spacing:.06em;font-size:clamp(18px,2vw,26px);margin:0;line-height:1.2;text-shadow:none}
+#skin-shop h3 {border-left:5px solid var(--paint);padding-left:12px}
+#skin-shop header span {font-size:12px;color:#98c6db;margin-right:auto}
+#skin-shop .skin-grid {display:grid;grid-template-columns:1.1fr 1fr;gap:2.5%;align-items:center;padding:14px 0 0}
+#skin-preview {display:block;position:static;width:100%;height:auto;max-height:47dvh;object-fit:contain;background:radial-gradient(ellipse,color-mix(in srgb,var(--paint) 18%,transparent),transparent 70%)}
+#skin-help {font-size:clamp(13px,1.4vw,17px);line-height:1.4;min-height:2.9em;color:#b2d0e7;margin:.55em 0 0}
+#skin-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#skin-shop button {min-width:0;min-height:42px;padding:9px 12px;margin:0;font-size:clamp(11px,1.18vw,14px);letter-spacing:.035em;white-space:normal}
+#skin-options button {text-align:left;color:#c6d1db;border:1px solid #31455d;border-left:6px solid var(--chip);background:#101d2d;min-height:clamp(44px,9dvh,65px)}
+#skin-options button[aria-pressed=true] {border-color:var(--chip);color:#fff;background:#21354c}
+#skin-shop button:focus-visible {outline:2px solid white;outline-offset:2px}
+#skin-equip {margin-top:12px!important;width:100%}
+#skin-equip:disabled {background:#213348;color:#afc6d4;opacity:1}
+@media(max-width:600px) and (orientation:portrait){#skin-shop .skin-grid {display:block}#skin-preview{max-height:29dvh}#skin-options button{min-height:46px}#skin-shop header{gap:8px}#skin-shop header span{font-size:10px}}
