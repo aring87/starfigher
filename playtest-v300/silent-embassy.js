@@ -165,7 +165,7 @@
     function puppet(ctx,h,{calm,now}){
       const kind=h.side==='rear'?8:7,active=h.active&&!h.dead,hot=active?clamp(1-h.cool/.35,0,1):0;ctx.save();
       if(active){const ex=W+30,ey=H*.42;ctx.lineCap='round';for(const [wide,color] of [[9,'#07040c'],[5.5,'#3a2c48'],[1.6,'#b98ac8']]){ctx.lineWidth=wide;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(ex,ey);ctx.quadraticCurveTo((ex+h.x)/2,Math.min(ey,h.y)-70+(calm?0:8*Math.sin(now*2)),h.x+16,h.y-10);ctx.stroke()}}
-      ctx.globalAlpha=h.dead?.12:1;hull(ctx,kind,h.x,h.y,104,h.side==='rear'?Math.PI:0,active?.35+.65*hot:0);
+      ctx.globalAlpha=h.dead?.12:1;hull(ctx,kind,h.x,h.y,104,h.side==='rear'?Math.PI:0,active?.35+.65*hot:0,0,0,active?(h.hitFlash||0):0);
       if(active){ctx.fillStyle='#06101beb';ctx.fillRect(h.x-30,h.y+44,60,5);ctx.fillStyle=h.color;ctx.fillRect(h.x-29,h.y+45,58*clamp(h.hp/h.max,0,1),3)}
       ctx.restore()
     }
