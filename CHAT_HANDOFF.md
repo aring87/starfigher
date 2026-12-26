@@ -1,8 +1,14 @@
 # Starfighter development handoff
 
-Updated December 21, 2026. This is the continuation record for **Starfighter: Last Signal**. Read the current status first; older version notes below retain historical evidence.
+Updated December 26, 2026. This is the continuation record for **Starfighter: Last Signal**. Read the current status first; older version notes below retain historical evidence.
 
-## Current status — v229 cannon mix
+## Current status — v300
+
+**Painting boss art? Read [BOSS_ART_HANDOFF.md](BOSS_ART_HANDOFF.md) first.** It has the rules, every file and the order of work.
+
+The game is now v300: sixteen missions in story order, gear that drops by mission, story voices, and touch controls for a tablet. Since v294, the work was for the tablet: smoother flying and drawing, a boss bar that no longer shrinks the picture, and a much shorter freeze when a boss part breaks off. The Mission 2 boss has 15% less health. A computer plays as before otherwise. The notes below are older, so where they disagree with the game, the game is right.
+
+## v229 cannon mix
 
 The recorded cannon charge and its fallback are about 1.5 dB quieter. The shot, music and charge timing are unchanged. The existing cue marks 24% charge. The steady sound at full power is enough, so the three extra tones remain previews. The main game and Flight School use v229 cache tags.
 

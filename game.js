@@ -851,7 +851,10 @@
   function captureRetryPoint(){
     retryPoint=null;if(bossLab||trainingSession||!runActive||runStats?.finalized)return;
     const saved=validateRunCheckpoint(profile.checkpoint);
-    if(saved&&['mission','postElite','apex'].includes(saved.segment)&&saved.wave===wave&&saved.mode===runMode&&saved.ruleset===runRuleset)retryPoint={profile,slot:activeProfileSlot,epoch:runEpoch,saved};
+    if(saved&&['mission','postElite','apex'].includes(saved.segment)&&saved.wave===wave&&saved.mode===runMode&&saved.ruleset===runRuleset){
+      if(firstBossMission()&&saved.segment==='postElite'&&saved.postEliteClock>=LEVEL_ONE_POST_TIME)saved.player.hp=Math.max(saved.player.hp,saved.player.maxHp);
+      retryPoint={profile,slot:activeProfileSlot,epoch:runEpoch,saved};
+    }
   }
   function canRetryPoint(point=retryPoint){return !!(point&&point.profile===profile&&point.slot===activeProfileSlot&&point.epoch===runEpoch)}
   function validLossGarageContext(){const context=lossGarageContext;return !!(context&&context.profile===profile&&context.slot===activeProfileSlot&&context.epoch===runEpoch&&context.point===retryPoint&&canRetryPoint())}
@@ -4794,7 +4797,9 @@
     boss={kind:'boss',type:10+epicId,epic:true,epicId,replacedType,def,threat,x:W+150,y:H/2,r:82,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.45*threat.fireScale,clock:0,intro:3,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,weakOpen:false,weakTimer:1,weakNodesByPhase,ritual:null,hidden:false,toxinProtected:true,toxinTick:.7,epicBuffs:0,laser:null};
     stageHazards.length=0;enemies.length=0;enemyShots.length=0;shots.length=0;epicHeavies=[];playEpicBossMusic();shake=22
   }
-  function makeBoss(){const threat=sectorThreat(),type=bossTypeForWave(),def=bossTypes[type],cycle=Math.floor((wave-1)/bossTypes.length),cycleScale=Math.pow(1.2,cycle),buildScale=bossLab?1:bossBuildHealthScale(),hp=Math.round(def.hp*cycleScale*buildScale),weakNodes1=makeWeakNodes(def.weak1,hp*.5),weakNodes2=makeWeakNodes(def.weak2,hp*.5);prefetchStageAssets(false);preloadBossAssets(type);if(type===0){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>{node.bloodstarIndex=index;node.tentacleIndex=index>=2?index-2:-1})}else if(type===1){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.twinMawIndex=index)}else if(type===2){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.helixIndex=index)}else if(type===3){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.riftIndex=index)}else if(type===4){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.ironBloomIndex=index)}else if(type===5){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.voidLeviathanIndex=index)}else if(type===6){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.prismWardenIndex=index)}else if(type===7){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.gravebellIndex=index)}else if(type===8){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.solarHydraIndex=index)}else if(type===9){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.omegaHeartIndex=index)}boss={kind:'boss',type,def,threat,x:W+120,y:H/2,r:74,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.5*threat.fireScale,clock:0,intro:2.4,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,chargeWindow:0,voidAnimTimer:rand(3.4,5.6),voidAnimWindow:0,voidAnimDuration:2.8,mawRecoil:0,mawDamageKick:0,mawDamageSide:0,helixRecoil:0,helixDamageKick:0,helixDamageSide:0,riftRecoil:0,riftDamageKick:0,riftDamageSlot:0,riftWarp:0,riftWarpDir:1,ironRecoil:0,ironCycle:0,ironDamageKick:0,ironDamageSlot:0,prismRecoil:0,gravebellRecoil:0,solarHydraRecoil:0,omegaHeartRecoil:0,laser:null,weakOpen:false,weakTimer:1.1,weakNodes1,weakNodes2};enemies.length=0;enemyShots.length=0;shots.length=0;playBossMusic(wave);shake=14}
+  // Mission 2 holds the first full boss a new pilot meets. It has less health there, and a retry starts with a whole ship. Boss Rush and the Dev Lab keep the full fight.
+  const FIRST_BOSS_HEALTH=.85,firstBossMission=()=>wave===1&&!storyLevel&&!bossLab&&runMode!=='rush';
+  function makeBoss(){const threat=sectorThreat(),type=bossTypeForWave(),def=bossTypes[type],cycle=Math.floor((wave-1)/bossTypes.length),cycleScale=Math.pow(1.2,cycle),buildScale=bossLab?1:bossBuildHealthScale(),hp=Math.round(def.hp*cycleScale*buildScale*(firstBossMission()?FIRST_BOSS_HEALTH:1)),weakNodes1=makeWeakNodes(def.weak1,hp*.5),weakNodes2=makeWeakNodes(def.weak2,hp*.5);prefetchStageAssets(false);preloadBossAssets(type);if(type===0){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>{node.bloodstarIndex=index;node.tentacleIndex=index>=2?index-2:-1})}else if(type===1){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.twinMawIndex=index)}else if(type===2){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.helixIndex=index)}else if(type===3){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.riftIndex=index)}else if(type===4){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.ironBloomIndex=index)}else if(type===5){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.voidLeviathanIndex=index)}else if(type===6){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.prismWardenIndex=index)}else if(type===7){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.gravebellIndex=index)}else if(type===8){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.solarHydraIndex=index)}else if(type===9){for(const nodes of[weakNodes1,weakNodes2])nodes.forEach((node,index)=>node.omegaHeartIndex=index)}boss={kind:'boss',type,def,threat,x:W+120,y:H/2,r:74,hp,max:hp,baseHp:def.hp,cycleScale,buildScale,phase:1,cool:1.5*threat.fireScale,clock:0,intro:2.4,phaseFlash:0,attackAngle:0,attackCycle:0,moveTimer:1,targetY:H/2,chargeWindow:0,voidAnimTimer:rand(3.4,5.6),voidAnimWindow:0,voidAnimDuration:2.8,mawRecoil:0,mawDamageKick:0,mawDamageSide:0,helixRecoil:0,helixDamageKick:0,helixDamageSide:0,riftRecoil:0,riftDamageKick:0,riftDamageSlot:0,riftWarp:0,riftWarpDir:1,ironRecoil:0,ironCycle:0,ironDamageKick:0,ironDamageSlot:0,prismRecoil:0,gravebellRecoil:0,solarHydraRecoil:0,omegaHeartRecoil:0,laser:null,weakOpen:false,weakTimer:1.1,weakNodes1,weakNodes2};enemies.length=0;enemyShots.length=0;shots.length=0;playBossMusic(wave);shake=14}
   const makeNormalBoss=makeBoss;
   makeBoss=function(){stageHazards.length=0;if(!bossLab&&runEpicEncounter&&!runEpicEncounter.used&&runEpicEncounter.wave===wave){runEpicEncounter.used=true;return makeEpicBoss(runEpicEncounter.id,bossTypeForWave())}return makeNormalBoss()}
   let encounterWeaponContext=null;
@@ -5120,7 +5125,50 @@
   // The outgoing pose stays solid until the incoming one is half in, then fades.
   function poseBlendFade(mix){return clamp(2*(1-mix),0,1)}
   let nativeSpritePartCapture=null,nativeSpriteLayerMode=null,nativeSpriteUnavailable=false;
+  // A tablet samples one weak spot's colors in a picture. Another that needs it at the same moment keeps its last ones for one picture more.
+  const lastPalettes=new WeakMap();let paletteTime=-1;
+  function socketPalette(asset,rect,options){
+    const owner=boss||miniBoss;if(!touchAPI?.light||!owner||options.seed===undefined||nativeSpritePartCapture)return nativeMaterialPalette(asset,rect,options);
+    let last=lastPalettes.get(owner);if(!last)lastPalettes.set(owner,last=new Map());
+    if(!nativePaletteCache.has(nativePaletteKey(asset,rect,options))){const before=last.get(options.seed);if(paletteTime===t&&before?.sealed.width>1)return before;paletteTime=t}
+    const palette=nativeMaterialPalette(asset,rect,options);last.set(options.seed,palette);return palette
+  }
+  // A tablet shows a part as gone once the shape without it is ready, a few pictures after the hit. Only the look waits: hits, damage and rewards do not.
+  const shownBreaks=new WeakMap();
+  function readyBreaks(e){
+    const module=window.StarfighterDestruction;if(!module?.prepare)return;
+    const phase=e.phase||1,broken=missingGroups(e);let view=shownBreaks.get(e),goal=broken;
+    if(!view||view.phase!==phase)shownBreaks.set(e,view={phase,groups:broken,sheets:new Set(),sent:new WeakSet(),late:0});
+    const due=[...broken].some(id=>!view.groups.has(id));
+    if(!due){
+      // Nothing is waiting, so prepare for the part that is closest to breaking.
+      const left=new Map();for(const node of activeWeakNodes(e)){const id=nativeFractureBaseProfile(e,node)?.groupId;if(id===undefined||broken.has(id))continue;const sum=left.get(id)||[0,0];sum[0]+=Math.max(0,node.hp);sum[1]+=node.max;left.set(id,sum)}
+      const next=[...left].map(([id,[hp,max]])=>[id,hp/max]).sort((a,b)=>a[1]-b[1])[0];if(next?.[1]<.75)goal=new Set([...broken,next[0]])
+    }
+    view.late=due?view.late+1:0;
+    const style=nativeSpriteStyle(e),shapes=e.kind==='boss'&&!e.epic&&(e.type===1||e.type===2)?[false,true]:[false],end=performance.now()+4;
+    for(const sheet of view.sheets)for(const coreOnly of shapes)for(;;){
+      const step=module.prepare(sheet,goal,{style,coreOnly});if(step==='ready')break;
+      if(view.late>45)break;                                          // Something will not load: go on as a computer does.
+      if(step==='wait'||performance.now()>end)return
+    }
+    // Hand the new pictures to the graphics chip one at a time, under the boss where nobody sees it.
+    const groups=[...new Set(activeWeakNodes(e).map(node=>nativeFractureBaseProfile(e,node)?.groupId))].filter(id=>id!==undefined&&!goal.has(id));
+    if(goal.size)for(const sheet of view.sheets){
+      const looks=shapes.length>1?[module.surface(sheet,goal,{style,coreOnly:true}),...groups.map(id=>module.surface(sheet,goal,{onlyPart:id}))]:[module.surface(sheet,goal,{style})];
+      for(const look of looks)if(look&&look!==sheet&&!view.sent.has(look)&&view.late<=45){view.sent.add(look);showOnce(e,look);return}
+    }
+    if(due)view.groups=broken
+  }
+  function showOnce(e,look){
+    const mini=e.kind==='mini',width=look.naturalWidth||look.width,height=look.naturalHeight||look.height,scale=mini?e.def.w/(width/4):nativeBossRenderSize(e)/(width/2);
+    ctx.save();ctx.globalAlpha=.01;ctx.imageSmoothingEnabled=!mini;ctx.imageSmoothingQuality='high';ctx.drawImage(look,width/4-8,height/4-8,16,16,e.x,e.y,16*scale,16*scale);ctx.restore()
+  }
   function nativeSpriteBrokenGroups(e){
+    const broken=missingGroups(e),view=touchAPI?.light&&shownBreaks.get(e);
+    return view&&view.phase===(e.phase||1)?new Set([...broken].filter(id=>view.groups.has(id))):broken
+  }
+  function missingGroups(e){
     const groups=new Map();for(const node of activeWeakNodes(e)){const profile=nativeFractureBaseProfile(e,node);if(!profile)continue;const members=groups.get(profile.groupId)||[];members.push(node);groups.set(profile.groupId,members)}
     return new Set([...groups].filter(([,nodes])=>nodes.every(node=>node.destroyed)).map(([id])=>id))
   }
@@ -5134,6 +5182,7 @@
     target.drawImage=function(asset,...args){
       if(args.length===8&&!asset?.destructionComposite){
         if(module?.has(asset)){
+          if(touchAPI?.light&&!nativeSpritePartCapture)shownBreaks.get(e)?.sheets.add(asset);
           const surface=module.surface(asset,broken,{...nativeSpriteLayerMode,onlyPart:nativeSpritePartCapture||nativeSpriteLayerMode?.onlyPart,style:nativeSpriteStyle(e)});
           if(surface){const xScale=(surface.naturalWidth||surface.width)/(asset.naturalWidth||asset.width),yScale=(surface.naturalHeight||surface.height)/(asset.naturalHeight||asset.height);return original.call(target,surface,args[0]*xScale,args[1]*yScale,args[2]*xScale,args[3]*yScale,...args.slice(4))}
           nativeSpriteUnavailable=true;if(nativeSpritePartCapture)return;
@@ -5144,7 +5193,8 @@
     try{return paint()}finally{target.drawImage=original}
   }
   function nativeSocketRemoved(e,node){const profile=nativeFractureBaseProfile(e,node);return !!profile&&nativeSpriteBrokenGroups(e).has(profile.groupId)}
-  const nativeFractureBuffer=document.createElement('canvas'),nativeFractureContext=nativeFractureBuffer.getContext('2d',{willReadFrequently:true}),nativeFractureExtent=256,nativeFractureDensity=2;
+  const nativeFractureBuffer=document.createElement('canvas'),nativeFractureContext=nativeFractureBuffer.getContext('2d',{willReadFrequently:true}),nativeFractureExtent=256,nativeFractureDensity=touchAPI?.light?1.5:2;   // A tablet's picture is drawn at 1.25.
+  if(touchAPI?.light)Object.defineProperty(nativeFractureContext,'imageSmoothingQuality',{get:()=>'low',set(){}});
   nativeFractureBuffer.width=nativeFractureBuffer.height=nativeFractureExtent*2*nativeFractureDensity;
   const nativePartBuffer=document.createElement('canvas'),nativePartContext=nativePartBuffer.getContext('2d',{willReadFrequently:true});
   nativePartBuffer.width=nativePartBuffer.height=nativeFractureBuffer.width;
@@ -5480,24 +5530,25 @@
   function flushNativeSpriteParts(e){
     if(artInspection||!e.pendingNativeSpriteParts?.size)return;
     for(const[key,request]of e.pendingNativeSpriteParts){
-      if(e.nativeSeveredGroups?.[key]||emitNativeSpritePart(e,request.snapshot,request.index,request.profile,request.pose))e.pendingNativeSpriteParts.delete(key)
+      const here=request.later&&request.phase===(e.phase||1);if(here&&!nativeSpriteBrokenGroups(e).has(request.profile.groupId))continue;
+      if(e.nativeSeveredGroups?.[key]||emitNativeSpritePart(e,here?e:request.snapshot,request.index,request.profile,here?enemyRenderPose(e):request.pose)){e.pendingNativeSpriteParts.delete(key);paletteTime=t}
     }
   }
   function detachNativePart(e,node){
     if(e.kind==='boss'&&!e.epic&&e.type===0)return false;
     if(node.nativeDetached)return true;
     const profile=nativeFractureBaseProfile(e,node);if(!profile){node.nativeDetached=true;return true}
-    if(!nativeSpriteBrokenGroups(e).has(profile.groupId))return true;
+    if(!missingGroups(e).has(profile.groupId))return true;
     const phase=e.phase||1,key=`${phase}/${profile.groupId}`;if(e.nativeSeveredGroups?.[key]||e.pendingNativeSpriteParts?.has(key))return true;
-    const index=activeWeakNodes(e).indexOf(node),pose=enemyRenderPose(e);
-    if(!emitNativeSpritePart(e,e,index,profile,pose)){
+    const index=activeWeakNodes(e).indexOf(node),pose=enemyRenderPose(e),later=!nativeSpriteBrokenGroups(e).has(profile.groupId);
+    if(later||!emitNativeSpritePart(e,e,index,profile,pose)){
       // Keep the killing frame, bone pose and world transform while its exact
       // part texture loads. Never substitute a cut-out torso or generic plate.
       const snapshot={...e};for(const field of['weakNodes','weakNodes1','weakNodes2'])if(e[field])snapshot[field]=e[field].map(n=>({...n}));
       if(e.weakNodesByPhase)snapshot.weakNodesByPhase=e.weakNodesByPhase.map(nodes=>nodes.map(n=>({...n})));
-      e.pendingNativeSpriteParts=e.pendingNativeSpriteParts||new Map();e.pendingNativeSpriteParts.set(key,{snapshot,index,profile,pose,phase})
+      e.pendingNativeSpriteParts=e.pendingNativeSpriteParts||new Map();e.pendingNativeSpriteParts.set(key,{snapshot,index,profile,pose,phase,later})
     }
-    return true
+    return later?'later':true
   }
   function bloodstarAnimationState(e){const rate=e.phase===2?3.15:2.45,position=(e.clock*rate)%4,frame=Math.floor(position),next=(frame+1)%4,raw=clamp((position-frame-.8)/.2,0,1);return{frame,next,mix:raw*raw*(3-2*raw)}}
   function bloodstarNodeOffset(e,node){const animation=bloodstarAnimationState(e),frames=bloodstarNodePixels[e.phase-1],index=node.bloodstarIndex??0,current=frames[animation.frame][index],next=frames[animation.next][index],x=current[0]+(next[0]-current[0])*animation.mix,y=current[1]+(next[1]-current[1])*animation.mix,scale=224/627;return{dx:(x-313.5)*scale,dy:(y-313.5)*scale}}
@@ -5869,7 +5920,7 @@
       if(player.weakOverdrive){if(streamlined())player.lootSurgeStrength=Math.max(player.lootSurge>0?player.lootSurgeStrength||.06:0,.06);player.lootSurge=Math.max(player.lootSurge,player.weakOverdrive)}
       const w=worldWeakNode(e,node);
       if(!detachBloodstarTentacle(e,node)){
-        const external=detachNativePart(e,node)&&node.nativeDetached&&nativeFractureBaseProfile(e,node);
+        const cut=detachNativePart(e,node),external=cut&&(cut==='later'||node.nativeDetached)&&nativeFractureBaseProfile(e,node);
         if(!external)ruptureSparks(w.x,w.y,-1,0,fragmentCarry(e),.62);
         if(external&&e.kind==='boss')sfx.tentacleBreak();else sfx.weakBreak()
       }
@@ -7862,13 +7913,43 @@
   // Every glowing ship shares one sheet per frame: painted together, tinted together,
   // then placed. Changing canvases once per ship was the slowest part of a dark place.
   function drawNightEnemies(list){
-    const view=biomeView(),night=[];
+    const view=biomeView();let night=[];
     for(const e of list){
       const dark=biomes?.darkness(view,e.x)||0;
       if(dark<.2)drawEnemySprite(e);else if(e.x>-70&&e.x<W+70)night.push({e,dark})
     }
+    if(touchAPI?.light&&night.length){
+      // Sheets repainted for every picture are too much for a tablet: there each outline is prepared once, then stamped.
+      const lamps=headlightBeam(),strength=stageZone()?.glow||1,hunter=({e})=>nightHunters.includes(e.combatRole);
+      for(const item of night)if(!hunter(item)){nightStamp={dark:item.dark,lamps,strength};try{drawEnemySprite(item.e)}finally{nightStamp=null}}
+      night=night.filter(hunter)
+    }
     const {size,across,down}=nightRaster,sheet=across*down;
     for(let from=0;from<night.length;from+=sheet)drawNightSheet(night.slice(from,from+sheet),size,across,down)
+  }
+  let nightStamp=null;
+  const nightStamps=new WeakMap(),NIGHT_EDGE=8;
+  function nightStampFor(surface,name,w,h){
+    let made=nightStamps.get(surface);if(!made)nightStamps.set(surface,made={});if(made[name])return made[name];
+    const hull=name==='hull',scale=hull?1:2,edge=hull?0:NIGHT_EDGE,c=document.createElement('canvas');c.width=(w+edge*2)*scale;c.height=(h+edge*2)*scale;
+    const brush=c.getContext('2d');brush.imageSmoothingEnabled=false;
+    const put=(from,reach=0,turn=0)=>brush.drawImage(from,(edge+Math.cos(turn)*reach)*scale,(edge+Math.sin(turn)*reach)*scale,w*scale,h*scale);
+    const cutout=color=>{const cut=document.createElement('canvas');cut.width=w;cut.height=h;const b=cut.getContext('2d');b.drawImage(surface,0,0,w,h);b.globalCompositeOperation='source-atop';b.fillStyle=color;b.fillRect(0,0,w,h);return cut};
+    if(hull){put(surface);brush.globalCompositeOperation='multiply';put(surface);brush.globalCompositeOperation='destination-in';put(surface)}
+    else if(name==='tough'){for(const [color,reach,copies] of [['#ffdc52',5.8,12],['#0d0705',3.8,8]]){const cut=cutout(color);for(let i=0;i<copies;i++)put(cut,reach,i/copies*Math.PI*2)}}
+    else{const cut=cutout(name);brush.globalCompositeOperation='lighter';for(const [reach,alpha,turn] of [[4.2,.3,0],[1.5,.72,Math.PI/4]]){brush.globalAlpha=alpha;for(let i=0;i<4;i++)put(cut,reach,turn+i*Math.PI/2)}}
+    return made[name]=c
+  }
+  function drawNightStamp(e,surface,w,h){
+    const {dark,lamps,strength}=nightStamp,mode=e.lurk?.mode,flash=ctx.filter,edge=NIGHT_EDGE,around=name=>ctx.drawImage(nightStampFor(surface,name,w,h),-w/2-edge,-h/2-edge,w+edge*2,h+edge*2);
+    const rest=mode==='sleep'||mode==='passed'?.22:mode==='stir'?1+.9*Math.sin(Math.PI*e.lurk.time/LURKER_STIR):1,pulse=rest*(settings.reducedMotion?1:.86+.14*Math.sin(t*3.1+(e.animOffset||0)));
+    const seen=clamp(Math.max(biomes.lit(lamps,e.x,e.y),1-dark,(e.hitFlash||0)*8),0,1);
+    ctx.save();ctx.filter='none';
+    if(toughEnemy(e)){ctx.globalAlpha=clamp(dark*strength*1.7,0,1)*(mode==='sleep'?.25:1);around('tough')}
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp(dark*strength*pulse*1.25,0,1);around(nightGlow[e.combatRole]||nightGlow[e.type]||'#7dffd8');
+    ctx.globalCompositeOperation='source-over';ctx.filter=flash||'none';
+    if(seen<.99){ctx.globalAlpha=1;ctx.drawImage(nightStampFor(surface,'hull',w,h),-w/2,-h/2,w,h)}
+    ctx.globalAlpha=seen;ctx.drawImage(surface,-w/2,-h/2,w,h);ctx.restore()
   }
   function drawNightSheet(group,size,across,down){
     const density=Math.min(2,canvas.width/W),wide=Math.round(size*across*density),tall=Math.round(size*down*density);
@@ -8040,7 +8121,9 @@
   $('#loot-guide-menu-btn')?.addEventListener('click',openLootGuide);$('#loot-guide-back-btn')?.addEventListener('click',goMenu);
   spriteAtlas.addEventListener?.('load',()=>{drawEnemySprite.poseCache=null;if(state==='lootguide')renderLootGuide()});
   function enemyEndpointSurface(type,col,nextCol,row,w,h,mix){
-    if(!['wing','drone','turret'].includes(type)||(mix!==0&&mix!==1)||type==='wing'&&mix===1||!spriteAtlas.complete||!spriteAtlas.naturalWidth||!spriteAtlas.naturalHeight)return null;
+    // A tablet keeps a few in-between poses too: painting them anew for every picture is what slows its graphics chip.
+    const light=touchAPI?.light;if(light)mix=Math.round(mix*4)/4;
+    if(!['wing','drone','turret'].includes(type)||!light&&((mix!==0&&mix!==1)||type==='wing'&&mix===1)||!spriteAtlas.complete||!spriteAtlas.naturalWidth||!spriteAtlas.naturalHeight)return null;
     let cache=drawEnemySprite.poseCache;
     if(!cache||cache.source!==spriteAtlas.src||cache.width!==spriteAtlas.naturalWidth||cache.height!==spriteAtlas.naturalHeight){
       cache={source:spriteAtlas.src,width:spriteAtlas.naturalWidth,height:spriteAtlas.naturalHeight,frames:new Map()};drawEnemySprite.poseCache=cache
@@ -8052,7 +8135,7 @@
     if(mix>0){raster.globalCompositeOperation='lighter';if(!atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster))return null;raster.globalCompositeOperation='source-over'}
     // Only the six authored endpoint poses are normally retained. Keep a hard
     // bound as well, without quantizing any intervening animation blend.
-    cache.frames.set(key,surface);if(cache.frames.size>6)cache.frames.delete(cache.frames.keys().next().value);
+    cache.frames.set(key,surface);if(cache.frames.size>(light?64:6))cache.frames.delete(cache.frames.keys().next().value);
     return surface
   }
   function drawIrisScarab(e){
@@ -8230,7 +8313,7 @@
       rendered=atlasCell(col,row,w/2,h/2,w,h,1-mix,'none',raster);
       if(rendered&&mix>0){raster.globalCompositeOperation='lighter';atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster);raster.globalCompositeOperation='source-over'}
     }
-    if(rendered){ctx.imageSmoothingEnabled=false;ctx.drawImage(surface,-w/2,-h/2,w,h)}
+    if(rendered){ctx.imageSmoothingEnabled=false;if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
     else{ctx.fillStyle=e.c;poly(0,0,e.r,e.type==='wing'?3:e.type==='turret'?8:5,Math.PI);ctx.fill();ctx.fillStyle='#080a19';ctx.beginPath();ctx.arc(0,0,e.r*.42,0,7);ctx.fill()}
     ctx.filter='none';
     drawEnemyRoleAccent(e);
@@ -8457,10 +8540,25 @@
     });ctx.restore()
     }finally{nativePaletteReadbackScope=previousReadbacks}
   }
+  // A tablet repaints a boss's moving parts twelve times a second and reuses them in between. It still moves and flashes in every picture.
+  const keptParts=new WeakMap();
+  function keptPart(owner,name,size,looks){
+    if(!touchAPI?.light||nativeSpritePartCapture)return null;
+    let parts=keptParts.get(owner);if(!parts)keptParts.set(owner,parts=new Map());let part=parts.get(name);
+    if(!part){const c=document.createElement('canvas');parts.set(name,part={canvas:c,brush:c.getContext('2d'),at:-9,looks:null})}
+    if(part.canvas.width!==size){part.canvas.width=part.canvas.height=size;part.looks=null}
+    part.due=part.looks!==looks||t<part.at||t-part.at>.08;if(part.due){part.at=t;part.looks=looks}
+    return part
+  }
   function drawBloodstarCompositeFrame(b,frame,size,alpha=1,filter='none'){
-    const phase=b.phase-1,asset=bloodstarPhaseSprites[phase];if(!asset?.ready)return false;bloodstarScratchCtx.clearRect(0,0,bloodstarScratch.width,bloodstarScratch.height);drawBloodstarScratchCell(asset,frame%2,Math.floor(frame/2),2,2);drawBloodstarMaterialSockets(b,frame,asset);
+    const phase=b.phase-1,asset=bloodstarPhaseSprites[phase];if(!asset?.ready)return false;
+    const kept=keptPart(asset,frame,Math.min(627,Math.ceil(size*canvas.width/W*1.15)),activeWeakNodes(b).map(node=>node.destroyed?1:0).join(''));
+    if(!kept||kept.due){paintBloodstarBody(b,frame,phase,asset);if(kept){const brush=kept.brush,side=kept.canvas.width;brush.clearRect(0,0,side,side);brush.imageSmoothingQuality='high';brush.drawImage(bloodstarScratch,0,0,side,side)}}
+    const motion=bossSpriteMotion(b),drawW=size*motion.x,drawH=size*motion.y;ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=kept?'low':'high';ctx.drawImage(kept?.canvas||bloodstarScratch,-drawW/2,-drawH/2,drawW,drawH);ctx.restore();return true
+  }
+  function paintBloodstarBody(b,frame,phase,asset){
+    bloodstarScratchCtx.clearRect(0,0,bloodstarScratch.width,bloodstarScratch.height);drawBloodstarScratchCell(asset,frame%2,Math.floor(frame/2),2,2);drawBloodstarMaterialSockets(b,frame,asset);
     const nodes=activeWeakNodes(b);for(const node of nodes)if(node.destroyed&&node.tentacleIndex>=0){const mask=bloodstarTentacleMasks[phase][node.tentacleIndex];drawBloodstarScratchCell(mask,frame%2,Math.floor(frame/2),2,2,'destination-out')}
-    const motion=bossSpriteMotion(b),drawW=size*motion.x,drawH=size*motion.y;ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bloodstarScratch,-drawW/2,-drawH/2,drawW,drawH);ctx.restore();return true
   }
   function drawBloodstarSprite(b,size,hit){
     const {frame,next,mix}=bloodstarAnimationState(b),drawFrame=(index,alpha=1,filter='none')=>drawBloodstarCompositeFrame(b,index,size,alpha,filter),rendered=drawFrame(frame,1-mix);if(rendered&&mix>0)drawFrame(next,mix);if(rendered)drawEarlyMaterialSockets(b);if(rendered&&hit>0){const flash=Math.min(.3,hit*2.5);drawFrame(frame,flash*(1-mix),'brightness(1.75) saturate(.85)');if(mix>0)drawFrame(next,flash*mix,'brightness(1.75) saturate(.85)')}return rendered
@@ -8753,9 +8851,9 @@
   }
   function drawAnatomicalSocketSample(asset,sourceRect,targetRect,options){
     if(!asset?.ready)return;
-    const target=options.context||ctx,palette=nativeMaterialPalette(asset,sourceRect,options),material=nativeCoreMaterialState(options),{destroyed,sealed}=material;
-    const c=materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
-    c.save();c.clearRect(0,0,N,N);c.shadowBlur=0;c.globalCompositeOperation='source-over';
+    const target=options.context||ctx,palette=socketPalette(asset,sourceRect,options),material=nativeCoreMaterialState(options),{destroyed,sealed}=material;
+    const kept=options.context?null:keptPart(palette.sealed,'socket',96,`${destroyed} ${sealed}`),c=kept?.brush||materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
+    if(!kept||kept.due){c.save();c.clearRect(0,0,N,N);c.shadowBlur=0;c.globalCompositeOperation='source-over';
     c.filter=filtered(material.damage>0&&!destroyed?`brightness(${material.sealedBrightness.toFixed(3)}) saturate(.72)`:'');
     c.globalAlpha=material.sealedAlpha;c.drawImage(palette.sealed,0,0,N,N);
     if(material.hotAlpha>0){
@@ -8768,9 +8866,10 @@
     // Retain the finished native scorch treatment for destroyed internal
     // housings. Detached exterior parts are still removed by their own atlas.
     if(destroyed){const scorch=c.createRadialGradient(N/2,N/2,N*.2,N/2,N/2,N/2);scorch.addColorStop(0,'#fff');scorch.addColorStop(.55,'#fff');scorch.addColorStop(1,'#ffffff00');c.globalCompositeOperation='destination-in';c.globalAlpha=1;c.fillStyle=scorch;c.fillRect(0,0,N,N)}
-    c.restore();target.save();target.globalCompositeOperation='source-atop';target.imageSmoothingEnabled=true;target.imageSmoothingQuality='high';target.shadowBlur=0;
+    c.restore()}
+    target.save();target.globalCompositeOperation='source-atop';target.imageSmoothingEnabled=true;target.imageSmoothingQuality='high';target.shadowBlur=0;
     if(destroyed)target.filter='brightness(.2)';
-    target.drawImage(materialSocketBuffer,targetRect.x-targetRect.w/2,targetRect.y-targetRect.h/2,targetRect.w,targetRect.h);
+    target.drawImage(kept?.canvas||materialSocketBuffer,targetRect.x-targetRect.w/2,targetRect.y-targetRect.h/2,targetRect.w,targetRect.h);
     target.restore()
   }
   const boundedMaterialSamples=new WeakMap();
@@ -8780,7 +8879,7 @@
     const view=document.createElement('canvas'),N=96;view.width=view.height=N;view.ready=true;view.hasAlpha=true;view.destructionComposite=true;
     const left=Math.max(rect.x,bounds.x,0),top=Math.max(rect.y,bounds.y,0),right=Math.min(rect.x+rect.w,bounds.x+bounds.w,asset.naturalWidth||asset.width),bottom=Math.min(rect.y+rect.h,bounds.y+bounds.h,asset.naturalHeight||asset.height);
     view.frameSample={source:asset,rect:{...rect},bounds:{...bounds}};
-    if(right>left&&bottom>top){const raster=view.getContext('2d');raster.imageSmoothingEnabled=true;raster.drawImage(asset,left,top,right-left,bottom-top,(left-rect.x)/rect.w*N,(top-rect.y)/rect.h*N,(right-left)/rect.w*N,(bottom-top)/rect.h*N)}
+    if(right>left&&bottom>top){const raster=touchAPI?.light?view.getContext('2d',{willReadFrequently:true}):view.getContext('2d');raster.imageSmoothingEnabled=true;raster.drawImage(asset,left,top,right-left,bottom-top,(left-rect.x)/rect.w*N,(top-rect.y)/rect.h*N,(right-left)/rect.w*N,(bottom-top)/rect.h*N)}
     cache.set(key,view);if(cache.size>64)cache.delete(cache.keys().next().value);return view;
   }
   function drawMaterialSocketSample(asset,sourceRect,targetRect,options={}){
@@ -9238,6 +9337,7 @@
     for(const h of stageHazards)if(h.type==='echo'&&!h.dead)drawEcho(h);
     if(conductor.wires)drawWires();
     epicHeavies.forEach(drawEpicHeavy);
+    if(touchAPI?.light){if(miniBoss)readyBreaks(miniBoss);if(boss&&!boss.hidden)readyBreaks(boss)}
     if(miniBoss){
       ctx.save();applyEnemyPose(miniBoss,false);
       if(!drawNativeFracturedBody(miniBoss,()=>paintMiniBossNativeBody(miniBoss))){
@@ -9468,6 +9568,8 @@
   }
   let simulationAccumulator=0,lastIdleRender=-100;
   const SIMULATION_STEP=1/120;
+  // A tablet's 90 pictures a second do not divide into these steps, so the ship moved in small jerks. There every picture gets whole steps of its own.
+  const evenSteps=!!touchAPI?.light;
   function loop(n){
     const elapsed=last?clamp((n-last)/1000,0,.1):0;last=n;
     try{
@@ -9477,9 +9579,11 @@
       const diagnosticsOn=diagnostics.active&&state==='playing',diagnosticsStart=diagnosticsOn?performance.now():0;
       if(state==='playing'){
         simulationAccumulator+=elapsed;
-        while(simulationAccumulator+1e-9>=SIMULATION_STEP&&state==='playing'&&!theater?.active){
-          update(SIMULATION_STEP);simulationAccumulator-=SIMULATION_STEP;
+        const step=evenSteps?elapsed/Math.max(1,Math.ceil(elapsed/SIMULATION_STEP-.1))||SIMULATION_STEP:SIMULATION_STEP;
+        while(simulationAccumulator+1e-9>=step&&state==='playing'&&!theater?.active){
+          update(step);simulationAccumulator-=step;
         }
+        if(evenSteps)simulationAccumulator=0;
       }else{holdRadio();simulationAccumulator=0;if(state==='art'&&artInspection?.motion)advanceArtInspection(elapsed)}
       onboardingController?.tick(elapsed);
       const artAvailable=String(bossLab&&!!(boss||miniBoss)&&['playing','paused'].includes(state));if($('#game-shell').dataset.artTest!==artAvailable)$('#game-shell').dataset.artTest=artAvailable;
@@ -9487,7 +9591,7 @@
       if($('#game-shell').dataset.playing!==String(playing))$('#game-shell').dataset.playing=String(playing);
       const diagnosticsMid=diagnosticsOn?performance.now():0;
       if(state==='gameover')recorder?.tick(elapsed);
-      if(state==='playing'||state==='art'||(state==='gameover'&&recorder&&!recorder.frozen)||n-lastIdleRender>=100){renderInterpolating=state==='playing'&&!theater?.active;renderBlend=renderInterpolating?clamp(simulationAccumulator/SIMULATION_STEP,0,1):1;try{draw()}finally{renderInterpolating=false;renderBlend=1}lastIdleRender=n}
+      if(state==='playing'||state==='art'||(state==='gameover'&&recorder&&!recorder.frozen)||n-lastIdleRender>=100){renderInterpolating=state==='playing'&&!theater?.active;renderBlend=renderInterpolating&&!evenSteps?clamp(simulationAccumulator/SIMULATION_STEP,0,1):1;try{draw()}finally{renderInterpolating=false;renderBlend=1}lastIdleRender=n}
       if(diagnosticsOn&&state==='playing')diagnostics.frame(n,diagnosticsMid-diagnosticsStart,performance.now()-diagnosticsMid);else diagnostics.idle();
     }catch(error){
       console.error('Game loop stopped after an error:',error);clearInput();pauseMusic();
@@ -9864,7 +9968,7 @@
   // A touch screen stands in for the controller, so fingers use the same flight rules (touch-controls.js).
   function touchStatus(){
     const film=theater?.active&&theater.element.dataset.flight==='on'&&theater.element,lesson=trainingSession&&['synergy','progression'].includes(trainingController?.lessonId);
-    return{film,seated:!theater?.active&&(['playing','paused'].includes(state)||state==='skilltree'&&!pendingUpgrade),flying:film?film.dataset.paused!=='true':state==='playing'&&!theater?.active&&!lesson&&!introActive&&!trainingFrame,
+    return{film,busy:theater?.active?theater.element.dataset.view==='film'&&theater.element.dataset.paused!=='true':state==='playing',seated:!theater?.active&&(['playing','paused'].includes(state)||state==='skilltree'&&!pendingUpgrade),flying:film?film.dataset.paused!=='true':state==='playing'&&!theater?.active&&!lesson&&!introActive&&!trainingFrame,
       pod:!!player?.pod?.owned,podOut:player?.pod?.mode==='deployed',delta:player?.dose>=100&&!deltaLocked(),perks:!bossLab&&(streamlined()?!!runProgression?.perks?.length:!!player?.skillsSpent),lab:trainingSession||!bossLab?'':weaponStudyActive()&&weaponStudy.gun?'parts':'skip'}
   }
   touchUI=touchAPI?.create({gamepad:gamepadController,status:touchStatus,pause:()=>{if(state==='playing')pause()},back:()=>trainingFrame?closeFlightSchool(false):menuBack(),

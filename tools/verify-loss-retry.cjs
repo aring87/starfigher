@@ -52,6 +52,17 @@ check('loss descriptions distinguish actionable danger families with a safe unkn
   for(const input of[undefined,null,{}, {kind:'unrecognized'}])assert.doesNotThrow(()=>model.describe(input));
 });
 
+check('the Mission 2 boss is a bit easier: less health, and a retry starts with a full hull, there and nowhere else',()=>{
+  const health=(mode,stage)=>{const g=createGame({ruleset:'streamlined-v1'});g.api.start(mode,1,'streamlined-v1');g.api.lossFixture(stage,true,36);g.api.makeBoss();return[g.api.boss.max,g.api.boss.baseHp]};
+  assert.deepEqual(health('story',1),[306,360],'Mission 2');assert.deepEqual(health('replay',1),[306,360],'Mission 2 again from Mission Select');
+  assert.deepEqual(health('rush',1),[360,360],'the same boss in Boss Rush');const next=health('story',2);assert.equal(next[0],next[1],'the boss after it');
+  const retry=(stage,clock)=>{
+    const {api}=game();api.lossFixture(stage,true,clock);api.player.hp=2;api.saveRunCheckpoint('postElite');fatal(api);
+    const shown=api.retryPoint.saved.player.hp;assert.equal(api.retryLastCheckpoint(),true);assert.equal(api.player.hp,shown,'the loss screen and the retry agree');return[api.player.hp,api.player.maxHp];
+  };
+  assert.deepEqual(retry(1,36),[3,3],'the Mission 2 boss');assert.deepEqual(retry(1,12),[2,3],'earlier in Mission 2');assert.deepEqual(retry(2,36),[2,3],'the next boss');
+});
+
 check('invulnerable, evaded and shielded hits cannot create a false hull-loss explanation',()=>{
   const {api}=game();assert.equal(api.lastCombatLoss,null);
   api.player.inv=5;api.damage(1,{kind:'beam'});assert.equal(api.player.hp,3);assert.equal(api.lastCombatLoss,null);

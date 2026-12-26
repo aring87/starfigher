@@ -1,11 +1,12 @@
 """Share the game with a tablet. Game files only, and nothing in the game can be changed. Stops when the window closes.
 With Tailscale signed in on this computer, only the owner's own signed-in devices can reach it, from anywhere.
 Without it, only devices on the same home network can.
-The tablet's pause screen gets a SEND REPORT button. Its reports are the only thing this accepts: artifacts/tablet-reports."""
+The tablet's pause screen gets a SEND REPORT button and a RECORD PLAYTHROUGH switch. Its reports, and the small pictures
+of a recorded playthrough, are the only things this accepts. They go to artifacts/tablet-reports."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
-import gzip,hashlib,ipaddress,json,os,re,shutil,socket,subprocess,sys,time
+import gzip,hashlib,ipaddress,json,os,re,shutil,socket,subprocess,sys,threading,time
 ROOT=Path(__file__).resolve().parent.parent
 PORT=8770
 LINK=ipaddress.ip_network('100.64.0.0/10')   # The addresses Tailscale gives to one person's devices.
@@ -24,6 +25,9 @@ def allowed(url):
 
 HELPER=ROOT/'tools/tablet-link.js';REPORTS=ROOT/'artifacts/tablet-reports'
 MOST=3_000_000;KEEP=60                         # Largest report, and how many may lie there.
+# A recorded playthrough: a folder of its own, with its own limits. The tablet numbers each piece, so one sent twice is kept once.
+PIECE=re.compile(r'/__tablet-playthrough/(\d{8}-\d{6}-[a-z0-9]{4})/(\d{1,6})-([a-z0-9]+(?:-[a-z0-9]+)*)\.(json|jpg)')
+PICTURE=400_000;PIECES=6000;FOLDER=300_000_000;FOLDERS=12;keeping=threading.Lock()
 packed={}
 def page(file):
     """A page or script as the tablet gets it. The front page also loads the report helper, right after the game's own log."""
@@ -44,22 +48,41 @@ class Game(SimpleHTTPRequestHandler):
         who=ipaddress.ip_address(self.client_address[0])
         return who.is_loopback or(who in LINK if self.private_link else who.is_private)
     def do_POST(self):
-        """One tablet report, from the game's own page. Always a new file with a name made here."""
+        """One tablet report, or one piece of a recorded playthrough, from the game's own page. Always a new file."""
         self.close_connection=True
         if not self.welcome():return self.refuse(403)
-        if self.path!='/__tablet-report':return self.refuse(404)
-        if self.headers.get('Origin')!='http://'+(self.headers.get('Host') or '') or self.headers.get('Content-Type')!='application/json':return self.refuse(403)
+        piece=PIECE.fullmatch(self.path) if len(self.path)<140 else None;picture=bool(piece) and piece[4]=='jpg'
+        if not piece and self.path!='/__tablet-report':return self.refuse(404)
+        if self.headers.get('Origin')!='http://'+(self.headers.get('Host') or '') or self.headers.get('Content-Type')!=('image/jpeg' if picture else 'application/json'):return self.refuse(403)
         length=self.headers.get('Content-Length') or ''
-        if not length.isdigit() or not 0<int(length)<=MOST:return self.refuse(413)
+        if not length.isdigit() or not 0<int(length)<=(PICTURE if picture else MOST):return self.refuse(413)
+        self.connection.settimeout(90);body=self.rfile.read(int(length))
+        if len(body)!=int(length):return               # The link broke halfway. The tablet sends it again.
+        if picture:return self.keep(piece,body) if body[:3]==b'\xff\xd8\xff' and body[-2:]==b'\xff\xd9' else self.refuse(400)
         try:
-            report=json.loads(self.rfile.read(int(length)))
-            if report['kind']!='starfighter-tablet-report':raise ValueError
+            report=json.loads(body)
+            if report['kind']!=('starfighter-playthrough' if piece else 'starfighter-tablet-report'):raise ValueError
         except(ValueError,KeyError,TypeError,RecursionError):return self.refuse(400)
+        if piece:return self.keep(piece,json.dumps(report,indent=1).encode())
         REPORTS.mkdir(parents=True,exist_ok=True)
         if len(list(REPORTS.glob('*.json')))>=KEEP:return self.refuse(507)
         name=REPORTS/f"report-{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns()%1000000:06d}.json"
         with name.open('x',encoding='utf-8') as out:json.dump(report,out,indent=1)
         self.send_response(204);self.end_headers();print(f'  Report received: {name.name}',flush=True)
+    def keep(self,piece,body):
+        """Adds one piece to its playthrough's folder. Nothing there is ever replaced or removed."""
+        folder=REPORTS/f'playthrough-{piece[1]}';number=f'{int(piece[2]):05d}-'
+        with keeping:
+            try:lying=[(f.name,f.stat().st_size) for f in folder.iterdir()]
+            except FileNotFoundError:
+                if len(list(REPORTS.glob('playthrough-*')))>=FOLDERS:return self.refuse(507)
+                folder.mkdir(parents=True);lying=[]
+            known=any(name.startswith(number) for name,_ in lying)
+            if not known:
+                if len(lying)>=PIECES or sum(size for _,size in lying)+len(body)>FOLDER:return self.refuse(507)
+                with (folder/f'{number}{piece[3]}.{piece[4]}').open('xb') as out:out.write(body)
+        self.send_response(204);self.end_headers()
+        if not known and piece[4]=='json':print(f"  Playthrough: {piece[3].replace('-',' ')}",flush=True)
     def do_HEAD(self):self.do_GET()
     def do_GET(self):
         if not self.welcome():return self.refuse(403)

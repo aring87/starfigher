@@ -29,11 +29,13 @@ const state=options=>a.nativeCoreMaterialState(options),plain=value=>JSON.parse(
 const frozen=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value)}return value};
 
 check('native pixel selection, palette generation, cache limits and approved Bloodstar painter remain identical',()=>{
+ // The one allowed difference: a tablet keeps the 96 px color sample in memory, so reading it does not wait for the graphics chip. Same pixels.
+ const TABLET="touchAPI?.light?view.getContext('2d',{willReadFrequently:true}):view.getContext('2d')";assert.equal(source.split(TABLET).length,2);
  for(const[start,end]of[
   ['  function buildNativeSocketPalette(','  const nativePaletteCache='],
   ['  const nativePaletteCache=','  const materialEmissionBuffer='],
   ['  const boundedMaterialSamples=','  // Physical violet claw organs']
- ])assert.equal(span(source,start,end).replace(/\r\n/g,'\n'),span(baseline,start,end).replace(/\r\n/g,'\n'),start);
+ ])assert.equal(span(source,start,end).replace(/\r\n/g,'\n').replace(TABLET,"view.getContext('2d')"),span(baseline,start,end).replace(/\r\n/g,'\n'),start);
  assert.equal(a.nativePaletteLimit,256);return{cacheLimit:256,additionalPaletteLayers:0};
 });
 check('closed, opening and exposed cores have distinct bounded light levels',()=>{

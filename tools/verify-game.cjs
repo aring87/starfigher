@@ -3133,7 +3133,7 @@ test('sector pressure: elite and apex health budgets and exposure tells retain t
     api.startBossLab(expectedApexOrder[level-1]);api.makeBoss();assert.equal(api.boss.max,api.boss.baseHp);assert.equal(api.boss.threat.sector,level);assert.equal(api.boss.intro,2.4);assert.equal(api.boss.weakTimer,1.1);
   }
   api.startEpicBossLab(0);api.setWave(10);api.makeEpicBoss(0,9);assert.equal(api.boss.max,920);assert.equal(api.boss.threat.sector,10);assert.equal(api.boss.intro,3);for(const nodes of api.boss.weakNodesByPhase)assert.ok(Math.abs(nodes.reduce((sum,node)=>sum+node.max,0)-230)<1e-8);
-  api.start('story');Object.assign(api.player,{damage:100,gun:5,rate:.02,critChance:.08,weakDamage:100,podDamage:100});assert.equal(api.bossBuildHealthScale(),1.45);api.makeBoss();assert.equal(api.boss.max,Math.round(api.boss.baseHp*1.45));assert.equal('threat' in api.profile.checkpoint.player,false,'Encounter tuning must not become a player stat or get applied twice after loading');
+  api.start('story');Object.assign(api.player,{damage:100,gun:5,rate:.02,critChance:.08,weakDamage:100,podDamage:100});assert.equal(api.bossBuildHealthScale(),1.45);api.makeBoss();assert.equal(api.boss.max,Math.round(api.boss.baseHp*1.45*.85),'the first full boss, in Mission 2, has 15% less health');api.setWave(2);api.makeBoss();assert.equal(api.boss.max,Math.round(api.boss.baseHp*1.45),'every later boss keeps its full health');api.setWave(1);assert.equal('threat' in api.profile.checkpoint.player,false,'Encounter tuning must not become a player stat or get applied twice after loading');
 });
 
 test('mission pacing: Meridian retains approved timing and later missions match its full field windows',()=>{

@@ -58,6 +58,35 @@ def reports():
             finally:share.KEEP=keep
             Quiet.private_link,Quiet.pretend=True,'192.168.1.20';assert ask('/__tablet-report',good,**fine)[0]==403
         finally:Quiet.private_link,Quiet.pretend=False,None;share.REPORTS=real
+def playthrough():
+    good=json.dumps({'kind':'starfighter-playthrough','why':'defeat'}).encode();photo=b'\xff\xd8\xff'+b'x'*40+b'\xff\xd9';here=f'http://127.0.0.1:{server.server_port}'
+    text={'Origin':here,'Content_Type':'application/json'};image={**text,'Content_Type':'image/jpeg'};run='/__tablet-playthrough/20261225-160000-ab12/'
+    with tempfile.TemporaryDirectory() as folder:
+        real,share.REPORTS=share.REPORTS,Path(folder)/'reports';got=lambda:sorted(f.relative_to(share.REPORTS).as_posix() for f in share.REPORTS.glob('**/*') if f.is_file()) if share.REPORTS.exists() else []
+        try:
+            for path,body,headers,answer in [(run+'1-defeat.json',good,{**text,'Origin':'http://example.com'},403),(run+'1-defeat.json',good,image,403),(run+'1-a.jpg',photo,text,403),(run+'1-a.jpg',b'GIF89a not a photo',image,400),(run+'1-a.jpg',photo[:-2],image,400),
+                    (run+'1-defeat.json',b'{"kind":"starfighter-tablet-report"}',text,400),(run+'1-a.js',good,text,404),(run+'1-..json',good,text,404),(run+'../1-a.json',good,text,404),(run+'1-a%2fb.json',good,text,404),(run+'1-a.json:x.json',good,text,404),(run+'a.json',good,text,404),
+                    ('/__tablet-playthrough/../../game/1-a.json',good,text,404),('/__tablet-playthrough/20261225-160000-ab12/1-'+'a'*150+'.json',good,text,404)]:
+                assert ask(path,body,**headers)[0]==answer,(path,headers,body)
+            assert not got();most,share.PICTURE=share.PICTURE,20
+            try:assert ask(run+'1-a.jpg',photo,**image)[0]==413
+            finally:share.PICTURE=most
+            assert ask(run+'1-mission-02-boss.jpg',photo,**image)[0]==204 and ask(run+'2-mission-02-defeat.json',good,**text)[0]==204
+            mine='playthrough-20261225-160000-ab12/';assert got()==[mine+'00001-mission-02-boss.jpg',mine+'00002-mission-02-defeat.json'] and (share.REPORTS/got()[0]).read_bytes()==photo
+            assert ask(run+'1-other.jpg',photo+b'\xff\xd9',**image)[0]==204 and len(got())==2 and (share.REPORTS/got()[0]).read_bytes()==photo,'a piece sent twice is kept once'
+            for limit,value in [('PIECES',2),('FOLDER',60)]:
+                before=getattr(share,limit);setattr(share,limit,value)
+                try:assert ask(run+'3-a.jpg',photo,**image)[0]==507 and len(got())==2,limit
+                finally:setattr(share,limit,before)
+            folders,share.FOLDERS=share.FOLDERS,1
+            try:assert ask(run.replace('ab12','cd34')+'1-a.jpg',photo,**image)[0]==507 and ask(run+'3-a.jpg',photo,**image)[0]==204 and len(got())==3
+            finally:share.FOLDERS=folders
+            assert ask('/__tablet-report',json.dumps({'kind':'starfighter-tablet-report'}).encode(),**text)[0]==204,'the plain report still has its own room'
+            Quiet.private_link,Quiet.pretend=True,'192.168.1.20';assert ask(run+'9-a.jpg',photo,**image)[0]==403
+        finally:Quiet.private_link,Quiet.pretend=False,None;share.REPORTS=real
+def switch():
+    text=(share.HELPER).read_text(encoding='utf-8');assert "tape=null" in text and 'RECORD PLAYTHROUGH' in text and 'profile.name' not in text and '.name}`' in text
+    assert text.count("fetch('/__tablet-")==2 and 'http://' not in text and 'https://' not in text,'it only ever sends to the computer it came from'
 def helper():
     page=ask('/')[2].decode();assert page.index('diagnostics.js')<page.index('__tablet-link.js')<page.index('src="game.js');assert ask('/__tablet-link.js')[0]==200
     info=(root/'index.html').stat();assert ask('/',If_None_Match=f'"{info.st_mtime_ns:x}-{info.st_size:x}"')[0]==200,'a tablet with the plain page gets the new one'
@@ -72,6 +101,8 @@ test('files arrive whole, small and in parts, and repeat visits cost nothing',wh
 test("the private link answers the owner's devices and nobody else",who)
 test('the address comes from Tailscale itself, and nothing opens without it',link)
 test('only a report from the game itself is accepted, always as a new file',reports)
+test('a playthrough gets its own folder with its own limits, and nothing in it is replaced',playthrough)
+test('the recording switch starts off and sends only to this computer',switch)
 test('the report helper is only on the shared copy',helper)
 test('the shortcut uses the private link, and nothing else can be written',shortcut)
 server.shutdown();print(f'{passed} passed, {failed} failed');sys.exit(bool(failed))

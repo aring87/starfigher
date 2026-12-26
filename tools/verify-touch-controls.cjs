@@ -10,7 +10,7 @@ const near=(a,b,slack=1e-8)=>assert.ok(Math.abs(a-b)<=slack,`${a} != ${b}`);
 function test(name,fn){try{fn();results.push(true);console.log('PASS '+name)}catch(error){results.push(false);console.error('FAIL '+name+'\n'+error.stack)}}
 
 /* The harness page has only what the game itself needs. The buttons need a little more. */
-function page(sandbox,{tablet=true,script=true}={}){
+function page(sandbox,{tablet=true,script=true,before=null}={}){
   const doc=sandbox.document,make=doc.createElement;
   const grow=node=>{
     node.offsetWidth=120;node.offsetHeight=150;node.contains=other=>{for(let n=other;n;n=n.parentNode)if(n===node)return true;return false};
@@ -22,6 +22,7 @@ function page(sandbox,{tablet=true,script=true}={}){
   doc.createElement=tag=>grow(make(tag));grow(doc.body);
   sandbox.innerWidth=1280;sandbox.innerHeight=800;
   if(tablet){sandbox.navigator.maxTouchPoints=10;sandbox.matchMedia=query=>({matches:/pointer: coarse/.test(query),addEventListener(){}})}
+  before?.(sandbox);
   if(script)vm.runInContext(touchSource,sandbox,{filename:'touch-controls.js'});
 }
 function setup(options={}){
@@ -86,6 +87,44 @@ test('a small thumb movement is enough for full speed and for turning right roun
   const g=flying(),a=g.api,at=x=>{g.move(1,x,730);a.pollController();return a.padFrame.moveX};g.down(1,'stick',150,730);
   assert.ok(at(155)>0,'answers within 5 pixels');near(at(186),1);near(at(186-74),-1);
 });
+test('a quick turn stops and answers sooner, while a careful thumb is followed exactly',()=>{
+  const R=36,swipe=(quick,timed=true)=>{                        // From full right to full left, told 90 times a second. How far has the thumb gone when the ship stops?
+    const pad=T.createPad();pad.press(1,'stick',300,700,R,{},timed?0:NaN);pad.move(1,300+R,700,timed?200:NaN);const step=quick?9:.9;let t=200,x=300+R,stop=null,back=null;
+    while(back===null){t+=11;x-=step;pad.move(1,x,700,timed?t:NaN);const f=pad.frame(t+4),v=f.moveX*(f.precision?.45:1);if(stop===null&&v<=.01)stop=300+R-x;if(v<-.97)back=300+R-x;assert.ok(300+R-x<200)}
+    return[stop,back]};
+  const slow=swipe(false),fast=swipe(true),untimed=swipe(true,false);near(slow[0],R,3);near(slow[1],2*R,3);assert.ok(fast[0]<=slow[0]*.65,'stops '+fast);assert.ok(fast[1]<=slow[1]*.75,'turns '+fast);near(untimed[1],2*R,9);
+  // Easing off from a full push to half: a quick correction still settles where the thumb says, and a still thumb never runs ahead.
+  for(const steps of[8,16,60]){const pad=T.createPad();pad.press(1,'stick',300,700,R,{},0);let t=0;pad.move(1,300+R,700,t+=300);for(let i=1;i<=steps;i++)pad.move(1,300+R-R*.45*i/steps,700,t+=11);
+    const f=pad.frame(t+60);near(f.moveX*(f.precision?.45:1),.45+.55*(.55-.46)/.54,.03)}
+});
+test('a quick flick reaches full speed in half the way, and a slow push needs all of it',()=>{
+  const R=36,push=step=>{const pad=T.createPad();pad.press(1,'stick',300,700,R,{},0);let t=0,x=300;for(;;){pad.move(1,x+=step,700,t+=11);const f=pad.frame(t+4);if(f.moveX*(f.precision?.45:1)>.97)return x-300;assert.ok(x<400)}};
+  near(push(1),R,2);assert.ok(push(6)<=R*.7,'flick '+push(6));
+});
+test('on a tablet a broken boss part leaves a moment later, and hits, damage and rewards are the same as on a computer',()=>{
+  const fight=(tablet,start)=>{
+    const g=setup({tablet}),a=g.api;a[start](0);if(!a.boss&&!a.miniBoss)a.makeBoss();const e=a.boss||a.miniBoss;for(let i=0;i<420;i++)a.update(1/120);a.draw();
+    const node=a.activeWeakNodes(e).find(n=>!n.destroyed),before=e.hp;a.damageWeakNode(e,node,node.hp+1);const hit=[node.destroyed,+(before-e.hp).toFixed(6),a.player.dose];
+    let pictures=0;while(!node.nativeDetached&&pictures<90){a.draw();pictures++}return{hit,pictures,off:!!node.nativeDetached}};
+  const computer=fight(false,'startMiniBossLab'),tablet=fight(true,'startMiniBossLab');
+  assert.deepEqual(tablet.hit,computer.hit);assert.equal(tablet.off,computer.off,'the part comes off on both');assert.ok(tablet.pictures<=60,'within '+tablet.pictures+' pictures');
+  const source=read('destruction.js');assert.match(source,/light\(\)\?canvas\.getContext\('2d',\{willReadFrequently:true\}\):canvas\.getContext\('2d'\)/,'a computer keeps its own canvases');
+});
+test('a boss or mini boss never changes the size of the picture on a tablet',()=>{
+  const css=read('touch-controls.css'),width=query=>{const at=css.indexOf(query);assert.ok(at>=0,query);return css.slice(at,css.indexOf('}',at))};
+  const plain=width('html[data-touch-flight="run"] #game-shell{'),boss=width('html[data-touch-flight="run"] #game-shell[data-encounter-strip]{');
+  assert.match(plain,/width:min\(100vw,calc\(\(100dvh - var\(--touch-dock\)\) \* 16 \/ 9\)\)/);
+  assert.match(boss,/--flight-width:min\(100vw,calc\(\(100dvh - var\(--touch-dock\) - var\(--radio-height,0px\)\) \* 16 \/ 9\)\)/,'only the radio of the first lesson may take room');
+});
+test('the ship moves evenly on a 90 Hz tablet, and a computer keeps its own steps',()=>{
+  const moves=tablet=>{
+    const g=setup({tablet}),a=g.api;let next=null;g.sandbox.requestAnimationFrame=fn=>{next=fn;return 1};a.start('story');
+    const seen=[];let n=5000;const run=()=>{const fn=next;next=null;fn(n);n+=1000/90};a.loop(n);n+=1000/90;for(let i=0;i<4;i++)run();
+    if(tablet){g.down(1,'stick',150,730);g.move(1,210,730)}else g.key('keydown','KeyD');run();a.player.x=120;let x=a.player.x;for(let i=0;i<24;i++){run();seen.push(a.player.x-x);x=a.player.x}
+    return seen};
+  const tablet=moves(true),computer=moves(false);for(const step of tablet)near(step,255/90,1e-6);
+  for(const step of computer)assert.ok([1,2].some(k=>Math.abs(step-k*255/120)<1e-6),'computer step '+step);near(computer.reduce((x,y)=>x+y),tablet.reduce((x,y)=>x+y),3);
+});
 test('FIRE taps, charges and lets go through the real gun, while the other thumb steers',()=>{
   const g=flying(),a=g.api;g.down(1,'stick');g.move(1,150,660);g.down(2,'fire');a.pollController();const y=a.player.y,count=a.shots.length;a.update(.6);a.pollController();assert.ok(a.player.y<y);assert.ok(a.player.charge>.3);assert.equal(a.shots.length,count);
   g.up(2);a.pollController();assert.ok(a.shots.some(s=>s.charge>.3));assert.equal(a.player.charge,0);const after=a.shots.length;a.pollController();assert.equal(a.shots.length,after);
@@ -128,14 +167,33 @@ test('on a computer the game flies exactly as it does without the touch file',()
 });
 test('a computer keeps full picture quality, and only a finger-first screen counts as a tablet',()=>{
   assert.equal(T.renderLimit,2);const screen=(matches,points)=>({matchMedia:()=>({matches}),navigator:{maxTouchPoints:points}});
+  const samsung={navigator:{maxTouchPoints:10,userAgent:'Mozilla/5.0 (Linux; Android 10; K)'},matchMedia:query=>({matches:!/hover: none/.test(query)})};
+  assert.equal(T.primary(samsung),true,'a Samsung tablet that claims to have a mouse');assert.equal(T.primary({...samsung,matchMedia:()=>({matches:false})}),true,'an Android tablet with a mouse plugged in');
+  assert.equal(T.primary({navigator:{maxTouchPoints:10,userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'},matchMedia:()=>({matches:false})}),false,'a Windows laptop with a touch screen');
   assert.equal(T.startDevice('keyboard',screen(false,10)),'keyboard','a laptop with a touch screen');assert.equal(T.startDevice('keyboard',screen(true,0)),'keyboard');assert.equal(T.startDevice('keyboard',screen(true,5)),'touch');
   assert.equal(T.startDevice('controller',{...screen(true,5),STARFIGHTER_TRAINING_SANDBOX:true,location:{search:'?device=controller'}}),'controller');assert.equal(T.startDevice('keyboard',{...screen(false,5),STARFIGHTER_TRAINING_SANDBOX:true,location:{search:'?device=touch'}}),'touch');
+});
+test('an iPad is never put in full screen, because pulling the stick down would close it and pause the game',()=>{
+  const mac={userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15',platform:'MacIntel'},asks=nav=>{
+    let asked=0;const g=setup({before:sandbox=>{
+      Object.assign(sandbox.navigator,nav);sandbox.document.documentElement.requestFullscreen=()=>{asked++;return Promise.resolve()};
+    }});
+    const press={closest:q=>q.includes('canvas')?press:null};g.document.dispatchEvent({type:'pointerup',pointerType:'touch',pointerId:3,target:press});return{asked,hidden:!!g.document.querySelector('#fullscreen-btn').hidden};
+  };
+  assert.deepEqual(asks(mac),{asked:0,hidden:true},'an iPad');assert.deepEqual(asks({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)',platform:'iPhone'}),{asked:0,hidden:true},'an iPhone');
+  assert.deepEqual(asks({userAgent:'Mozilla/5.0 (Linux; Android 10; K)',platform:'Linux armv81'}),{asked:1,hidden:false},'an Android tablet still fills the screen');
+  assert.equal(T.pullCloses({navigator:{...mac,maxTouchPoints:0}}),false,'a real Mac');assert.equal(T.pullCloses({navigator:{userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',platform:'Win32',maxTouchPoints:10}}),false,'a Windows laptop with a touch screen');
 });
 test('only a tablet draws lighter: fewer pixels and no soft glows, while a computer keeps them all',()=>{
   for(const[options,limit,kept]of[[{},1.25,false],[{tablet:false},2,true]]){
     const g=setup(options),pen=g.document.querySelector('#game').getContext('2d');assert.equal(g.sandbox.StarfighterTouch.renderLimit,limit);pen.shadowBlur=12;assert.equal(pen.shadowBlur,kept?12:0);
   }
-  const css=read('touch-controls.css'),only=css.slice(css.indexOf('@media (pointer:coarse) and (hover:none){'));assert.equal(css.match(/filter:none/g).length,1);assert.match(only,/#game-shell::after\{display:none\}[\s\S]*#game\{filter:none\}/);
+  const game=read('game.js');for(const shortcut of['if(touchAPI?.light&&night.length){','if(!touchAPI?.light||nativeSpritePartCapture)return null;','const light=touchAPI?.light;if(light)mix='])assert.equal(game.split(shortcut).length,2,'only a tablet takes the shortcut: '+shortcut);
+  const calls=[],source=touchSource.match(/function plain\(canvas\)\{[\s\S]*?\n    \}/)[0],pen={filter:'none',drawImage:(...a)=>calls.push(['draw',...a]),save:()=>calls.push(['save']),restore:()=>calls.push(['restore']),clip:f=>calls.push(['clip',...f.box])};
+  vm.runInNewContext(source+';plain(canvas)',{canvas:{getContext:()=>pen},win:{Path2D:class{rect(...box){this.box=box}}}});
+  pen.drawImage('ship',1,2,30,20);assert.deepEqual(calls.splice(0),[['draw','ship',1,2,30,20]],'a plain picture is drawn as before');
+  pen.filter='brightness(1.3)';pen.drawImage('ship',0,0,64,64,-15,-10,30,20);assert.equal(JSON.stringify(calls.splice(0)),JSON.stringify([['save'],['clip',-17,-12,34,24],['draw','ship',0,0,64,64,-15,-10,30,20],['restore']]),'an effect stays inside its ship');
+  const css=read('touch-controls.css'),only=css.slice(css.indexOf('html[data-touch-tablet][data-touch-flight]'));assert.doesNotMatch(css.replace(/:hover/g,''),/hover:/,'no style may ask whether there is a mouse');assert.equal(css.match(/filter:none/g).length,1);assert.match(only,/#game-shell::after\{display:none\}[\s\S]*#game\{filter:none\}/);
 });
 test('practice names the touch buttons and no keys, and the keyboard keeps its own words',()=>{
   const box={};vm.runInNewContext(read('training.js').replace('window.StarfighterTraining=Object.freeze({','window.StarfighterTraining=Object.freeze({LESSONS,FIRST_FLIGHT,'),{window:box});
@@ -154,4 +212,54 @@ test('every touch style waits for a touch screen, apart from the one that stops 
   for(const[,selector]of css.matchAll(/([^{}]+)\{[^{}]*\}/g)){const s=selector.trim();if(s!=='html')assert.match(s,/^(html\[data-touch|\.touch-)/,s)}
   assert.match(css,/html\{touch-action:none;overscroll-behavior:none/);
 });
-console.log(`${results.filter(Boolean).length}/${results.length} touch checks passed`);if(results.includes(false))process.exitCode=1;
+
+/* Full screen on an iPad: the Home Screen copy starts empty, so its address brings the progress along. */
+/* The screen stays on by itself. A pretend browser counts what is asked of it. */
+function screen({locks=true,stream=true,refuse=false}={}){
+  const b={time:0,hidden:false,held:0,asked:0,films:[],drawn:0};
+  b.win={performance:{now:()=>b.time},navigator:locks?{wakeLock:{async request(kind){assert.equal(kind,'screen');b.asked++;if(refuse)throw new Error('no');b.held++;let gone=null,done=false;return{addEventListener:(_,fn)=>{gone=fn},async release(){if(done)return;done=true;b.held--;gone?.()},lose(){this.release()}}}}}:{},
+    document:{get hidden(){return b.hidden},createElement(tag){
+      if(tag==='canvas')return{getContext:()=>({fillRect(){b.drawn++}}),...(stream?{captureStream:()=>'live'}:{})};
+      const film={paused:true,async play(){this.paused=false;b.held++},pause(){this.paused=true;b.held--}};b.films.push(film);return film}}};
+  b.awake=T.createAwake(b.win);
+  b.run=async(seconds,busy)=>{for(let i=0;i<seconds;i++){b.time+=1000;b.awake.tick(()=>busy);await null;await null;await null}};return b;
+}
+const later=async(name,fn)=>{try{await fn();results.push(true);console.log('PASS '+name)}catch(error){results.push(false);console.error('FAIL '+name+'\n'+error.stack)}};
+function browser(saves={},{home=false,hash=''}={}){
+  const map=new Map(Object.entries(saves));let reloads=0;
+  return{map,get reloads(){return reloads},Response,Blob,CompressionStream,DecompressionStream,TextDecoder,btoa,atob,navigator:{standalone:home},matchMedia:()=>({matches:false}),location:{hash,reload(){reloads++}},
+    localStorage:{get length(){return map.size},key:i=>[...map.keys()][i]??null,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v))}};
+}
+(async()=>{
+  const pilot=JSON.stringify({name:'NÉPHEW ★',missions:[1,2,3],gear:'x'.repeat(20000)}),saves={starfighterProfileSlot1:pilot,starfighterActiveProfile:'0',starfighterMusicVolume:'0.3',lastSignalBest:'4200',starfighterDiagnosticsSessions:'[]',starfighterSpotify:'secret',other:'no'};
+  for(const locks of[true,false])await later(`the screen stays on through a long flight or story scene ${locks?'where the browser can be asked':'on the plain private link'}`,async()=>{
+    const b=screen({locks});await b.run(3600,true);assert.equal(b.held,1,'on for a whole hour without a touch');assert.equal(b.awake.on,true);
+    if(!locks){assert.equal(b.films.length,1);assert.equal(b.films[0].muted,true);assert.equal(b.films[0].srcObject,'live');assert.ok(b.drawn>3000,'the picture stays live')}else assert.equal(b.asked,1);
+    await b.run(290,false);assert.equal(b.held,1,'a short pause or a menu');await b.run(20,false);assert.equal(b.held,0,'left alone for five minutes');assert.equal(b.awake.on,false);
+    b.awake.touched();await b.run(2,false);assert.equal(b.held,1,'a touch brings it back');b.hidden=true;await b.run(2,true);assert.equal(b.held,0,'another app is in front');b.hidden=false;await b.run(2,true);assert.equal(b.held,1);
+  });
+  await later('a live picture that is slow to start still gets going',async()=>{
+    const b=screen({locks:false}),make=b.win.document.createElement;b.win.document.createElement=tag=>{const node=make(tag);if(tag==='video')node.play=function(){this.paused=false;b.held++;return new Promise(done=>{const look=()=>b.drawn>=4?done():setImmediate(look);look()})};return node};
+    await b.run(3,true);assert.ok(b.drawn>=3,'a new picture every second while it starts');await b.run(5,true);assert.equal(b.awake.on,true);assert.equal(b.held,1);
+  });
+  await later('a browser that refuses to stay on is asked now and then, and one without either way is left alone',async()=>{
+    const b=screen({refuse:true});await b.run(60,true);assert.ok(b.asked>=5&&b.asked<=7,String(b.asked));assert.equal(b.awake.on,false);
+    const old=screen({locks:false,stream:false});await old.run(30,true);assert.equal(old.awake.on,false);assert.equal(old.films.length,0);
+  });
+  await later('the real game keeps the screen on in flight, and with a controller or keys too',async()=>{
+    for(const tablet of[true,false]){let asked=0;const g=setup({tablet,before:s=>{let t=0;s.performance.now=()=>t+=400;s.navigator.wakeLock={async request(){asked++;return{addEventListener(){},async release(){}}}}}});g.api.start('story');for(let i=0;i<9;i++){g.api.pollController();await null;await null}assert.equal(asked,1,tablet?'tablet':'computer');assert.equal(g.api.touchUI.awake,true)}
+  });
+  await later('the Home Screen copy gets the whole pilot once, and nothing that is not progress',async()=>{
+    const hash=await T.packProgress(browser(saves));assert.match(hash,/^#move=[a-z0-9]+\.[\w-]+$/);assert.ok(hash.length<2000,'a long save packs small');
+    const home=browser({},{home:true,hash});assert.equal(await T.moveIn(home),true);assert.equal(home.reloads,1);assert.equal(home.map.get('starfighterProfileSlot1'),pilot);
+    assert.deepEqual([...home.map.keys()].sort(),['lastSignalBest','starfighterActiveProfile','starfighterMovedIn','starfighterMusicVolume','starfighterProfileSlot1']);
+    home.map.delete('starfighterProfileSlot1');assert.equal(await T.moveIn(home),false,'deleting the pilot later does not bring the old one back');assert.equal(home.reloads,1);
+  });
+  await later('progress never moves over a save, into Safari itself, or from a broken address',async()=>{
+    const hash=await T.packProgress(browser(saves)),kept=browser({starfighterProfileSlot2:'mine'},{home:true,hash});assert.equal(await T.moveIn(kept),false);assert.deepEqual([...kept.map],[['starfighterProfileSlot2','mine']]);
+    const safari=browser({},{hash});assert.equal(await T.moveIn(safari),false);assert.equal(safari.map.size,0);
+    for(const bad of['','#move=','#move=a.!!','#move=abc.AAAA',hash.slice(0,-9)]){const b=browser({},{home:true,hash:bad});assert.equal(await T.moveIn(b),false,bad.slice(0,20));assert.equal(b.map.size,0);assert.equal(b.reloads,0)}
+    assert.equal(await T.packProgress(browser({other:'x'})),'','nothing to carry');
+  });
+  console.log(`${results.filter(Boolean).length}/${results.length} touch checks passed`);if(results.includes(false))process.exitCode=1;
+})();
