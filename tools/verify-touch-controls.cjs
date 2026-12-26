@@ -45,7 +45,7 @@ test('a small push is slow flight, a full push is top speed, and speed never jum
   pad.press(1,'stick',200,700,100);
   for(let push=0;push<=100;push++){pad.move(1,200+push,700);const now=speed();assert.ok(now>=last-1e-9&&now-last<.06,`push ${push}: ${last} to ${now}`);last=now}
   near(last,1);assert.equal(pad.frame().precision,false);pad.move(1,230,700);const f=pad.frame();assert.equal(f.precision,true);assert.ok(f.moveX>0&&f.moveX<1);near(f.moveY,0);
-  pad.move(1,203,700);assert.equal(pad.frame().moveX,0,'a resting thumb does not drift');
+  pad.move(1,202,700);assert.equal(pad.frame().moveX,0,'a resting thumb does not drift');
 });
 test('the ring follows a long slide, so turning back answers at once',()=>{
   const pad=T.createPad();pad.press(1,'stick',200,700,50);pad.move(1,500,700);near(pad.frame().moveX,1);pad.move(1,400,700);near(pad.frame().moveX,-1);
@@ -88,7 +88,7 @@ test('the thumb stick flies the real ship at the game\'s own speeds',()=>{
 });
 test('full travel still dodges, while small corrections move gently',()=>{
   const g=flying(),a=g.api,at=x=>{g.move(1,x,730);a.pollController();return a.padFrame.moveX*(a.padFrame.precision?.45:1)};g.down(1,'stick',150,730);
-  assert.ok(at(155)>0&&at(155)<.04,'5px correction is slow');near(at(201),1);near(at(99),-1);
+  const small=at(155);assert.ok(small>.05&&small<.11,'5px correction is immediate but controlled');near(at(201),1);near(at(99),-1);
 });
 test('fast and slow moves to the same point have identical output without coasting',()=>{
   const R=51,trace=(step,dt)=>{const p=T.createPad();let t=0;p.press(1,'stick',300,700,R,{},t);for(let x=0;x<30;x+=step)p.move(1,300+x,700,t+=dt);p.move(1,330,700,t+=dt);const v=p.frame(t+1);const later=p.frame(t+100);near(v.moveX,later.moveX);return v.moveX*(v.precision?.45:1)};
@@ -96,10 +96,29 @@ test('fast and slow moves to the same point have identical output without coasti
   const p=T.createPad();p.press(1,'stick',300,700,R,{},0);p.move(1,351,700,5);p.move(1,300,700,10);near(p.frame(11).moveX,0);near(p.frame(32).moveX,0);p.release(1);near(p.frame().moveX,0);
 });
 test('precision response is monotonic and continuously crosses focus threshold',()=>{
-  const R=51,p=T.createPad();p.press(1,'stick',300,700,R);let last=0;
+  const R=51,p=T.createPad('fine');p.press(1,'stick',300,700,R);let last=0;
   for(let i=0;i<=510;i++){p.move(1,300+i/10,700);const f=p.frame();const v=f.moveX*(f.precision?.45:1);assert.ok(v>=last-1e-8&&v-last<.01);last=v}near(last,1);
   p.move(1,305,700);const five=p.frame();assert.ok(five.moveX*.45<.03);
   p.move(1,310,700);const ten=p.frame();assert.ok(ten.moveX*.45<.09);
+});
+test('all three steering profiles give increasing gain, no prediction, and smooth full travel',()=>{
+  const output=(mode,px)=>{const p=T.createPad(mode);p.press(1,'stick',300,700,60*p.profile.reach,{},0);p.move(1,300+px,700,10);const f=p.frame(11);return f.moveX*(f.precision?.45:1)};
+  const fine=output('fine',10),balanced=output('balanced',10),fast=output('responsive',10);
+  assert.ok(fine<.09&&balanced>.16&&balanced<.20&&fast>.25&&fast<.35,[fine,balanced,fast]);
+  for(const mode of ['fine','balanced','responsive']){
+    const p=T.createPad(mode),r=60*p.profile.reach;let prev=0;p.press(1,'stick',300,700,r,{},0);
+    for(let x=0;x<=r;x+=.05){p.move(1,300+x,700,10+x);const f=p.frame();const v=f.moveX*(f.precision?.45:1);assert.ok(v>=prev-1e-8&&v-prev<.01);prev=v}
+    p.move(1,300+r,700,100);near(p.frame().moveX,1);
+    p.move(1,300,700,110);p.move(1,300+r,700,109);near(p.frame().moveX,0);
+  }
+  const p=T.createPad();assert.equal(p.profile,T.STEERING.balanced);p.setProfile('fine');assert.equal(p.profile,T.STEERING.fine);p.setProfile('invalid');assert.equal(p.profile,T.STEERING.balanced);
+});
+test('the tablet setting persists and changes real ship response',()=>{
+  const g=flying(),a=g.api,select=g.document.querySelector('#touch-steering');
+  const speed=()=>{g.down(1,'stick',150,730);g.move(1,160,730);a.pollController();const f=a.padFrame;g.up(1);return f.moveX*(f.precision?.45:1)};
+  const normal=speed();select.value='responsive';select.dispatchEvent({type:'change',target:select});const fast=speed();
+  assert.ok(fast>normal*1.3);assert.equal(g.sandbox.localStorage.getItem('starfighter-touch-steering-v1'),'responsive');
+  select.value='fine';select.dispatchEvent({type:'change',target:select});assert.ok(speed()<normal*.6);
 });
 test('on a tablet a broken boss part leaves a moment later, and hits, damage and rewards are the same as on a computer',()=>{
   const fight=(tablet,start)=>{
