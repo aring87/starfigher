@@ -3681,7 +3681,10 @@
     else return;
     if(trainingSession?.id==='first-flight')trainingNote('podHandled');
   }
-  function togglePodMount(){const p=player?.pod;if(!p?.owned||state!=='playing')return;const next=p.dockSide==='front'?'rear':'front';p.dockSide=next;p.returnSide=next;if(p.mode==='docked'){p.mode='returning';p.latchPending=true}systemToast(`FORCE POD // ${next.toUpperCase()} MOUNT`,'#4ef5ff');sfx.podRecall()}
+  // During the story's timed rear guardian test, FLIP is one action even when
+  // the pod is deployed. It recalls directly to the required rear mount.
+  function storyRearGuardianActive(){return boss?.ritual?.result===null&&epicHeavies.some(h=>h.active&&!h.dead&&h.rearForceVulnerability>1)}
+  function togglePodMount(){const p=player?.pod;if(!p?.owned||state!=='playing')return;const quick=storyRearGuardianActive(),next=quick&&p.mode==='deployed'?'rear':p.dockSide==='front'?'rear':'front';p.dockSide=next;p.returnSide=next;if(p.mode==='docked'||quick&&p.mode==='deployed'){p.mode='returning';p.latchPending=true}systemToast(`FORCE POD // ${next.toUpperCase()} MOUNT`,'#4ef5ff');sfx.podRecall()}
   function deltaLocked(target=boss||miniBoss){
     return !!victoryDelay||stageApexIntro>=0||!!target&&!bossDamageAllowed(target)
   }
@@ -4926,20 +4929,20 @@
   function beginEpicRitual(b){
     diagnostics.finishTarget?.(b,'phase-clear');
     const sides=b.phase===1?['front']:b.phase===2?['rear']:['front','rear'];
-    // Long Vigil's poison interruption must be achievable with a low-level Force
+    // Story poison interruptions must be achievable with a low-level Force
     // even when the fighter's stronger gun has increased the boss's build scale.
-    const vigilBlight=b.epicId===1&&storyLevel?.art===vigilArt;
-    const duration=(vigilBlight?[9,15,22]:[9,10,16])[b.phase-1],canUseRearForce=player.pod.owned&&player.laserLevel>0;
+    const storyGuardians=!!storyLevel&&(b.epicId===1&&storyLevel.art===vigilArt||b.epicId===0&&storyLevel.art===embassyArt);
+    const duration=(storyGuardians?[9,15,22]:[9,10,16])[b.phase-1],canUseRearForce=player.pod.owned&&player.laserLevel>0;
     if(b.phase>1)player.x=Math.max(player.x,200);
     const paired=sides.length===2;
     const laneY=paired?player.y:clamp(player.y,80,H-80);
     epicHeavies=sides.map((side,index)=>{
-      const rear=side==='rear',vigilRear=!!(vigilBlight&&rear&&canUseRearForce);
-      const hp=vigilRear?Math.round((paired?32:28)*clamp(player.podDamage,1,1.15)):Math.round((rear?(b.phase===2?55:65):70+b.phase*28)*b.buildScale*(storyLevel?.7:1));
+      const rear=side==='rear',storyRear=!!(storyGuardians&&rear&&canUseRearForce);
+      const hp=storyRear?Math.round((paired?32:28)*clamp(player.podDamage,1,1.15)):Math.round((rear?(b.phase===2?55:65):70+b.phase*28)*b.buildScale*(storyLevel?.7:1));
       // A level-one blue spread has no center ray. Keep both of its rays inside
       // the rear guardian's hit circle when the pilot lines up on the same row.
-      const x=rear?Math.max(100,player.x-(vigilRear?118:paired?125:220)):Math.min(W-42,player.x+260);
-      return{x,y:laneY,r:31,hp,max:hp,side,rearForceOnly:rear&&canUseRearForce,rearForceVulnerability:vigilRear?3.5:1,active:true,dead:false,clock:0,cool:.7+index*.24,color:b.epicId?'#78ff56':'#e45cff'};
+      const x=rear?Math.max(100,player.x-(storyRear?118:paired?125:220)):Math.min(W-42,player.x+260);
+      return{x,y:laneY,r:31,hp,max:hp,side,rearForceOnly:rear&&canUseRearForce,rearForceVulnerability:storyRear?3.5:1,active:true,dead:false,clock:0,cool:.7+index*.24,color:b.epicId?'#78ff56':'#e45cff'};
     });
     b.ritual={phase:b.phase,timer:duration,max:duration,remaining:sides.length,finishing:0,result:null};b.hidden=true;b.weakOpen=false;b.x=W+220;enemyShots.length=0;shots.length=0;shake=20;sfx.phase()
   }
@@ -4952,8 +4955,8 @@
       const ready=podDirection()<0,paired=remaining.length>1;
       if(ready)return paired?'FIRE ON BOTH // REAR FORCE BONUS':'REAR FORCE BONUS // ALIGN AND FIRE';
       if(player.pod.mode==='returning'&&player.pod.returnSide==='rear')return'REAR POD DOCKING // LINE UP YOUR SHOT';
-      if(player.pod.mode==='deployed')return`RECALL POD [${inputLabel('force')}] // FLIP TO REAR`;
-      return`FLIP POD [${inputLabel('mount')}] // ${paired?'FIRE ON BOTH':'DESTROY REAR BLIGHT'}`;
+      if(player.pod.mode==='deployed')return`FLIP POD [${inputLabel('mount')}] // RECALL TO REAR`;
+      return`FLIP POD [${inputLabel('mount')}] // ${paired?'FIRE ON BOTH':'DESTROY REAR GUARDIAN'}`;
     }
     if(remaining.length>1)return remaining.some(heavy=>heavy.rearForceOnly)?`SWITCH MOUNT [${inputLabel('mount')}] // FIRE AT BOTH GUARDIANS`:'DESTROY BOTH GUARDIANS // FRONT + REAR';
     const guardian=remaining[0];
@@ -6244,7 +6247,7 @@
     player.focus=keyHeld('precision')||padFrame.precision;const surge=player.lootSurge>0?1+(streamlined()?player.lootSurgeStrength||.06:player.lootSurgePower):1,flightSpeed=player.speed*surge*(player.focus?.45:1)*(1-.7*(storyLevel?.grip||0));let dx=Number(keyHeld('right'))-Number(keyHeld('left')),dy=Number(keyHeld('down'))-Number(keyHeld('up'));if(!dx&&!dy){dx=padFrame.moveX;dy=padFrame.moveY}if(mouse.move&&mouse.inside&&!dx&&!dy){const mx=mouse.x-player.x,my=mouse.y-player.y,md=Math.hypot(mx,my);if(md>3){dx=mx/md;dy=my/md;const step=Math.min(flightSpeed*dt,md);player.x+=dx*step;player.y+=dy*step;dx=dy=0}}if(dx||dy){const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}}player.x=clamp(player.x+dx*flightSpeed*dt,35,W-90);player.y=clamp(player.y+dy*flightSpeed*dt,45,H-45);
     sampleFighterWake(dt);
     const pod=player.pod;pod.phase+=dt;player.podAutoTimer-=dt;const shipPod=podKit(),podDock=shipPod?.dock||1,dockX=player.x+(pod.dockSide==='rear'?-45:50)*podDock,podMove=player.podMove;if(pod.mode==='docked'){pod.x=dockX;pod.y=player.y}else if(pod.mode==='deployed'&&shipPod?.move(dt)){/* This pod flew itself. */}else if(pod.mode==='deployed'){const tx=clamp(player.x+205,150,W-155),ty=clamp(player.y+Math.sin(pod.phase*2.25)*21,45,H-45);pod.x+=(tx-pod.x)*dt*3*podMove;pod.y+=(ty-pod.y)*dt*3*podMove;if(player.podAuto&&player.podAutoTimer<=0&&fireForceLaser(0,1,'auto'))player.podAutoTimer=FORCE_EMISSION_INTERVAL}else{
-      const returnX=player.x+(pod.returnSide==='rear'?-45:50)*podDock;pod.x+=(returnX-pod.x)*dt*6.2*podMove;pod.y+=(player.y-pod.y)*dt*6.2*podMove;
+      const returnX=player.x+(pod.returnSide==='rear'?-45:50)*podDock,recall=storyRearGuardianActive()&&pod.returnSide==='rear'?Math.min(1,dt*15*podMove):dt*6.2*podMove;pod.x+=(returnX-pod.x)*recall;pod.y+=(player.y-pod.y)*recall;
       if(Math.hypot(pod.x-returnX,pod.y-player.y)<7){
         pod.dockSide=pod.returnSide;pod.mode='docked';
         // Docking time depends on distance and upgrades. A crystal pickup also sets returning.
