@@ -11,15 +11,19 @@
   const approach=[
     {id:'entry',kind:'establish',start:0,end:5,enemyScale:1.2,hazards:false},
     {id:'pressure',kind:'pressure',start:5,end:16,enemyScale:.85,hazards:true},
-    {id:'regroup',kind:'reposition',start:16,end:24,enemyScale:0,hazards:false},
+    {id:'regroup',kind:'reposition',start:16,end:19,enemyScale:0,hazards:false},
+    {id:'patrol',kind:'patrol',start:19,end:24,enemyScale:1,hazards:false},
     {id:'test',kind:'test',start:24,end:39,enemyScale:.8,hazards:true},
-    {id:'elite-approach',kind:'approach',start:39,end:48,enemyScale:0,hazards:false}
+    {id:'screen',kind:'patrol',start:39,end:45,enemyScale:1,hazards:false},
+    {id:'elite-approach',kind:'approach',start:45,end:48,enemyScale:0,hazards:false}
   ];
   const postElite=[
     {id:'counterattack',kind:'pressure',start:0,end:10,enemyScale:.85,hazards:true},
-    {id:'regroup',kind:'reposition',start:10,end:18,enemyScale:0,hazards:false},
+    {id:'regroup',kind:'reposition',start:10,end:13,enemyScale:0,hazards:false},
+    {id:'patrol',kind:'patrol',start:13,end:18,enemyScale:1,hazards:false},
     {id:'test',kind:'test',start:18,end:29,enemyScale:.8,hazards:true},
-    {id:'apex-approach',kind:'approach',start:29,end:36,enemyScale:0,hazards:false}
+    {id:'screen',kind:'patrol',start:29,end:33,enemyScale:1,hazards:false},
+    {id:'apex-approach',kind:'approach',start:33,end:36,enemyScale:0,hazards:false}
   ];
   const schedules=freeze({approach,postElite});
   // Absolute simulation time makes pause, service, refit and checkpoint restore
@@ -32,5 +36,5 @@
     const phase=timeline.find(beat=>time<beat.end)||timeline[timeline.length-1];
     return freeze({...phase,duration});
   }
-  return freeze({version:1,schedules,describe});
+  return freeze({version:2,schedules,describe});
 });
