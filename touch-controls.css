@@ -90,7 +90,5 @@ html[data-touch] #game-shell .screen.active:not(#menu,#pause) ~ :is(.audio,.soun
 html[data-touch] #game-shell :is(.audio,.sound){padding:0 14px}
 
 /* Two faint full-screen effects, a blended overlay and a color boost. Each makes a tablet's graphics chip redo the whole screen for every picture. */
-@media (pointer:coarse) and (hover:none){
-  html[data-touch-flight] #game-shell::after{display:none}
-  html[data-touch-flight] #game-shell #game{filter:none}
-}
+html[data-touch-tablet][data-touch-flight] #game-shell::after{display:none}
+html[data-touch-tablet][data-touch-flight] #game-shell #game{filter:none}

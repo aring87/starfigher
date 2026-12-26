@@ -91,8 +91,9 @@
 
   /* ---- The device ---- */
   // A tablet or phone: the finger is its main pointer. A laptop with a touch screen answers no until it is touched.
+  // Never ask about "hover": Samsung tablets claim to have a mouse. Android always counts, even with one plugged in.
   function primary(win=root){
-    try{return !!win?.matchMedia?.('(pointer: coarse) and (hover: none)')?.matches&&Number(win.navigator?.maxTouchPoints)>0}catch{return false}
+    try{return Number(win?.navigator?.maxTouchPoints)>0&&(!!win.matchMedia?.('(pointer: coarse)')?.matches||/Android/.test(win.navigator.userAgent||''))}catch{return false}
   }
   function startDevice(fallback,win=root){
     if(win?.STARFIGHTER_TRAINING_SANDBOX){
@@ -111,6 +112,9 @@
 
   /* ---- The buttons ---- */
   const LAB={parts:[['GUNS','Digit1'],['PODS','Digit2'],['HULLS','Digit3'],['COLOR','colors'],['RANDOM','Digit7']],skip:[['SKIP','skip']]};
+  // An iPad or iPhone closes full screen whenever a finger is pulled down, and a page cannot stop it. The stick steers down that way.
+  // An iPad calls itself a Mac, but no Mac has a touch screen.
+  function pullCloses(win=root){const n=win?.navigator||{};return /iPad|iPhone|iPod/.test(n.userAgent||'')||(n.platform==='MacIntel'&&Number(n.maxTouchPoints)>1)}
   function create(options){
     const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,pad=createPad(),real=options.gamepad;
     const tablet=primary(win),top=!win.STARFIGHTER_TRAINING_SANDBOX;
@@ -210,8 +214,16 @@
     function plain(canvas){
       const pen=canvas?.getContext?.('2d');if(!pen)return;
       try{Object.defineProperty(pen,'shadowBlur',{configurable:true,get:()=>0,set(){}})}catch{}
+      /* A color effect, such as the flash of a hit, makes the chip redo the whole picture. Fenced in, it redoes only the ship it belongs to and looks the same. */
+      const paint=pen.drawImage,Fence=win.Path2D;if(!paint||!Fence)return;
+      pen.drawImage=function(image,...a){
+        const effect=pen.filter;if(!effect||effect==='none'||/blur|shadow/.test(effect))return paint.call(pen,image,...a);
+        const [x,y,w,h]=a.length>7?a.slice(4):a.length>3?a:[a[0],a[1],image.width,image.height],fence=new Fence();
+        fence.rect(Math.min(x,x+w)-2,Math.min(y,y+h)-2,Math.abs(w)+4,Math.abs(h)+4);pen.save();pen.clip(fence);
+        try{paint.call(pen,image,...a)}finally{pen.restore()}
+      };
     }
-    if(tablet)plain(doc.querySelector('#game'));
+    if(tablet){plain(doc.querySelector('#game'));html.dataset.touchTablet=''}
 
     /* If the picture still cannot keep up, draw it one step coarser. A computer is never slowed or changed. */
     const watch={fresh:true,at:0,wait:0,frames:0,time:0};
@@ -220,13 +232,17 @@
       if(watch.fresh){watch.fresh=false;watch.wait=1500;watch.frames=watch.time=0;return}
       if(!(step>0)||step>250)return;
       if(watch.wait>0){watch.wait-=step;return}
-      watch.frames++;watch.time+=step;if(watch.time<2000)return;
+      watch.frames++;watch.time+=step;if(watch.time<1000)return;
       const slow=watch.time/watch.frames>20;watch.frames=watch.time=0;
       if(slow&&api.renderLimit>1){api.renderLimit=1;win.dispatchEvent(new win.Event('resize'))}
     }
 
     /* Full screen, sound and the tablet's own Back */
-    let fullOff=false,backArmed=false;
+    let fullOff=pullCloses(win),backArmed=false;
+    if(fullOff&&tablet&&top){
+      const button=doc.querySelector('#fullscreen-btn'),note=doc.querySelector('#display-status');if(button)button.hidden=true;
+      if(note&&!win.navigator.standalone)note.textContent='To fill the screen on an iPad, tap Share in Safari, then Add to Home Screen, and play from the new icon. That copy keeps its own saves.';
+    }
     function goFull(){
       if(!tablet||!top||fullOff||doc.fullscreenElement||!html.requestFullscreen)return;
       Promise.resolve(html.requestFullscreen({navigationUI:'hide'})).then(()=>win.screen?.orientation?.lock?.('landscape')).catch(()=>{});
@@ -235,7 +251,7 @@
       if(!isTouch(e))return;
       options.wake?.();                                   // A browser allows sound when the first tap ends.
       const press=e.target.closest?.('button,[data-control],canvas,#studio-intro');
-      if(e.target.closest?.('#fullscreen-btn')){fullOff=!!doc.fullscreenElement;return}
+      if(e.target.closest?.('#fullscreen-btn')){fullOff=!!doc.fullscreenElement||pullCloses(win);return}
       if(press&&!e.target.closest('input,select,textarea'))goFull();
       if(tablet&&top&&!backArmed&&win.history?.pushState){backArmed=true;try{win.history.pushState({starfighter:true},'')}catch{}}
     },true);
@@ -277,6 +293,6 @@
     });
   }
   // How finely the picture is drawn. Pixels are the largest cost by far, so a tablet starts lighter than a computer.
-  const api={create,createPad,label,cap,lesson,primary,startDevice,renderLimit:primary()?1.25:2};
+  const api={create,createPad,label,cap,lesson,primary,pullCloses,startDevice,light:primary(),renderLimit:primary()?1.25:2};
   return api;
 });

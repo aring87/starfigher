@@ -7862,13 +7862,43 @@
   // Every glowing ship shares one sheet per frame: painted together, tinted together,
   // then placed. Changing canvases once per ship was the slowest part of a dark place.
   function drawNightEnemies(list){
-    const view=biomeView(),night=[];
+    const view=biomeView();let night=[];
     for(const e of list){
       const dark=biomes?.darkness(view,e.x)||0;
       if(dark<.2)drawEnemySprite(e);else if(e.x>-70&&e.x<W+70)night.push({e,dark})
     }
+    if(touchAPI?.light&&night.length){
+      // Sheets repainted for every picture are too much for a tablet: there each outline is prepared once, then stamped.
+      const lamps=headlightBeam(),strength=stageZone()?.glow||1,hunter=({e})=>nightHunters.includes(e.combatRole);
+      for(const item of night)if(!hunter(item)){nightStamp={dark:item.dark,lamps,strength};try{drawEnemySprite(item.e)}finally{nightStamp=null}}
+      night=night.filter(hunter)
+    }
     const {size,across,down}=nightRaster,sheet=across*down;
     for(let from=0;from<night.length;from+=sheet)drawNightSheet(night.slice(from,from+sheet),size,across,down)
+  }
+  let nightStamp=null;
+  const nightStamps=new WeakMap(),NIGHT_EDGE=8;
+  function nightStampFor(surface,name,w,h){
+    let made=nightStamps.get(surface);if(!made)nightStamps.set(surface,made={});if(made[name])return made[name];
+    const hull=name==='hull',scale=hull?1:2,edge=hull?0:NIGHT_EDGE,c=document.createElement('canvas');c.width=(w+edge*2)*scale;c.height=(h+edge*2)*scale;
+    const brush=c.getContext('2d');brush.imageSmoothingEnabled=false;
+    const put=(from,reach=0,turn=0)=>brush.drawImage(from,(edge+Math.cos(turn)*reach)*scale,(edge+Math.sin(turn)*reach)*scale,w*scale,h*scale);
+    const cutout=color=>{const cut=document.createElement('canvas');cut.width=w;cut.height=h;const b=cut.getContext('2d');b.drawImage(surface,0,0,w,h);b.globalCompositeOperation='source-atop';b.fillStyle=color;b.fillRect(0,0,w,h);return cut};
+    if(hull){put(surface);brush.globalCompositeOperation='multiply';put(surface);brush.globalCompositeOperation='destination-in';put(surface)}
+    else if(name==='tough'){for(const [color,reach,copies] of [['#ffdc52',5.8,12],['#0d0705',3.8,8]]){const cut=cutout(color);for(let i=0;i<copies;i++)put(cut,reach,i/copies*Math.PI*2)}}
+    else{const cut=cutout(name);brush.globalCompositeOperation='lighter';for(const [reach,alpha,turn] of [[4.2,.3,0],[1.5,.72,Math.PI/4]]){brush.globalAlpha=alpha;for(let i=0;i<4;i++)put(cut,reach,turn+i*Math.PI/2)}}
+    return made[name]=c
+  }
+  function drawNightStamp(e,surface,w,h){
+    const {dark,lamps,strength}=nightStamp,mode=e.lurk?.mode,flash=ctx.filter,edge=NIGHT_EDGE,around=name=>ctx.drawImage(nightStampFor(surface,name,w,h),-w/2-edge,-h/2-edge,w+edge*2,h+edge*2);
+    const rest=mode==='sleep'||mode==='passed'?.22:mode==='stir'?1+.9*Math.sin(Math.PI*e.lurk.time/LURKER_STIR):1,pulse=rest*(settings.reducedMotion?1:.86+.14*Math.sin(t*3.1+(e.animOffset||0)));
+    const seen=clamp(Math.max(biomes.lit(lamps,e.x,e.y),1-dark,(e.hitFlash||0)*8),0,1);
+    ctx.save();ctx.filter='none';
+    if(toughEnemy(e)){ctx.globalAlpha=clamp(dark*strength*1.7,0,1)*(mode==='sleep'?.25:1);around('tough')}
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp(dark*strength*pulse*1.25,0,1);around(nightGlow[e.combatRole]||nightGlow[e.type]||'#7dffd8');
+    ctx.globalCompositeOperation='source-over';ctx.filter=flash||'none';
+    if(seen<.99){ctx.globalAlpha=1;ctx.drawImage(nightStampFor(surface,'hull',w,h),-w/2,-h/2,w,h)}
+    ctx.globalAlpha=seen;ctx.drawImage(surface,-w/2,-h/2,w,h);ctx.restore()
   }
   function drawNightSheet(group,size,across,down){
     const density=Math.min(2,canvas.width/W),wide=Math.round(size*across*density),tall=Math.round(size*down*density);
@@ -8040,7 +8070,9 @@
   $('#loot-guide-menu-btn')?.addEventListener('click',openLootGuide);$('#loot-guide-back-btn')?.addEventListener('click',goMenu);
   spriteAtlas.addEventListener?.('load',()=>{drawEnemySprite.poseCache=null;if(state==='lootguide')renderLootGuide()});
   function enemyEndpointSurface(type,col,nextCol,row,w,h,mix){
-    if(!['wing','drone','turret'].includes(type)||(mix!==0&&mix!==1)||type==='wing'&&mix===1||!spriteAtlas.complete||!spriteAtlas.naturalWidth||!spriteAtlas.naturalHeight)return null;
+    // A tablet keeps a few in-between poses too: painting them anew for every picture is what slows its graphics chip.
+    const light=touchAPI?.light;if(light)mix=Math.round(mix*4)/4;
+    if(!['wing','drone','turret'].includes(type)||!light&&((mix!==0&&mix!==1)||type==='wing'&&mix===1)||!spriteAtlas.complete||!spriteAtlas.naturalWidth||!spriteAtlas.naturalHeight)return null;
     let cache=drawEnemySprite.poseCache;
     if(!cache||cache.source!==spriteAtlas.src||cache.width!==spriteAtlas.naturalWidth||cache.height!==spriteAtlas.naturalHeight){
       cache={source:spriteAtlas.src,width:spriteAtlas.naturalWidth,height:spriteAtlas.naturalHeight,frames:new Map()};drawEnemySprite.poseCache=cache
@@ -8052,7 +8084,7 @@
     if(mix>0){raster.globalCompositeOperation='lighter';if(!atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster))return null;raster.globalCompositeOperation='source-over'}
     // Only the six authored endpoint poses are normally retained. Keep a hard
     // bound as well, without quantizing any intervening animation blend.
-    cache.frames.set(key,surface);if(cache.frames.size>6)cache.frames.delete(cache.frames.keys().next().value);
+    cache.frames.set(key,surface);if(cache.frames.size>(light?64:6))cache.frames.delete(cache.frames.keys().next().value);
     return surface
   }
   function drawIrisScarab(e){
@@ -8230,7 +8262,7 @@
       rendered=atlasCell(col,row,w/2,h/2,w,h,1-mix,'none',raster);
       if(rendered&&mix>0){raster.globalCompositeOperation='lighter';atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster);raster.globalCompositeOperation='source-over'}
     }
-    if(rendered){ctx.imageSmoothingEnabled=false;ctx.drawImage(surface,-w/2,-h/2,w,h)}
+    if(rendered){ctx.imageSmoothingEnabled=false;if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
     else{ctx.fillStyle=e.c;poly(0,0,e.r,e.type==='wing'?3:e.type==='turret'?8:5,Math.PI);ctx.fill();ctx.fillStyle='#080a19';ctx.beginPath();ctx.arc(0,0,e.r*.42,0,7);ctx.fill()}
     ctx.filter='none';
     drawEnemyRoleAccent(e);
@@ -8457,10 +8489,25 @@
     });ctx.restore()
     }finally{nativePaletteReadbackScope=previousReadbacks}
   }
+  // A tablet repaints a boss's moving parts twelve times a second and reuses them in between. It still moves and flashes in every picture.
+  const keptParts=new WeakMap();
+  function keptPart(owner,name,size,looks){
+    if(!touchAPI?.light||nativeSpritePartCapture)return null;
+    let parts=keptParts.get(owner);if(!parts)keptParts.set(owner,parts=new Map());let part=parts.get(name);
+    if(!part){const c=document.createElement('canvas');parts.set(name,part={canvas:c,brush:c.getContext('2d'),at:-9,looks:null})}
+    if(part.canvas.width!==size){part.canvas.width=part.canvas.height=size;part.looks=null}
+    part.due=part.looks!==looks||t<part.at||t-part.at>.08;if(part.due){part.at=t;part.looks=looks}
+    return part
+  }
   function drawBloodstarCompositeFrame(b,frame,size,alpha=1,filter='none'){
-    const phase=b.phase-1,asset=bloodstarPhaseSprites[phase];if(!asset?.ready)return false;bloodstarScratchCtx.clearRect(0,0,bloodstarScratch.width,bloodstarScratch.height);drawBloodstarScratchCell(asset,frame%2,Math.floor(frame/2),2,2);drawBloodstarMaterialSockets(b,frame,asset);
+    const phase=b.phase-1,asset=bloodstarPhaseSprites[phase];if(!asset?.ready)return false;
+    const kept=keptPart(asset,frame,Math.min(627,Math.ceil(size*canvas.width/W*1.15)),activeWeakNodes(b).map(node=>node.destroyed?1:0).join(''));
+    if(!kept||kept.due){paintBloodstarBody(b,frame,phase,asset);if(kept){const brush=kept.brush,side=kept.canvas.width;brush.clearRect(0,0,side,side);brush.imageSmoothingQuality='high';brush.drawImage(bloodstarScratch,0,0,side,side)}}
+    const motion=bossSpriteMotion(b),drawW=size*motion.x,drawH=size*motion.y;ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=kept?'low':'high';ctx.drawImage(kept?.canvas||bloodstarScratch,-drawW/2,-drawH/2,drawW,drawH);ctx.restore();return true
+  }
+  function paintBloodstarBody(b,frame,phase,asset){
+    bloodstarScratchCtx.clearRect(0,0,bloodstarScratch.width,bloodstarScratch.height);drawBloodstarScratchCell(asset,frame%2,Math.floor(frame/2),2,2);drawBloodstarMaterialSockets(b,frame,asset);
     const nodes=activeWeakNodes(b);for(const node of nodes)if(node.destroyed&&node.tentacleIndex>=0){const mask=bloodstarTentacleMasks[phase][node.tentacleIndex];drawBloodstarScratchCell(mask,frame%2,Math.floor(frame/2),2,2,'destination-out')}
-    const motion=bossSpriteMotion(b),drawW=size*motion.x,drawH=size*motion.y;ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='source-over';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bloodstarScratch,-drawW/2,-drawH/2,drawW,drawH);ctx.restore();return true
   }
   function drawBloodstarSprite(b,size,hit){
     const {frame,next,mix}=bloodstarAnimationState(b),drawFrame=(index,alpha=1,filter='none')=>drawBloodstarCompositeFrame(b,index,size,alpha,filter),rendered=drawFrame(frame,1-mix);if(rendered&&mix>0)drawFrame(next,mix);if(rendered)drawEarlyMaterialSockets(b);if(rendered&&hit>0){const flash=Math.min(.3,hit*2.5);drawFrame(frame,flash*(1-mix),'brightness(1.75) saturate(.85)');if(mix>0)drawFrame(next,flash*mix,'brightness(1.75) saturate(.85)')}return rendered
@@ -8754,8 +8801,8 @@
   function drawAnatomicalSocketSample(asset,sourceRect,targetRect,options){
     if(!asset?.ready)return;
     const target=options.context||ctx,palette=nativeMaterialPalette(asset,sourceRect,options),material=nativeCoreMaterialState(options),{destroyed,sealed}=material;
-    const c=materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
-    c.save();c.clearRect(0,0,N,N);c.shadowBlur=0;c.globalCompositeOperation='source-over';
+    const kept=options.context?null:keptPart(palette.sealed,'socket',96,`${destroyed} ${sealed}`),c=kept?.brush||materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
+    if(!kept||kept.due){c.save();c.clearRect(0,0,N,N);c.shadowBlur=0;c.globalCompositeOperation='source-over';
     c.filter=filtered(material.damage>0&&!destroyed?`brightness(${material.sealedBrightness.toFixed(3)}) saturate(.72)`:'');
     c.globalAlpha=material.sealedAlpha;c.drawImage(palette.sealed,0,0,N,N);
     if(material.hotAlpha>0){
@@ -8768,9 +8815,10 @@
     // Retain the finished native scorch treatment for destroyed internal
     // housings. Detached exterior parts are still removed by their own atlas.
     if(destroyed){const scorch=c.createRadialGradient(N/2,N/2,N*.2,N/2,N/2,N/2);scorch.addColorStop(0,'#fff');scorch.addColorStop(.55,'#fff');scorch.addColorStop(1,'#ffffff00');c.globalCompositeOperation='destination-in';c.globalAlpha=1;c.fillStyle=scorch;c.fillRect(0,0,N,N)}
-    c.restore();target.save();target.globalCompositeOperation='source-atop';target.imageSmoothingEnabled=true;target.imageSmoothingQuality='high';target.shadowBlur=0;
+    c.restore()}
+    target.save();target.globalCompositeOperation='source-atop';target.imageSmoothingEnabled=true;target.imageSmoothingQuality='high';target.shadowBlur=0;
     if(destroyed)target.filter='brightness(.2)';
-    target.drawImage(materialSocketBuffer,targetRect.x-targetRect.w/2,targetRect.y-targetRect.h/2,targetRect.w,targetRect.h);
+    target.drawImage(kept?.canvas||materialSocketBuffer,targetRect.x-targetRect.w/2,targetRect.y-targetRect.h/2,targetRect.w,targetRect.h);
     target.restore()
   }
   const boundedMaterialSamples=new WeakMap();
