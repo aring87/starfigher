@@ -3588,7 +3588,7 @@
       // Give an aiming drone a steadier firing platform without stopping its advance.
       if(aiming)e.x+=(e.speed||0)*dt*.18
     }else{
-      const amplitude=e.type==='turret'?3.5:profile.weave,phase=motion.phase+motion.clock*profile.rate;
+      const amplitude=e.type==='turret'?Math.min(17,profile.weave*.7):profile.weave,phase=motion.phase+motion.clock*(e.type==='turret'?1.6:profile.rate);
       const target=clamp(motion.originY+(Math.sin(phase)-Math.sin(motion.phase))*amplitude,52,H-52);
       e.y+=(target-e.y)*(1-Math.exp(-dt*(e.type==='turret'?4:6)))
     }
@@ -4244,6 +4244,7 @@
   function fireIrisScarab(e){
     const role=e.roleState,first=role.mode==='windup';
     if(first||role.followAngle!=null){
+      e.kickTime=.18;
       fireFrom(e.x-22,e.y,first?Math.PI:role.followAngle,first?720:760,4,{scarabShot:true});
       sfx.enemyShot(false)
     }
@@ -4528,6 +4529,7 @@
     if(role.time<delay-1e-9)return;
     const dir=role.facing,muzzle=e.x+dir*(hooks?5:23);
     if((player.x-e.x)*dir>=wakeJackalGap){
+      e.kickTime=.18;
       if(hooks){
         for(const side of [-1,1])fireFrom(muzzle,e.y+side*14,Math.PI,450,4,{
           jackalShot:'hook',side,startX:muzzle,startY:e.y,targetY:role.targetY,span:Math.max(64,muzzle-role.targetX),vy:0
@@ -4655,7 +4657,7 @@
     if(e.combatRole!=='interceptor')return 0;const role=e.roleState,direction=Math.sign((role?.toY||0)-(role?.fromY||0));
     // Native wings face left: a downward commit needs a negative rotation.
     // The small opposite windup pose supplies the anticipation.
-    return role?.mode==='windup'?direction*.06:role?.mode==='commit'?-direction*Math.sin(Math.PI*clamp(role.time/.8,0,1))*.18:0
+    return role?.mode==='windup'?direction*.11*Math.sin(Math.PI*clamp(role.time/.55,0,1)):role?.mode==='commit'?-direction*Math.sin(Math.PI*clamp(role.time/.8,0,1))*.29:0
   }
   const LEVEL_ONE_ELITE_TIME=48,LEVEL_ONE_POST_TIME=36,STAGE_ELITE_TIME=48,STAGE_POST_ELITE_TIME=36;
   const levelOneTimeline=[
@@ -4888,7 +4890,7 @@
     if(e.kind==='boss'&&!e.epic&&(e.type===3||e.type===4))e.attackAnimationCycle=Object.freeze({phase:e.phase,period:e.cool,clock:e.clock});
     if(e.attackCycle%3===0&&!e.refractionLance)queuePressureLance(e)
   }
-  function enemyFire(e,spread=0){const threat=e.threat||sectorThreat(),a=Math.atan2(player.y-e.y,player.x-e.x)+spread,speed=190*threat.projectileScale;enemyShots.push({x:e.x-10,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:5,damage:hostileDamage()});e.pressureCycle=(e.pressureCycle||0)+1;if((e.type==='drone'||e.type==='turret')&&e.pressureCycle%3===0)queuePressureLance(e);sfx.enemyShot(e.kind==='boss'||e.kind==='mini')}
+  function enemyFire(e,spread=0){e.kickTime=.18;const threat=e.threat||sectorThreat(),a=Math.atan2(player.y-e.y,player.x-e.x)+spread,speed=190*threat.projectileScale;enemyShots.push({x:e.x-10,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:5,damage:hostileDamage()});e.pressureCycle=(e.pressureCycle||0)+1;if((e.type==='drone'||e.type==='turret')&&e.pressureCycle%3===0)queuePressureLance(e);sfx.enemyShot(e.kind==='boss'||e.kind==='mini')}
   function enemyFireAngle(e,a,speed=190,r=5){enemyShots.push({x:e.x-10,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r,damage:hostileDamage()})}
   function fireFrom(x,y,a,speed=190,r=5,extra={}){enemyShots.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r,damage:hostileDamage(),...extra})}
   function fireFan(e,count,spread=.12,speed=195,offsetY=0){const y=e.y+offsetY,base=Math.atan2(player.y-y,player.x-e.x);for(let i=0;i<count;i++)if(encounterAllowsShot('fan',i,count,{offsetY}))fireFrom(e.x-12,y,base+(i-(count-1)/2)*spread,speed);sfx.enemyShot(true)}
@@ -6305,7 +6307,7 @@
     shots.forEach(b=>{if(b.homingPlayer&&!homingTargets)homingTargets=playerHomingTargets();movePlayerShot(b,dt,homingTargets)});const pinkDt=dt*(hullKit()?.pinkSpeed||1);enemyShots.forEach(b=>{if(!heldStill(b))updateHostileShot(b,pinkDt)});
     for(const h of stageHazards)if(h.type==='bell-buoy')hitBellBuoy(h);
     const guns=gunKit();let chargingJackal=null,tenderReadyToDrop=null,scarabReadyToFire=null,repairingMoth=null;
-    for(const e of enemies){if(e.dead)continue;if(e.hp<=0){defeatEnemy(e);continue}e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);const gripped=!!guns?.before(e),held=gripped||heldStill(e)||entranced(e);if(!held){e.x-=e.speed*dt;e.phase+=dt}if(!held&&!updateEnemyRole(e,dt)){if(currentStage().id===1&&wave===1&&e.role){const age=Math.max(0,(e.formationX-e.x)/Math.max(1,e.speed));if(e.role==='sine'||e.role==='escort')e.y=e.originY+Math.sin(age*2.35+e.phase*.28)*28;else if(e.role==='pincerTop')e.y=e.originY+age*25;else if(e.role==='pincerBottom')e.y=e.originY-age*25;else if(e.role==='cross')e.y=e.originY+Math.sin(age*1.8+e.phase)*18;else if(e.role==='command')e.y=e.originY+Math.sin(age*1.35)*46;e.y=clamp(e.y,50,H-50)}else updateEnemyStageMotion(e,dt);updateOrdinaryEnemyFire(e,dt)}guns?.after(e,dt);if(dt>0&&Number.isFinite(e.prevY)){const vy=(e.y-e.prevY)/dt,bank=-clamp(vy/500,-.13,.13);e.visualBank=(e.visualBank||0)+(bank-(e.visualBank||0))*Math.min(1,dt*10)}if(e.combatRole==='wake-jackal'&&e.x<=-29)continue;
+    for(const e of enemies){if(e.dead)continue;if(e.hp<=0){defeatEnemy(e);continue}e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);const gripped=!!guns?.before(e),held=gripped||heldStill(e)||entranced(e);if(!held){e.x-=e.speed*dt;e.phase+=dt}if(!held&&!updateEnemyRole(e,dt)){if(currentStage().id===1&&wave===1&&e.role){const age=Math.max(0,(e.formationX-e.x)/Math.max(1,e.speed));if(e.role==='sine'||e.role==='escort')e.y=e.originY+Math.sin(age*2.35+e.phase*.28)*28;else if(e.role==='pincerTop')e.y=e.originY+age*25;else if(e.role==='pincerBottom')e.y=e.originY-age*25;else if(e.role==='cross')e.y=e.originY+Math.sin(age*1.8+e.phase)*18;else if(e.role==='command')e.y=e.originY+Math.sin(age*1.35)*46;e.y=clamp(e.y,50,H-50)}else updateEnemyStageMotion(e,dt);updateOrdinaryEnemyFire(e,dt)}guns?.after(e,dt);stepFieldPose(e,dt,held);if(e.combatRole==='wake-jackal'&&e.x<=-29)continue;
       if(e.repairFlash>0)e.repairFlash=Math.max(0,e.repairFlash-dt);
       if(pod.owned&&podRams()&&hit(e,pod)){
         const dealt=damageFieldHull(e,28*player.podDamage*dt,'force-contact');
@@ -6483,6 +6485,8 @@
     if(call.age>=call.length+(call.rest??.5)){endRadio();if(joins){radio.gap=0;radio.joins=true}}
   }
   function prefetchStageAssets(encounter=true){
+    flightSheet.preload();
+    if(wave>=2&&fieldSpecialistsEnabled())specialistSheet.preload();
     if(runMode==='story'&&!bossLab&&!trainingSession)loadRadioPortrait(currentStage().speaker);
     if(storyLevel){storyLevel.art.prepare();biomes?.prepare(storyLevel.stage);for(const call of storyLevel.pack.calls)loadRadioPortrait(call.art);if(storyLevel.art===kiteArt)tetherArt?.prepare();return}
     const index=(Math.max(1,wave)-1)%stageDefs.length;preloadAssets(stageArt[index]);biomes?.prepare(stageDefs[index]);if(!encounter)return;
@@ -7995,7 +7999,7 @@
     else{const cut=cutout(name);brush.globalCompositeOperation='lighter';for(const [reach,alpha,turn] of [[4.2,.3,0],[1.5,.72,Math.PI/4]]){brush.globalAlpha=alpha;for(let i=0;i<4;i++)put(cut,reach,turn+i*Math.PI/2)}}
     return made[name]=c
   }
-  function drawNightStamp(e,surface,w,h){
+  function drawNightStamp(e,surface,w,h,frame=null){
     const {dark,lamps,strength}=nightStamp,mode=e.lurk?.mode,flash=ctx.filter,edge=NIGHT_EDGE,around=name=>ctx.drawImage(nightStampFor(surface,name,w,h),-w/2-edge,-h/2-edge,w+edge*2,h+edge*2);
     const rest=mode==='sleep'||mode==='passed'?.22:mode==='stir'?1+.9*Math.sin(Math.PI*e.lurk.time/LURKER_STIR):1,pulse=rest*(settings.reducedMotion?1:.86+.14*Math.sin(t*3.1+(e.animOffset||0)));
     const seen=clamp(Math.max(biomes.lit(lamps,e.x,e.y),1-dark,(e.hitFlash||0)*8),0,1);
@@ -8004,7 +8008,7 @@
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp(dark*strength*pulse*1.25,0,1);around(nightGlow[e.combatRole]||nightGlow[e.type]||'#7dffd8');
     ctx.globalCompositeOperation='source-over';ctx.filter=flash||'none';
     if(seen<.99){ctx.globalAlpha=1;ctx.drawImage(nightStampFor(surface,'hull',w,h),-w/2,-h/2,w,h)}
-    ctx.globalAlpha=seen;ctx.drawImage(surface,-w/2,-h/2,w,h);ctx.restore()
+    ctx.globalAlpha=seen;if(frame!==null)drawFlightCell(ctx,flightSheet,frame,-w/2,-h/2,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h);ctx.restore()
   }
   function drawNightSheet(group,size,across,down){
     const density=Math.min(2,canvas.width/W),wide=Math.round(size*across*density),tall=Math.round(size*down*density);
@@ -8186,6 +8190,93 @@
   function openLootGuide(){state='lootguide';$('#hud').classList.add('hidden');show('loot-guide');renderLootGuide()}
   $('#loot-guide-menu-btn')?.addEventListener('click',openLootGuide);$('#loot-guide-back-btn')?.addEventListener('click',goMenu);
   spriteAtlas.addEventListener?.('load',()=>{drawEnemySprite.poseCache=null;if(state==='lootguide')renderLootGuide()});
+  // v300.6. Both sheets have sixteen 96px cells per row with a 2px gutter.
+  // The simulation drives these clocks. Drawing twice cannot advance a pose.
+  const flightSheet=loadBossAsset('assets/enemies/flight-motion-v306.webp',true);
+  const specialistSheet=loadBossAsset('assets/enemies/specialists-motion-v306.webp',true);
+  const flightClips={wing:0,drone:1,turret:2,'wake-jackal':3,'bell-tender':4,'iris-scarab':5,'splice-moth':6};
+  const flightHz=[1.32,.95,.76,1.55,.93,.84,1.76];
+  const clipIndex=e=>flightClips[e.combatRole]??flightClips[e.type]??0;
+  function stepFieldPose(e,dt,held){
+    if(held||!(dt>0))return;
+    const id=clipIndex(e),r=e.roleState,mode=r?.mode;
+    const vx=Number.isFinite(e.prevX)?(e.x-e.prevX)/dt:0,vy=Number.isFinite(e.prevY)?(e.y-e.prevY)/dt:0;
+    const phase=e.flightPhase??(((e.phase||0)*.163+e.x*.0021+e.y*.0031)%1+1)%1;
+    const pace=clamp(Math.abs(vx)/240,0,1.6);
+    e.flightPhase=(phase+dt*flightHz[id]*(.88+.24*pace))%1;
+    const bank=-clamp(vy/(id===0?300:425),-.29,.29);
+    e.visualBank=(e.visualBank||0)+(bank-(e.visualBank||0))*(1-Math.exp(-dt*(id===1?8:13)));
+    const braking=clamp(((e.lastFlightVX??vx)-vx)/dt/2400,-1,1);
+    e.lastFlightVX=vx;
+    e.jetTilt=(e.jetTilt||0)*Math.exp(-dt*8)+braking*.055;
+    e.jetTilt=clamp(e.jetTilt,-.12,.12);
+    if(id>=3){
+      const deploy=id===5?scarabPetalsOpen(e):mode==='windup'||mode==='burst';
+      const duration=deploy?[.18,.26,.16,.32][id-3]:.23;
+      e.deploy=clamp((e.deploy||0)+(deploy?dt:-dt)/duration,0,1);
+      if(id===3){
+        // Follow the U-turn with a continuous yaw, even on the return pass.
+        const aim=r.facing>0?1:0;
+        e.turnPose=(e.turnPose??aim)+clamp(aim-(e.turnPose??aim),-dt/.14,dt/.14);
+      }
+    }
+    e.kickTime=Math.max(0,(e.kickTime||0)-dt);
+    if(e.recoil===.14){e.kickTime=.18;e.recoil=0}
+  }
+  function flightPhaseOf(e){
+    const phase=e.flightPhase??0;
+    return settings.reducedMotion||e.lurk?.mode==='sleep'||e.rangeTarget?0:phase
+  }
+  function flightPose(e,id){
+    const phase=flightPhaseOf(e);
+    if(id<3)return id*32+Math.floor(phase*32);
+    const base=(id-3)*64,deploy=e.deploy||0;
+    if(deploy<=0)return base+Math.floor(phase*32);
+    if(deploy>=1)return base+48+Math.floor(phase*16);
+    return base+32+Math.round(deploy*15)
+  }
+  function drawFlightCell(c,art,frame,x,y,w,h){
+    c.imageSmoothingEnabled=true;
+    c.drawImage(art,frame%16*96+2,Math.floor(frame/16)*96+2,92,92,x,y,w,h)
+  }
+  function flightKick(e){
+    const u=1-clamp((e.kickTime||0)/.18,0,1);
+    return u<1?Math.sin(Math.PI*Math.sqrt(u))*(1-u)*3.4:0
+  }
+  function drawSpecialistBody(e,size){
+    if(!specialistSheet.ready||specialistSheet.naturalWidth!==1536)return false;
+    const id=clipIndex(e),placement=interpolatedPlacement(e),phase=flightPhaseOf(e)*Math.PI*2;
+    const motion=settings.reducedMotion?0:1,lock=e.deploy||0;
+    const float=(1-lock)*(id===6?2.3:1.45)*Math.sin(phase),tilt=(1-lock)*((e.visualBank||0)+(e.jetTilt||0)+Math.sin(phase)*.05);
+    const turn=id===3?(motion?Math.cos(Math.PI*(e.turnPose??(e.roleState.facing>0?1:0))):e.roleState.facing>0?-1:1):1;
+    ctx.save();ctx.translate(e.x+placement.dx,e.y+placement.dy+float*motion);
+    ctx.rotate(tilt*motion);ctx.scale(Math.sign(turn||1)*(.27+.73*Math.abs(turn)),1);
+    ctx.translate(flightKick(e)*motion,0);
+    if(e.hitFlash>0)ctx.filter='brightness(1.35)';
+    drawFlightCell(ctx,specialistSheet,flightPose(e,id),-size/2,-size/2,size,size);
+    ctx.restore();return true
+  }
+  // The light-mode night renderer derives silhouettes from a small, stable
+  // bank of stamps. Daytime clips draw straight from the decoded WebP.
+  const motionStamps=new Map();
+  function drawFlightBody(e,w,h,charge){
+    if(!flightSheet.ready||flightSheet.naturalWidth!==1536)return false;
+    const id=clipIndex(e),frame=flightPose(e,id);
+    if(nightStamp){
+      const key=frame-frame%2;
+      let stamp=motionStamps.get(key);
+      if(!stamp){stamp=document.createElement('canvas');stamp.width=w;stamp.height=h;
+        drawFlightCell(stamp.getContext('2d'),flightSheet,key,0,0,w,h);motionStamps.set(key,stamp)}
+      drawNightStamp(e,stamp,w,h,frame)
+    }else drawFlightCell(ctx,flightSheet,frame,-w/2,-h/2,w,h);
+    if(charge>0&&id!==0){
+      const turret=id===2;
+      ctx.save();ctx.translate(turret?-17:-23,turret?-10:-1);ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=.84*charge;ctx.fillStyle=turret?'#ff3ea5':'#ff9825';ctx.beginPath();ctx.arc(0,0,2+charge*4,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff6e3';ctx.beginPath();ctx.arc(0,0,1+2*charge,0,Math.PI*2);ctx.fill();ctx.restore()
+    }
+    return true
+  }
   function enemyEndpointSurface(type,col,nextCol,row,w,h,mix){
     // A tablet keeps a few in-between poses too: painting them anew for every picture is what slows its graphics chip.
     const light=touchAPI?.light;if(light)mix=Math.round(mix*4)/4;
@@ -8205,9 +8296,9 @@
     return surface
   }
   function drawIrisScarab(e){
-    const open=scarabPetalsOpen(e);
+    const open=scarabPetalsOpen(e),animated=drawSpecialistBody(e,72);
     ctx.save();ctx.translate(e.x,e.y);
-    if(!sheetCell(irisScarabArt,open?1:0,0,2,1,0,0,72,72,1,e.hitFlash>0?'brightness(1.4)':'none')){
+    if(!animated&&!sheetCell(irisScarabArt,open?1:0,0,2,1,0,0,72,72,1,e.hitFlash>0?'brightness(1.4)':'none')){
       ctx.fillStyle='#574354';ctx.fillRect(-21,-4,51,8);
       for(const side of [-1,1]){
         const tip=side*(open?10:1);
@@ -8269,6 +8360,7 @@
     ctx.fillStyle='#83ffce';ctx.fillRect(-15,3,30*e.hp/e.maxHp,4);ctx.restore()
   }
   function drawSpliceMoth(e){
+    if(drawSpecialistBody(e,66))return;
     const focused=e.roleState.mode==='windup';
     ctx.save();ctx.translate(e.x,e.y);
     if(!sheetCell(spliceMothArt,focused?1:0,0,2,1,0,0,66,66,1,e.hitFlash>0?'brightness(1.4)':'none')){
@@ -8307,7 +8399,7 @@
         ctx.strokeStyle='#d0b59d';ctx.lineWidth=2;ctx.setLineDash([4,2]);ctx.stroke();ctx.restore();
         drawBellBuoy(x,y,false)
       }
-      if(!sheetCell(bellTenderArt,mode==='approach'?0:1,0,2,1,e.x,e.y,64,64,1,e.hitFlash>0?'brightness(1.35)':'none')){
+      if(!drawSpecialistBody(e,64)&&!sheetCell(bellTenderArt,mode==='approach'?0:1,0,2,1,e.x,e.y,64,64,1,e.hitFlash>0?'brightness(1.35)':'none')){
         ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#b6ab94';ctx.beginPath();ctx.ellipse(0,0,26,16,0,Math.PI,Math.PI*2);ctx.fill();
         ctx.strokeStyle='#98b7aa';ctx.lineWidth=3;
         for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*17,0);ctx.lineTo(side*19,9);ctx.lineTo(side*(mode==='approach'?8:23),17);ctx.stroke()}
@@ -8326,6 +8418,7 @@
         }
         ctx.restore()
       }
+      const animated=drawSpecialistBody(e,64);
       ctx.save();ctx.translate(e.x,e.y);
       if(role.facing>0)ctx.scale(-1,1);
       if(mode==='sweep'){
@@ -8334,7 +8427,7 @@
           ctx.fillStyle='#ffadd8';ctx.fillRect(18,side*4-1,12,2)
         }
       }
-      if(!sheetCell(wakeJackalArt,open?1:0,0,2,1,0,0,64,64,1,e.hitFlash>0?'brightness(1.35)':'none')){
+      if(!animated&&!sheetCell(wakeJackalArt,open?1:0,0,2,1,0,0,64,64,1,e.hitFlash>0?'brightness(1.35)':'none')){
         ctx.fillStyle='#8f9bae';ctx.beginPath();ctx.moveTo(-27,0);ctx.lineTo(16,-5);ctx.lineTo(21,0);ctx.lineTo(16,5);ctx.closePath();ctx.fill();
         const tip=open?21:12;
         for(const side of [-1,1]){
@@ -8368,20 +8461,27 @@
       const position=((t+e.animOffset)*rate)%2;frame=Math.floor(position);next=(frame+1)%2;mix=smooth(clamp((position-frame-.72)/.28,0,1))
     }
     const col=baseCol+frame,nextCol=baseCol+next,kick=impact*impact*.65*motion,stretch=impact*impact*.02*motion;
-    const placement=interpolatedPlacement(e),bank=e.combatRole==='interceptor'||e.lurk||e.about?0:(e.visualBank||0)*motion;
-    ctx.save();ctx.translate(e.x+kick+placement.dx,e.y+placement.dy);ctx.rotate((e.type==='drone'?idle*.012:e.type==='turret'?idle*.006:0)+enemyRoleBank(e)*motion+bank+(e.lurk?.turn||0));ctx.scale((e.about?Math.cos(Math.PI*e.about)||.01:1)*(1+stretch)*(1-idle*.004),(1-stretch*.55)*(1+idle*(e.type==='drone'?.012:.006)));ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
+    const placement=interpolatedPlacement(e),lean=flightPhaseOf(e)*Math.PI*2;
+    const still=e.lurk||e.about||e.rangeTarget||e.kite?.mode==='grip',free=still?0:motion*(e.type==='wing'?1:1-mix*.86);
+    const bank=(e.combatRole==='interceptor'&&e.roleState?.mode!=='approach'?0:(e.visualBank||0))*free;
+    const heave=Math.sin(lean)*(e.type==='drone'?2.6:e.type==='turret'?1.3:1.45)*free;
+    const pitch=free*((e.jetTilt||0)+Math.sin(lean+.8)*(e.type==='wing'?.075:.044));
+    ctx.save();ctx.translate(e.x+kick+placement.dx+flightKick(e)*motion,e.y+placement.dy+heave);ctx.rotate(pitch+(e.type==='drone'?idle*.012:e.type==='turret'?idle*.006:0)+enemyRoleBank(e)*motion+bank+(e.lurk?.turn||0));ctx.scale((e.about?Math.cos(Math.PI*e.about)||.01:1)*(1+stretch)*(1-idle*.004),(1-stretch*.55)*(1+idle*(e.type==='drone'?.012:.006)));ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
     // Interpolate native color and coverage once. Drawing a fully opaque old
     // pose under the next pose would leave its fins and cables visible.
-    let surface=enemyEndpointSurface(e.type,col,nextCol,row,w,h,mix),rendered=!!surface;
-    if(!surface){
-      const buffers=drawEnemySprite.frameBuffers||(drawEnemySprite.frameBuffers=new Map());
-      if(!buffers.has(e.type)){const scratch=document.createElement('canvas');scratch.width=w;scratch.height=h;buffers.set(e.type,scratch)}
-      surface=buffers.get(e.type);const raster=surface.getContext('2d');raster.clearRect(0,0,w,h);raster.globalCompositeOperation='source-over';
-      rendered=atlasCell(col,row,w/2,h/2,w,h,1-mix,'none',raster);
-      if(rendered&&mix>0){raster.globalCompositeOperation='lighter';atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster);raster.globalCompositeOperation='source-over'}
+    let rendered=drawFlightBody(e,w,h,mix);
+    if(!rendered){
+      let surface=enemyEndpointSurface(e.type,col,nextCol,row,w,h,mix);rendered=!!surface;
+      if(!surface){
+        const buffers=drawEnemySprite.frameBuffers||(drawEnemySprite.frameBuffers=new Map());
+        if(!buffers.has(e.type)){const scratch=document.createElement('canvas');scratch.width=w;scratch.height=h;buffers.set(e.type,scratch)}
+        surface=buffers.get(e.type);const raster=surface.getContext('2d');raster.clearRect(0,0,w,h);raster.globalCompositeOperation='source-over';
+        rendered=atlasCell(col,row,w/2,h/2,w,h,1-mix,'none',raster);
+        if(rendered&&mix>0){raster.globalCompositeOperation='lighter';atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster);raster.globalCompositeOperation='source-over'}
+      }
+      if(rendered){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
+      else{ctx.fillStyle=e.c;poly(0,0,e.r,e.type==='wing'?3:e.type==='turret'?8:5,Math.PI);ctx.fill();ctx.fillStyle='#080a19';ctx.beginPath();ctx.arc(0,0,e.r*.42,0,7);ctx.fill()}
     }
-    if(rendered){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
-    else{ctx.fillStyle=e.c;poly(0,0,e.r,e.type==='wing'?3:e.type==='turret'?8:5,Math.PI);ctx.fill();ctx.fillStyle='#080a19';ctx.beginPath();ctx.arc(0,0,e.r*.42,0,7);ctx.fill()}
     ctx.filter='none';
     drawEnemyRoleAccent(e);
     if(e.telegraphFire&&(e.type!=='turret'||!rendered)&&e.fireAnim>0&&!e.fireReleased){const charge=clamp(e.fireAnim/.42,0,1),pulse=settings.reducedMotion?.65:.55+Math.sin(t*28)*.25;ctx.globalCompositeOperation='screen';ctx.globalAlpha=(.2+charge*.8)*pulse;ctx.fillStyle='#ff9b68';ctx.shadowColor='#ff3d81';ctx.shadowBlur=8+charge*18;ctx.beginPath();ctx.arc(-e.r*.7,0,2+charge*5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-e.r*.7,0,5+charge*7,0,Math.PI*2);ctx.stroke()}
