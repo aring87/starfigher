@@ -41,53 +41,41 @@
   }
 
   /* ---- Fingers to one controller-shaped frame. No page access, so it can be checked alone. ---- */
-  const CALM=.46,SLACK=.04,DEAD=.06;        // Inside the smaller ring the ship flies in precision mode.
-  const REACH=.6;                           // Full speed comes well before the drawn edge, so turning round takes a small thumb movement.
-  const CALM_SPEED=.45;                     // The game's own precision speed. Pushing past the ring carries on from it.
-  // A slow thumb is followed exactly. A quick one means a dodge: the ring comes to meet it when it turns back, and it is
-  // read a moment ahead, which makes up for the time a picture needs to reach the screen. Speeds are pixels per millisecond.
-  const AHEAD=20,FRESH=24,FLICK=1;
+  // Precision flight: actual displacement, no guessed movement or speed-dependent anchor shifts.
+  const CALM=.62,DEAD=.035,REACH=.85,CALM_SPEED=.45;
   const TAPS=['force','mount','delta','pause','tree'];
   function createPad(){
-    const fingers=new Map(),taps=new Set();let calm=true,fireLatch=false;
+    const fingers=new Map(),taps=new Set();let fireLatch=false;
     const steering=()=>[...fingers.values()].find(f=>f.control==='stick'&&!f.stale);
-    const keep=(f,x,y)=>{f.baseX=Math.max(f.room.left,x);f.baseY=clamp(y,f.room.top,f.room.bottom)};
-    // "room" keeps the whole ring on the screen, so there is always space to push toward every side.
-    const quicker=(f,from,to)=>clamp((Math.hypot(f.vx,f.vy)-from)/(to-from),0,1);
+    // The logical center starts exactly under the thumb. Only the drawn ring is kept on screen.
+    const keep=(f,x,y)=>{f.baseX=x;f.baseY=y;f.showX=Math.max(f.room.left,x);f.showY=clamp(y,f.room.top,f.room.bottom)};
     function press(id,control,x=0,y=0,radius=56,room={},time=NaN){
       if(control==='stick'){
-        // One thumb steers. A second finger on the strip waits its turn.
         if([...fingers.values()].some(f=>f.control==='stick'))return false;
-        calm=true;
       }else if(control==='fire')fireLatch=true;
       else if(TAPS.includes(control))taps.add(control);
-      const f={control,x,y,time,vx:0,vy:0,radius,room:{left:-Infinity,top:-Infinity,bottom:Infinity,...room},stale:false};keep(f,x,y);fingers.set(id,f);return true;
+      const f={control,x,y,time,radius,room:{left:-Infinity,top:-Infinity,bottom:Infinity,...room},stale:false};keep(f,x,y);fingers.set(id,f);return true;
     }
     function move(id,x,y,time=NaN){
-      const f=fingers.get(id);if(!f)return;const mx=x-f.x,my=y-f.y,took=time-f.time,wasX=f.x-f.baseX,wasY=f.y-f.baseY;f.x=x;f.y=y;f.time=time;
+      const f=fingers.get(id);if(!f)return;f.x=x;f.y=y;f.time=time;
       if(f.control!=='stick')return;
-      if(f.stale){f.stale=false;f.vx=f.vy=0;keep(f,x,y);calm=true;return}
-      if(took>=0&&took<100){const span=Math.max(took,4),blend=1-Math.exp(-span/8);f.vx+=(mx/span-f.vx)*blend;f.vy+=(my/span-f.vy)*blend}else f.vx=f.vy=0;
-      // A quick flick outward counts double, so full speed comes in half the way. A slow push is taken exactly as it is.
-      const boost=FLICK*quicker(f,.15,.4);if(boost&&mx*(x-f.baseX)+my*(y-f.baseY)>0)keep(f,f.baseX-mx*boost,f.baseY-my*boost);
-      // Turning back quickly: the ring closes in on the thumb by as much as the thumb moves, so stopping takes half the way.
-      const out=Math.hypot(wasX,wasY),back=out>1?-(mx*wasX+my*wasY)/out:0;
-      if(back>0){const give=clamp(back*quicker(f,.3,.7),0,Math.max(0,out-back));keep(f,f.baseX+wasX/out*give,f.baseY+wasY/out*give)}
-      // The ring follows a thumb that slides past its edge, so turning back answers at once.
+      if(f.stale){f.stale=false;keep(f,x,y);return}
+      // Follow only a real movement beyond the full-speed radius, never a flick within it.
       const dx=x-f.baseX,dy=y-f.baseY,far=Math.hypot(dx,dy);
       if(far>f.radius)keep(f,x-dx/far*f.radius,y-dy/far*f.radius);
     }
     function release(id){return fingers.delete(id)}
     // A cancelled finger (a system gesture, a screen change) must not fire the charge it was holding.
-    function clear(){taps.clear();fireLatch=false;calm=true;for(const[id,f]of fingers)if(f.control==='stick')f.stale=true;else fingers.delete(id)}
+    function clear(){taps.clear();fireLatch=false;for(const[id,f]of fingers)if(f.control==='stick')f.stale=true;else fingers.delete(id)}
     function reset(){clear();fingers.clear()}
     function stick(now=NaN){
       const f=steering();if(!f)return{held:false,x:0,y:0,push:0,calm:true};
-      const age=now-f.time;let ahead=age>=0?AHEAD*quicker(f,.12,.35)*clamp((FRESH-age)/12,0,1):0;ahead=Math.min(ahead,f.radius*.5/(Math.hypot(f.vx,f.vy)||1));
-      const dx=(f.x+f.vx*ahead-f.baseX)/f.radius,dy=(f.y+f.vy*ahead-f.baseY)/f.radius,far=Math.hypot(dx,dy),push=Math.min(1,far);
-      if(calm?push>CALM+SLACK:push<CALM-SLACK)calm=!calm;
+      const dx=(f.x-f.baseX)/f.radius,dy=(f.y-f.baseY)/f.radius,far=Math.hypot(dx,dy),push=Math.min(1,far);
+      const calm=push<=CALM;
       if(push<=DEAD)return{held:true,x:0,y:0,push,calm,finger:f};
-      const out=calm?Math.min(1,(push-DEAD)/(CALM-DEAD)):CALM_SPEED+(1-CALM_SPEED)*clamp((push-CALM)/(1-CALM),0,1);
+      // The inner response is progressive, with room for tiny corrections. At CALM both
+      // branches give exactly 45% of flight speed, and the outer travel reaches 100%.
+      const out=calm?Math.pow((push-DEAD)/(CALM-DEAD),1.4):CALM_SPEED+(1-CALM_SPEED)*(push-CALM)/(1-CALM);
       return{held:true,x:dx/far*out,y:dy/far*out,push,calm,finger:f};
     }
     function frame(now){
@@ -256,7 +244,7 @@
       nodes.fire.classList.toggle('held',pad.holds('fire'));
       if(s.held){
         const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/REACH;
-        nodes.stick.style.transform=`translate(${(f.baseX-box.left).toFixed(1)}px,${(f.baseY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
+        nodes.stick.style.transform=`translate(${(f.showX-box.left).toFixed(1)}px,${(f.showY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
         nodes.knob.style.transform=`translate(${((f.x-f.baseX)*reach).toFixed(1)}px,${((f.y-f.baseY)*reach).toFixed(1)}px)`;
       }else{nodes.stick.style.transform='';nodes.knob.style.transform=''}
     }
