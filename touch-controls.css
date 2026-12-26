@@ -33,7 +33,7 @@ html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
 .touch-guns{right:0;width:34%}
 .touch-stick{--size:calc(var(--touch-dock) * .78);position:absolute;left:0;top:0;width:var(--size);height:var(--size);border-radius:50%;pointer-events:none;
   transform:translate(calc(var(--touch-dock) * .3),calc(100dvh - var(--touch-dock) * .89));border:2px solid #7fd8e666;background:radial-gradient(circle,#0d2a3a 0,#07131f 70%)}
-.touch-stick i{position:absolute;inset:19%;border-radius:50%;border:1px dashed #7fd8e655}
+.touch-stick i{position:absolute;inset:22.5%;border-radius:50%;border:1px dashed #7fd8e655}
 .touch-stick b{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5fb9cc,#1f5a6d);border:1px solid #b5f3ff88}
 /* The graphics chip slides these; the page is not painted again for every thumb movement. */
 .touch-stick,.touch-stick b{will-change:transform}
@@ -109,3 +109,7 @@ html[data-touch] #home-screen-btn{padding:.55em 1em;border:1px solid #3aa9bd;col
 .touch-home-card li{margin:8px 0}
 .touch-home-card b{color:#fff}
 .touch-home-card button{width:100%;min-height:52px;font-size:18px}
+
+/* Steering sensitivity is only relevant on touch-capable play. */
+.touch-steering-option{display:none}
+html[data-touch-tablet] .touch-steering-option,html[data-touch] .touch-steering-option{display:flex}
