@@ -9468,7 +9468,8 @@ const signalShutters=(()=>{
     return scale
   }
   function draw(){
-    biomes?.work(4);if(signalButton)showSignalButton();
+    // A frozen inspection must not swap a partially built scenery layer between screenshots.
+    if(state!=='art'||artInspection?.motion)biomes?.work(4);if(signalButton)showSignalButton();
     ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     const studio=state==='art'&&artInspection?.isolate;
     if(studio){ctx.fillStyle='#0a111b';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#28415a24';ctx.lineWidth=.5;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}else{drawDepthBackground();drawEpicAtmosphere();drawStageMidground()}
