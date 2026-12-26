@@ -42,10 +42,16 @@
 
   /* ---- Fingers to one controller-shaped frame. No page access, so it can be checked alone. ---- */
   // Precision flight: actual displacement, no guessed movement or speed-dependent anchor shifts.
-  const CALM=.62,DEAD=.035,REACH=.85,CALM_SPEED=.45;
+  const CALM_SPEED=.45,STEERING_KEY='starfighter-touch-steering-v1';
+  const STEERING=Object.freeze({
+    fine:Object.freeze({reach:.85,dead:.035,calm:.62,curve:1.4}),
+    balanced:Object.freeze({reach:.70,dead:.025,calm:.55,curve:1}),
+    responsive:Object.freeze({reach:.56,dead:.02,calm:.49,curve:.94})
+  });
+  const validSteering=key=>Object.hasOwn(STEERING,key)?key:'balanced';
   const TAPS=['force','mount','delta','pause','tree'];
-  function createPad(){
-    const fingers=new Map(),taps=new Set();let fireLatch=false;
+  function createPad(mode='balanced'){
+    const fingers=new Map(),taps=new Set();let fireLatch=false,profile=STEERING[validSteering(mode)];
     const steering=()=>[...fingers.values()].find(f=>f.control==='stick'&&!f.stale);
     // The logical center starts exactly under the thumb. Only the drawn ring is kept on screen.
     const keep=(f,x,y)=>{f.baseX=x;f.baseY=y;f.showX=Math.max(f.room.left,x);f.showY=clamp(y,f.room.top,f.room.bottom)};
@@ -57,7 +63,7 @@
       const f={control,x,y,time,radius,room:{left:-Infinity,top:-Infinity,bottom:Infinity,...room},stale:false};keep(f,x,y);fingers.set(id,f);return true;
     }
     function move(id,x,y,time=NaN){
-      const f=fingers.get(id);if(!f)return;f.x=x;f.y=y;f.time=time;
+      const f=fingers.get(id);if(!f||Number.isFinite(time)&&Number.isFinite(f.time)&&time<f.time)return;f.x=x;f.y=y;f.time=time;
       if(f.control!=='stick')return;
       if(f.stale){f.stale=false;keep(f,x,y);return}
       // Follow only a real movement beyond the full-speed radius, never a flick within it.
@@ -71,11 +77,11 @@
     function stick(now=NaN){
       const f=steering();if(!f)return{held:false,x:0,y:0,push:0,calm:true};
       const dx=(f.x-f.baseX)/f.radius,dy=(f.y-f.baseY)/f.radius,far=Math.hypot(dx,dy),push=Math.min(1,far);
-      const calm=push<=CALM;
-      if(push<=DEAD)return{held:true,x:0,y:0,push,calm,finger:f};
+      const calm=push<=profile.calm;
+      if(push<=profile.dead)return{held:true,x:0,y:0,push,calm,finger:f};
       // The inner response is progressive, with room for tiny corrections. At CALM both
       // branches give exactly 45% of flight speed, and the outer travel reaches 100%.
-      const out=calm?Math.pow((push-DEAD)/(CALM-DEAD),1.4):CALM_SPEED+(1-CALM_SPEED)*(push-CALM)/(1-CALM);
+      const out=calm?Math.pow((push-profile.dead)/(profile.calm-profile.dead),profile.curve):CALM_SPEED+(1-CALM_SPEED)*(push-profile.calm)/(1-profile.calm);
       return{held:true,x:dx/far*out,y:dy/far*out,push,calm,finger:f};
     }
     function frame(now){
@@ -85,7 +91,7 @@
       const fire=fireLatch||[...fingers.values()].some(f=>f.control==='fire');fireLatch=false;
       return{connected:true,touch:true,supported:true,index:null,id:'Touch screen',moveX:s.x,moveY:s.y,fire,precision:s.held&&s.calm,pressed,nav:{x:0,y:0},rawButtons:[]};
     }
-    return{press,move,release,clear,reset,frame,stick,has:id=>fingers.has(id),control:id=>fingers.get(id)?.control,holds:control=>[...fingers.values()].some(f=>f.control===control)};
+    return{press,move,release,clear,reset,frame,stick,get profile(){return profile},setProfile(key){profile=STEERING[validSteering(key)];reset()},has:id=>fingers.has(id),control:id=>fingers.get(id)?.control,holds:control=>[...fingers.values()].some(f=>f.control===control)};
   }
 
   /* ---- The device ---- */
@@ -176,9 +182,16 @@
     };
   }
   function create(options){
-    const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,pad=createPad(),real=options.gamepad;
+    const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,real=options.gamepad;
+    let mode='balanced';try{mode=validSteering(win.localStorage.getItem(STEERING_KEY))}catch{}
+    const pad=createPad(mode),selector=doc.querySelector('#touch-steering');
     const tablet=primary(win),top=!win.STARFIGHTER_TRAINING_SANDBOX;
     let on=false,shown='',layout='',live=false,labKey='',layer=null,nodes={},drawn='',corner=null;
+    if(selector){selector.value=mode;selector.addEventListener('change',()=>{
+      mode=validSteering(selector.value);selector.value=mode;pad.setProfile(mode);
+      try{win.localStorage.setItem(STEERING_KEY,mode)}catch{}
+      if(nodes.precisionRing){nodes.precisionRing.style.inset=((1-pad.profile.calm)*50)+'%';drawn='';paint()}
+    })}
     const awake=createAwake(win),busy=()=>!!options.status().busy;
     for(const type of['pointerdown','keydown'])win.addEventListener(type,awake.touched,true);
     const el=(tag,cls,text)=>{const node=doc.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
@@ -189,7 +202,7 @@
       layer=el('div','touch-layer');layer.id='touch-controls';layer.hidden=true;
       nodes.steer=el('div','touch-zone touch-steer');nodes.steer.dataset.control='stick';
       nodes.guns=el('div','touch-zone touch-guns');nodes.guns.dataset.control='fire';
-      nodes.stick=el('div','touch-stick');nodes.stick.setAttribute('aria-hidden','true');nodes.knob=el('b','');nodes.stick.append(el('i',''),nodes.knob);
+      nodes.stick=el('div','touch-stick');nodes.stick.setAttribute('aria-hidden','true');nodes.knob=el('b','');nodes.precisionRing=el('i','');nodes.precisionRing.style.inset=((1-pad.profile.calm)*50)+'%';nodes.stick.append(nodes.precisionRing,nodes.knob);
       nodes.fire=button('fire','FIRE','touch-fire','Fire. Hold to charge.');
       nodes.force=button('force','POD','touch-pod','Throw or call back the pod');
       nodes.mount=button('mount','FLIP','touch-flip','Move the pod to the front or rear');
@@ -214,12 +227,20 @@
       if(control==='lab'){flash(node);options.lab?.(node.dataset.act);return}
       if(control==='stick'){
         const box=corner=layer.getBoundingClientRect(),size=nodes.stick.offsetWidth/2||56;
-        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size*REACH,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9},e.timeStamp))paint();return;
+        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size*pad.profile.reach,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9},e.timeStamp))paint();return;
       }
       pad.press(e.pointerId,control);if(control!=='fire')flash(node);paint();
     }
+    // Consume delivered hardware samples without predicting a future position.
+    // When raw touch input is supported it can arrive before the next pointermove.
+    function steerSamples(e){
+      if(!isTouch(e)||pad.control(e.pointerId)!=='stick')return;
+      let samples;try{samples=e.getCoalescedEvents?.()}catch{}
+      for(const sample of samples?.length?samples:[e])pad.move(e.pointerId,sample.clientX,sample.clientY,sample.timeStamp);
+    }
     function moved(e){
       if(!isTouch(e)||!pad.has(e.pointerId))return;
+      if(pad.control(e.pointerId)==='stick'){steerSamples(e);return}
       pad.move(e.pointerId,e.clientX,e.clientY,e.timeStamp);
       // Sliding from FIRE onto POD throws the pod and keeps the charge.
       if(pad.control(e.pointerId)==='fire'&&!nodes.force.hidden){
@@ -243,7 +264,7 @@
       nodes.stick.classList.toggle('held',s.held);nodes.stick.classList.toggle('calm',s.held&&s.calm);
       nodes.fire.classList.toggle('held',pad.holds('fire'));
       if(s.held){
-        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/REACH;
+        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/pad.profile.reach;
         nodes.stick.style.transform=`translate(${(f.showX-box.left).toFixed(1)}px,${(f.showY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
         nodes.knob.style.transform=`translate(${((f.x-f.baseX)*reach).toFixed(1)}px,${((f.y-f.baseY)*reach).toFixed(1)}px)`;
       }else{nodes.stick.style.transform='';nodes.knob.style.transform=''}
@@ -342,6 +363,7 @@
       const box=e.target;if(!on||!box.matches?.('input:not([type="checkbox"],[type="range"]),textarea'))return;
       if(tapped&&(box.contains(tapped)||tapped.closest?.('label')?.control===box))return;box.blur();
     });
+    if('onpointerrawupdate' in win)win.addEventListener('pointerrawupdate',steerSamples,{passive:true});
     win.addEventListener('pointermove',moved,{passive:true});win.addEventListener('pointerup',up);win.addEventListener('pointercancel',cancelled);
 
     function words(touch){
@@ -365,13 +387,13 @@
       poll(){
         const frame=real.poll();if(frame.rawButtons.length||frame.moveX||frame.moveY)awake.touched();awake.tick(busy);if(!on)return frame;
         sync();if(frame.rawButtons.length||frame.moveX||frame.moveY||frame.fire)return frame;
-        const mine=pad.frame(win.performance?.now?.());mine.pad=frame;return mine;
+        if(layer&&!layer.hidden)paint();const mine=pad.frame(win.performance?.now?.());mine.pad=frame;return mine;
       },
       requireNeutral(){const frame=real.requireNeutral();awake.tick(busy);pad.clear();if(on)sync();return frame}
     });
   }
   // How finely the picture is drawn. Pixels are the largest cost by far, so a tablet starts lighter than a computer.
-  const api={create,createPad,label,cap,lesson,primary,createAwake,pullCloses,fromHome,packProgress,moveIn,startDevice,light:primary(),renderLimit:primary()?1.25:2};
+  const api={create,createPad,STEERING,label,cap,lesson,primary,createAwake,pullCloses,fromHome,packProgress,moveIn,startDevice,light:primary(),renderLimit:primary()?1.25:2};
   if(root)moveIn(root);                                 // Before the game reads its saves.
   return api;
 });
