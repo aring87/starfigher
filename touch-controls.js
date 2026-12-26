@@ -114,7 +114,35 @@
   const LAB={parts:[['GUNS','Digit1'],['PODS','Digit2'],['HULLS','Digit3'],['COLOR','colors'],['RANDOM','Digit7']],skip:[['SKIP','skip']]};
   // An iPad or iPhone closes full screen whenever a finger is pulled down, and a page cannot stop it. The stick steers down that way.
   // An iPad calls itself a Mac, but no Mac has a touch screen.
+  // Opened from the Home Screen there is no Safari around the game, so it fills the screen and nothing closes it.
   function pullCloses(win=root){const n=win?.navigator||{};return /iPad|iPhone|iPod/.test(n.userAgent||'')||(n.platform==='MacIntel'&&Number(n.maxTouchPoints)>1)}
+  const fromHome=(win=root)=>{try{return win?.navigator?.standalone===true||!!win?.matchMedia?.('(display-mode: standalone)')?.matches}catch{return false}};
+
+  /* ---- Progress for the Home Screen ---- */
+  // That copy starts with empty saves. So the icon's address carries this player's progress, after a #, which no website ever receives.
+  const CARRY=/^(lastSignalBest$|starfighter(Profile|ActiveProfile|Garage|Controls|UiText|Muted|MusicVolume|SfxVolume|ReducedMotion|ClearCombat|CollisionGuide))/,LONGEST=60000;
+  const squeeze=async(win,data,kind)=>new Uint8Array(await new win.Response(new win.Blob([data]).stream().pipeThrough(new win[kind]('deflate-raw'))).arrayBuffer());
+  const keys=store=>Array.from({length:store.length},(_,i)=>store.key(i)),hasSave=store=>keys(store).some(k=>k.startsWith('starfighterProfile'));
+  // Empty when there is nothing to carry or it cannot be carried.
+  async function packProgress(win=root){
+    try{
+      const store=win.localStorage;if(!hasSave(store))return'';
+      const bytes=await squeeze(win,JSON.stringify(Object.fromEntries(keys(store).filter(k=>CARRY.test(k)).map(k=>[k,store.getItem(k)]))),'CompressionStream');
+      let text='';for(const b of bytes)text+=String.fromCharCode(b);
+      const hash='#move='+Date.now().toString(36)+'.'+win.btoa(text).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return hash.length>LONGEST?'':hash;
+    }catch{return''}
+  }
+  // Only on the Home Screen, only once, and never over a save that is already there.
+  async function moveIn(win=root){
+    try{
+      const store=win.localStorage,found=/^#move=([a-z0-9]+)\.([\w-]+)$/.exec(win.location.hash||'');
+      if(!found||!fromHome(win)||win.STARFIGHTER_TRAINING_SANDBOX||store.getItem('starfighterMovedIn')||hasSave(store))return false;
+      const bytes=Uint8Array.from(win.atob(found[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+      const all=JSON.parse(new win.TextDecoder().decode(await squeeze(win,bytes,'DecompressionStream')));
+      for(const[key,value]of Object.entries(all))if(CARRY.test(key)&&typeof value==='string')store.setItem(key,value);
+      store.setItem('starfighterMovedIn',found[1]);win.location.reload();return true;
+    }catch{return false}
+  }
   function create(options){
     const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,pad=createPad(),real=options.gamepad;
     const tablet=primary(win),top=!win.STARFIGHTER_TRAINING_SANDBOX;
@@ -240,8 +268,24 @@
     /* Full screen, sound and the tablet's own Back */
     let fullOff=pullCloses(win),backArmed=false;
     if(fullOff&&tablet&&top){
-      const button=doc.querySelector('#fullscreen-btn'),note=doc.querySelector('#display-status');if(button)button.hidden=true;
-      if(note&&!win.navigator.standalone)note.textContent='To fill the screen on an iPad, tap Share in Safari, then Add to Home Screen, and play from the new icon. That copy keeps its own saves.';
+      const button=doc.querySelector('#fullscreen-btn'),note=doc.querySelector('#display-status'),profiles=doc.querySelector('#profiles-menu-btn');if(button)button.hidden=true;
+      if(!fromHome(win)&&profiles?.parentNode){
+        if(note)note.textContent='For full screen, tap FULL SCREEN on the main menu.';
+        const open=el('button','secondary profile-menu-button','FULL SCREEN');open.type='button';open.id='home-screen-btn';open.addEventListener('click',homeSteps);profiles.parentNode.insertBefore(open,profiles);
+      }
+    }
+    // The steps stay up while the player uses Safari's own Share menu, and the address carries the progress only that long.
+    async function homeSteps(){
+      if(doc.querySelector('.touch-home'))return;
+      const box=el('div','touch-home'),card=el('div','touch-home-card'),list=el('ol',''),done=el('button','primary','DONE'),plain=win.location.pathname+win.location.search;
+      box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Full screen');
+      for(const step of['Tap <b>Share</b> in Safari. It is the square with an arrow.','Scroll to <b>Add to Home Screen</b> and tap it. Then tap <b>Add</b>.','Open the new <b>Starfighter</b> icon.']){const item=el('li','');item.innerHTML=step;list.append(item)}
+      const progress=el('p','','Getting your progress ready...');done.type='button';
+      card.append(el('h2','','PLAY FULL SCREEN'),el('p','','Safari closes full screen when you steer down. From your Home Screen, the game stays full.'),list,progress,done);box.append(card);doc.body.append(box);
+      done.addEventListener('click',()=>{box.remove();try{win.history.replaceState(win.history.state,'',plain)}catch{}});
+      const hash=await packProgress(win);if(!box.isConnected)return;
+      if(hash)try{win.history.replaceState(win.history.state,'',plain+hash)}catch{}
+      progress.textContent=hash?'Your progress comes with you. After that, the two copies save separately.':hasSave(win.localStorage)?'That copy starts a new story. Your progress stays here in Safari.':'Do this before you start, and your progress is all in one place.';
     }
     function goFull(){
       if(!tablet||!top||fullOff||doc.fullscreenElement||!html.requestFullscreen)return;
@@ -293,6 +337,7 @@
     });
   }
   // How finely the picture is drawn. Pixels are the largest cost by far, so a tablet starts lighter than a computer.
-  const api={create,createPad,label,cap,lesson,primary,pullCloses,startDevice,light:primary(),renderLimit:primary()?1.25:2};
+  const api={create,createPad,label,cap,lesson,primary,pullCloses,fromHome,packProgress,moveIn,startDevice,light:primary(),renderLimit:primary()?1.25:2};
+  if(root)moveIn(root);                                 // Before the game reads its saves.
   return api;
 });
