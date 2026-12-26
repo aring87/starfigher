@@ -2865,6 +2865,12 @@
     }
     s.open=!s.page&&left>250&&s.pan>40&&!!next;
     while(s.waves.length&&s.pan>=s.waves[0].at){const wave=s.waves.shift();if(left>150)sendVigil(wave.kind)}
+    // Between the authored attacks, an empty corridor can send a small native
+    // Vigil formation. Pages, voice moments and room exits stay protected.
+    const patrol=s.open&&!s.voice&&s.speed>20&&left>340&&
+      (!s.waves.length||s.waves[0].at-s.pan>180)&&fieldPatrolClear();
+    s.patrolWait=patrol?(s.patrolWait??3)-dt:3;
+    if(s.patrolWait<=0){sendVigil(s.zone===1?'vee':'pack');s.patrolWait=3}
     if(left<120||s.page||!next)for(const e of enemies)if(!e.dead){e.cool=Math.max(e.cool,3);if(e.vigil&&e.vigil.kind!=='gone'){e.vigil={kind:'gone',age:0,vx:-60}}}
     if(next&&left<=.6&&!s.page){s.page={lamp:next,i:next.page,mode:'wait',age:0,show:0}}
     if(s.page)updateVigilPage(dt);
@@ -4409,8 +4415,27 @@
       e.y=lurk.fromY+(lurk.toY-lurk.fromY)*ease;e.speed=85.5+175*ease;lurk.turn=(lurk.top?-1:1)*Math.PI/2*(1-ease)
     }
   }
+  // Low-pressure patrols fill genuinely empty flight corridors, never stack
+  // another formation on top of an active encounter or a major environmental attack.
+  function fieldPatrolClear(){
+    return !enemies.some(e=>!e.dead&&e.hp>0&&e.x+(e.r||0)>0&&e.vigil?.kind!=='gone')&&
+      !enemyShots.some(b=>!b.dead&&b.x>=0&&b.x<=W&&b.y>=0&&b.y<=H)&&
+      !wildHazardActive()&&!stageHazards.some(h=>!h.dead&&h.x>player.x-120&&['gate','beam','well','bulkhead','clean','pod','watch','bell-buoy'].includes(h.type))
+  }
+  function updateFieldPatrol(dt,remaining){
+    if(!fieldSpecialistsEnabled()||remaining<1.35||!fieldPatrolClear()){
+      spawn=Math.max(spawn,.4);return
+    }
+    spawn-=dt;if(spawn>0)return;
+    // Vary the entry side with the stage lane, leaving the opposite half open.
+    const row=clamp(H*(player.y<H/2?.37:.63),90,H-90),side=row<H/2?1:-1;
+    zoneEnemy('drone',W+14,row,{speed:138*sectorThreat().speedScale,cool:1.6});
+    zoneEnemy('wing',W+54,row+side*48,{speed:138*sectorThreat().speedScale,cool:99});
+    spawn=2.4
+  }
   function updateFieldSpawns(dt){
     const beat=currentFieldBeat();
+    if(beat.kind==='patrol'){updateFieldPatrol(dt,beat.end-(stagePostEliteClock>=0?stagePostEliteClock:t));return}
     if(beat.enemyScale<=0){spawn=Math.max(spawn,.4);return}
     if(beat.id==='counterattack'&&authoredCounterattackMission()){
       if(stageEncounterCursor===0){
