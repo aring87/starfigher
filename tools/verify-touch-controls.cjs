@@ -45,16 +45,19 @@ test('a small push is slow flight, a full push is top speed, and speed never jum
   pad.press(1,'stick',200,700,100);
   for(let push=0;push<=100;push++){pad.move(1,200+push,700);const now=speed();assert.ok(now>=last-1e-9&&now-last<.06,`push ${push}: ${last} to ${now}`);last=now}
   near(last,1);assert.equal(pad.frame().precision,false);pad.move(1,230,700);const f=pad.frame();assert.equal(f.precision,true);assert.ok(f.moveX>0&&f.moveX<1);near(f.moveY,0);
-  pad.move(1,205,700);assert.equal(pad.frame().moveX,0,'a resting thumb does not drift');
+  pad.move(1,203,700);assert.equal(pad.frame().moveX,0,'a resting thumb does not drift');
 });
 test('the ring follows a long slide, so turning back answers at once',()=>{
   const pad=T.createPad();pad.press(1,'stick',200,700,50);pad.move(1,500,700);near(pad.frame().moveX,1);pad.move(1,400,700);near(pad.frame().moveX,-1);
   pad.move(1,400,200);near(pad.frame().moveY,-1,.01);
 });
-test('the ring stays on the screen, so there is always room to push left and down',()=>{
-  const pad=T.createPad(),room={left:45,top:600,bottom:755};pad.press(1,'stick',300,700,50,room);pad.move(1,2,700);let f=pad.stick().finger;assert.ok(f.baseX>=45);near(pad.frame().moveX,-1);
-  pad.move(1,120,799);f=pad.stick().finger;assert.ok(f.baseY<=755);assert.ok(pad.frame().moveY>.5);pad.move(1,120,300);assert.equal(pad.stick().finger.baseY,600);near(pad.frame().moveY,-1,.01);
-  pad.release(1);pad.press(2,'stick',5,790,50,room);f=pad.stick().finger;assert.deepEqual([f.baseX,f.baseY],[45,755]);
+test('screen edges change only the visual ring, never steering on touchdown',()=>{
+  const pad=T.createPad(),room={left:45,top:600,bottom:755};
+  pad.press(1,'stick',5,790,50,room,0);
+  const f=pad.stick().finger;assert.deepEqual([f.showX,f.showY],[45,755]);assert.deepEqual([f.baseX,f.baseY],[5,790]);
+  near(pad.frame(20).moveX,0);near(pad.frame(20).moveY,0);
+  pad.move(1,55,790,100);near(pad.frame(110).moveX,1);
+  pad.move(1,5,790,120);near(pad.frame(130).moveX,0);
 });
 test('fingers work together, one thumb steers, and a very quick tap still counts once',()=>{
   const pad=T.createPad();pad.press(1,'stick',200,700,50);pad.move(1,200,640);pad.press(2,'fire');let f=pad.frame();near(f.moveY,-1);assert.equal(f.fire,true);
@@ -80,26 +83,23 @@ test('a tablet starts with touch buttons, which show only during flight',()=>{
 });
 test('the thumb stick flies the real ship at the game\'s own speeds',()=>{
   const g=flying(),a=g.api;g.down(1,'stick',150,730);g.move(1,210,730);a.pollController();let x=a.player.x;a.update(.1);near(a.player.x-x,255*.1,1e-6);
-  g.move(1,187,730);a.pollController();assert.equal(a.padFrame.precision,true);x=a.player.x;a.update(.1);assert.ok(a.player.x>x&&a.player.x-x<=255*.1*.45+1e-6);
+  g.move(1,175,730);a.pollController();assert.equal(a.padFrame.precision,true);x=a.player.x;a.update(.1);assert.ok(a.player.x>x&&a.player.x-x<=255*.1*.45+1e-6);
   g.up(1);a.pollController();x=a.player.x;a.update(.1);near(a.player.x,x);
 });
-test('a small thumb movement is enough for full speed and for turning right round',()=>{
-  const g=flying(),a=g.api,at=x=>{g.move(1,x,730);a.pollController();return a.padFrame.moveX};g.down(1,'stick',150,730);
-  assert.ok(at(155)>0,'answers within 5 pixels');near(at(186),1);near(at(186-74),-1);
+test('full travel still dodges, while small corrections move gently',()=>{
+  const g=flying(),a=g.api,at=x=>{g.move(1,x,730);a.pollController();return a.padFrame.moveX*(a.padFrame.precision?.45:1)};g.down(1,'stick',150,730);
+  assert.ok(at(155)>0&&at(155)<.04,'5px correction is slow');near(at(201),1);near(at(99),-1);
 });
-test('a quick turn stops and answers sooner, while a careful thumb is followed exactly',()=>{
-  const R=36,swipe=(quick,timed=true)=>{                        // From full right to full left, told 90 times a second. How far has the thumb gone when the ship stops?
-    const pad=T.createPad();pad.press(1,'stick',300,700,R,{},timed?0:NaN);pad.move(1,300+R,700,timed?200:NaN);const step=quick?9:.9;let t=200,x=300+R,stop=null,back=null;
-    while(back===null){t+=11;x-=step;pad.move(1,x,700,timed?t:NaN);const f=pad.frame(t+4),v=f.moveX*(f.precision?.45:1);if(stop===null&&v<=.01)stop=300+R-x;if(v<-.97)back=300+R-x;assert.ok(300+R-x<200)}
-    return[stop,back]};
-  const slow=swipe(false),fast=swipe(true),untimed=swipe(true,false);near(slow[0],R,3);near(slow[1],2*R,3);assert.ok(fast[0]<=slow[0]*.65,'stops '+fast);assert.ok(fast[1]<=slow[1]*.75,'turns '+fast);near(untimed[1],2*R,9);
-  // Easing off from a full push to half: a quick correction still settles where the thumb says, and a still thumb never runs ahead.
-  for(const steps of[8,16,60]){const pad=T.createPad();pad.press(1,'stick',300,700,R,{},0);let t=0;pad.move(1,300+R,700,t+=300);for(let i=1;i<=steps;i++)pad.move(1,300+R-R*.45*i/steps,700,t+=11);
-    const f=pad.frame(t+60);near(f.moveX*(f.precision?.45:1),.45+.55*(.55-.46)/.54,.03)}
+test('fast and slow moves to the same point have identical output without coasting',()=>{
+  const R=51,trace=(step,dt)=>{const p=T.createPad();let t=0;p.press(1,'stick',300,700,R,{},t);for(let x=0;x<30;x+=step)p.move(1,300+x,700,t+=dt);p.move(1,330,700,t+=dt);const v=p.frame(t+1);const later=p.frame(t+100);near(v.moveX,later.moveX);return v.moveX*(v.precision?.45:1)};
+  near(trace(1,100),trace(10,5));
+  const p=T.createPad();p.press(1,'stick',300,700,R,{},0);p.move(1,351,700,5);p.move(1,300,700,10);near(p.frame(11).moveX,0);near(p.frame(32).moveX,0);p.release(1);near(p.frame().moveX,0);
 });
-test('a quick flick reaches full speed in half the way, and a slow push needs all of it',()=>{
-  const R=36,push=step=>{const pad=T.createPad();pad.press(1,'stick',300,700,R,{},0);let t=0,x=300;for(;;){pad.move(1,x+=step,700,t+=11);const f=pad.frame(t+4);if(f.moveX*(f.precision?.45:1)>.97)return x-300;assert.ok(x<400)}};
-  near(push(1),R,2);assert.ok(push(6)<=R*.7,'flick '+push(6));
+test('precision response is monotonic and continuously crosses focus threshold',()=>{
+  const R=51,p=T.createPad();p.press(1,'stick',300,700,R);let last=0;
+  for(let i=0;i<=510;i++){p.move(1,300+i/10,700);const f=p.frame();const v=f.moveX*(f.precision?.45:1);assert.ok(v>=last-1e-8&&v-last<.01);last=v}near(last,1);
+  p.move(1,305,700);const five=p.frame();assert.ok(five.moveX*.45<.03);
+  p.move(1,310,700);const ten=p.frame();assert.ok(ten.moveX*.45<.09);
 });
 test('on a tablet a broken boss part leaves a moment later, and hits, damage and rewards are the same as on a computer',()=>{
   const fight=(tablet,start)=>{
