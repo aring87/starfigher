@@ -6614,7 +6614,7 @@
     if(call.age>=call.length+(call.rest??.5)){endRadio();if(joins){radio.gap=0;radio.joins=true}}
   }
   function prefetchStageAssets(encounter=true){
-    flightSheet.preload();
+    flightSheet.preload();armorAtlas.preload();
     if(wave>=2&&fieldSpecialistsEnabled())specialistSheet.preload();
     if(runMode==='story'&&!bossLab&&!trainingSession)loadRadioPortrait(currentStage().speaker);
     if(storyLevel){storyLevel.art.prepare();biomes?.prepare(storyLevel.stage);for(const call of storyLevel.pack.calls)loadRadioPortrait(call.art);if(storyLevel.art===kiteArt)tetherArt?.prepare();return}
@@ -9422,6 +9422,82 @@
       drawMaterialSocketSample(asset,sourceRect,{x:offset.dx,y:offset.dy,w:rx*2,h:ry*2},{frameBounds:{x:col*sw,y:row*sh,w:sw,h:sh},...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,hue:miniBossMaterialHues[e.type]?.[index],hueSpread:42,lowLight:true,seed:index+e.type*3})
     }
   }
+  // The armor is rendered separately from the baked hull and its cut masks.
+  // Each pair of rows has identical joint travel. Only the second row emits.
+  const armorAtlas=loadBossAsset('assets/bosses/core-armor-v309.webp',true);
+  const armorLoaded=()=>armorAtlas.ready&&armorAtlas.naturalWidth===1024&&armorAtlas.naturalHeight===1536;
+  const armorLight=['#44d6ff','#ff9126','#ff254e','#bd74ff','#46f4a4','#ff5e24',
+    '#35c5ff','#ff4aae','#b76aff','#76ff69','#9982ff','#48ffd2'];
+  const armorMini=[[0,8,0],[11,1,11],[4,9,4],[3,8,3],[11,4,11],
+    [2,9,2],[8,3,8],[5,1,5],[3,10,3],[7,0,7]];
+  const armorMain=[2,8,6,1,5,4,6,3,5,7];
+  function armorType(e,i){
+    if(e.kind==='mini')return armorMini[e.type][i]??0;
+    return e.epic?(e.epicId===0?3:9):armorMain[e.type]
+  }
+  // Reuse two small local surfaces, independent of viewport dimensions. The
+  // second is a silhouette difference so its bevel follows severed edges too.
+  const armorLayers=new Map();
+  function armorLayer(mini){
+    const span=mini?244:408,density=touchAPI?.light?1:canvas.width>W?2:1;
+    const key=mini?1:0,prior=armorLayers.get(key);
+    if(prior?.density===density)return prior;
+    const surface=()=>{
+      const c=document.createElement('canvas');c.width=c.height=span*density;
+      return c.getContext('2d')
+    };
+    const layer={span,density,hull:surface(),rim:surface()};
+    armorLayers.set(key,layer);return layer
+  }
+  function lightArmor(e,paint){
+    if(!armorLoaded()||artInspection||nativeSpritePartCapture||settings.clearCombat)return paint();
+    const mini=e.kind==='mini',out=ctx,{span,density,hull:c,rim}=armorLayer(mini);
+    if(!c||!rim)return paint();
+    const half=span*.5,px=span*density,r=mini?94:nativeBossRenderSize(e)*.48;
+    c.save();
+    try{
+      c.clearRect(0,0,px,px);
+      c.setTransform(density,0,0,density,px/2,px/2);
+      ctx=c;
+      if(paint()===false)return false;
+      // The light moves with the turn, without spinning the armor or its hit area.
+      const calm=settings.reducedMotion,tilt=calm?0:clamp(bossVisualAngle(e)*2,-.6,.6);
+      const key=c.createLinearGradient(-r*.65,-r*(.78+tilt),r*.78,r*(.76-tilt));
+      const hot=!mini&&e.phase>1;
+      key.addColorStop(0,'#a8d9ff3e');key.addColorStop(.29,'#9aceff0f');
+      key.addColorStop(.48,'#09132600');key.addColorStop(.78,'#02041444');
+      key.addColorStop(1,armorLight[armorType(e,1)]+(hot?'42':'26'));
+      c.globalCompositeOperation='source-atop';c.fillStyle=key;c.fillRect(-half,-half,span,span);
+      // A recessed occlusion shadow around each live joint changes into
+      // reflected core light. Source-atop keeps holes and fins transparent.
+      if(bossDamageAllowed(e)){
+        const nodes=activeWeakNodes(e),motion=bossSpriteMotion(e);
+        for(let i=0;i<nodes.length;i++){
+          const node=nodes[i];if(node.destroyed||node.hp<=0)continue;
+          const q=localWeakNode(e,node),x=q.dx*motion.x,y=q.dy*motion.y;
+          if(!Number.isFinite(x+y))continue;
+          const active=nodeIsExposed(e,node),tone=armorLight[armorType(e,i)];
+          const radius=(mini?22:28)*(active?1.18:1);
+          const glow=c.createRadialGradient(x,y,0,x,y,radius);
+          glow.addColorStop(0,active?tone+'a4':'#010413ca');
+          glow.addColorStop(.52,active?tone+(hot?'54':'40'):'#01031761');
+          glow.addColorStop(1,active?tone+'00':'#02061600');
+          c.fillStyle=glow;c.fillRect(x-radius,y-radius,radius*2,radius*2)
+        }
+      }
+      rim.save();
+      try{
+        rim.clearRect(0,0,px,px);rim.drawImage(c.canvas,0,0);
+        rim.globalCompositeOperation='destination-out';
+        rim.drawImage(c.canvas,density*(1.35+tilt),density*(1.38-tilt));
+        rim.globalCompositeOperation='source-in';
+        rim.fillStyle=hot?'#ffd4b47a':'#c1efff73';rim.fillRect(0,0,px,px)
+      }finally{rim.restore()}
+      c.drawImage(rim.canvas,-half,-half,span,span);
+      out.drawImage(c.canvas,-half,-half,span,span);
+      return true
+    }finally{ctx=out;c.restore()}
+  }
 // The game owns vulnerability. Shutter travel never opens or extends a damage window.
 const signalShutters=(()=>{
   const tracking=new WeakMap(),cache=new Map();
@@ -9449,7 +9525,7 @@ const signalShutters=(()=>{
       if(valid&&!calm&&prior.part>part)part=Math.max(part,prior.part-(tm-prior.tm)*7.5);
       tracking.set(n,{owner:e,phase:e.phase,tm,open,part});
     }
-    return {step:Math.round(part*14),live:open,warn:!open&&tell>0,stress:local.stress>.48}
+    return {step:Math.round(part*14),frame:Math.round(part*15),live:open,warn:!open&&tell>0,stress:local.stress>.48}
   }
   function texture(tone,s){
     const key=tone*1000+s.step*8+(s.live?4:s.warn?2:s.stress?1:0);
@@ -9494,14 +9570,40 @@ const signalShutters=(()=>{
     cache.set(key,tex);return tex
   }
   function draw(c,e,nodes,point,view,exposed,calm,angle=0){
+    const rendered=armorLoaded(),mini=e.kind==='mini';
+    const points=nodes.map(n=>n.destroyed||n.hp<=0?null:point(e,n));
     for(let i=0;i<nodes.length;i++){
-      const n=nodes[i];if(n.destroyed||n.hp<=0){tracking.delete(n);continue}
-      const p=point(e,n);if(!p||!Number.isFinite(p.x+p.y+p.r))continue;
+      const n=nodes[i],p=points[i];
+      if(!p||!Number.isFinite(p.x+p.y+p.r)){tracking.delete(n);continue}
       const s=read(e,n,view(e,n),exposed(e,n),calm);
-      const side=e.kind==='mini'?i!==1:e.type===2?i<2:false;
-      const w=p.r*(side?1.86:2.42),h=p.r*(side?1.6:2.05);
-      c.save();c.translate(p.x,p.y);c.rotate(angle+(side?(i===0?.45:-.45):-.06));
-      c.imageSmoothingEnabled=true;c.drawImage(texture(color(e,i),s),-w/2,-h/2,w,h);c.restore()
+      const side=mini?i!==1:e.type===2?i<2:false;
+      const lean=side?(i===0?-.38:.38):0;
+      c.save();c.translate(p.x,p.y);c.rotate(angle+lean);
+      c.imageSmoothingEnabled=true;
+      if(rendered){
+        const row=armorType(e,i),tone=armorLight[row];
+        // Preserve separate aim points on crowded heads and epics.
+        let d=p.r*(side?2.23:2.56);
+        for(const q of points)if(q&&p!==q)d=Math.min(d,Math.max(1.42*p.r,1.08*Math.hypot(q.x-p.x,q.y-p.y)));
+        const width=d,height=d*(side?.86:.92);
+        const col=s.frame;
+        c.drawImage(armorAtlas,col*64+2,(row*2+Number(s.live))*64+2,60,60,-width/2,-height/2,width,height);
+        // Tiny status lights stay on the sliding rails. White is reserved for
+        // the exposed emitter, even during the last few closing frames.
+        if(s.live||s.warn||s.stress){
+          c.globalCompositeOperation='lighter';
+          c.globalAlpha*=s.live?.72:s.warn?.62:.38;
+          c.fillStyle=tone;
+          for(const sign of [-1,1]){
+            const y=sign*height*(.082+.117*col/15);
+            c.fillRect(-width*.155,y-.56,width*.31,1.12)
+          }
+        }
+      }else{
+        const w=p.r*(side?1.86:2.42),h=p.r*(side?1.6:2.05);
+        c.drawImage(texture(color(e,i),s),-w/2,-h/2,w,h)
+      }
+      c.restore()
     }
   }
   return {draw,read}
@@ -9794,7 +9896,7 @@ const signalShutters=(()=>{
     if(touchAPI?.light){if(miniBoss)readyBreaks(miniBoss);if(boss&&!boss.hidden)readyBreaks(boss)}
     if(miniBoss){
       ctx.save();applyEnemyPose(miniBoss,false);
-      if(!drawNativeFracturedBody(miniBoss,()=>paintMiniBossNativeBody(miniBoss))){
+      if(!lightArmor(miniBoss,()=>drawNativeFracturedBody(miniBoss,()=>paintMiniBossNativeBody(miniBoss)))){
         atlasCell(2,2,0,0,miniBoss.def.w,miniBoss.def.h);
       }
       ctx.restore();drawSignalShutters(miniBoss);drawMiniBossFireFlash(miniBoss)
@@ -9803,7 +9905,7 @@ const signalShutters=(()=>{
       const d=boss.def,c=boss.epic?(boss.epicId===0?'#ee4cff':'#78ff56'):(boss.phase===1?d.c1:d.c2),hit=boss.hitFlash||0,frame=Math.floor(boss.clock*5)%2,row=boss.epic?0:boss.phase-1,size=boss.epic?292:boss.type===4?262:boss.type===5?232:boss.type===6?prismWardenRenderWidth:boss.type===7?gravebellRenderSize:boss.type===8?solarHydraRenderSize:boss.type===9?omegaHeartRenderSize:224;
       if(boss.laser?.t<.72)drawBossLaser(boss);
       ctx.save();applyEnemyPose(boss);
-      const rendered=drawNativeFracturedBody(boss,()=>paintNativeBossBody(boss,hit));if(rendered&&boss.phaseGhost)drawPhaseGhost(boss);
+      const rendered=lightArmor(boss,()=>drawNativeFracturedBody(boss,()=>paintNativeBossBody(boss,hit)));if(rendered&&boss.phaseGhost)drawPhaseGhost(boss);
       if(!rendered){ctx.fillStyle=hit>0?'#ffffff':c;const arms=boss.epic?10+boss.phase*2:boss.phase===1?d.arms1:d.arms2;for(let i=0;i<arms;i++){ctx.rotate(Math.PI*2/arms);const length=58+(boss.type%4)*7+(boss.phase>1?12:0);ctx.fillRect(-6-(boss.type%3),-70-length/2,12+(boss.type%3)*2,length)}poly(0,0,boss.phase===1?70:67,boss.epic?10:d.sides,boss.clock*.08);ctx.fill()}else if(hit>0&&!boss.epic&&boss.type>9)sheetCell(bossSprites[boss.type],frame,row,2,2,0,0,size,size,Math.min(1,hit*9),'brightness(5) saturate(0)');
       ctx.restore();if(boss.laser?.t>=.72)drawBossLaser(boss);
       if(boss.refractionLance){
