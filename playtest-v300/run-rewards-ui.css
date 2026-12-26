@@ -1,0 +1,134 @@
+/* Only the current three-slot rules use the flight deck. Classic saves keep
+   their original retrofit and doctrine layouts in style.css. */
+:is(#upgrade:has(.run-service-cards),#skill-tree:has(.run-perk-screen)) {
+  text-align:left;justify-items:stretch;align-content:safe center;justify-content:center;
+  grid-template-columns:repeat(2,45cqw);grid-auto-rows:auto;gap:0;padding:2.4cqw 0;
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:#45677a #06121e;
+  background:linear-gradient(90deg,#020817f2,#030b1bce 54%,#04101f94),linear-gradient(0deg,#030916 0%,#040b18ae 52%,transparent),
+    var(--reward-art) center / cover no-repeat #040918;backdrop-filter:none
+}
+:is(#upgrade:has(.run-service-cards),#skill-tree:has(.run-perk-screen)) > * {grid-column:1/-1;min-width:0}
+:is(#upgrade:has(.run-service-cards),#skill-tree:has(.run-perk-screen)) .eyebrow {
+  color:#97eedd;font:700 1cqw/1.35 'Oxanium',sans-serif;letter-spacing:.12em;margin:0 0 .35cqw
+}
+:is(#upgrade:has(.run-service-cards),#skill-tree:has(.run-perk-screen)) h2 {
+  margin:0;font:700 3.15cqw/1.06 'Oxanium',sans-serif;letter-spacing:.005em;max-width:100%
+}
+#upgrade:has(.run-service-cards) #upgrade-brief,#skill-tree:has(.run-perk-screen) #skill-points{
+  margin:.48cqw 0 1.3cqw;text-align:left;max-width:100%;font:500 1.09cqw/1.3 'Chakra Petch',sans-serif;
+  color:#cfdfed;letter-spacing:.01em
+}
+#upgrade .cards.run-service-cards,#skill-tree .tree-grid.run-perk-screen{
+  width:100%;max-width:none;max-height:none;height:auto;padding:0;margin:0;overflow:visible;
+  display:flex;flex-direction:column;gap:1.12cqw;align-items:stretch;text-align:left
+}
+.reward-build-snapshot{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55cqw .9cqw;
+  padding:.9cqw 1.3cqw;border-block:1px solid #8bb2c445;background:#061524cb;
+  letter-spacing:.02em;font-variant-numeric:tabular-nums
+}
+.reward-build-title{display:none}
+.reward-build-values{display:grid;grid-template-columns:repeat(6,1fr);margin:0;gap:.85cqw}
+.reward-build-stat{min-width:0}
+.reward-build-stat dt,.reward-build-details summary,.run-perk-heading,.run-active-perk small,.run-perk-proposal small,.run-reward-label,.run-perk-replace>small{
+  font:700 .82cqw/1.26 'Oxanium',sans-serif;color:#a1bccd;letter-spacing:.065em;text-transform:uppercase
+}
+.reward-build-stat dd{margin:.24cqw 0 0;color:#f2fcff;font:700 1.27cqw/1.16 'Oxanium',sans-serif}
+.reward-build-details summary{cursor:pointer;line-height:2.4;color:#acedf0}
+.reward-build-snapshot:has(details[open]){grid-template-columns:1fr}
+.reward-build-details[open] .reward-build-values{grid-template-columns:repeat(4,1fr);margin:.6cqw 0}
+.reward-build-details p{margin:.35cqw 0;font-size:1cqw;line-height:1.4;color:#c2d7df}
+.run-service-grid,.run-perk-offers,.run-perk-replacements,.run-active-perks{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15cqw;align-items:stretch
+}
+.run-service-choice,.run-perk-choice,.run-perk-replace,.run-active-perk,.run-perk-proposal{
+  --tint:#87e5ef;position:relative;min-width:0;text-align:left;
+  display:flex;flex-direction:column;align-items:stretch;gap:.62cqw;
+  background:linear-gradient(124deg,color-mix(in srgb,var(--tint) 12%,#071423),#081423f7 65%);
+  border:1px solid color-mix(in srgb,var(--tint) 33%,#0b1422);border-top:2px solid var(--tint);
+  padding:1.35cqw 1.54cqw 1.2cqw;color:#f6fbff;letter-spacing:0;line-height:1.3;
+  box-shadow:0 1cqw 2cqw #020b142b;overflow-wrap:anywhere
+}
+.run-service-repair,[data-perk="fieldNanites"],[data-perk="secondChance"]{--tint:#90f2c5}
+.run-service-shield,[data-perk="bitReclaimer"]{--tint:#87cdff}
+.run-service-dose,[data-perk="deltaReserve"],.run-perk-replace{--tint:#ffd58b}
+[data-perk="coreSurge"]{--tint:#d4b7ff}
+.run-service-choice{min-height:21cqw}
+.run-service-choice:disabled{opacity:1;--tint:#8395a9;color:#a5b7c9;background:#0a1622de;border-color:#374659;cursor:default;filter:none}
+:is(.run-service-choice,.run-perk-choice,.run-perk-replace):is(:hover,:focus-visible):enabled{
+  border-color:var(--tint);background:linear-gradient(133deg,color-mix(in srgb,var(--tint) 21%,#081822),#0b1a2b);
+  box-shadow:inset 0 0 2cqw color-mix(in srgb,var(--tint) 6%,transparent)
+}
+:is(.run-perk-screen,.run-service-cards) :is(button,summary):focus-visible{outline:2px solid #edfdff;outline-offset:2px}
+.reward-symbol{display:block;color:var(--tint);width:3.6cqw;height:3.6cqw;filter:drop-shadow(0 0 .55cqw color-mix(in srgb,var(--tint) 35%,transparent))}
+.reward-symbol svg{display:block;width:100%;height:100%}
+.run-perk-choice .reward-symbol{position:absolute;right:1.35cqw;top:1.3cqw;width:3cqw;height:3cqw}
+.run-reward-label,.run-perk-replace>small{color:var(--tint);letter-spacing:.12em}
+.run-reward-name{font:700 1.67cqw/1.1 'Oxanium',sans-serif;letter-spacing:.005em}
+.run-perk-choice .run-reward-name{padding-right:3.25cqw}
+.run-reward-effect,.run-perk-proposal p,.run-active-perk p{margin:0;font:500 1.08cqw/1.35 'Chakra Petch',sans-serif;color:#d1deea}
+.run-service-choice:disabled .run-reward-effect{color:#9cabbc}
+.reserve-meter{height:.68cqw;position:relative;margin-top:auto;
+  background:linear-gradient(90deg,var(--tint) 0 var(--prior),transparent var(--prior) var(--after),#2b3b50 var(--after)),
+  repeating-linear-gradient(130deg,#e5ffff 0 2px,#476476 2px 4px)}
+.reserve-meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--units) - 2px),#081423 calc(100% / var(--units) - 2px) calc(100% / var(--units)))}
+.run-reward-context{color:var(--tint);font:700 1.2cqw/1.45 'Oxanium',sans-serif;font-variant-numeric:tabular-nums}
+.run-reward-duration,.run-effect-heading{display:none}
+.run-reward-action,.run-reward-skip{
+  color:var(--tint);font:700 .91cqw/1.35 'Oxanium',sans-serif;letter-spacing:.065em
+}
+.run-reward-action{border-top:1px solid #8daebd3d;padding-top:.86cqw;margin-top:auto}
+.run-service-choice .run-reward-action{margin-top:.8cqw}
+.run-reward-skip{color:#c5d2df;background:transparent;align-self:start;border:1px solid #8aaac14f;padding:.86cqw 1.15cqw;margin:0}
+.run-reward-skip:hover{color:white;border-color:#9fe4ee}
+.run-service-note,.run-perk-note{margin:0;color:#c1d2e1;font-size:1.06cqw}
+.run-perk-screen:not([data-view="inspect"]) .run-perk-note,
+.run-perk-screen:not([data-view="inspect"]) .run-perk-heading{display:none}
+.run-perk-heading{display:flex;justify-content:space-between;align-items:center}
+.run-active-perk{gap:.25cqw;box-shadow:none;padding:.87cqw 1.1cqw;background:#081622ce;border:1px solid #56738b88}
+.run-active-perk.empty{border-style:dashed;justify-content:center}
+.run-active-perk.empty b{color:#90a5b7;font-size:.94cqw}
+.run-active-perk.filled{border-left:2px solid #79dace}
+.run-active-perk b,.run-perk-proposal b{font:700 1.18cqw/1.25 'Oxanium',sans-serif}
+.run-active-perk p,.run-perk-context,.run-effect-note{font:500 .95cqw/1.32 'Chakra Petch',sans-serif}
+.run-perk-context{color:#b1ddf0}
+.run-perk-screen[data-view="replacing"] .run-active-perks{display:none}
+.run-perk-proposal{display:grid;align-items:center;grid-template-columns:18cqw 1fr;gap:.26cqw .8cqw;padding:.8cqw 1.2cqw}
+.run-perk-proposal b{grid-area:2/1}
+.run-perk-proposal p{grid-area:1/2/3/3}
+.run-perk-proposal .run-perk-context{grid-column:1/-1}
+.run-perk-replace>small{font-size:1.1cqw}
+.run-effect-preview{display:flex;flex-direction:column;gap:.36cqw;margin:.2cqw 0 .32cqw;border-top:1px solid #89a6c23d;padding-top:.75cqw}
+.run-effect-row{display:flex;align-items:baseline;justify-content:space-between;gap:.3cqw;font:600 1.01cqw/1.3 'Chakra Petch',sans-serif;color:#bed1e0}
+.run-effect-row b{white-space:nowrap;font:700 1.07cqw 'Oxanium',sans-serif;color:#96f0c8}
+.run-effect-row.effect-loss b{color:#ffb699}
+.run-effect-note{color:#abbdcc}
+#skill-tree:has(.run-perk-screen) .round-upgrade-actions{
+  margin:1.25cqw 0 0;justify-content:flex-end;gap:1.3cqw;
+  border-top:1px solid #7495a744;padding-top:1.05cqw
+}
+#skill-tree:has(.run-perk-screen) .round-upgrade-actions button,
+#upgrade:has(.run-service-cards) > button{
+  font-size:.94cqw;letter-spacing:.07em;padding:.84cqw 1.22cqw;margin:0;color:#c2d4e3;min-width:0
+}
+#skill-tree:has(.run-perk-screen) #tree-continue{margin-right:auto;color:#e6fdff;background:#102639;border:1px solid #588189;box-shadow:none}
+#skill-tree:has([data-view="inspect"]) #tree-continue{background:#9bece2;color:#081926}
+#upgrade:has(.run-service-cards) #upgrade-cards{grid-row:4}
+#upgrade:has(.run-service-cards) > button{grid-row:4;grid-column:2;justify-self:end;align-self:end;z-index:1}
+#upgrade:has(.run-service-cards) .round-guide-link{margin-right:14.6cqw}
+@container(max-width:760px){
+  .run-reward-effect,.run-reward-context,.run-perk-proposal p{font-size:1.34cqw}
+  .run-perk-context,.run-effect-note,.run-active-perk p,.run-reward-action,.run-effect-row{font-size:1.2cqw}
+  .run-reward-name{font-size:1.78cqw}
+  .run-perk-offers,.run-perk-replacements,.run-service-grid,.run-active-perks{gap:.9cqw}
+  #skill-tree:has(.run-perk-screen){padding-block:1.25cqw}
+  #skill-tree .tree-grid.run-perk-screen{gap:.77cqw}
+  .run-perk-choice,.run-perk-replace{padding:.95cqw 1.16cqw;gap:.35cqw}
+  .run-perk-choice .reward-symbol{top:.95cqw;right:1cqw}
+  .run-active-perk{padding:.62cqw .9cqw}
+  .run-effect-preview{gap:.22cqw;padding-top:.46cqw;margin:0 0 .14cqw}
+  .run-effect-note{font-size:1.08cqw}
+  .run-effect-row b{font-size:1.17cqw}
+  .run-reward-action{padding-top:.45cqw}
+  #skill-tree:has(.run-perk-screen) .round-upgrade-actions{padding-top:.63cqw;margin-top:.75cqw}
+}
