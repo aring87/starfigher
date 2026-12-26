@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),harness=path.join(__dirname,'verify-game.cjs');
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 const hook='  globalThis.__gameTest = {';assert.ok(support.includes(hook));
-support=support.replace(hook,hook+'currentStage,startStoryLab,checkpointLabel,addEmbassyHazard,addHusk,wakeHusk,sendFleet,sendStrings,hangHusk,habitShip,startOrder,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get heavies(){return epicHeavies},get stats(){return runStats},');
+support=support.replace(hook,hook+'currentStage,startStoryLab,beginEpicRitual,epicRitualObjective,togglePodMount,checkpointLabel,addEmbassyHazard,addHusk,wakeHusk,sendFleet,sendStrings,hangHusk,habitShip,startOrder,defeatEnemy,get story(){return storyLevel},get clock(){return t},get line(){return radio.current},get wave(){return wave},get foe(){return boss},get heavies(){return epicHeavies},get stats(){return runStats},');
 // The real length of every recorded line, so the talking is timed as it will be heard.
 const record=JSON.parse(fs.readFileSync(path.join(__dirname,'story-voice-assets.json'),'utf8'));
 const holder=new Module(harness,module);holder.filename=harness;holder.paths=Module._nodeModulePaths(__dirname);holder._compile(support+'\nmodule.exports={createGame};',harness);
@@ -82,6 +82,32 @@ test('she turns to face Kira, says her piece, and only then starts to shoot',()=
   assert.deepEqual(said,['S.43','S.44']);assert.equal(a.foe.epicId,0);assert.equal(a.player.hp,8);assert.ok(quiet>8&&quiet<20,quiet.toFixed(1));assert.ok(Math.abs(a.foe.x-794)<20&&Math.abs(a.foe.y-270)<20,'She fights from where she hung');
   run(a,()=>a.line?.voice==='S.48',()=>{a.player.inv=1;const c=a.line;if(c&&c.voice!==said.at(-1))said.push(c.voice)},40);assert.deepEqual(said.slice(2),['S.45','S.46','S.47','S.48']);
   let turns=0,was=null;run(a,()=>turns>=3,()=>{a.player.inv=1;if(a.story.gesture&&a.story.gesture!==was){was=a.story.gesture;turns++}},30);assert.ok(turns>=3,'Her light goes out over them');assert.equal(a.enemies.length,0,'Nobody answers it');
+});
+// Exercise the real shot and pod mount loop, not a forced guardian kill.
+function guardianTrial(phase,color,level=1,deployed=false,pod=true){
+  const {a}=lab(108),p=a.player;run(a,()=>a.foe,safe(a),30);
+  const b=a.foe;b.phase=phase;b.hp=b.max*(1-phase*.25);b.intro=0;b.buildScale=1.45;
+  p.x=500;p.y=270;p.inv=99;p.gun=3;p.damage=1;p.critChance=0;p.bits=0;p.missileLevel=0;
+  Object.assign(p,{laserColor:color,laserLevel:pod?level:0,podDamage:1,rearForce:1,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,forceFireTimer:0,forcePendingCharge:0});
+  Object.assign(p.pod,{owned:pod,mode:deployed?'deployed':'docked',dockSide:'front',returnSide:'front',x:p.x+(deployed?205:50),y:p.y});
+  a.beginEpicRitual(b);return{a,p,b,back:a.heavies.find(h=>h.side==='rear')};
+}
+for(const phase of [2,3])for(const color of ['red','blue','yellow']){
+  test(`Embassy ritual ${phase}: level-one ${color} rear Force clears with time to spare`,()=>{
+    const {a,p,b,back}=guardianTrial(phase,color,1,true);
+    const hp=back.hp;a.shots.push({x:back.x,y:back.y,vx:0,vy:0,r:3,d:500});a.update(step);assert.equal(back.hp,hp);
+    assert.match(a.epicRitualObjective(b),/FLIP/);a.togglePodMount();assert.equal(p.pod.mode,'returning');
+    let waiting=0;while(p.pod.mode!=='docked'&&waiting<1){a.update(step);waiting+=step}
+    assert.equal(p.pod.mode,'docked');assert.equal(p.pod.dockSide,'rear');assert.ok(waiting<.4,`one FLIP re-docks in ${waiting.toFixed(2)}s`);
+    let time=0,next=0;while(b.ritual?.result===null&&time<30){p.inv=99;p.y=270;if(time>=next){a.releaseCharge();next+=.36}a.update(step);time+=step}
+    assert.equal(b.ritual.result,true);assert.ok(b.ritual.timer>1);
+    console.log(`  ${color} phase ${phase}: docked in ${waiting.toFixed(2)}s, cleared in ${(b.ritual.max-b.ritual.timer).toFixed(2)}s of ${b.ritual.max}s`);
+    run(a,()=>!b.ritual,safe(a),2);assert.equal(b.toxinProtected,true);
+  });
+}
+test('Embassy rear guardian can be cleared by a pilot without a Force laser',()=>{
+  const {a,p,b,back}=guardianTrial(2,'red',1,false,false);assert.equal(back.rearForceOnly,false);p.x=back.x-90;
+  let time=0,next=0;while(b.ritual?.result===null&&time<20){p.inv=99;if(time>=next){a.releaseCharge();next+=.3}a.update(step);time+=step}assert.equal(b.ritual.result,true)
 });
 test('when it stops, the wreck opens, nobody speaks over it, and the film follows before Mission 8',()=>{
   const {a,films}=visit(4);run(a,()=>a.story.zone===2,safe(a),130);assert.equal(a.profile.checkpoint.stageClock,108);run(a,()=>a.foe,safe(a),30);const epics=a.stats.epicBosses;let said=0,time=0,lit=0;
