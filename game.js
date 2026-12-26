@@ -29,7 +29,7 @@
   let fieldGuide=null,fieldGuideReturnFocus=null,diagnosticLoadout=null,diagnosticEncounter='';
   const uiText=window.StarfighterUiText.create({document,storage:window.STARFIGHTER_TRAINING_SANDBOX?{getItem:key=>controlsStorage.getItem(key),setItem(key,value){controlsStorage.setItem(key,value);return false}}:controlsStorage,
     onChange(value,{persist}){if(persist&&window.STARFIGHTER_TRAINING_SANDBOX)window.parent?.postMessage?.({type:'starfighter-ui-text-changed',value},window.location.origin)}});
-  const releaseNumber=(document.querySelector?.('script[src*="game.js"]')?.src||'').match(/[?&]v=(\d+)/)?.[1];
+  const releaseNumber=(document.querySelector?.('script[src*="game.js"]')?.src||'').match(/[?&]v=(\d+(?:\.\d+)?)/)?.[1];
   const recorder=window.STARFIGHTER_TRAINING_SANDBOX?null:window.StarfighterRecorder?.create({document,canvas,width:W,height:H});
   const releaseTag=releaseNumber?'v'+releaseNumber:'dev';
   $('#release-number').textContent=releaseTag;
@@ -4926,15 +4926,20 @@
   function beginEpicRitual(b){
     diagnostics.finishTarget?.(b,'phase-clear');
     const sides=b.phase===1?['front']:b.phase===2?['rear']:['front','rear'];
-    const duration=[9,10,16][b.phase-1],canUseRearForce=player.pod.owned&&player.laserLevel>0;
+    // Long Vigil's poison interruption must be achievable with a low-level Force
+    // even when the fighter's stronger gun has increased the boss's build scale.
+    const vigilBlight=b.epicId===1&&storyLevel?.art===vigilArt;
+    const duration=(vigilBlight?[9,15,22]:[9,10,16])[b.phase-1],canUseRearForce=player.pod.owned&&player.laserLevel>0;
     if(b.phase>1)player.x=Math.max(player.x,200);
     const paired=sides.length===2;
     const laneY=paired?player.y:clamp(player.y,80,H-80);
     epicHeavies=sides.map((side,index)=>{
-      const rear=side==='rear',hp=Math.round((rear?(b.phase===2?55:65):70+b.phase*28)*b.buildScale*(storyLevel?.7:1));
-      // Keep the paired rear target within the low-level blue Force spread.
-      const x=rear?Math.max(100,player.x-(paired?125:220)):Math.min(W-42,player.x+260);
-      return{x,y:laneY,r:31,hp,max:hp,side,rearForceOnly:rear&&canUseRearForce,active:true,dead:false,clock:0,cool:.7+index*.24,color:b.epicId?'#78ff56':'#e45cff'};
+      const rear=side==='rear',vigilRear=!!(vigilBlight&&rear&&canUseRearForce);
+      const hp=vigilRear?Math.round((paired?32:28)*clamp(player.podDamage,1,1.15)):Math.round((rear?(b.phase===2?55:65):70+b.phase*28)*b.buildScale*(storyLevel?.7:1));
+      // A level-one blue spread has no center ray. Keep both of its rays inside
+      // the rear guardian's hit circle when the pilot lines up on the same row.
+      const x=rear?Math.max(100,player.x-(vigilRear?118:paired?125:220)):Math.min(W-42,player.x+260);
+      return{x,y:laneY,r:31,hp,max:hp,side,rearForceOnly:rear&&canUseRearForce,rearForceVulnerability:vigilRear?3.5:1,active:true,dead:false,clock:0,cool:.7+index*.24,color:b.epicId?'#78ff56':'#e45cff'};
     });
     b.ritual={phase:b.phase,timer:duration,max:duration,remaining:sides.length,finishing:0,result:null};b.hidden=true;b.weakOpen=false;b.x=W+220;enemyShots.length=0;shots.length=0;shake=20;sfx.phase()
   }
@@ -4942,6 +4947,14 @@
     const ritual=b.ritual;
     if(ritual.result!==null)return ritual.result?'RITUAL BROKEN':'RITUAL FAILED';
     const remaining=epicHeavies.filter(heavy=>heavy.active&&!heavy.dead);
+    const vulnerableRear=remaining.find(heavy=>heavy.rearForceVulnerability>1);
+    if(vulnerableRear){
+      const ready=podDirection()<0,paired=remaining.length>1;
+      if(ready)return paired?'FIRE ON BOTH // REAR FORCE BONUS':'REAR FORCE BONUS // ALIGN AND FIRE';
+      if(player.pod.mode==='returning'&&player.pod.returnSide==='rear')return'REAR POD DOCKING // LINE UP YOUR SHOT';
+      if(player.pod.mode==='deployed')return`RECALL POD [${inputLabel('force')}] // FLIP TO REAR`;
+      return`FLIP POD [${inputLabel('mount')}] // ${paired?'FIRE ON BOTH':'DESTROY REAR BLIGHT'}`;
+    }
     if(remaining.length>1)return remaining.some(heavy=>heavy.rearForceOnly)?`SWITCH MOUNT [${inputLabel('mount')}] // FIRE AT BOTH GUARDIANS`:'DESTROY BOTH GUARDIANS // FRONT + REAR';
     const guardian=remaining[0];
     if(guardian?.side==='rear')return guardian.rearForceOnly?`REAR GUARDIAN // SWITCH FORCE MOUNT [${inputLabel('mount')}]`:'REAR GUARDIAN // FLY LEFT TO LINE UP A SHOT';
@@ -4964,8 +4977,8 @@
     const success=b.ritual?.result===true;b.phase++;b.ritual=null;b.hidden=false;b.x=W+150;b.y=H/2;b.intro=1.45;b.phaseFlash=2.2;b.weakOpen=false;b.weakTimer=.75;b.cool=.9;b.attackAngle=0;b.attackCycle=0;b.toxinProtected=success;b.toxinHits=0;b.toxinTick=storyLevel?2.6:.68;epicHeavies=[];enemyShots.length=0;shots.length=0;player.inv=Math.max(player.inv,1.4);shake=24;sfx.phase()
   }
   function updateEpicRitual(b,dt){
-    const ritual=b.ritual;if(!ritual)return;for(const heavy of epicHeavies){heavy.clock+=dt;if(!heavy.active||heavy.dead)continue;diagnosticTrack(heavy);heavy.cool-=dt;if(heavy.cool<=0){fireFan(heavy,3,.18,185+ritual.phase*16);heavy.cool=Math.max(.48,1.15-ritual.phase*.13)*(storyLevel?1.6:1)}
-      for(const shot of shots){if(shot.dead||heavy.rearForceOnly&&!shot.rearForce||!sweptHit(shot,heavy))continue;const dealt=Math.min(heavy.hp,shot.d),before=heavy.hp;heavy.hp-=dealt;diagnosticHit(heavy,before,shot.d,diagnosticSource(shot));if(runStats&&!bossLab)runStats.damageDealt+=dealt;if(shot.pierce>0){shot.pierce--;shot.x=heavy.x+(shot.vx<0?-1:1)*(heavy.r+shot.r+2);shot.px=shot.x}else shot.dead=true;particlesAt(shot.x,shot.y,heavy.color,5,95)}
+    const ritual=b.ritual;if(!ritual)return;for(const heavy of epicHeavies){heavy.clock+=dt;heavy.hitFlash=Math.max(0,(heavy.hitFlash||0)-dt);if(!heavy.active||heavy.dead)continue;diagnosticTrack(heavy);heavy.cool-=dt;if(heavy.cool<=0){fireFan(heavy,3,.18,185+ritual.phase*16);heavy.cool=Math.max(.48,1.15-ritual.phase*.13)*(storyLevel?1.6:1)}
+      for(const shot of shots){if(shot.dead||heavy.rearForceOnly&&!shot.rearForce||!sweptHit(shot,heavy))continue;const amount=shot.d*(shot.rearForce?(heavy.rearForceVulnerability||1):1),dealt=Math.min(heavy.hp,amount),before=heavy.hp;heavy.hp-=dealt;heavy.hitFlash=.1;diagnosticHit(heavy,before,amount,diagnosticSource(shot));if(runStats&&!bossLab)runStats.damageDealt+=dealt;if(shot.pierce>0){shot.pierce--;shot.x=heavy.x+(shot.vx<0?-1:1)*(heavy.r+shot.r+2);shot.px=shot.x}else shot.dead=true;particlesAt(shot.x,shot.y,heavy.color,5,95)}
       if(player.pod.owned&&podRams()&&(!heavy.rearForceOnly||podDirection()<0)&&hit(player.pod,heavy)){const dealt=Math.min(heavy.hp,22*player.podDamage*dt),before=heavy.hp;heavy.hp-=dealt;diagnosticHit(heavy,before,22*player.podDamage*dt,'force-contact');if(runStats&&!bossLab)runStats.damageDealt+=dealt;addDose(dealt*.035)}
       if(heavy.hp<=0)defeatEpicGuardian(b,heavy);
     }
@@ -9034,7 +9047,7 @@
   function drawEpicAtmosphere(){if(!boss?.epic||boss.phase<2)return;const color=boss.epicId===0?'#d33cff':'#5dff47';ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.09+boss.phase*.018;const fog=ctx.createRadialGradient(W*.55+Math.sin(t*.18)*80,H*.5,20,W*.55,H*.5,W*.72);fog.addColorStop(0,color);fog.addColorStop(.48,color+'55');fog.addColorStop(1,'#00000000');ctx.fillStyle=fog;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.05;ctx.fillStyle=color;for(let i=0;i<7;i++){const x=(i*187+t*(9+i*1.5))%(W+240)-120,y=80+(i*97)%Math.max(100,H-160);ctx.beginPath();ctx.ellipse(x,y,150+i*9,28+i*2,Math.sin(i)*.25,0,Math.PI*2);ctx.fill()}ctx.restore()}
   function drawEpicHeavy(h){
     if(embassyArt&&storyLevel?.art===embassyArt){embassyArt.puppet(ctx,h,{calm:settings.reducedMotion,now:t});return}
-    const active=h.active&&!h.dead,charging=active&&h.cool<.2,filter=h.color==='#78ff56'?'hue-rotate(155deg) saturate(1.08)':'hue-rotate(-18deg)';
+    const active=h.active&&!h.dead,charging=active&&h.cool<.2,filter=(h.color==='#78ff56'?'hue-rotate(155deg) saturate(1.08)':'hue-rotate(-18deg)')+(h.hitFlash>0?' brightness(1.45)':'');
     ctx.save();ctx.translate(h.x,h.y);ctx.globalAlpha=h.dead?.1:active?1:.28;ctx.shadowColor=h.color;ctx.shadowBlur=active?5:0;
     // Ritual sentinels use the same authored organic machinery as the fleet.
     // The firing pose winds up at the real fan-release beat; idle mounts stay still.
