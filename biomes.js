@@ -1177,6 +1177,106 @@
       }
     })
   }
+  // Production environment sprites. Each source rectangle is isolated on an
+  // alpha atlas; it is composed into a repeatable scenery strip ONCE, never
+  // stamped dozens of times per live frame. None of these props are colliders.
+  const POLISH_PROPS={   "carrier": [     4,     119,     376,     147   ],   "locomotive": [     388,     130,     376,     124   ],   "glass-car": [     772,     98,     376,     189   ],   "submarine": [     4,     487,     376,     178   ],   "orchard": [     388,     399,     376,     354   ],   "dish": [     849,     388,     222,     376   ],   "rib": [     28,     772,     328,     376   ],   "sail": [     388,     778,     376,     364   ],   "bell": [     804,     772,     313,     376   ],   "gear": [     7,     1156,     370,     376   ],   "crystal-ledge": [     388,     1197,     376,     294   ],   "sentinel": [     772,     1194,     376,     301   ],   "cloud": [     4,     1661,     376,     134   ],   "capsule": [     512,     1540,     129,     376   ],   "kelp": [     820,     1540,     281,     376   ],   "relay": [     122,     1924,     141,     376   ],   "crystals": [     388,     1981,     376,     262   ],   "bulkhead": [     772,     2042,     376,     140   ] };
+  function polishProp(ctx,atlas,name,x,y,w,h,angle=0,flip=false,alpha=1,stretch=false){
+    const box=POLISH_PROPS[name];if(!box)return;
+    const [sx,sy,sw,sh]=box,k=Math.min(w/sw,h/sh),dw=stretch?w:sw*k,dh=stretch?h:sh*k;
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x,y);if(angle)ctx.rotate(angle);if(flip)ctx.scale(-1,1);
+    ctx.drawImage(atlas,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);ctx.restore()
+  }
+  function polishedStrip(layer,seed,stage,zone,atlas,H){
+    const type=layer.ships?'ships':layer.scene,edge=(!type&&!layer.fill&&(layer.top>0||layer.bottom>0));
+    if(!type&&!edge)return null;
+    const supported=['ships','train','hooks','kelp','orchard','moonlets','ribs','dishes','graves','clouds','sails','chains','orrery','ribbons'];
+    if(type&&!supported.includes(type))return null;
+    // Built at the same logical resolution as the existing 1440px scenic loop.
+    // Wrap every wide object across both ends so horizontal travel has no pop.
+    const out=canvasOf(STRIP,H),c=out.getContext('2d');
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    const prop=(name,x,y,w,h,angle=0,flip=false,alpha=1,stretch=false)=>{
+      for(const offset of [-STRIP,0,STRIP])if(x+offset+w*.75>=0&&x+offset-w*.75<=STRIP)
+        polishProp(c,atlas,name,x+offset,y,w,h,angle,flip,alpha,stretch)
+    };
+    // A narrow physical rail: three baked metallic passes, not live vector art.
+    const rail=(y,hot=false)=>{
+      const g=c.createLinearGradient(0,y-5,0,y+10);g.addColorStop(0,hot?'#8a5b3d':'#617684');g.addColorStop(.24,'#34414c');g.addColorStop(.64,'#101720');g.addColorStop(1,'#060b12');
+      c.fillStyle=g;c.fillRect(0,y-5,STRIP,15);c.fillStyle='#85939855';c.fillRect(0,y-5,STRIP,1);
+      c.fillStyle='#171d24';for(let i=0;i<STRIP;i+=32)c.fillRect(i,y+10,12,8)
+    };
+    if(type==='ships'){
+      const underwater=stage.id===3,list=shipsOf(layer,seed,H).list;
+      for(const s of list)prop(underwater?'submarine':'carrier',s.cx,s.cy,s.half*2,s.tall*3.3,s.angle||0,s.flip,underwater?.64:zone.id==='feeding'?.68:.9);
+      // Names stay with the particular relief carrier that originally wore them.
+      if(!underwater){c.save();c.globalCompositeOperation='source-atop';c.font='700 14px monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#d1d9e6';for(const s of list)if(s.name)for(const off of [-STRIP,0,STRIP]){c.save();c.translate(s.cx+off,s.cy+9);c.rotate(s.angle||0);c.globalAlpha=.7;c.fillText(s.name,0,0);c.restore()}c.restore()}
+    }else if(type==='train'){
+      const y=layer.rail||446;rail(y+23,true);
+      for(let i=0;i<6;i++){const name=i%3===1?'locomotive':'glass-car',height=name==='locomotive'?83:118;prop(name,(i+.5)*240,y+22-height/2,226,height,0,false,.97,true)}
+    }else if(type==='hooks'){
+      const y=layer.rail||54,tall=layer.tall||188;rail(y,true);
+      for(let i=0;i<12;i++){const x=(i+.5)*120,h=tall*(.88+hash(seed,i)*.15);if(hash(i,seed)>.12)prop('capsule',x,y+h*.5,h*.34,h,0,false,.82+hash(seed+1,i)*.18)}
+      if(layer.crate!==undefined){for(let i=0;i<4;i++)prop('capsule',layer.crate*STRIP-55+i*34,H-47,28,80,0,false,.7)}
+    }else if(type==='kelp'){
+      for(let i=0;i<12;i++){const h=(layer.tall||330)*(.45+.55*hash(seed,i));prop('kelp',(i+hash(i,seed)*.7)*STRIP/12,H-h*.44,h*.58,h,(hash(seed+2,i)-.5)*.12,i%2===0,.58+hash(seed+7,i)*.24)}
+    }else if(type==='orchard'){
+      const count=layer.trees||8;
+      for(let i=0;i<count;i++){const h=(H-(layer.high||84))*(.64+.25*hash(seed,i)),w=h*.66;prop('orchard',(i+.2+.6*hash(i,seed))*STRIP/count,H-h*.48,w,h,(hash(seed+6,i)-.5)*.07,i%2===0,layer.speed<.4?.73:.95,true)}
+    }else if(type==='moonlets'){
+      for(let i=0;i<(layer.count||12);i++){const s=(layer.size||22)*(.8+hash(i,seed)*1.2);prop('crystal-ledge',hash(seed+2,i)*STRIP,hash(seed+6,i)*H,s*2.4,s*1.5,hash(i,seed+3)*6.28,i%2===0,.55)}
+    }else if(type==='ribs'){
+      const count=layer.count||9;
+      for(let i=0;i<count;i++){const h=H*(.98+hash(seed,i)*.16),w=158+hash(seed+2,i)*60;prop('rib',(i+.5)*STRIP/count,H*.5,w,h,(hash(seed+5,i)-.5)*.06,i%2===0,zone.id==='chamber'?.66:.82,true)}
+    }else if(type==='dishes'){
+      for(const d of layer.dishes||[]){const r=d.r||42,h=r*2.9+(d.deck||60)*.55;prop('dish',d.x*STRIP,d.y*H+h*.17,h*.64,h,0,d.tilt<0,.85,true)}
+    }else if(type==='graves'){
+      const count=layer.count||9;
+      for(let i=0;i<count;i++){const h=(layer.high||128)*(.8+.7*hash(seed,i));prop('relay',(i+.25+.5*hash(i,seed))*STRIP/count,H-h*.48,h*.39,h,0,i%2===0,.86)}
+    }else if(type==='clouds'){
+      const deck=layer.deck||372,rows=Math.min(3,layer.rows||3);
+      for(let row=0;row<rows;row++){const h=120+row*52,w=410+row*113;for(let i=0;i<Math.ceil(STRIP/(w*.6));i++)prop('cloud',i*STRIP/Math.ceil(STRIP/(w*.6))+row*190,deck+row*(layer.step||34)+30,w,h,0,i%2===0,.72+row*.08,true)}
+    }else if(type==='sails'){
+      for(const s of layer.sails||[])prop('sail',s.x*STRIP,s.y*H,s.r*1.62*(s.wide||.9),s.r*2.15,s.tilt||0,false,.9,true)
+    }else if(type==='chains'){
+      const count=layer.count||12;
+      for(let i=0;i<count;i++){const size=(layer.size||30)*(.7+.7*chance(i,2,seed)),x=(i+.15+.7*chance(i,1,seed))*STRIP/count,y=70+(layer.drop||260)*chance(i,3,seed),h=size*2.1;
+        c.strokeStyle='#797184';c.lineWidth=Math.max(1,size*.075);c.beginPath();c.moveTo(x,0);c.lineTo(x,y+3);c.stroke();
+        prop('bell',x,y+h*.35,size*1.6,h,0,false,.87)}
+    }else if(type==='orrery'){
+      for(const g of layer.rings||[])prop('gear',g.x*STRIP,g.y*H,g.r*2.06,g.r*2.06,hash(g.x*23,seed)*Math.PI,false,.88,true)
+    }else if(type==='ribbons'){
+      for(const g of layer.wrecks||[])prop('carrier',g.x*STRIP+g.long*.45,g.y*H,g.long,g.h*3,g.lean||0,false,.69,true)
+    }else if(edge){
+      // Replace only decorative edge silhouettes. The original terrain heights
+      // still decide how much of the extreme upper/lower border is occupied.
+      // Every planet retains its original foreground shape and accent family.
+      const crystal=stage.id===4,metal=layer.texture==='steel',water=stage.id===3,kind=crystal?'crystals':metal?'bulkhead':water?'kelp':null;
+      if(!kind)return null;
+      for(const side of [0,1]){const depth=side?layer.bottom:layer.top;if(!(depth>0))continue;
+        const count=crystal?10:metal?7:11;
+        for(let i=0;i<count;i++){const high=Math.max(16,depth*(.75+.44*hash(seed+i,side))+(layer.spikeLength||0)*.22),width=STRIP/count*1.18;
+          prop(kind,(i+.5)*STRIP/count,side?H-high*.15:high*.15,width,high*1.35,side?0:Math.PI,i%2===0,crystal?.85:metal?.83:.57,true)}
+      }
+    }
+    return out
+  }
+  // Each place has a distinct but restrained lighting grade. It lives below
+  // interactive hazards and projectile silhouettes and is cached per palette.
+  const PLACE_LIGHT={
+    fleet:['#526b9d','#0c1227'],carrier:['#d6a26c','#10121f'],feeding:['#aa4c55','#210d20'],
+    trains:['#e37931','#26100a'],glassworks:['#6cabc3','#111c28'],furnace:['#fa783b','#2a1009'],
+    shelf:['#45bca7','#042b37'],drop:['#3c759d','#071d32'],bridge:['#57a9b9','#0b1927'],
+    cathedral:['#9a9bd4','#15182e'],lightless:['#4988b1','#071423'],geode:['#a66ee0','#211337'],
+    canopy:['#9da66b','#102b26'],harvest:['#70a991','#09231e'],clearing:['#d9b875','#193b30'],
+    shape:['#745eab','#161123'],throat:['#b36368','#2c0c17'],chamber:['#6caa8d','#102b24'],
+    dead:['#72a7c1','#142337'],calls:['#69b2ca','#1c2341'],shield:['#74c9d2','#122c40'],
+    mirrors:['#f0be69','#321b15'],scar:['#e2773d','#2e150f'],bell:['#c4a5de','#201332'],
+    clockwork:['#c6ad79','#17233d'],slow:['#9284bf','#221b32'],edge:['#ea915b','#311522'],
+    turned:['#8d91d8','#19132d'],quiet:['#aa83bf','#21162e'],inside:['#d2a6ee','#1a102d']
+  };
+  const STORY_LIGHT={exodus:['#c89478','#21192a'],vigil:['#82a894','#101b22'],embassy:['#ae8cb9','#1b152a'],tether:['#809fba','#1b2033'],kite:['#e0b090','#132634']};
+
   function create({W,H,image,story=null}){
     const built=new Map(),dots=new Map(),LW=Math.round(W/4),LH=Math.round(H/4);
     let stageId=0,current=null,previous=null,entered=0,shade=null,shadeBrush=null,ball=null,cone=null,glass=null,toolsFailed=false;
@@ -1194,6 +1294,43 @@
     }
     // A stage owns its decoded art. The procedural renderer remains the fallback
     // for slow or missing images. A late callback can only touch its own kit.
+    let polishAtlas=null,polishPending=[],polishFailed=false,polishReady=false;const polishJobs=[];
+    function workArt(budget=4){
+      const start=root.performance.now();while(polishJobs.length){const job=polishJobs.shift();if(job.kit.disposed)continue;try{job.run()}catch{/* Fallback scene remains available. */}break}
+      return work(Math.max(0,budget-(root.performance.now()-start)))+polishJobs.length
+    }
+    function usePolish(kit,install){
+      if(polishFailed||typeof Image!=='function')return;
+      if(polishReady&&polishAtlas?.naturalWidth){if(!kit.disposed)install(polishAtlas);return}
+      polishPending.push(()=>{if(!kit.disposed)install(polishAtlas)});
+      if(polishAtlas)return;
+      const pic=polishAtlas=new Image();pic.decoding='async';
+      pic.onload=()=>{polishReady=!!pic.naturalWidth;const queue=polishPending;polishPending=[];if(pic.naturalWidth)for(const job of queue){try{job()}catch{/* Original art remains a safe fallback. */}}};
+      pic.onerror=()=>{polishFailed=true;polishPending=[]};
+      pic.src='assets/field/environment-props-v305.webp'
+    }
+    function dressProps(kit,stage,zone,seed){
+      usePolish(kit,atlas=>{
+        for(let i=0;i<kit.strips.length;i++){
+          const strip=kit.strips[i],layer=zone.layers?.[i];if(!layer||strip.fill||layer.fill)continue;
+          polishJobs.push({kit,run(){
+            const plate=polishedStrip(layer,seed+i*97,stage,zone,atlas,H);if(!plate)return;
+            strip.plate=plate;strip.painting.cancelled=true;strip.canvas.width=strip.canvas.height=1;
+            // Status-linked dishes still own their signal positions; baked
+            // materials already carry their own reflected highlights.
+            if(!strip.signal&&layer.scene!=='dishes'&&layer.scene!=='chains')strip.glows=[]
+          }})
+        }
+        if(zone.gears)polishJobs.push({kit,run(){
+          const prepared=zone.gears.wheels.map(g=>{
+            const size=Math.max(64,Math.ceil(g.r*2)),canvas=canvasOf(size,size),brush=canvas.getContext('2d');
+            polishProp(brush,atlas,'gear',size/2,size/2,size,size,0,false,1,true);return{ready:true,canvas}
+          });
+          for(const old of kit.gears||[])if(old)old.cancelled=true;kit.gears=prepared
+        }});
+        if(zone.swarm)polishJobs.push({kit,run(){const canvas=canvasOf(256,176),brush=canvas.getContext('2d');polishProp(brush,atlas,'sentinel',128,88,256,176);kit.polishedSwarm=canvas}})
+      })
+    }
     const fieldZones=new Set('fleet carrier feeding trains glassworks furnace shelf drop bridge cathedral lightless geode canopy harvest clearing shape throat chamber dead calls shield mirrors scar bell clockwork slow edge turned quiet inside'.split(' '));
     function loadPlate(kit,path,install){
       if(typeof Image!=='function')return;
@@ -1226,6 +1363,10 @@
         kit[slot]=frame?{ready:true,canvas:pic}:pic
       });
       if(zone.space?.shape)piece('shape','shape',true);
+      if(zone.star||zone.melt)loadPlate(kit,'assets/field/set-pieces/star-v305.webp',pic=>{
+        if(zone.star){if(kit.star)kit.star.cancelled=true;kit.star={ready:true,canvas:pic,painted:true}}
+        if(zone.melt)kit.meltArt=pic
+      });
       if(zone.bell)piece('bell','bell',true);
       if(zone.lantern)piece('petal');
       if(zone.swarm)piece('watcher','swarm');
@@ -1262,7 +1403,7 @@
           kit.strips=(zone.layers||[]).map((layer,index)=>buildStrip(layer,seed+index*97,H)).filter(Boolean);
           const front=zone.layers?.[zone.layers.length-1];if(front)kit.curtain=buildCurtain(front,seed+5,H)
         }catch{kit.strips=[]}
-        dressZone(kit,zone)
+        dressZone(kit,zone);if(fieldZones.has(zone.id))dressProps(kit,stage,zone,seed)
       }
       return kit
     }
@@ -1352,7 +1493,7 @@
     function paintWatchers(view,zone){
       const {ctx}=view,look=zone.watchers,kit=stripsOf(view.stage,zone);if(!kit.watcher)return;
       const score=view.score||{row:-1,level:0,wave:-1},reach=score.wave>=0?score.wave*820:-1,eye=dot(look.eye);
-      ctx.save();ctx.imageSmoothingEnabled=false;
+      ctx.save();ctx.imageSmoothingEnabled=true;
       for(let i=0;i<look.count;i++){
         const {x,y,depth,row}=watcherAt(view,look,i);if(zone.lantern&&Math.hypot(x-zone.lantern.x*W,y-zone.lantern.y*H)<128)continue;const gone=reach>0?clamp((reach-Math.hypot(x-score.waveX,y-score.waveY))/160,0,1):0,size=(look.size||.8)*(.5+.75*depth),up=score.row===row&&!look.hang?score.level:0;
         ctx.save();ctx.translate(x,y+gone*gone*46);
@@ -1522,7 +1663,10 @@
       const halo=haloOf(kit,glow,view);
       if(halo){const c=r*HALO*(1+.012*breathe+.4*blaze);ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.globalAlpha=(view.clear?.55:1)*(1-.62*hush);ctx.drawImage(halo,x-c,y-c,c*2,c*2)}
       ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-      if(kit.star?.ready){ctx.imageSmoothingEnabled=false;ctx.drawImage(kit.star.canvas,x-r*1.067,y-r*1.067,r*2.133,r*2.133)}
+      if(kit.star?.ready){
+        if(kit.star.painted){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x,y);ctx.rotate(view.calm?0:view.t*.002);ctx.drawImage(kit.star.canvas,-r,-r,r*2,r*2);ctx.restore()}
+        else{ctx.imageSmoothingEnabled=false;ctx.drawImage(kit.star.canvas,x-r*1.067,y-r*1.067,r*2.133,r*2.133)}
+      }
       const bell=kit.bell;
       if(bell?.ready){
         // It hangs where the sun should be. When the fight starts, it is no longer hanging.
@@ -1557,7 +1701,7 @@
     }
     // The swarm. It closes in from both sides until there is no way left. Then every ship turns at once.
     function paintSwarm(view,zone){
-      const {ctx}=view,look=zone.swarm,sprite=stripsOf(view.stage,zone).swarm;if(!sprite)return;
+      const {ctx}=view,look=zone.swarm,kit=stripsOf(view.stage,zone),sprite=kit.polishedSwarm||kit.swarm;if(!sprite)return;
       const p=view.night?.parted||0,near=view.fight?1:smooth(((view.post??0)-look.from)/look.over),turned=smooth(p/.26),open=smooth((p-.2)/.55),face=Math.cos(turned*Math.PI),mid=look.y*H;
       ctx.save();
       if(open>0){
@@ -1568,7 +1712,7 @@
         ctx.fillStyle='#ffffff';for(let i=0;i<30;i++){const run=W+200,x=run-((hash(i,1)*run+(view.calm?0:view.t*(500+hash(i,2)*600)))%run)-120;ctx.globalAlpha=open*(.2+.5*hash(i,3));ctx.fillRect(x,mid+(hash(i,4)-.5)*tall*.9,40+80*hash(i,5),1.6)}
         ctx.globalCompositeOperation='source-over'
       }
-      ctx.imageSmoothingEnabled=false;
+      ctx.imageSmoothingEnabled=true;
       for(let i=0;i<look.count;i++){
         const depth=hash(i,1),block=i%6===0,side=i%2?1:-1,late=smooth(near*1.6-hash(i,2)*.6),x=((i*.6180339+hash(i,3)*.05)%1)*(W+40)-20+(view.calm?0:7*Math.sin(view.t*.6+i*1.9)),size=(.55+.75*depth)*(1+.18*open);
         // A few come all the way in and shut the middle.
@@ -1583,7 +1727,7 @@
     function paintGears(view,zone){
       const {ctx}=view,look=zone.gears,wheels=stripsOf(view.stage,zone).gears;if(!wheels)return;
       const time=view.calm?0:view.t/TICK,n=Math.floor(time),at=n+smooth((time-n)/.24);
-      ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=look.alpha??1;
+      ctx.save();ctx.imageSmoothingEnabled=true;ctx.globalAlpha=look.alpha??1;
       look.wheels.forEach((g,i)=>{
         const art=wheels[i];if(!art?.ready)return;let x=((g.x*STRIP-(view.calm?0:view.scroll*look.speed))%STRIP+STRIP)%STRIP;if(x>W+g.r)x-=STRIP;if(x<-g.r)return;
         ctx.save();ctx.translate(x,g.y*H-(view.calm?0:clamp((view.heroY-H/2)/H,-.5,.5)*(look.lift||10)));ctx.rotate((g.way||1)*at/(g.teeth||22)*6.28318);ctx.drawImage(art.canvas,-g.r,-g.r,g.r*2,g.r*2);ctx.restore()
@@ -1652,15 +1796,15 @@
     function stripAt(view,strip){return view.calm?0:-(((strip.anchored&&current?view.scroll-entered:view.scroll)*strip.speed)%STRIP)}
     function paintStrip(view,strip,swell=0){
       if(!strip.ready&&!strip.plate)return;
-      const {ctx}=view;ctx.save();ctx.globalAlpha=strip.alpha;ctx.imageSmoothingEnabled=!!strip.plate;
+      const {ctx}=view;ctx.save();ctx.globalAlpha=strip.alpha;ctx.imageSmoothingEnabled=true;
       const y=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*strip.lift;
       for(let x=stripAt(view,strip);x<W;x+=STRIP){
         if(!strip.sway||view.calm){ctx.drawImage(strip.plate||strip.canvas,x,y-strip.lift/2-swell,STRIP+(strip.plate?1:0),H+strip.lift+swell*2);continue}
         // Weed leans with the water: a band at a time, further toward the tips.
-        const rows=strip.canvas.height,band=12,scale=(H+strip.lift)/rows,left=Math.max(0,Math.floor((-x-60)/STRIP*strip.canvas.width)),wide=Math.min(strip.canvas.width-left,Math.ceil((W+120)/STRIP*strip.canvas.width));if(wide<=0)continue;
+        const art=strip.plate||strip.canvas,rows=art.height,band=Math.max(12,Math.round(rows/Math.ceil(H/GRAIN/12))),scale=(H+strip.lift)/rows,left=Math.max(0,Math.floor((-x-60)/STRIP*art.width)),wide=Math.min(art.width-left,Math.ceil((W+120)/STRIP*art.width));if(wide<=0)continue;
         for(let r=0;r<rows;r+=band){
           const deep=Math.min(band,rows-r),up=1-r/rows,lean=strip.sway*up*Math.sin(view.t*1.1-up*2.6)+strip.sway*.3*up*Math.sin(view.t*2.3+up*5);
-          ctx.drawImage(strip.canvas,left,r,wide,deep,x+left/strip.canvas.width*STRIP+lean,y-strip.lift/2+r*scale,wide/strip.canvas.width*STRIP,deep*scale+.6)
+          ctx.drawImage(art,left,r,wide,deep,x+left/art.width*STRIP+lean,y-strip.lift/2+r*scale,wide/art.width*STRIP,deep*scale+.6)
         }
       }
       ctx.restore()
@@ -1702,13 +1846,20 @@
       ctx.restore()
     }
     // Molten glass along the floor. It is drawn live because it has to move.
-    function paintMelt(view,melt){
+    function paintMelt(view,melt,art){
       const {ctx}=view,time=view.calm?0:view.t,travel=view.calm?0:view.scroll*.94,level=x=>melt.y+5*Math.sin((x+travel)*.017+time*.9)+3*Math.sin((x+travel)*.043-time*1.6);
       const shine=ctx.createLinearGradient(0,melt.y-120,0,melt.y);shine.addColorStop(0,melt.colors[1]+'00');shine.addColorStop(1,melt.colors[1]+'70');
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=shine;ctx.fillRect(0,melt.y-120,W,126);ctx.restore();
       const body=ctx.createLinearGradient(0,melt.y-8,0,H);body.addColorStop(0,melt.colors[2]);body.addColorStop(.25,melt.colors[1]);body.addColorStop(1,melt.colors[0]);
       const crest=()=>{ctx.beginPath();for(let x=-12;x<=W+12;x+=12)ctx.lineTo(x,level(x))};
       ctx.fillStyle=body;crest();ctx.lineTo(W+12,H+4);ctx.lineTo(-12,H+4);ctx.closePath();ctx.fill();
+      // The advancing lava edge owns the original outline and timing. The
+      // moving, illuminated surface texture is scenery only, clipped within it.
+      if(art){ctx.save();ctx.clip();ctx.globalAlpha=.56;ctx.imageSmoothingEnabled=true;
+        const step=480,offset=-((travel*.33)%step+step)%step;
+        for(let x=offset;x<W;x+=step)ctx.drawImage(art,112,164,416,312,x,melt.y-20,step,Math.max(86,H-melt.y+35));
+        ctx.restore()
+      }
       ctx.lineJoin='round';ctx.strokeStyle=melt.colors[3];ctx.lineWidth=2.6;crest();ctx.stroke();
       ctx.globalAlpha=.6;ctx.fillStyle=melt.colors[0];
       for(let i=0;i<9;i++){const x=((hash(i,5)*1100-travel)%1100+1100)%1100-70;ctx.beginPath();ctx.ellipse(x,melt.y+15+hash(i,6)*16,24+hash(i,7)*34,2.6+hash(i,8)*2.4,0,0,Math.PI*2);ctx.fill()}
@@ -1720,11 +1871,27 @@
     }
     function near(view){
       if(!current?.layers)return false;
-      regions(view,zone=>{if(zone.melt)paintMelt(view,zone.melt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
+      regions(view,zone=>{if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
       return true
     }
     // Whatever hides the join between two places while the next one slides in.
+    function grade(view){
+      if(!current)return false;
+      const {ctx}=view;
+      regions(view,zone=>{
+        const kit=stripsOf(view.stage,zone),look=PLACE_LIGHT[zone.id]||STORY_LIGHT[view.stage.story];if(!look)return;
+        if(!kit.grade){
+          const w=480,h=270,canvas=canvasOf(w,h),c=canvas.getContext('2d'),edge=c.createLinearGradient(0,0,0,h);
+          edge.addColorStop(0,look[0]+'14');edge.addColorStop(.18,look[1]+'11');edge.addColorStop(.5,look[1]+'36');edge.addColorStop(.82,look[1]+'14');edge.addColorStop(1,look[1]+'50');
+          c.fillStyle=edge;c.fillRect(0,0,w,h);
+          const vignette=c.createRadialGradient(w*.49,h*.48,h*.42,w*.49,h*.48,w*.56);
+          vignette.addColorStop(0,'#01051100');vignette.addColorStop(.7,'#01051108');vignette.addColorStop(1,'#01051153');c.fillStyle=vignette;c.fillRect(0,0,w,h);kit.grade=canvas
+        }
+        ctx.save();ctx.globalAlpha=view.story?.55:view.fight?.85:1;ctx.imageSmoothingEnabled=true;ctx.drawImage(kit.grade,0,0,W,H);ctx.restore()
+      });
+      return true
+    }
     function paintJoin(view){
       if(!previous)return;if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
       const curtain=stripsOf(view.stage,current).curtain;
@@ -1752,13 +1919,13 @@
         const beat=pulseOf(zone,view);
         for(const strip of stripsOf(view.stage,zone).strips){
           const base=stripAt(view,strip),lift=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*strip.lift;
-          if(strip.ready)for(const beam of strip.beams){
+          if(strip.ready||strip.plate)for(const beam of strip.beams){
             let x=beam.x+base;if(x<-150)x+=STRIP;if(x>W+150||previous&&(zone===current?x<x0:x>x0))continue;
             const sprite=shaft(beam.color);if(!sprite)continue;
             ctx.globalAlpha=(view.clear?.5:.92)*(view.calm?.7:.12+1.1*failing(view.t+beam.phase));ctx.drawImage(sprite,x-beam.w/2,beam.y+lift,beam.w,beam.h)
           }
           const lamp=strip.beacon;
-          if(lamp&&strip.ready){
+          if(lamp&&(strip.ready||strip.plate)){
             // The one thing down here that still has power.
             let x=lamp.x*STRIP+base;if(x<-240)x+=STRIP;const sprite=dot(lamp.color);
             if(sprite&&x<W+240&&!(previous&&(zone===current?x<x0:x>x0))){
@@ -1767,7 +1934,7 @@
               if(!view.calm&&u<.6){ctx.globalAlpha=.34*(1-u/.6);ctx.strokeStyle=lamp.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,20+u*560,0,Math.PI*2);ctx.stroke()}
             }
           }
-          if(strip.signal&&strip.ready)strip.glows.forEach((g,i)=>{
+          if(strip.signal&&(strip.ready||strip.plate))strip.glows.forEach((g,i)=>{
             // A dish that is running sends one clean line straight up.
             let x=g.x+base;if(x<-60)x+=STRIP;const on=signalOn(view,i,strip.glows.length);if(on<.02||x>W+60||previous&&(zone===current?x<x0:x>x0))return;
             const beam=shaft(strip.signal),spark=dot(strip.signal),y=g.y+lift;if(!beam||!spark)return;
@@ -1895,7 +2062,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work,boulder,machine,pulse,asleep,far,middle,near,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);

@@ -6258,6 +6258,7 @@
   }
   function update(dt){
     if(boss){boss.prevX=boss.x;boss.prevY=boss.y}if(miniBoss){miniBoss.prevX=miniBoss.x;miniBoss.prevY=miniBoss.y}
+    for(const e of enemies){e.prevX=e.x;e.prevY=e.y}
     if(diagnostics.active){
       const encounter=boss?`${boss.epic?'epic':'boss'}:${boss.type}:${boss.phase}`:miniBoss?`mini:${miniBoss.type}`:`field:${wave}`;
       if(encounter!==diagnosticEncounter){diagnosticEncounter=encounter;diagnostics.captureBuild?.('encounter')}
@@ -6304,7 +6305,7 @@
     shots.forEach(b=>{if(b.homingPlayer&&!homingTargets)homingTargets=playerHomingTargets();movePlayerShot(b,dt,homingTargets)});const pinkDt=dt*(hullKit()?.pinkSpeed||1);enemyShots.forEach(b=>{if(!heldStill(b))updateHostileShot(b,pinkDt)});
     for(const h of stageHazards)if(h.type==='bell-buoy')hitBellBuoy(h);
     const guns=gunKit();let chargingJackal=null,tenderReadyToDrop=null,scarabReadyToFire=null,repairingMoth=null;
-    for(const e of enemies){if(e.dead)continue;if(e.hp<=0){defeatEnemy(e);continue}e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);const gripped=!!guns?.before(e),held=gripped||heldStill(e)||entranced(e);if(!held){e.x-=e.speed*dt;e.phase+=dt}if(!held&&!updateEnemyRole(e,dt)){if(currentStage().id===1&&wave===1&&e.role){const age=Math.max(0,(e.formationX-e.x)/Math.max(1,e.speed));if(e.role==='sine'||e.role==='escort')e.y=e.originY+Math.sin(age*2.35+e.phase*.28)*28;else if(e.role==='pincerTop')e.y=e.originY+age*25;else if(e.role==='pincerBottom')e.y=e.originY-age*25;else if(e.role==='cross')e.y=e.originY+Math.sin(age*1.8+e.phase)*18;else if(e.role==='command')e.y=e.originY+Math.sin(age*1.35)*46;e.y=clamp(e.y,50,H-50)}else updateEnemyStageMotion(e,dt);updateOrdinaryEnemyFire(e,dt)}guns?.after(e,dt);if(e.combatRole==='wake-jackal'&&e.x<=-29)continue;
+    for(const e of enemies){if(e.dead)continue;if(e.hp<=0){defeatEnemy(e);continue}e.hitFlash=Math.max(0,(e.hitFlash||0)-dt);const gripped=!!guns?.before(e),held=gripped||heldStill(e)||entranced(e);if(!held){e.x-=e.speed*dt;e.phase+=dt}if(!held&&!updateEnemyRole(e,dt)){if(currentStage().id===1&&wave===1&&e.role){const age=Math.max(0,(e.formationX-e.x)/Math.max(1,e.speed));if(e.role==='sine'||e.role==='escort')e.y=e.originY+Math.sin(age*2.35+e.phase*.28)*28;else if(e.role==='pincerTop')e.y=e.originY+age*25;else if(e.role==='pincerBottom')e.y=e.originY-age*25;else if(e.role==='cross')e.y=e.originY+Math.sin(age*1.8+e.phase)*18;else if(e.role==='command')e.y=e.originY+Math.sin(age*1.35)*46;e.y=clamp(e.y,50,H-50)}else updateEnemyStageMotion(e,dt);updateOrdinaryEnemyFire(e,dt)}guns?.after(e,dt);if(dt>0&&Number.isFinite(e.prevY)){const vy=(e.y-e.prevY)/dt,bank=-clamp(vy/500,-.13,.13);e.visualBank=(e.visualBank||0)+(bank-(e.visualBank||0))*Math.min(1,dt*10)}if(e.combatRole==='wake-jackal'&&e.x<=-29)continue;
       if(e.repairFlash>0)e.repairFlash=Math.max(0,e.repairFlash-dt);
       if(pod.owned&&podRams()&&hit(e,pod)){
         const dealt=damageFieldHull(e,28*player.podDamage*dt,'force-contact');
@@ -6522,7 +6523,7 @@
     ctx.save();ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='screen';ctx.filter=filter;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(asset,sx,sy,sw,sh,x-w/2,y-h/2,w,h);ctx.restore();return true
   }
   function wrapX(x,speed,span=W+300){x=(x-scroll*speed)%span;if(x<-160)x+=span;return x}
-  function atlasCell(col,row,x,y,w,h,alpha=1,filter='none',target=ctx){if(!spriteAtlas.complete||!spriteAtlas.naturalWidth)return false;const sw=spriteAtlas.naturalWidth/4,sh=spriteAtlas.naturalHeight/4;target.save();target.globalAlpha*=alpha;target.filter=filter;target.imageSmoothingEnabled=false;target.drawImage(spriteAtlas,col*sw,row*sh,sw,sh,x-w/2,y-h/2,w,h);target.restore();return true}
+  function atlasCell(col,row,x,y,w,h,alpha=1,filter='none',target=ctx){if(!spriteAtlas.complete||!spriteAtlas.naturalWidth)return false;const sw=spriteAtlas.naturalWidth/4,sh=spriteAtlas.naturalHeight/4;target.save();target.globalAlpha*=alpha;target.filter=filter;target.imageSmoothingEnabled=true;target.imageSmoothingQuality='medium';target.drawImage(spriteAtlas,col*sw,row*sh,sw,sh,x-w/2,y-h/2,w,h);target.restore();return true}
   function debrisAt(x,y,color,count=8,scale=1){const limit=settings.clearCombat?40:settings.reducedMotion?60:100,amount=Math.min(Math.ceil(count*(settings.clearCombat?.5:settings.reducedMotion?.7:1)),Math.max(0,limit-debris.length));for(let i=0;i<amount;i++){const a=rand(0,Math.PI*2),speed=rand(65,210)*scale,life=rand(.7,1.5);debris.push({x:x+rand(-5,5)*scale,y:y+rand(-5,5)*scale,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,rot:rand(0,7),vr:rand(-9,9),life,max:life,size:rand(3,8)*scale,color,shape:Math.floor(rand(3,7)),smoke:rand(0,.06)})}}
   function drawLegacyDepthBackground(){
     ctx.fillStyle='#02040c';ctx.fillRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,W,H);sky.addColorStop(0,'#07172d');sky.addColorStop(.48,'#100d30');sky.addColorStop(1,'#26091f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -7939,7 +7940,7 @@
     if(!settings.clearCombat)drawStageForeground();
     // Grade scenery before gameplay. Decorative edge silhouettes must never
     // cover a fighter, projectile, hazard or native opening near the flight limit.
-    ctx.fillStyle=settings.clearCombat?'#01071180':'#0206112e';ctx.fillRect(0,0,W,H);ctx.restore()
+    if(settings.clearCombat){ctx.fillStyle='#01071180';ctx.fillRect(0,0,W,H)}else if(!biomes?.grade?.(biomeView())){ctx.fillStyle='#0206112e';ctx.fillRect(0,0,W,H)}ctx.restore()
   }
   // Darkness covers scenery only. Every ship, shot and hazard edge is painted above it.
   function drawStageLight(){
@@ -8367,7 +8368,8 @@
       const position=((t+e.animOffset)*rate)%2;frame=Math.floor(position);next=(frame+1)%2;mix=smooth(clamp((position-frame-.72)/.28,0,1))
     }
     const col=baseCol+frame,nextCol=baseCol+next,kick=impact*impact*.65*motion,stretch=impact*impact*.02*motion;
-    ctx.save();ctx.translate(e.x+kick,e.y);ctx.rotate((e.type==='drone'?idle*.012:e.type==='turret'?idle*.006:0)+enemyRoleBank(e)*motion+(e.lurk?.turn||0));ctx.scale((e.about?Math.cos(Math.PI*e.about)||.01:1)*(1+stretch)*(1-idle*.004),(1-stretch*.55)*(1+idle*(e.type==='drone'?.012:.006)));ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
+    const placement=interpolatedPlacement(e),bank=e.combatRole==='interceptor'||e.lurk||e.about?0:(e.visualBank||0)*motion;
+    ctx.save();ctx.translate(e.x+kick+placement.dx,e.y+placement.dy);ctx.rotate((e.type==='drone'?idle*.012:e.type==='turret'?idle*.006:0)+enemyRoleBank(e)*motion+bank+(e.lurk?.turn||0));ctx.scale((e.about?Math.cos(Math.PI*e.about)||.01:1)*(1+stretch)*(1-idle*.004),(1-stretch*.55)*(1+idle*(e.type==='drone'?.012:.006)));ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
     // Interpolate native color and coverage once. Drawing a fully opaque old
     // pose under the next pose would leave its fins and cables visible.
     let surface=enemyEndpointSurface(e.type,col,nextCol,row,w,h,mix),rendered=!!surface;
@@ -8378,7 +8380,7 @@
       rendered=atlasCell(col,row,w/2,h/2,w,h,1-mix,'none',raster);
       if(rendered&&mix>0){raster.globalCompositeOperation='lighter';atlasCell(nextCol,row,w/2,h/2,w,h,mix,'none',raster);raster.globalCompositeOperation='source-over'}
     }
-    if(rendered){ctx.imageSmoothingEnabled=false;if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
+    if(rendered){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';if(nightStamp)drawNightStamp(e,surface,w,h);else ctx.drawImage(surface,-w/2,-h/2,w,h)}
     else{ctx.fillStyle=e.c;poly(0,0,e.r,e.type==='wing'?3:e.type==='turret'?8:5,Math.PI);ctx.fill();ctx.fillStyle='#080a19';ctx.beginPath();ctx.arc(0,0,e.r*.42,0,7);ctx.fill()}
     ctx.filter='none';
     drawEnemyRoleAccent(e);
