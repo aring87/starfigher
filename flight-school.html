@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="touch-controls.css?v=302" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
   <link rel="stylesheet" href="assets/story/theater.css?v=300" />
+  <link rel="stylesheet" href="ship-skins.css?v=300.7" />
 </head>
 <body>
   <script src="flight-school-boot.js?v=187"></script>
@@ -285,6 +286,7 @@
         <section id="garage-part-card" class="garage-part-card" aria-label="Chosen part" tabindex="-1"></section>
       </div>
       <div class="garage-actions">
+        <button id="skin-btn" class="secondary">SHIP SKINS</button>
         <button id="garage-launch-btn" class="primary">LAUNCH</button>
         <button class="secondary" data-field-guide="gear">ENCYCLOPEDIA</button>
         <button id="garage-back-btn" class="secondary">MAIN MENU</button>
@@ -344,6 +346,14 @@
     </div>
     <div id="loot-toast" class="loot-toast" role="status" aria-live="polite"></div>
     <div id="controller-hint" class="controller-hint" hidden></div>
+    <dialog id="skin-shop" aria-labelledby="skin-title">
+      <header><h2 id="skin-title">SHIP SKINS</h2><span id="skin-count"></span><button id="skin-close" class="secondary">DONE</button></header>
+      <div class="skin-grid">
+        <section><canvas id="skin-preview" width="600" height="370" aria-label="Banking fighter preview"></canvas>
+          <h3 id="skin-label"></h3><p id="skin-help" aria-live="polite"></p></section>
+        <div><div id="skin-options" role="group" aria-label="Preview a finish"></div><button id="skin-equip" class="primary"></button></div>
+      </div>
+    </dialog>
     <dialog id="controls-dialog"></dialog>
     <dialog id="flight-deck" aria-labelledby="flight-deck-title">
       <div class="deck-header"><div><p class="eyebrow">PILOT OPERATIONS</p><h2 id="flight-deck-title">FLIGHT MANUAL</h2></div><button id="deck-close" class="deck-close" aria-label="Close flight manual">×</button></div>
@@ -444,6 +454,6 @@
   <script src="assets/story/last-flight.js?v=300"></script>
   <script src="assets/story/theater.js?v=300"></script>
   <script src="flight-recorder.js?v=300"></script>
-  <script src="game.js?v=300.6"></script>
+  <script src="game.js?v=300.7"></script>
 </body>
 </html>

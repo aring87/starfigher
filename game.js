@@ -306,11 +306,135 @@
   // What the ship flies with right now, and the parts found in this run.
   let runParts=null,runFinds=[],garageView=null;
   let activeLabLoadout=null;
+  // Each row is a separately painted render of the same 3D airframe.
+  // Keep IDs stable across releases. The order here matches the baked atlas.
+  const liveries=[
+    {id:'signal',name:'Signal Blue',paint:'#287bff',jet:'#16cbff'},
+    {id:'flare',name:'Solar Flare',paint:'#ff3343',jet:'#ff5525'},
+    {id:'jade',name:'Jade Vector',paint:'#0fe1a5',jet:'#00f6ad',wins:1},
+    {id:'amber',name:'Sunstrike',paint:'#ffbd16',jet:'#ff9900',drop:true},
+    {id:'void',name:'Void Bloom',paint:'#9951ff',jet:'#c043ff',wins:3},
+    {id:'frost',name:'Whiteout',paint:'#edfbff',jet:'#8ce8ff',drop:true},
+    {id:'pulse',name:'Neon Pulse',paint:'#ff429c',jet:'#ff2784',drop:true},
+    {id:'eclipse',name:'Eclipse',paint:'#ffc457',jet:'#ffbd35',wins:10}
+  ];
+  const fighterSheet=new Image();fighterSheet.src='assets/fighter-bank-v307.webp';
+  function readPaint(raw,progress){
+    const wins=progress.normalBossesDefeated.filter(Boolean).length;
+    const owned=liveries.filter(l=>l.drop?Array.isArray(raw?.owned)&&raw.owned.includes(l.id):!l.wins||wins>=l.wins).map(l=>l.id);
+    return {owned,active:owned.includes(raw?.active)?raw.active:'signal',
+      misses:Number.isInteger(raw?.misses)?clamp(raw.misses,0,3):0,
+      fresh:owned.includes(raw?.fresh)?raw.fresh:null}
+  }
+  function skinIndex(){return Math.max(0,liveries.findIndex(l=>l.id===garage.cosmetics.paint.active))}
+  function awardPaint(source,roll){
+    if(bossLab||trainingSession||window.STARFIGHTER_TRAINING_SANDBOX)return;
+    const before=garage.cosmetics.paint,paint=garage.cosmetics.paint=readPaint(before,profile.progress);
+    // A bonus roll, independent of the parts table and combat random sequence.
+    if(source==='elite'){
+      const pool=liveries.filter(l=>l.drop&&!paint.owned.includes(l.id));
+      if(pool.length){
+        if(roll===undefined){
+          const entropy=new Uint32Array(1);
+          if(window.crypto?.getRandomValues)window.crypto.getRandomValues(entropy);
+          else entropy[0]=Math.imul(Date.now(),2654435761)>>>0;
+          roll=entropy[0]/4294967296
+        }
+        const chance=paint.misses===3?1:.25;
+        if(roll<chance){paint.owned.push(pool[Math.floor(roll/chance*pool.length)].id);paint.misses=0}
+        else paint.misses++
+      }
+    }
+    const gained=liveries.find(l=>paint.owned.includes(l.id)&&!before.owned.includes(l.id));
+    if(gained)paint.fresh=gained.id;
+    if(gained||paint.misses!==before.misses)saveGarage();
+    return gained
+  }
+  function paintButton(){
+    const p=garage.cosmetics.paint,btn=$('#skin-btn'),newSkin=liveries.find(l=>l.id===p.fresh);
+    btn.textContent=newSkin?'NEW SKIN · '+newSkin.name.toUpperCase():'SHIP SKINS';
+    btn.style.setProperty('--paint',(newSkin||liveries[skinIndex()]).paint);
+    btn.hidden=!!garageIntroContext
+  }
+  let previewSkin=0;
+  function selectPaint(i){
+    previewSkin=i;
+    const l=liveries[i],p=garage.cosmetics.paint,owned=p.owned.includes(l.id),active=l.id===p.active;
+    const wins=profile.progress.normalBossesDefeated.filter(Boolean).length;
+    const hint=l.drop?'Elite bonus drop · 25% chance of a new skin. Guaranteed within '+(4-p.misses)+' more elite '+(p.misses===3?'win':'wins')+'.':
+      'Defeat '+l.wins+' different campaign '+(l.wins===1?'boss':'bosses')+' · '+wins+' / '+l.wins;
+    $('#skin-label').textContent=l.name;
+    $('#skin-help').textContent=owned?'Cosmetic only · Same stats and hitbox.':hint;
+    $('#skin-count').textContent=p.owned.length+' / '+liveries.length+' OWNED';
+    const b=$('#skin-equip');b.disabled=active||!owned;b.textContent=active?'EQUIPPED':owned?'EQUIP SKIN':'LOCKED';
+    $('#skin-shop').style.setProperty('--paint',l.paint);
+    for(const [j,row] of liveries.entries()){
+      const option=$('#skin-'+row.id);
+      option.setAttribute('aria-pressed',String(i===j));
+      option.textContent=row.name+(p.active===row.id?' ✓':p.owned.includes(row.id)?'':' · LOCKED')
+    }
+    previewFrame(-1)
+  }
+  function previewFrame(ms){
+    if(!$('#skin-shop').open)return;
+    const c=$('#skin-preview').getContext('2d'),calm=settings.reducedMotion;
+    c.clearRect(0,0,600,370);c.save();c.translate(316,185);c.scale(5.9,5.9);
+    const ok=paintFighter(c,previewSkin,calm||ms<0?0:.95*Math.sin(ms*.00155),calm||ms<0?0:ms*.001,calm);
+    c.restore();
+    if(!ok){c.fillStyle='#d9f5ff';c.font='22px sans-serif';c.textAlign='center';c.fillText(fighterSheet.complete?'Preview unavailable':'Loading airframe…',300,182)}
+  }
+  function initPaint(){
+    const shop=$('#skin-shop');
+    for(const l of liveries){
+      const b=document.createElement('button');b.type='button';b.id='skin-'+l.id;
+      b.style.setProperty('--chip',l.paint);
+      b.onclick=()=>selectPaint(liveries.indexOf(l));$('#skin-options').appendChild(b)
+    }
+    let frame=0;
+    const tick=ms=>{
+      if(!shop.open)return;
+      previewFrame(ms);
+      if(!settings.reducedMotion||!fighterSheet.complete)frame=requestAnimationFrame(tick)
+    };
+    $('#skin-btn').onclick=()=>{
+      if(state!=='garage'||shop.open)return;
+      shop.showModal();
+      const p=garage.cosmetics.paint;
+      selectPaint(p.fresh?liveries.findIndex(l=>l.id===p.fresh):skinIndex());
+      if(p.fresh){p.fresh=null;saveGarage();paintButton()}
+      frame=requestAnimationFrame(tick)
+    };
+    $('#skin-equip').onclick=()=>{
+      const p=garage.cosmetics.paint,l=liveries[previewSkin];
+      if(!shop.open||!p.owned.includes(l.id))return;
+      p.active=l.id;saveGarage();paintButton();selectPaint(previewSkin);sfx.menu()
+    };
+    $('#skin-close').onclick=()=>shop.close();
+    shop.addEventListener('close',()=>{if(frame)cancelAnimationFrame(frame);frame=0;$('#skin-btn').focus()})
+  }
+  // Local coordinates are centered on the original player. Roll is sampled
+  // from stick travel. Only the engines animate when the pilot holds course.
+  function paintFighter(c,row,bank,clock,calm,rear=false){
+    if(!fighterSheet.complete||fighterSheet.naturalWidth!==2720)return false;
+    const frame=8+Math.round(clamp(bank,-1,1)*8),color=liveries[row].jet;
+    if(!rear){
+      const thrust=calm?12:16+2.6*Math.sin(clock*23)+1.6*Math.sin(clock*37);
+      const plume=c.createLinearGradient(-36,0,-38-thrust,0);
+      plume.addColorStop(0,'#ffffff');plume.addColorStop(.38,color);plume.addColorStop(1,color+'00');
+      c.fillStyle=plume;c.beginPath();c.moveTo(-35,-4.5);
+      c.quadraticCurveTo(-44,-4,-40-thrust,0);c.quadraticCurveTo(-44,4,-35,4.5);c.fill();
+      c.fillStyle='#eafeffdb';c.beginPath();c.moveTo(-36,-2.4);
+      c.lineTo(-37-thrust*.5,0);c.lineTo(-36,2.4);c.fill()
+    }
+    c.imageSmoothingEnabled=true;
+    c.drawImage(fighterSheet,frame*160,row*112,160,112,-43,-30.1,86,60.2);
+    return true
+  }
   const garageThemes=[{id:'signal',name:'SIGNAL BLUE',cost:0},{id:'cinder',name:'CINDER FOUNDRY',cost:18},{id:'nebula',name:'NEBULA VEIL',cost:28},{id:'solar',name:'SOLAR VAULT',cost:42},{id:'void',name:'VOID CATHEDRAL',cost:60}];
   const garageEmblems=[{id:'signal',name:'LAST SIGNAL',glyph:'◇',cost:0},{id:'wing',name:'VOID WING',glyph:'≪',cost:10},{id:'comet',name:'COMET SPEAR',glyph:'✦',cost:18},{id:'crown',name:'APEX CROWN',glyph:'♢',cost:30}];
   const PROFILE_SLOTS=3,profileStorageKey=slot=>`starfighterProfileSlot${slot+1}`; 
   const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  function freshGarage(){return{inventory:[],equipped:{weapon:null,armor:null,engine:null,pod:null},materials:0,capacity:GARAGE_CAPACITY,...garageParts.fresh(),cosmetics:{theme:'signal',owned:['signal'],emblem:'signal',ownedEmblems:['signal'],bayName:'LAST SIGNAL BAY'}}}
+  function freshGarage(){return{inventory:[],equipped:{weapon:null,armor:null,engine:null,pod:null},materials:0,capacity:GARAGE_CAPACITY,...garageParts.fresh(),cosmetics:{paint:{active:'signal',owned:['signal','flare'],misses:0,fresh:null},theme:'signal',owned:['signal'],emblem:'signal',ownedEmblems:['signal'],bayName:'LAST SIGNAL BAY'}}}
   function loadLegacyGarage(){try{const saved=JSON.parse(storage.getItem('starfighterGarage')||'null');if(saved&&Array.isArray(saved.inventory)&&saved.equipped)return saved}catch{}return freshGarage()}
   function freshLifetime(){return{runs:0,bestScore:0,waves:0,kills:0,bosses:0,epicBosses:0,miniBosses:0,playSeconds:0,gear:0,exotics:0,ritualsWon:0,ritualsFailed:0}}
   function finiteOr(value,fallback=0){const number=Number(value);return Number.isFinite(number)?number:fallback}
@@ -333,7 +457,7 @@
   function freshProfile(slot=0){return{version:6,name:`PILOT ${String(slot+1).padStart(2,'0')}`,garage:freshGarage(),progress:{normalBossesDefeated:Array(10).fill(false),missionsCleared:Array(10).fill(false),storyCleared:freshStoryCleared(),epicUnlocked:false,epicBossesDefeated:[0,0],trainingComplete:false,trainingSkipped:false,introComplete:false,onboardingSeen:[]},lifetime:freshLifetime(),history:[],lastRun:null,checkpoint:null}}
   function normalizeProfile(saved,slot=0){
     if(!saved||typeof saved!=='object'||Array.isArray(saved))return null;const priorVersion=saved.version===undefined?0:saved.version;if(typeof priorVersion!=='number'||!Number.isInteger(priorVersion)||priorVersion<0||priorVersion>6)return null;saved.version=6;saved.name=textOr(saved.name,`PILOT ${String(slot+1).padStart(2,'0')}`).slice(0,20);const fallback=slot===0?loadLegacyGarage():freshGarage();const garageUsable=!!saved.garage&&Array.isArray(saved.garage.inventory);if(!garageUsable&&saved.garage!==undefined&&saved.garage!==null&&!fallback.inventory.length)return null;saved.garage=garageUsable?saved.garage:fallback;saved.garage.equipped=saved.garage.equipped&&typeof saved.garage.equipped==='object'&&!Array.isArray(saved.garage.equipped)?saved.garage.equipped:freshGarage().equipped;saved.garage.materials=Math.max(0,finiteOr(saved.garage.materials,0));if(saved.garage.focusSlot)saved.garage.materials+=6;delete saved.garage.focusSlot;saved.garage.capacity=GARAGE_CAPACITY;const cosmeticDefaults=freshGarage().cosmetics,cosmetics=saved.garage.cosmetics||{},ownedThemes=Array.from(new Set(['signal',...(Array.isArray(cosmetics.owned)?cosmetics.owned:[])])),ownedEmblems=Array.from(new Set(['signal',...(Array.isArray(cosmetics.ownedEmblems)?cosmetics.ownedEmblems:[])]));saved.garage.cosmetics={theme:ownedThemes.includes(cosmetics.theme)?cosmetics.theme:'signal',owned:ownedThemes,emblem:ownedEmblems.includes(cosmetics.emblem)?cosmetics.emblem:'signal',ownedEmblems,bayName:textOr(cosmetics.bayName,cosmeticDefaults.bayName).slice(0,22)};saved.garage.inventory=saved.garage.inventory.map(item=>normalizeGearItem(item,priorVersion<5));garageParts.read(saved.garage);
-    saved.progress=saved.progress||{};saved.progress.normalBossesDefeated=Array.from({length:10},(_,i)=>!!saved.progress.normalBossesDefeated?.[i]);const cleared=Array.isArray(saved.progress.missionsCleared)?saved.progress.missionsCleared:priorVersion<6?saved.progress.normalBossesDefeated:[];saved.progress.missionsCleared=Array.from({length:10},(_,i)=>!!cleared[i]);saved.progress.storyCleared=readStoryCleared(saved.progress,saved.checkpoint);saved.progress.trainingComplete=!!saved.progress.trainingComplete;saved.progress.trainingSkipped=!!saved.progress.trainingSkipped;saved.progress.introComplete=!!saved.progress.introComplete;const learned=Array.isArray(saved.progress.onboardingSeen)?saved.progress.onboardingSeen:saved.progress.trainingComplete?ONBOARDING_IDS:[];saved.progress.onboardingSeen=Array.from(new Set(learned.filter(id=>ONBOARDING_IDS.includes(id))));saved.progress.epicUnlocked=!!saved.progress.epicUnlocked;saved.progress.epicBossesDefeated=Array.from({length:2},(_,i)=>Math.max(0,finiteOr(saved.progress.epicBossesDefeated?.[i],0)));const plainRecord=entry=>!!entry&&typeof entry==='object'&&!Array.isArray(entry),lifetimeDefaults=freshLifetime();saved.lifetime={...lifetimeDefaults,...(plainRecord(saved.lifetime)?saved.lifetime:{})};for(const key of Object.keys(lifetimeDefaults))saved.lifetime[key]=Math.max(0,finiteOr(saved.lifetime[key],0));saved.history=Array.isArray(saved.history)?saved.history.filter(plainRecord).slice(0,20):[];if(plainRecord(saved.lastRun)){for(const key of['wave','score','kills','normalBosses','epicBosses','miniBosses','shotsFired','chargedShots','damageDealt','damageTaken','shieldsLost','evades','weakspotsDestroyed','gearCollected'])saved.lastRun[key]=finiteOr(saved.lastRun[key],0);for(const key of['duration','commonDrops','uncommonDrops','rareDrops','superDrops','exoticDrops','ritualsWon','ritualsFailed','buffsEarned'])if(key in saved.lastRun)saved.lastRun[key]=finiteOr(saved.lastRun[key],0)}else saved.lastRun=null;return saved
+    saved.progress=saved.progress||{};saved.progress.normalBossesDefeated=Array.from({length:10},(_,i)=>!!saved.progress.normalBossesDefeated?.[i]);const cleared=Array.isArray(saved.progress.missionsCleared)?saved.progress.missionsCleared:priorVersion<6?saved.progress.normalBossesDefeated:[];saved.progress.missionsCleared=Array.from({length:10},(_,i)=>!!cleared[i]);saved.progress.storyCleared=readStoryCleared(saved.progress,saved.checkpoint);saved.progress.trainingComplete=!!saved.progress.trainingComplete;saved.progress.trainingSkipped=!!saved.progress.trainingSkipped;saved.progress.introComplete=!!saved.progress.introComplete;const learned=Array.isArray(saved.progress.onboardingSeen)?saved.progress.onboardingSeen:saved.progress.trainingComplete?ONBOARDING_IDS:[];saved.progress.onboardingSeen=Array.from(new Set(learned.filter(id=>ONBOARDING_IDS.includes(id))));saved.progress.epicUnlocked=!!saved.progress.epicUnlocked;saved.progress.epicBossesDefeated=Array.from({length:2},(_,i)=>Math.max(0,finiteOr(saved.progress.epicBossesDefeated?.[i],0)));const plainRecord=entry=>!!entry&&typeof entry==='object'&&!Array.isArray(entry),lifetimeDefaults=freshLifetime();saved.lifetime={...lifetimeDefaults,...(plainRecord(saved.lifetime)?saved.lifetime:{})};for(const key of Object.keys(lifetimeDefaults))saved.lifetime[key]=Math.max(0,finiteOr(saved.lifetime[key],0));saved.history=Array.isArray(saved.history)?saved.history.filter(plainRecord).slice(0,20):[];if(plainRecord(saved.lastRun)){for(const key of['wave','score','kills','normalBosses','epicBosses','miniBosses','shotsFired','chargedShots','damageDealt','damageTaken','shieldsLost','evades','weakspotsDestroyed','gearCollected'])saved.lastRun[key]=finiteOr(saved.lastRun[key],0);for(const key of['duration','commonDrops','uncommonDrops','rareDrops','superDrops','exoticDrops','ritualsWon','ritualsFailed','buffsEarned'])if(key in saved.lastRun)saved.lastRun[key]=finiteOr(saved.lastRun[key],0)}else saved.lastRun=null;saved.garage.cosmetics.paint=readPaint(cosmetics.paint,saved.progress);return saved
   }
   function readProfileSlot(slot){let key=profileStorageKey(slot),raw=storage.getItem(key);if(!raw&&slot===0){key='starfighterProfile';raw=storage.getItem(key)}if(!raw)return null;try{const saved=normalizeProfile(JSON.parse(raw),slot);if(!saved)throw new Error('Unreadable profile');return saved}catch{storage.protectItem(key);storage.protectItem(profileStorageKey(slot));if(slot===0)for(const alias of['starfighterProfile','starfighterGarage','lastSignalBest'])storage.protectItem(alias);return null}}
   function damagedSlot(slot){const key=profileStorageKey(slot);return !!(storage.getItem(key)||(slot===0&&storage.getItem('starfighterProfile')))&&!readProfileSlot(slot)}
@@ -507,7 +631,10 @@
   let encounterReward=null;
   // Which mission is being flown, for the table of drops.
   function levelHere(){return{story:storyLevel?.stage.story||null,wave}}
-  function awardPart(enemy,source){encounterReward={...collectPart(garageParts.roll(levelHere(),source)),owner:player,wave,from:enemy.def.name,kind:enemy.kind}}
+  function awardPart(enemy,source){encounterReward={...collectPart(garageParts.roll(levelHere(),source)),owner:player,wave,from:enemy.def.name,kind:enemy.kind};
+    const skin=awardPaint(source);
+    if(skin)$('#loot-toast').textContent+=' · NEW SKIN '+skin.name.toUpperCase()
+  }
   // Two missions end without a boss. The people she helped give her something instead.
   function giftPart(story){if(!bossLab)collectPart(garageParts.roll({story},'gift'))}
   function renderRefitReward(){
@@ -526,7 +653,7 @@
   function placeName(level){const tactics=window.StarfighterEncounterTactics;return`MISSION ${Number(level.story?tactics.storyNumbers[level.story]:tactics.missionNumber(level.wave))}`}
   function renderGarage(show=null){
     const lastRun=profile.lastRun,inRun=!!garageRunContext,loss=lossGarageContext;
-    $('#profile-name').value=profile.name;$('#profile-save-status').textContent='PROFILE READY';renderGarageCustomizer();$('#garage-bay').hidden=inRun;renderRefitReward();
+    $('#profile-name').value=profile.name;$('#profile-save-status').textContent='PROFILE READY';renderGarageCustomizer();paintButton();$('#garage-bay').hidden=inRun;renderRefitReward();
     garageView?.render(garage,show||(!$('#refit-reward').hidden?encounterReward.part.part:null));
     const launch=$('#garage-launch-btn'),note=$('#garage-return-note');
     launch.disabled=!!loss&&!validLossGarageContext();launch.textContent=loss?'APPLY & RETRY CHECKPOINT':inRun?roundGarageNextLabel():'LAUNCH';$('#garage-back-btn').textContent=loss?'BACK TO FLIGHT REPORT':'MAIN MENU';
@@ -4653,12 +4780,7 @@
     if(role.mode==='exit')e.y=role.toY;
     return true
   }
-  function enemyRoleBank(e){
-    if(e.combatRole!=='interceptor')return 0;const role=e.roleState,direction=Math.sign((role?.toY||0)-(role?.fromY||0));
-    // Native wings face left: a downward commit needs a negative rotation.
-    // The small opposite windup pose supplies the anticipation.
-    return role?.mode==='windup'?direction*.11*Math.sin(Math.PI*clamp(role.time/.55,0,1)):role?.mode==='commit'?-direction*Math.sin(Math.PI*clamp(role.time/.8,0,1))*.29:0
-  }
+  function enemyRoleBank(e){return fieldHeading(e)}
   const LEVEL_ONE_ELITE_TIME=48,LEVEL_ONE_POST_TIME=36,STAGE_ELITE_TIME=48,STAGE_POST_ELITE_TIME=36;
   const levelOneTimeline=[
     {at:.35,kind:'cue',kicker:'MERIDIAN ENTRY',text:'ACQUIRE THE FORCE // BREAK FORMATION'},
@@ -7517,11 +7639,13 @@
     ctx.restore()
   }
   // The ship as the relay remembers it: the right shape, turned around, and badly stored.
-  let echoSheet=null;
+  let echoSheet=null,echoPaint=-1;
   function echoArt(){
+    const row=skinIndex();
+    if(echoPaint!==row){echoSheet=null;echoPaint=row}
     if(echoSheet||!spriteAtlas.complete||!spriteAtlas.naturalWidth)return echoSheet;
     const c=document.createElement('canvas');c.width=192;c.height=152;const b=c.getContext('2d');if(!b)return null;
-    b.translate(96,76);b.scale(-2,2);if(!atlasCell(0,0,0,0,88,70,1,'none',b))return null;
+    b.translate(96,76);b.scale(-2,2);if(!paintFighter(b,row,0,0,true)&&!atlasCell(0,0,0,0,88,70,1,'none',b))return null;
     b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-atop';b.globalAlpha=.5;b.fillStyle='#c98cff';b.fillRect(0,0,192,152);echoSheet=c;return c
   }
   function drawEcho(h){
@@ -8190,35 +8314,86 @@
   function openLootGuide(){state='lootguide';$('#hud').classList.add('hidden');show('loot-guide');renderLootGuide()}
   $('#loot-guide-menu-btn')?.addEventListener('click',openLootGuide);$('#loot-guide-back-btn')?.addEventListener('click',goMenu);
   spriteAtlas.addEventListener?.('load',()=>{drawEnemySprite.poseCache=null;if(state==='lootguide')renderLootGuide()});
-  // v300.6. Both sheets have sixteen 96px cells per row with a 2px gutter.
+  // v300.7. Both sheets have sixteen 96px cells per row with a 2px gutter.
   // The simulation drives these clocks. Drawing twice cannot advance a pose.
-  const flightSheet=loadBossAsset('assets/enemies/flight-motion-v306.webp',true);
-  const specialistSheet=loadBossAsset('assets/enemies/specialists-motion-v306.webp',true);
+  const flightSheet=loadBossAsset('assets/enemies/flight-motion-v307.webp',true);
+  const specialistSheet=loadBossAsset('assets/enemies/specialists-motion-v307.webp',true);
   const flightClips={wing:0,drone:1,turret:2,'wake-jackal':3,'bell-tender':4,'iris-scarab':5,'splice-moth':6};
   const flightHz=[1.32,.95,.76,1.55,.93,.84,1.76];
   const clipIndex=e=>flightClips[e.combatRole]??flightClips[e.type]??0;
+  // The drawn hull follows the velocity of its own collision center. A short
+  // damped response rounds over lane changes without adding any idle motion.
+  function stepFieldHeading(e,id,vx,vy,dt){
+    const r=e.roleState,mode=r?.mode;
+    const previous=e.heading||0;
+    e.previousHeading=previous;
+    const fixed=e.rider||e.lurk||e.rangeTarget||e.kite?.mode==='grip'||e.vigil?.kind==='rail'||e.kite?.kind==='climber';
+    const yaw=Math.atan2(-vy,Math.max(Math.abs(vx),26));
+    let goal=fixed?0:clamp(yaw,-1.12,1.12);
+    if(id===2)goal*=.72;
+    if(id===4||id===5)goal=mode==='windup'||mode==='burst'?0:clamp(goal,-.56,.56);
+    // Angle a flanker into the U-turn before the rear burst. Flip by
+    // rotating a rigid ship around its center, never collapsing its width.
+    if(id===3){
+      if(mode==='turn'){
+        const p=clamp(r.time/jackalTurnTime,0,1);
+        if(e.lastFlightMode!=='turn'){
+          e.turnSign=r.fromY<player.y?-1:1;
+          e.turnStart=previous
+        }
+        const target=r.fromRear?e.turnSign*Math.PI:0;
+        const u=smoothStep(p);
+        goal=e.turnStart+(target-e.turnStart)*u;
+        if(!r.fromRear&&Math.abs(e.turnStart)<.1)goal+=e.turnSign*Math.sin(p*Math.PI)*.64;
+        e.heading=goal;e.headingRate=0;e.lastFlightMode=mode;return
+      }
+      if(r.facing>0&&mode!=='exit'){
+        goal=(e.turnSign||1)*Math.PI;
+        if(mode==='recover')goal*=1-smoothStep((r.time-.12)/.32)
+      }
+    }
+    if(e.about)goal=Math.PI*smoothStep(e.about);
+    if(e.kite?.kind==='wheel'||e.kite?.kind==='diver'||e.shoal){
+      if(Math.hypot(vx,vy)>15){
+        const raw=Math.atan2(-vy,-vx);
+        goal=previous+Math.atan2(Math.sin(raw-previous),Math.cos(raw-previous))
+      }else goal=previous
+    }
+    if(e.freeHeading&&!(e.kite?.kind==='wheel'||e.kite?.kind==='diver'||e.shoal)){
+      const offset=Math.round(previous/(2*Math.PI))*2*Math.PI;
+      e.previousHeading-=offset;
+    }
+    e.freeHeading=!!(e.kite?.kind==='wheel'||e.kite?.kind==='diver'||e.shoal);
+    e.lastFlightMode=mode;
+    // Exact critically damped spring for a fixed target over this tick.
+    // Ignore discontinuities caused by scripted relocations or spawns.
+    if(Math.hypot(vx,vy)>1350)goal=e.previousHeading;
+    const rate=id===3?48:id===0?37:id===2?21:29,decay=Math.exp(-rate*dt);
+    const gap=e.previousHeading-goal,term=(e.headingRate||0)+rate*gap;
+    e.heading=goal+(gap+term*dt)*decay;
+    e.headingRate=((e.headingRate||0)-term*rate*dt)*decay;
+    if(Math.abs(e.heading)<.0001&&Math.abs(e.headingRate)<.001)e.heading=e.headingRate=0
+  }
+  function fieldHeading(e){
+    if(settings.reducedMotion)return e.combatRole==='wake-jackal'&&e.roleState.facing>0||e.about>=.5?Math.PI:0;
+    const angle=e.heading||0;
+    if(!renderInterpolating||!Number.isFinite(e.previousHeading))return angle;
+    return e.previousHeading+(angle-e.previousHeading)*renderBlend
+  }
   function stepFieldPose(e,dt,held){
-    if(held||!(dt>0))return;
+    if(held||!(dt>0)){e.previousHeading=e.heading;return}
     const id=clipIndex(e),r=e.roleState,mode=r?.mode;
     const vx=Number.isFinite(e.prevX)?(e.x-e.prevX)/dt:0,vy=Number.isFinite(e.prevY)?(e.y-e.prevY)/dt:0;
     const phase=e.flightPhase??(((e.phase||0)*.163+e.x*.0021+e.y*.0031)%1+1)%1;
     const pace=clamp(Math.abs(vx)/240,0,1.6);
     e.flightPhase=(phase+dt*flightHz[id]*(.88+.24*pace))%1;
-    const bank=-clamp(vy/(id===0?300:425),-.29,.29);
-    e.visualBank=(e.visualBank||0)+(bank-(e.visualBank||0))*(1-Math.exp(-dt*(id===1?8:13)));
-    const braking=clamp(((e.lastFlightVX??vx)-vx)/dt/2400,-1,1);
-    e.lastFlightVX=vx;
-    e.jetTilt=(e.jetTilt||0)*Math.exp(-dt*8)+braking*.055;
-    e.jetTilt=clamp(e.jetTilt,-.12,.12);
+    stepFieldHeading(e,id,vx,vy,dt);
     if(id>=3){
       const deploy=id===5?scarabPetalsOpen(e):mode==='windup'||mode==='burst';
       const duration=deploy?[.18,.26,.16,.32][id-3]:.23;
-      e.deploy=clamp((e.deploy||0)+(deploy?dt:-dt)/duration,0,1);
-      if(id===3){
-        // Follow the U-turn with a continuous yaw, even on the return pass.
-        const aim=r.facing>0?1:0;
-        e.turnPose=(e.turnPose??aim)+clamp(aim-(e.turnPose??aim),-dt/.14,dt/.14);
-      }
+      const prior=e.deploy||0;
+      e.deploy=clamp(prior+(deploy?dt:-dt)/duration,0,1);
+      if(e.deploy!==prior&&(e.deploy===1||e.deploy===0))e.flightPhase=0
     }
     e.kickTime=Math.max(0,(e.kickTime||0)-dt);
     if(e.recoil===.14){e.kickTime=.18;e.recoil=0}
@@ -8241,17 +8416,14 @@
   }
   function flightKick(e){
     const u=1-clamp((e.kickTime||0)/.18,0,1);
-    return u<1?Math.sin(Math.PI*Math.sqrt(u))*(1-u)*3.4:0
+    return u<1?Math.sin(Math.PI*u)*(1-u)*2.1:0
   }
   function drawSpecialistBody(e,size){
     if(!specialistSheet.ready||specialistSheet.naturalWidth!==1536)return false;
-    const id=clipIndex(e),placement=interpolatedPlacement(e),phase=flightPhaseOf(e)*Math.PI*2;
-    const motion=settings.reducedMotion?0:1,lock=e.deploy||0;
-    const float=(1-lock)*(id===6?2.3:1.45)*Math.sin(phase),tilt=(1-lock)*((e.visualBank||0)+(e.jetTilt||0)+Math.sin(phase)*.05);
-    const turn=id===3?(motion?Math.cos(Math.PI*(e.turnPose??(e.roleState.facing>0?1:0))):e.roleState.facing>0?-1:1):1;
-    ctx.save();ctx.translate(e.x+placement.dx,e.y+placement.dy+float*motion);
-    ctx.rotate(tilt*motion);ctx.scale(Math.sign(turn||1)*(.27+.73*Math.abs(turn)),1);
-    ctx.translate(flightKick(e)*motion,0);
+    const id=clipIndex(e),placement=interpolatedPlacement(e);
+    ctx.save();ctx.translate(e.x+placement.dx,e.y+placement.dy);
+    ctx.rotate(fieldHeading(e));
+    if(!settings.reducedMotion)ctx.translate(flightKick(e),0);
     if(e.hitFlash>0)ctx.filter='brightness(1.35)';
     drawFlightCell(ctx,specialistSheet,flightPose(e,id),-size/2,-size/2,size,size);
     ctx.restore();return true
@@ -8421,7 +8593,7 @@
       const animated=drawSpecialistBody(e,64);
       ctx.save();ctx.translate(e.x,e.y);
       if(role.facing>0)ctx.scale(-1,1);
-      if(mode==='sweep'){
+      if(!animated&&mode==='sweep'){
         for(const side of [-1,1]){
           ctx.fillStyle='#ce267b';ctx.fillRect(18,side*4-2,19,4);
           ctx.fillStyle='#ffadd8';ctx.fillRect(18,side*4-1,12,2)
@@ -8446,7 +8618,7 @@
       ctx.restore();return
     }
     if(e.animOffset===undefined)e.animOffset=e.phase;
-    const row=e.type==='turret'?3:2,baseCol=e.type==='drone'?2:0,rate=3.4,w=e.type==='turret'?62:e.type==='wing'?54:64,h=e.type==='turret'?58:e.type==='wing'?44:52,impact=clamp((e.hitFlash||0)/.12,0,1),motion=settings.reducedMotion?0:1,idle=Math.sin((t+e.animOffset)*(e.type==='drone'?2.4:4.2))*motion,smooth=value=>value*value*(3-2*value);
+    const row=e.type==='turret'?3:2,baseCol=e.type==='drone'?2:0,rate=3.4,w=e.type==='turret'?62:e.type==='wing'?54:64,h=e.type==='turret'?58:e.type==='wing'?44:52,impact=clamp((e.hitFlash||0)/.12,0,1),motion=settings.reducedMotion?0:1,smooth=value=>value*value*(3-2*value);
     let frame=0,next=1,mix=0;
     if(e.type==='turret'){
       const firing=e.fireAnim||0;
@@ -8460,13 +8632,12 @@
     }else{
       const position=((t+e.animOffset)*rate)%2;frame=Math.floor(position);next=(frame+1)%2;mix=smooth(clamp((position-frame-.72)/.28,0,1))
     }
-    const col=baseCol+frame,nextCol=baseCol+next,kick=impact*impact*.65*motion,stretch=impact*impact*.02*motion;
-    const placement=interpolatedPlacement(e),lean=flightPhaseOf(e)*Math.PI*2;
-    const still=e.lurk||e.about||e.rangeTarget||e.kite?.mode==='grip',free=still?0:motion*(e.type==='wing'?1:1-mix*.86);
-    const bank=(e.combatRole==='interceptor'&&e.roleState?.mode!=='approach'?0:(e.visualBank||0))*free;
-    const heave=Math.sin(lean)*(e.type==='drone'?2.6:e.type==='turret'?1.3:1.45)*free;
-    const pitch=free*((e.jetTilt||0)+Math.sin(lean+.8)*(e.type==='wing'?.075:.044));
-    ctx.save();ctx.translate(e.x+kick+placement.dx+flightKick(e)*motion,e.y+placement.dy+heave);ctx.rotate(pitch+(e.type==='drone'?idle*.012:e.type==='turret'?idle*.006:0)+enemyRoleBank(e)*motion+bank+(e.lurk?.turn||0));ctx.scale((e.about?Math.cos(Math.PI*e.about)||.01:1)*(1+stretch)*(1-idle*.004),(1-stretch*.55)*(1+idle*(e.type==='drone'?.012:.006)));ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
+    const col=baseCol+frame,nextCol=baseCol+next;
+    const placement=interpolatedPlacement(e);
+    ctx.save();ctx.translate(e.x+placement.dx,e.y+placement.dy);
+    ctx.rotate(fieldHeading(e)+(e.lurk?.turn||0));
+    if(motion)ctx.translate(flightKick(e)+impact*impact*.38,0);
+    ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.filter=impact>0?`brightness(${1+impact*(settings.reducedMotion?.2:.32)}) saturate(${1-impact*.07})`:'none';
     // Interpolate native color and coverage once. Drawing a fully opaque old
     // pose under the next pose would leave its fins and cables visible.
     let rendered=drawFlightBody(e,w,h,mix);
@@ -8501,16 +8672,20 @@
   }
   // Keep a short history in arena coordinates. Movement is sampled on the
   // simulation clock so mouse, keyboard and stick turns leave the same wake.
-  const wake={owner:null,points:Array.from({length:24},()=>({x:0,y:0})),end:0,count:0,bank:0};
+  const wake={owner:null,points:Array.from({length:24},()=>({x:0,y:0})),end:0,count:0,bank:0,rollRate:0};
   function sampleFighterWake(dt){
     const points=wake.points,prior=points[wake.end];
     if(wake.owner!==player||settings.reducedMotion||settings.clearCombat||player.focus||
        !wake.count||dt>.05||Math.abs(prior.x-player.x)+Math.abs(prior.y-player.y)>28){
-      wake.owner=player;wake.count=0;wake.bank=0
+      wake.owner=player;wake.count=0;wake.bank=wake.rollRate=0
     }
     if(wake.count){
       const incline=clamp((player.y-prior.y)/Math.max(1,player.speed*dt),-1,1);
-      wake.bank+=(incline*.095-wake.bank)*(1-Math.exp(-13*dt))
+      // Ease into a roll without delaying any position or input changes.
+      const target=incline*.095,rate=27,gap=wake.bank-target,k=wake.rollRate+rate*gap;
+      const decay=Math.exp(-rate*dt);
+      wake.bank=target+(gap+k*dt)*decay;
+      wake.rollRate=(wake.rollRate-rate*k*dt)*decay
     }
     wake.end=(wake.end+1)%points.length;
     const p=points[wake.end];p.x=player.x;p.y=player.y;
@@ -8518,16 +8693,17 @@
   }
   function drawFighterWake(){
     if(wake.owner!==player||wake.count<3||player.focus||settings.reducedMotion||settings.clearCombat)return;
+    const jet=liveries[skinIndex()].jet;
     const points=wake.points,tip=points[wake.end];
     if(tip.x!==player.x||tip.y!==player.y)return;
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
     for(let j=0;j<2;j++){
-      const color=j?'#b4faff':'#007dde';ctx.strokeStyle=color;
-      let px=player.x-29,py=player.y;
+      const color=j?jet+'ec':jet;ctx.strokeStyle=color;
+      let px=player.x-37,py=player.y;
       for(let i=2;i<wake.count;i+=2){
         const p=points[(wake.end-i+points.length)%points.length],u=i/points.length;
-        const x=p.x-29-75*u,y=p.y+(j?-.7:1)*Math.sin(t*17-i*.43)*u*1.7;
-        ctx.lineWidth=(j?2.1:8)*(1-u)+.3;ctx.globalAlpha=(j?.55:.31)*(1-u)**1.6;
+        const x=p.x-37-75*u,y=p.y;
+        ctx.lineWidth=(j?2.1:8)*(1-u)+.3;ctx.globalAlpha=(j?.7:.32)*(1-u)**1.6;
         ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();px=x;py=y
       }
     }
@@ -8544,9 +8720,16 @@
       ctx.globalCompositeOperation='screen';ctx.globalAlpha=.34;ctx.fillStyle=podColor;ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.restore()}
     }
     ctx.save();ctx.translate(player.x,player.y);
-    if(wake.owner===player&&!settings.reducedMotion&&!settings.clearCombat&&!player.focus)ctx.rotate(wake.bank);
+    const calm=settings.reducedMotion||settings.clearCombat||player.focus;
+    const bank=wake.owner===player&&!calm?wake.bank:0;
+    ctx.rotate(bank);
     const shipHull=hullKit();shipHull?.drawUnder(ctx);
-    ctx.globalAlpha=player.inv>0?(settings.reducedMotion?.9:.84+Math.sin(t*18)*.1):1;ctx.fillStyle='#4ef5ff55';ctx.shadowBlur=24;ctx.shadowColor='#4ef5ff';ctx.beginPath();ctx.ellipse(-31,1,22,10,0,0,7);ctx.fill();if(!atlasCell(Math.floor(t*9)%4,0,0,0,88,70)){ctx.fillStyle='#ecffff';ctx.beginPath();ctx.moveTo(21,0);ctx.lineTo(-12,-12);ctx.lineTo(-5,0);ctx.lineTo(-12,12);ctx.closePath();ctx.fill()}ctx.shadowBlur=0;shipHull?.drawOn(ctx);ctx.restore();drawPlayerShield();shipHull?.drawOver(ctx);drawHullPlates()
+    ctx.globalAlpha=player.inv>0?(settings.reducedMotion?.9:.84+Math.sin(t*18)*.1):1;
+    if(!paintFighter(ctx,skinIndex(),bank/.095,t,calm,p.owned&&p.mode==='docked'&&p.dockSide==='rear')&&
+       !atlasCell(calm?0:Math.floor(t*9)%4,0,0,0,88,70)){
+      ctx.fillStyle='#ecffff';ctx.beginPath();ctx.moveTo(21,0);ctx.lineTo(-12,-12);ctx.lineTo(-5,0);ctx.lineTo(-12,12);ctx.closePath();ctx.fill()
+    }
+    ctx.shadowBlur=0;shipHull?.drawOn(ctx);ctx.restore();drawPlayerShield();shipHull?.drawOver(ctx);drawHullPlates()
   }
   // Separate hard-light facets follow the nose, wings and engine housing.
   // Gaps and a translucent surface keep the fighter readable inside its ward.
@@ -8598,7 +8781,7 @@
     const max=Math.max(1,player.maxHp),slots=Math.min(max,8),filled=clamp(player.hp/max,0,1)*slots;
     const gap=1.5,width=Math.min(7,(37-(slots-1)*gap)/slots),span=slots*width+(slots-1)*gap;
     const tint=player.hp===1?'#ff7177':player.hp/max<=.5?'#ffc26b':'#f3edde';
-    ctx.save();ctx.translate(player.x-3-span/2,player.y+15);
+    ctx.save();ctx.translate(player.x-3-span/2,player.y+34>H?player.y-33:player.y+29);
     ctx.lineWidth=2;ctx.strokeStyle='#10141d';ctx.lineJoin='round';
     for(let i=0;i<slots;i++){
       const x=i*(width+gap),amount=clamp(filled-i,0,1);
@@ -9781,6 +9964,7 @@ const signalShutters=(()=>{
   function applyControlBindings(next){controlBindings=bindingsAPI.normalize(next);clearInput();updateControlHints();const result=bindingsAPI.save(controlsStorage,controlBindings);if(window.STARFIGHTER_TRAINING_SANDBOX&&window.parent!==window&&typeof window.parent?.postMessage==='function')window.parent.postMessage({type:'starfighter-controls-changed',bindings:controlBindings},window.location.origin);return result}
   function openControls(){if(fieldGuide?.isOpen)fieldGuide.close();controlsReturnFocus=document.activeElement;if(state==='playing')pause();else clearInput();if($('#flight-deck')?.open)$('#flight-deck').close();controlsUI?.open();onboardingController?.tick(0)}
   function menuBack(){
+    if($('#skin-shop').open){$('#skin-shop').close();return}
     if(theater?.active){theater.back();return}
     if(fieldGuide?.isOpen){fieldGuide.close();return}
     if($('#controls-dialog')?.open){controlsUI.close();return}if($('#flight-deck')?.open){$('#flight-deck').close();return}
@@ -9791,6 +9975,7 @@ const signalShutters=(()=>{
     if(state==='art')closeArtInspection();else if(state==='playing'||state==='paused')pause();else if(state==='skilltree')backFromPerks();else if(state==='briefing')closeMissionBriefing();else if(state==='garage'&&garageIntroContext)finishGarageIntro();else if(state==='garage'&&lossGarageContext)leaveGarage();else if(state==='garage'&&garageRunContext)finishRoundGarage();else if(state!=='menu')goMenu();
   }
   function controllerMenuRoot(){
+    if($('#skin-shop').open)return $('#skin-shop');
     if(theater?.active)return theater.element;
     if(fieldGuide?.isOpen)return fieldGuide.element;
     if($('#controls-dialog')?.open)return controlsUI.navigationRoot();if($('#flight-deck')?.open)return $('#flight-deck');if($('#audio-mixer')?.classList.contains('open'))return $('#audio-mixer');
@@ -9806,7 +9991,7 @@ const signalShutters=(()=>{
     if(controlsUI?.captureButtons(frame.rawButtons)||controlsUI?.isCapturing()){resetMenuNavigation();padFrame=gamepadController.requireNeutral();return}
     if(!frame.connected){resetMenuNavigation();return}
     const shown=theater?.active&&theater.controller(frame);if(shown){if(shown!=='fly')padFrame=gamepadController.requireNeutral();return}
-    const modal=theater?.active||$('#controls-dialog')?.open||$('#flight-deck')?.open||fieldGuide?.isOpen;
+    const modal=$('#skin-shop').open||theater?.active||$('#controls-dialog')?.open||$('#flight-deck')?.open||fieldGuide?.isOpen;
     if(!modal&&(state==='playing'&&frame.pressed.pause||state==='paused'&&frame.pressed.menuPause)){pause();return}
     const lessonMenu=trainingSession&&['synergy','progression'].includes(trainingController?.lessonId);
     if(state==='playing'&&!modal&&!lessonMenu){
@@ -10016,6 +10201,7 @@ const signalShutters=(()=>{
       if(bossArt.ready){c.drawImage(bossArt,0,0,bossArt.naturalWidth/4,bossArt.naturalHeight/4,2,1,w-4,h-2);return;}
     }
     const pod=['rear','mount'].includes(cue.id),tile=pod?1:0;
+    if(!pod){c.save();c.translate(w/2,h/2);const ready=paintFighter(c,skinIndex(),0,0,true);c.restore();if(ready)return}
     if(!atlasCell(0,tile,w/2,h/2,pod?64:100,pod?64:78,1,'none',c)){
       spriteAtlas.addEventListener?.('load',()=>{if(trainingSession?.cue===cue)drawFlightPreview(canvas,cue)},{once:true});
     }
@@ -10133,6 +10319,7 @@ const signalShutters=(()=>{
   function restartRunFromStart(){if(trainingSession){trainingController?.retry?.();return}if(weaponStudyActive()&&weaponStudy.gun){startGunLab(weaponStudy.gun.item,weaponStudy.target,weaponStudy.pod?.item,weaponStudy.hull?.item);return}if(weaponStudyActive()){startWeaponLab(weaponStudy.mode,weaponStudy.target);return}if(bossLab&&boss?.precisionExposure){startPrecisionBreachLab();return}if(bossLabMini){startMiniBossLab(bossLabIndex);return}if(bossLab&&storyLevel){const s=storyLevel;startStoryLab(false,s.stage.story==='vigil'?(s.zone===3?vigilPack.TIME.room:s.zone===2?vigilPack.TIME.garden:0):s.stage.story==='tether'?s.zone===2?tetherPack.TIME.seat:0:s.panes.some(Boolean)?kitePack.TIME.garden:0,s.stage.story);return}bossLab?(bossLabLevel?startLevelLab(bossLabIndex):bossLabEpic?startEpicBossLab(bossLabIndex,bossLabRunAll):startBossLab(bossRotation[bossLabIndex],bossLabRunAll)):start(runMode,runStartWave,runRuleset,runStory)}
   const editingTarget=target=>target?.closest?.('input,textarea,select,[contenteditable=""],[contenteditable="true"]');
   addEventListener('keydown',e=>{
+    if($('#skin-shop').open)return;
     if(theater?.active)return;
     if(menuMusicStates.has(state))resumeMusic();
     if(state==='art'){if(e.code==='Escape'||e.code==='F2'){e.preventDefault();closeArtInspection()}return}
@@ -10164,6 +10351,7 @@ const signalShutters=(()=>{
   $('#splice-moth-btn').onclick=()=>startCounterattackLab(7);
   garageView=garageParts.mount(document,{place:placeName,changed:garageChanged});
   gunLab=window.StarfighterGunParts?.mountLab(document,{pods:window.StarfighterPodParts,hulls:window.StarfighterHullParts,fly:(gun,pod,hull)=>startGunLab(gun,undefined,pod,hull)})||null;$('#epic-boss-lab-all-btn').onclick=()=>startEpicBossLab(0,true);$('#boss-lab-back-btn').onclick=goMenu;$('#sound-btn').onclick=()=>{muted=!muted;storage.setItem('starfighterMuted',muted);soundtrack.muted=muted;applyMusicVolume();sfx.setMuted(muted);if(!muted)resumeMusic();$('#sound-btn').textContent=`SOUND: ${muted?'OFF':'ON'}`};$('#mouse-btn').onclick=toggleMouse;$('#tree-btn').onclick=()=>{if(state==='playing')openSkillTree()};$('#tree-continue').onclick=closeSkillTree;
+  initPaint();
   $('#garage-save-btn').onclick=()=>{profile.name=($('#profile-name').value.trim()||'LAST SIGNAL PILOT').slice(0,20);saveProfile();renderGarage();renderProfileMenu();$('#profile-save-status').textContent='PROFILE SAVED'};
   $('#start-btn').onclick=launchNewRun;$('#garage-launch-btn').onclick=launchFromGarage;$('#briefing-depart-btn').onclick=departMission;$('#briefing-back-btn').onclick=closeMissionBriefing;$('#upgrade-garage-btn').onclick=openRoundGarage;$('#tree-garage-btn').onclick=openRoundGarage;$('#complete-garage-btn').onclick=openGarage;
   $('#briefing-training-btn').onclick=()=>chooseBriefingIntro(true);$('#briefing-skip-intro-btn').onclick=()=>chooseBriefingIntro(false);$('#briefing-empty-garage-btn').onclick=()=>chooseBriefingGarage(true);$('#briefing-keep-garage-btn').onclick=()=>chooseBriefingGarage(false);
