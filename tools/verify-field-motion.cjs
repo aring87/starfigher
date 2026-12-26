@@ -4,13 +4,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const harness=path.join(__dirname,'verify-game.cjs');
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('const pendingTests ='));
 const hook='  globalThis.__gameTest = {';
-support=support.replace(hook,hook+'stepFieldPose,fieldHeading,beginJackalTurn,updateWakeJackal,awardPaint,readPaint,paintFighter,sampleFighterWake,drawHullPlates,fighterSheet,drawPlayerAndPod,skinIndex,selectPaint,clipIndex,flightPose,drawEnemySprite,makeWakeJackal,makeBellTender,makeIrisScarab,makeSpliceMoth,updateEnemyStageMotion,flightSheet,specialistSheet,');
+support=support.replace(hook,hook+'stepFieldPose,fieldHeading,fieldWreckPose,drawFieldFragment,beginJackalTurn,updateWakeJackal,awardPaint,readPaint,paintFighter,sampleFighterWake,drawHullPlates,fighterSheet,drawPlayerAndPod,skinIndex,selectPaint,clipIndex,flightPose,drawEnemySprite,makeWakeJackal,makeBellTender,makeIrisScarab,makeSpliceMoth,updateEnemyStageMotion,flightSheet,specialistSheet,');
 const mod=new Module(harness,module);mod.filename=harness;mod.paths=Module._nodeModulePaths(__dirname);
 mod._compile(support+'\nmodule.exports=createGame;',harness);
 const {api:a,find}=mod.exports({ruleset:'streamlined-v1'});a.start('story');a.settings.reducedMotion=false;
 const list=[{type:'wing'},{type:'drone'},{type:'turret'},a.makeWakeJackal(false),a.makeBellTender(false),a.makeIrisScarab(false),a.makeSpliceMoth(false,700,600,270)];
 for(const [id,e] of list.entries()){
- Object.assign(e,{x:720,y:270,prevX:721,prevY:269,speed:110,phase:1,hp:3,r:14});
+ Object.assign(e,{x:720,y:270,prevX:721,prevY:270,speed:110,phase:1,hp:3,r:14});
  const base=id<3?id*32:(id-3)*64;
  assert.equal(a.clipIndex(e),id);
  const frames=new Set();
@@ -121,3 +121,19 @@ for(const hz of [30,60,90,120]){
  c.trace=[];a.drawPlayerAndPod();assert.equal(c.trace.find(z=>z.image===a.fighterSheet).args[1],8*160)
 }
 console.log('PASS health markers clear the new wings and banking settles at all four frame rates')
+for(const [id,e] of list.entries()){
+ e.kickTime=0;e.hitFlash=0;
+ for(let i=-50;i<=50;i++){
+  e.heading=i/50;e.previousHeading=e.heading;
+  const pose=a.flightPose(e,id);
+  if(id<2&&Math.abs(i)>4)assert.ok(pose>=96+id*32&&pose<128+id*32);
+  const wreck=a.fieldWreckPose(e);assert.equal(wreck.cell,pose);
+  c.trace=[];a.drawFieldFragment({pose:wreck,x:e.x,y:e.y,side:1,rot:e.heading,life:1,max:1});
+  const stamp=c.trace.find(z=>z.image===wreck.image);
+  assert.deepEqual(stamp.args.slice(1,5),[pose%16*96+2,Math.floor(pose/16)*96+2,92,92])
+ }
+ a.settings.reducedMotion=true;e.deploy=1;
+ assert.equal(a.flightPose(e,id),id<3?id*32:(id-3)*64+48);
+ a.settings.reducedMotion=false;e.deploy=0;e.heading=0;
+}
+console.log('PASS bank ranges, matching debris frames and reduced-motion attack silhouettes')

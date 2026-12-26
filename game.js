@@ -4780,7 +4780,7 @@
     if(role.mode==='exit')e.y=role.toY;
     return true
   }
-  function enemyRoleBank(e){return fieldHeading(e)}
+  function enemyRoleBank(e){return fieldHeading(e)+(e.lurk?.turn||0)}
   const LEVEL_ONE_ELITE_TIME=48,LEVEL_ONE_POST_TIME=36,STAGE_ELITE_TIME=48,STAGE_POST_ELITE_TIME=36;
   const levelOneTimeline=[
     {at:.35,kind:'cue',kicker:'MERIDIAN ENTRY',text:'ACQUIRE THE FORCE // BREAK FORMATION'},
@@ -6298,6 +6298,12 @@
   // Keep field kills on the existing particle and scrap budgets. The two
   // largest pieces share one sprite frame without any canvas readback.
   function fieldWreckPose(e){
+    // Preserve the live moving pose all the way through the hull split.
+    const id=clipIndex(e),art=id<3?flightSheet:specialistSheet;
+    if(art.ready&&art.naturalWidth===1536){
+      const w=[54,64,62,64,64,72,66][id],h=[44,52,58,64,64,72,66][id];
+      return {image:art,cell:flightPose(e,id),w,h}
+    }
     const mode=e.roleState?.mode;
     switch(e.combatRole){
       case 'wake-jackal':return {image:wakeJackalArt,size:64,frame:mode==='windup'||mode==='burst'?1:0,mirror:e.roleState.facing>0};
@@ -6337,7 +6343,8 @@
     ctx.globalAlpha=clamp(d.life/d.max,0,1)**2.05;
     ctx.beginPath();ctx.moveTo(-w,-6);ctx.lineTo(-6,3);ctx.lineTo(4,-2);ctx.lineTo(w,7);
     ctx.lineTo(w,k*h);ctx.lineTo(-w,k*h);ctx.closePath();ctx.clip();
-    if(p.size)sheetCell(p.image,p.frame,0,2,1,0,0,w,h);
+    if(p.cell!==undefined)drawFlightCell(ctx,p.image,p.cell,-w/2,-h/2,w,h);
+    else if(p.size)sheetCell(p.image,p.frame,0,2,1,0,0,w,h);
     else atlasCell(p.col,p.row,0,0,w,h);
     ctx.restore()
   }
@@ -8314,10 +8321,10 @@
   function openLootGuide(){state='lootguide';$('#hud').classList.add('hidden');show('loot-guide');renderLootGuide()}
   $('#loot-guide-menu-btn')?.addEventListener('click',openLootGuide);$('#loot-guide-back-btn')?.addEventListener('click',goMenu);
   spriteAtlas.addEventListener?.('load',()=>{drawEnemySprite.poseCache=null;if(state==='lootguide')renderLootGuide()});
-  // v300.7. Both sheets have sixteen 96px cells per row with a 2px gutter.
+  // v300.8. Both sheets have sixteen 96px cells per row with a 2px gutter.
   // The simulation drives these clocks. Drawing twice cannot advance a pose.
-  const flightSheet=loadBossAsset('assets/enemies/flight-motion-v307.webp',true);
-  const specialistSheet=loadBossAsset('assets/enemies/specialists-motion-v307.webp',true);
+  const flightSheet=loadBossAsset('assets/enemies/flight-fleet-v308.webp',true);
+  const specialistSheet=loadBossAsset('assets/enemies/specialists-fleet-v308.webp',true);
   const flightClips={wing:0,drone:1,turret:2,'wake-jackal':3,'bell-tender':4,'iris-scarab':5,'splice-moth':6};
   const flightHz=[1.32,.95,.76,1.55,.93,.84,1.76];
   const clipIndex=e=>flightClips[e.combatRole]??flightClips[e.type]??0;
@@ -8331,7 +8338,7 @@
     const yaw=Math.atan2(-vy,Math.max(Math.abs(vx),26));
     let goal=fixed?0:clamp(yaw,-1.12,1.12);
     if(id===2)goal*=.72;
-    if(id===4||id===5)goal=mode==='windup'||mode==='burst'?0:clamp(goal,-.56,.56);
+    if(id===4||id===5)goal=mode==='windup'||mode==='burst'||mode==='braced'?0:clamp(goal,-.56,.56);
     // Angle a flanker into the U-turn before the rear burst. Flip by
     // rotating a rigid ship around its center, never collapsing its width.
     if(id===3){
@@ -8404,8 +8411,15 @@
   }
   function flightPose(e,id){
     const phase=flightPhaseOf(e);
+    // Rows 6-9 hold true roll views for wings and drones. Use the
+    // vertical component of heading so a full circle never snaps at pi.
+    if(id<2&&!settings.reducedMotion&&!e.rangeTarget&&!e.lurk){
+      const bank=clamp(Math.sin(fieldHeading(e))/.84,-1,1);
+      if(Math.abs(bank)>.085)return 96+id*32+Math.round(15.5*(1+bank))
+    }
     if(id<3)return id*32+Math.floor(phase*32);
     const base=(id-3)*64,deploy=e.deploy||0;
+    if(settings.reducedMotion)return base+(deploy>=.5?48:0);
     if(deploy<=0)return base+Math.floor(phase*32);
     if(deploy>=1)return base+48+Math.floor(phase*16);
     return base+32+Math.round(deploy*15)
@@ -8443,7 +8457,7 @@
     }else drawFlightCell(ctx,flightSheet,frame,-w/2,-h/2,w,h);
     if(charge>0&&id!==0){
       const turret=id===2;
-      ctx.save();ctx.translate(turret?-17:-23,turret?-10:-1);ctx.globalCompositeOperation='lighter';
+      ctx.save();ctx.translate(turret?-17:-21,turret?-8:-1);ctx.globalCompositeOperation='lighter';
       ctx.globalAlpha=.84*charge;ctx.fillStyle=turret?'#ff3ea5':'#ff9825';ctx.beginPath();ctx.arc(0,0,2+charge*4,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#fff6e3';ctx.beginPath();ctx.arc(0,0,1+2*charge,0,Math.PI*2);ctx.fill();ctx.restore()
     }
