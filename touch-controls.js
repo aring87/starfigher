@@ -44,9 +44,9 @@
   // Precision flight: actual displacement, no guessed movement or speed-dependent anchor shifts.
   const CALM_SPEED=.45,STEERING_KEY='starfighter-touch-steering-v1';
   const STEERING=Object.freeze({
-    fine:Object.freeze({reach:.85,dead:.035,calm:.62,curve:1.4}),
-    balanced:Object.freeze({reach:.70,dead:.025,calm:.55,curve:1}),
-    responsive:Object.freeze({reach:.56,dead:.02,calm:.49,curve:.94})
+    fine:Object.freeze({reach:.85,dead:.035,calm:.62,curve:1.4,rolloff:.95}),
+    balanced:Object.freeze({reach:.70,dead:.025,calm:.55,curve:1,rolloff:.8}),
+    responsive:Object.freeze({reach:.56,dead:.02,calm:.49,curve:.94,rolloff:.5})
   });
   const validSteering=key=>Object.hasOwn(STEERING,key)?key:'balanced';
   const TAPS=['force','mount','delta','pause','tree'];
@@ -78,11 +78,21 @@
       const f=steering();if(!f)return{held:false,x:0,y:0,push:0,calm:true};
       const dx=(f.x-f.baseX)/f.radius,dy=(f.y-f.baseY)/f.radius,far=Math.hypot(dx,dy),push=Math.min(1,far);
       const calm=push<=profile.calm;
-      if(push<=profile.dead)return{held:true,x:0,y:0,push,calm,finger:f};
+      // Leave a correction band around a 2.5 CSS pixel stop.
+      // No inertia or time filter. The same position gives the same speed
+      // going out and coming back, even after the floating base has moved.
+      const stop=Math.max(profile.dead,Math.min(.13,2.5/f.radius));
+      if(push<=stop)return{held:true,x:0,y:0,push:0,calm,finger:f};
+      const end=Math.min(profile.calm,Math.max(stop+.07,10/f.radius));
+      const brake=push>=end?1:1-((end-push)/(end-stop))**3;
       // The inner response is progressive, with room for tiny corrections. At CALM both
       // branches give exactly 45% of flight speed, and the outer travel reaches 100%.
-      const out=calm?Math.pow((push-profile.dead)/(profile.calm-profile.dead),profile.curve):CALM_SPEED+(1-CALM_SPEED)*(push-profile.calm)/(1-profile.calm);
-      return{held:true,x:dx/far*out,y:dy/far*out,push,calm,finger:f};
+      // Retain 45% at the precision boundary and 100% at the rim.
+      // A small pullback from full travel now sheds speed more quickly.
+      const outer=calm?0:(push-profile.calm)/(1-profile.calm);
+      const cruise=outer-profile.rolloff*outer*outer*(1-outer);
+      const out=calm?Math.pow((push-profile.dead)/(profile.calm-profile.dead),profile.curve):CALM_SPEED+(1-CALM_SPEED)*cruise;
+      return{held:true,x:dx/far*out*brake,y:dy/far*out*brake,push,calm,finger:f};
     }
     function frame(now){
       const s=stick(now),pressed={confirm:false,back:false,menuPause:false};
@@ -264,7 +274,7 @@
       nodes.stick.classList.toggle('held',s.held);nodes.stick.classList.toggle('calm',s.held&&s.calm);
       nodes.fire.classList.toggle('held',pad.holds('fire'));
       if(s.held){
-        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/pad.profile.reach;
+        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=s.push*f.radius/far/pad.profile.reach;
         nodes.stick.style.transform=`translate(${(f.showX-box.left).toFixed(1)}px,${(f.showY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
         nodes.knob.style.transform=`translate(${((f.x-f.baseX)*reach).toFixed(1)}px,${((f.y-f.baseY)*reach).toFixed(1)}px)`;
       }else{nodes.stick.style.transform='';nodes.knob.style.transform=''}

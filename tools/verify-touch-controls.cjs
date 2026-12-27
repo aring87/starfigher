@@ -113,6 +113,36 @@ test('all three steering profiles give increasing gain, no prediction, and smoot
   }
   const p=T.createPad();assert.equal(p.profile,T.STEERING.balanced);p.setProfile('fine');assert.equal(p.profile,T.STEERING.fine);p.setProfile('invalid');assert.equal(p.profile,T.STEERING.balanced);
 });
+test('a small pullback slows the ship without requiring a new touch or a delayed stop',()=>{
+  const p=T.createPad(),r=59.5*p.profile.reach;
+  p.press(1,'stick',0,0,r);p.move(1,r,0);near(p.frame().moveX,1);
+  p.move(1,r-5,0);const v=p.frame().moveX;
+  assert.ok(v>.77&&v<.84);near(p.frame(10000).moveX,v);
+  p.release(1);near(p.frame().moveX,0)
+});
+test('centering tolerates thumb jitter, even after dragging the base or holding fire',()=>{
+  for(const key of ['fine','balanced','responsive'])for(const half of [36,60,66]){
+    const p=T.createPad(key),r=half*p.profile.reach;
+    p.press(1,'stick',100,100,r);p.press(2,'fire');p.move(1,100+r+12,100);
+    near(p.frame().moveX,1);
+    for(const [x,y] of [[2.4,0],[-1.5,1.9],[0,-2.45],[1,0],[0,0]]){
+      p.move(1,112+x,100+y);const state=p.frame();near(state.moveX,0);near(state.moveY,0);assert.ok(state.fire);
+    }
+    p.move(1,109,100);assert.ok(p.frame().moveX<0);
+    p.move(1,112-r,100);near(p.frame().moveX,-1);
+    p.release(1);near(p.frame().moveX,0);
+  }
+});
+test('returning to center stops the actual ship on the next poll and leaves it still',()=>{
+  const g=flying(),a=g.api;g.down(1,'stick',150,730);g.move(1,187,730);
+  a.pollController();a.update(1/60);const x=a.player.x,y=a.player.y;
+  for(let i=0;i<60;i++){
+    g.move(1,150+2*Math.sin(i),730+2*Math.cos(i));a.pollController();a.update(1/60);
+    near(a.player.x,x);near(a.player.y,y)
+  }
+  g.move(1,145,730);a.pollController();a.update(1/60);assert.ok(a.player.x<x);
+  const stopped=a.player.x;g.up(1);a.pollController();a.update(1/60);near(a.player.x,stopped)
+});
 test('the tablet setting persists and changes real ship response',()=>{
   const g=flying(),a=g.api,select=g.document.querySelector('#touch-steering');
   const speed=()=>{g.down(1,'stick',150,730);g.move(1,160,730);a.pollController();const f=a.padFrame;g.up(1);return f.moveX*(f.precision?.45:1)};

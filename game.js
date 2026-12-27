@@ -5293,7 +5293,7 @@
   // A tablet samples one weak spot's colors in a picture. Another that needs it at the same moment keeps its last ones for one picture more.
   const lastPalettes=new WeakMap();let paletteTime=-1;
   function socketPalette(asset,rect,options){
-    const owner=boss||miniBoss;if(!touchAPI?.light||!owner||options.seed===undefined||nativeSpritePartCapture)return nativeMaterialPalette(asset,rect,options);
+    const owner=boss||miniBoss;if(options.surface||!touchAPI?.light||!owner||options.seed===undefined||nativeSpritePartCapture)return nativeMaterialPalette(asset,rect,options);
     let last=lastPalettes.get(owner);if(!last)lastPalettes.set(owner,last=new Map());
     if(!nativePaletteCache.has(nativePaletteKey(asset,rect,options))){const before=last.get(options.seed);if(paletteTime===t&&before?.sealed.width>1)return before;paletteTime=t}
     const palette=nativeMaterialPalette(asset,rect,options);last.set(options.seed,palette);return palette
@@ -9087,6 +9087,110 @@
     const high=Math.max(r,g,b),low=Math.min(r,g,b),span=high-low;if(!span)return 0;
     return ((high===r?(g-b)/span:high===g?(b-r)/span+2:(r-g)/span+4)*60+360)%360
   }
+  // Surface light for the original three organs in each mini-boss pose.
+  // Angle of the upper seam, core travel, fin color and core color.
+  // Lower seams mirror the upper fin, except for Static's forked lower trace.
+  const miniInlays=[
+    [ .64,'ribs',  0x36dfff,0xde79ff], // Scrapper
+    [ .28,'stack', 0x4affa9,0xff9e25], // Smelter
+    [-.67,'vein',  0x66ff75,0xc0ff49], // Hound
+    [-.83,'split', 0xbb81ff,0xe194ff], // Splinter
+    [-.63,'vein',  0x18ffbf,0x63ffdc], // Briar
+    [-.69,'ribs',  0xff443f,0x91ff34], // Gullet
+    [-.78,'ribs',  0x9982ff,0xc079ff], // Static
+    [-.78,'bloom', 0xff6619,0xffb522], // Torch
+    [ .69,'iris',  0xb585ff,0x649fff], // Slingshot
+    [-.82,'ribs',  0xff469a,0x27eeff]  // Blackout
+  ];
+  // Generated once per sampled surface in the existing bounded palette cache.
+  // Extend the connected traces into their white centers and dark etched edges.
+  // The distance falloff is measured from the actual seam, never the hit circle.
+  function miniInlayPalette(data,w,h,weights,options){
+    const count=w*h,field=new Float32Array(count),sealed=new Uint8ClampedArray(count*4),
+      hot=new Uint8ClampedArray(count*4),emission=new Uint8ClampedArray(count*4);
+    const profile=miniInlays[options.miniType],rgb=profile[options.miniIndex===1?3:2];
+    const tint=[rgb>>16,(rgb>>8)&255,rgb&255];
+    const gills=options.miniType===5&&options.miniIndex===1;
+    const weld=options.miniType===1&&options.miniIndex!==1;
+    const glass=options.miniType===3||options.miniType===8&&options.miniIndex===1;
+    const broad=glass||options.miniType===7&&options.miniIndex===1;
+    for(let p=0;p<count;p++){
+      // Gullet and Smelter have dim traces between the bright links.
+      const q=p*4,r=data[q],g=data[q+1],b=data[q+2];
+      const link=gills?Math.min(g-r*.83,g-b):weld?Math.min(g-r,b-r):0;
+      if(link>16&&g>46&&data[q+3]>80)weights[p]=Math.max(weights[p],Math.min(255,(link-16)*4.4));
+      field[p]=Math.min(1,weights[p]/(gills||weld?105:145))
+    }
+    // Two chamfer sweeps give a narrow band of reflected light at the lip.
+    for(const dir of [1,-1]){
+      for(let p=dir>0?0:count-1;p>=0&&p<count;p+=dir){
+        if(!data[p*4+3]){field[p]=0;continue}
+        const x=p%w,row=p-dir*w,prev=x-dir>=0&&x-dir<w,next=x+dir>=0&&x+dir<w;
+        let f=field[p];
+        if(prev)f=Math.max(f,field[p-dir]-.105);
+        if(row>=0&&row<count)f=Math.max(f,field[row]-.105,prev?field[row-dir]-.15:0,next?field[row+dir]-.15:0);
+        field[p]=f
+      }
+    }
+    for(let p=0;p<count;p++){
+      const q=p*4,f=field[p];if(!f||!data[q+3])continue;
+      const r=data[q],g=data[q+1],b=data[q+2],peak=Math.max(r,g,b)/255;
+      const x=p%w,y=(p/w)|0,edge=Math.min(1,(.5+Math.min(x,w-1-x,y,h-1-y))/10);
+      const core=Math.max(Math.min(1,weights[p]/145),Math.min(1,f*1.6)*clamp((peak-.35)*2.15,0,1));
+      const alpha=edge*data[q+3],heat=clamp((peak-.34)*1.48,0,1),lip=f*f;
+      const light=broad?.34+.66*(r+g+b)/765:gills?1:.58+.42*peak;
+      for(let k=0;k<3;k++){
+        const color=tint[k];
+        sealed[q+k]=data[q+k]*.13+color*(.09+.19*peak);
+        hot[q+k]=color*light+(255-color)*(gills?.56:heat*heat*(broad?.54:.91));
+        emission[q+k]=color+(255-color)*heat*.61
+      }
+      sealed[q+3]=alpha*core;
+      hot[q+3]=alpha*Math.max(core,(gills?.92:weld?.72:broad?.39:.5)*lip);
+      emission[q+3]=alpha*lip*(broad?.35:.9)
+    }
+    return {sealed,hot,emission,weights}
+  }
+  function miniSurfaceState(e,node){
+    const local=coreExposure.view(e,node),live=nodeIsExposed(e,node);
+    if(node.destroyed||node.hp<=0||!bossDamageAllowed(e))return {live:false,frame:0,warn:false};
+    if(artInspection)return {live,frame:live?15:e.weakTelegraph>0?6:0,warn:e.weakTelegraph>0};
+    return signalShutters.read(e,node,local,live,settings.reducedMotion)
+  }
+  // This clip controls how much of the original luminous material is exposed.
+  // It contributes no pixels of its own. Vents light in order, fissures spread
+  // from their center and the circular drive opens from the pupil outwards.
+  function openMiniSeam(c,type,index,travel){
+    const profile=miniInlays[type],mode=index===1?profile[1]:'fin';
+    c.beginPath();
+    if(mode==='iris'||mode==='bloom'){
+      c.ellipse(mode==='iris'?60:48,48,84*travel,74*travel,0,0,Math.PI*2)
+    }else{
+      const angle=mode==='fin'?(index===0?profile[0]:type===6?.42:-profile[0]):
+        mode==='stack'||mode==='split'?Math.PI/2:mode==='vein'?.38:0;
+      const a=Math.cos(angle),b=Math.sin(angle),extent=70*travel;
+      const ordered=mode==='stack'||mode==='ribs';
+      const start=ordered?-73:-extent,end=ordered?-48+120*travel:extent;
+      c.moveTo(48+a*start+b*72,48+b*start-a*72);
+      c.lineTo(48+a*end+b*72,48+b*end-a*72);
+      c.lineTo(48+a*end-b*72,48+b*end+a*72);
+      c.lineTo(48+a*start-b*72,48+b*start+a*72);c.closePath()
+    }
+    c.clip()
+  }
+  function lightMiniSeam(c,palette,options,material){
+    const {frame,live,warn}=options.surface;
+    const strength=live?material.hotAlpha:warn?.27+.22*frame/15:frame?.2:material.hotAlpha;
+    if(!(strength>0)||material.destroyed||(!live&&options.highlight))return;
+    c.save();
+    if(frame<15&&(frame>0||warn))openMiniSeam(c,options.miniType,options.miniIndex,.08+.92*frame/15);
+    c.globalAlpha=strength;c.drawImage(palette.hot,0,0,96,96);
+    if(live){
+      c.globalCompositeOperation='screen';c.globalAlpha=.48+material.emissionAlpha;
+      c.drawImage(palette.emission,0,0,96,96)
+    }
+    c.restore()
+  }
   // Select the luminous material of the tracked organ, not a circular area of
   // armor. Segmented reactor bars may be separate components of the same hue.
   // All three layers are transparent outside those original source texels.
@@ -9121,6 +9225,7 @@
         weights[p]=Math.round(255*strength[p]*Math.min(1,edge/2))
       }
     }
+    if(options.surface)return miniInlayPalette(data,width,height,weights,options);
     const sealed=new Uint8ClampedArray(count*4),hot=new Uint8ClampedArray(count*4),emission=new Uint8ClampedArray(count*4);
     for(let p=0;p<count;p++){
       const at=p*4,weight=weights[p]/255;if(!weight)continue;
@@ -9138,7 +9243,7 @@
   let nativePaletteReadbackScope=null;
   function nativePaletteKey(asset,rect,options={}){
     if(!nativePaletteAssetIds.has(asset))nativePaletteAssetIds.set(asset,++nativePaletteAssetSerial);
-    return nativePaletteAssetIds.get(asset)+'/'+[rect.x,rect.y,rect.w,rect.h].map(v=>v.toFixed(3)).join('/')+'/'+(options.hue??'auto')+'/'+(options.hueSpread||38)+'/'+!!options.lowLight
+    return nativePaletteAssetIds.get(asset)+'/'+[rect.x,rect.y,rect.w,rect.h].map(v=>v.toFixed(3)).join('/')+'/'+(options.hue??'auto')+'/'+(options.hueSpread||38)+'/'+!!options.lowLight+(options.surface?'/inlay/'+options.seed:'')
   }
   function prefetchNativeMaterialReadbacks(samples){
     const pending=[],seen=new Set(),N=96,LIMIT=16;
@@ -9216,15 +9321,16 @@
   function drawAnatomicalSocketSample(asset,sourceRect,targetRect,options){
     if(!asset?.ready)return;
     const target=options.context||ctx,palette=socketPalette(asset,sourceRect,options),material=nativeCoreMaterialState(options),{destroyed,sealed}=material;
-    const kept=options.context?null:keptPart(palette.sealed,'socket',96,`${destroyed} ${sealed}`),c=kept?.brush||materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
+    const kept=options.context?null:keptPart(palette.sealed,'socket',96,`${destroyed} ${sealed}`+(options.surface?' '+options.surface.frame+' '+options.surface.live+' '+options.surface.warn:'')),c=kept?.brush||materialSocketContext,N=96,base=options.filter&&options.filter!=='none'?options.filter+' ':'',filtered=extra=>(base+extra).trim()||'none';
     if(!kept||kept.due){c.save();c.clearRect(0,0,N,N);c.shadowBlur=0;c.globalCompositeOperation='source-over';
-    c.filter=filtered(material.damage>0&&!destroyed?`brightness(${material.sealedBrightness.toFixed(3)}) saturate(.72)`:'');
-    c.globalAlpha=material.sealedAlpha;c.drawImage(palette.sealed,0,0,N,N);
-    if(material.hotAlpha>0){
+    c.filter=filtered(material.damage>0&&!destroyed&&!options.surface?.live?`brightness(${material.sealedBrightness.toFixed(3)}) saturate(.72)`:'');
+    c.globalAlpha=options.surface?1:material.sealedAlpha;c.drawImage(palette.sealed,0,0,N,N);
+    if(options.surface)lightMiniSeam(c,palette,options,material);
+    else if(material.hotAlpha>0){
       c.filter=filtered(sealed?`brightness(${material.hotBrightness.toFixed(3)}) saturate(1.18) hue-rotate(-18deg)`:material.damage>0?`brightness(${material.hotBrightness.toFixed(3)}) contrast(1.1)`:'');
       c.globalAlpha=material.hotAlpha;c.drawImage(palette.hot,0,0,N,N);
     }
-    if(material.emissionAlpha>0){
+    if(!options.surface&&material.emissionAlpha>0){
       c.filter=base||'none';c.globalCompositeOperation='screen';c.globalAlpha=material.emissionAlpha;c.drawImage(palette.emission,0,0,N,N)
     }
     // Retain the finished native scorch treatment for destroyed internal
@@ -9409,7 +9515,14 @@
       ctx.globalAlpha=baseAlpha*blend.mix;ctx.translate(there.dx-here.dx,there.dy-here.dy);ctx.drawImage(asset,blend.next%4*sw,Math.floor(blend.next/4)*sh,sw,sh,-width/2,-height/2,width,height);ctx.translate(here.dx-there.dx,here.dy-there.dy);ctx.globalAlpha=baseAlpha
     }else ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);
     if(hit>0){ctx.save();ctx.globalAlpha*=Math.min(.24,hit*2);ctx.filter='brightness(1.7) saturate(.85)';ctx.drawImage(asset,frame%4*sw,Math.floor(frame/4)*sh,sw,sh,-width/2,-height/2,width,height);ctx.restore()}
-    paintMiniBossWeakPoints(e,frame);ctx.restore();return true
+    if(blend?.mix>0){
+      // Use the same two source cells and registration as the hull during a crossfade.
+      const here=miniBossFrameRegistrationAt(e,frame),there=miniBossFrameRegistrationAt(e,blend.next),base=ctx.globalAlpha;
+      ctx.globalAlpha=base*(1-blend.mix);paintMiniBossWeakPoints(e,frame);
+      ctx.translate(there.dx-here.dx,there.dy-here.dy);ctx.globalAlpha=base*blend.mix;
+      paintMiniBossWeakPoints(e,blend.next)
+    }else paintMiniBossWeakPoints(e,frame);
+    ctx.restore();return true
   }
   function paintMiniBossWeakPoints(e,frameOverride){
     const nodes=activeWeakNodes(e),asset=miniBossSpriteFor(e.type),frame=frameOverride===undefined?miniBossFrame(e):((Math.trunc(frameOverride)%16)+16)%16,col=frame%4,row=Math.floor(frame/4),sw=(asset.naturalWidth||asset.width)/4,sh=(asset.naturalHeight||asset.height)/4;
@@ -9419,7 +9532,7 @@
       const index=node.miniIndex??0,point=miniBossCoreTracks[e.type]?.[frame]?.[index],offset=point?{dx:point[0],dy:point[1]}:miniBossNodeOffset(e,node),[rx,ry]=miniBossCoreProfiles[e.type]?.[index]||[12,12];
       const sourceRect={x:col*sw+(offset.dx/e.def.w+.5)*sw-rx*sw/e.def.w,y:row*sh+(offset.dy/e.def.h+.5)*sh-ry*sh/e.def.h,w:rx*2*sw/e.def.w,h:ry*2*sh/e.def.h};
       const cue=nodeMaterialCue(e,node,index),localHit=Number.isFinite(node.hitTime)?clamp(1-(e.clock-node.hitTime)/.14,0,1):0;
-      drawMaterialSocketSample(asset,sourceRect,{x:offset.dx,y:offset.dy,w:rx*2,h:ry*2},{frameBounds:{x:col*sw,y:row*sh,w:sw,h:sh},...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,hue:miniBossMaterialHues[e.type]?.[index],hueSpread:42,lowLight:true,seed:index+e.type*3})
+      drawMaterialSocketSample(asset,sourceRect,{x:offset.dx,y:offset.dy,w:rx*2,h:ry*2},{frameBounds:{x:col*sw,y:row*sh,w:sw,h:sh},...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,surface:miniSurfaceState(e,node),miniType:e.type,miniIndex:index,hue:miniBossMaterialHues[e.type]?.[index],hueSpread:42,lowLight:true,seed:index+e.type*3})
     }
   }
   // The armor is rendered separately from the baked hull and its cut masks.
@@ -9470,14 +9583,14 @@
       c.globalCompositeOperation='source-atop';c.fillStyle=key;c.fillRect(-half,-half,span,span);
       // A recessed occlusion shadow around each live joint changes into
       // reflected core light. Source-atop keeps holes and fins transparent.
-      if(bossDamageAllowed(e)){
+      if(!mini&&bossDamageAllowed(e)){
         const nodes=activeWeakNodes(e),motion=bossSpriteMotion(e);
         for(let i=0;i<nodes.length;i++){
           const node=nodes[i];if(node.destroyed||node.hp<=0)continue;
           const q=localWeakNode(e,node),x=q.dx*motion.x,y=q.dy*motion.y;
           if(!Number.isFinite(x+y))continue;
           const active=nodeIsExposed(e,node),tone=armorLight[armorType(e,i)];
-          const radius=(mini?22:28)*(active?1.18:1);
+          const radius=28*(active?1.18:1);
           const glow=c.createRadialGradient(x,y,0,x,y,radius);
           glow.addColorStop(0,active?tone+'a4':'#010413ca');
           glow.addColorStop(.52,active?tone+(hot?'54':'40'):'#01031761');
@@ -9503,9 +9616,8 @@ const signalShutters=(()=>{
   const tracking=new WeakMap(),cache=new Map();
   const sat=n=>Math.max(0,Math.min(1,n)),ease=t=>t*t*(3-2*t);
   const spectra=['#37e5ff','#d58aff','#ff436d','#ff9941','#72ff96','#86acff'];
-  const hues=[2,3,1,0,4,0,1,1,3,2],small=[0,3,4,1,0,4,1,3,5,2];
+  const hues=[2,3,1,0,4,0,1,1,3,2];
   function color(e,i){
-    if(e.kind==='mini')return e.type===0&&i===1?1:small[e.type]??0;
     return e.epic?(e.epicId===0?1:4):hues[e.type]??1
   }
   function read(e,n,local,open,calm){
@@ -9570,13 +9682,13 @@ const signalShutters=(()=>{
     cache.set(key,tex);return tex
   }
   function draw(c,e,nodes,point,view,exposed,calm,angle=0){
-    const rendered=armorLoaded(),mini=e.kind==='mini';
+    const rendered=armorLoaded();
     const points=nodes.map(n=>n.destroyed||n.hp<=0?null:point(e,n));
     for(let i=0;i<nodes.length;i++){
       const n=nodes[i],p=points[i];
       if(!p||!Number.isFinite(p.x+p.y+p.r)){tracking.delete(n);continue}
       const s=read(e,n,view(e,n),exposed(e,n),calm);
-      const side=mini?i!==1:e.type===2?i<2:false;
+      const side=e.type===2&&i<2;
       const lean=side?(i===0?-.38:.38):0;
       c.save();c.translate(p.x,p.y);c.rotate(angle+lean);
       c.imageSmoothingEnabled=true;
@@ -9610,7 +9722,7 @@ const signalShutters=(()=>{
 })();
 
   function drawSignalShutters(e){
-    if(!e||!bossDamageAllowed(e)||e.leaving!=null&&e.kind==='boss'&&e.leaving>0)return;
+    if(!e||e.kind==='mini'||!bossDamageAllowed(e)||e.leaving!=null&&e.kind==='boss'&&e.leaving>0)return;
     signalShutters.draw(ctx,e,activeWeakNodes(e),worldWeakNode,(actor,n)=>coreExposure.view(actor,n),nodeIsExposed,settings.reducedMotion,bossVisualAngle(e))
   }
   function drawMiniBossWeakPoints(e){ctx.save();applyEnemyPose(e,true);paintMiniBossWeakPoints(e);ctx.restore()}
@@ -9899,7 +10011,7 @@ const signalShutters=(()=>{
       if(!lightArmor(miniBoss,()=>drawNativeFracturedBody(miniBoss,()=>paintMiniBossNativeBody(miniBoss)))){
         atlasCell(2,2,0,0,miniBoss.def.w,miniBoss.def.h);
       }
-      ctx.restore();drawSignalShutters(miniBoss);drawMiniBossFireFlash(miniBoss)
+      ctx.restore();drawMiniBossFireFlash(miniBoss)
     }
     if(boss&&!boss.hidden){
       const d=boss.def,c=boss.epic?(boss.epicId===0?'#ee4cff':'#78ff56'):(boss.phase===1?d.c1:d.c2),hit=boss.hitFlash||0,frame=Math.floor(boss.clock*5)%2,row=boss.epic?0:boss.phase-1,size=boss.epic?292:boss.type===4?262:boss.type===5?232:boss.type===6?prismWardenRenderWidth:boss.type===7?gravebellRenderSize:boss.type===8?solarHydraRenderSize:boss.type===9?omegaHeartRenderSize:224;
