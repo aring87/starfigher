@@ -27,11 +27,17 @@ test('it comes after Kite Station and its film, before Mission 10, and changes n
   assert.deepEqual([...sandbox.STARFIGHTER_STAGES.map(s=>s.id)],[1,2,3,4,5,6,7,8,9,10]);assert.equal(a.profile.checkpoint.story,'tether');
   const rush=game();rush.a.start('rush');rush.a.advanceAfterApex(10);assert.equal(rush.a.story,null);
 });
-test('nobody shoots, nobody attacks, and every line is read once and in order',()=>{
+test('only the Lodestar pair attacks between holds and all dialogue stays in order',()=>{
   for(const seed of [1,2]){
-    const {a,films}=climb(seed),said=[];let foes=0;
-    run(a,()=>!a.story,()=>{a.player.inv=1;foes+=a.enemies.length+a.enemyShots.length;const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(a.story?.hold&&a.story.hold.age>1.5)press(a,2)});
-    assert.equal(foes,0);assert.deepEqual([...said.map(c=>c.voice)],['K.101','K.102','K.103','K.104','K.105','K.106','K.107','K.108','K.109']);
+    const {a,films}=climb(seed),said=[];let foes=0,volleys=0;
+    run(a,()=>!a.story,()=>{a.player.inv=1;
+      if(a.story?.duel){
+        assert.equal(a.story.step,'free2');assert.equal(a.story.hold,null);
+        assert.ok(a.enemies.every(e=>e.pairRole));assert.ok(a.enemyShots.every(b=>b.pairShot));
+        if(a.enemyShots.length)volleys++
+      }else foes+=a.enemies.length+a.enemyShots.length;
+      const c=a.line;if(c&&c.voice!==said.at(-1)?.voice)said.push(c);if(a.story?.hold&&a.story.hold.age>1.5)press(a,2)});
+    assert.equal(foes,0);assert.ok(volleys>0);assert.deepEqual([...said.map(c=>c.voice)],['K.101','K.102','K.103','K.104','K.105','K.106','K.107','K.108','K.109']);
     for(const c of said){assert.equal(c.length,record[c.voice].seconds,c.line)}
     assert.equal(a.story,null);assert.equal(a.currentStage().id,10);assert.equal(a.clock,0);assert.deepEqual(films,[10],'The film does not play twice');
     assert.equal(a.profile.checkpoint.story,undefined);assert.equal(a.profile.checkpoint.wave,10);

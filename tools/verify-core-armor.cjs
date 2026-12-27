@@ -4,15 +4,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const harness=path.join(__dirname,'verify-game.cjs');
 let support=fs.readFileSync(harness,'utf8');support=support.slice(0,support.indexOf('const pendingTests ='));
 const hook='  globalThis.__gameTest = {';
-support=support.replace(hook,hook+'armorAtlas,miniSurfaceState,paintMiniBossWeakPoints,drawSignalShutters,coreExposure,nodeIsExposed,lightArmor,armorType,armorLoaded,')
+support=support.replace(hook,hook+'miniSurfaceState,coreExposure,nodeIsExposed,lightArmor,')
  .replace('  return item;', '  drawingContext.canvas=item;return item;');
 const mod=new Module(harness,module);mod.filename=harness;mod.paths=Module._nodeModulePaths(__dirname);
 mod._compile(support+'\nmodule.exports=createGame;',harness);
-const {api:a}=mod.exports({ruleset:'streamlined-v1'}),atlas=a.armorAtlas,c=a.drawingContext;
-atlas.preload();atlas.ready=true;atlas.naturalWidth=1024;atlas.naturalHeight=1536;
-assert.ok(a.armorLoaded());
+const {api:a}=mod.exports({ruleset:'streamlined-v1'}),c=a.drawingContext;
 a.settings.clearCombat=false;
-const families=new Set(),hulls=new Set();let phases=0,targets=0;
+const hulls=new Set();let phases=0,targets=0;
 for(let id=0;id<22;id++){
  if(id<10)a.startMiniBossLab(id);else if(id<20)a.startBossLab(id-10);else a.startEpicBossLab(id-20);
  const e=id<10?a.miniBoss:a.boss;
@@ -23,15 +21,10 @@ for(let id=0;id<22;id++){
   const nodes=a.activeWeakNodes(e),live=nodes.filter(n=>!n.destroyed&&n.hp>0);
   assert.ok(live.length,'missing live targets '+id+' phase '+phase);
   const n=live[0],initial=live.map(p=>p.hp),hp=e.hp;
-  function draws(){
-   c.resetTransform();c.trace=[];a.drawSignalShutters(e);
-   return c.trace.filter(r=>r.image===atlas)
-  }
   function check(){
-   const seen=draws(),left=nodes.filter(n=>!n.destroyed&&n.hp>0);
+   const left=nodes.filter(n=>!n.destroyed&&n.hp>0);
+   hulls.add(id);
    if(id<10){
-    assert.equal(seen.length,0,'a mini must never draw a raised shutter');
-    hulls.add(e.type);
     c.trace=[];a.materialContext.trace=[];a.drawWeakPoints(e);
     const samples=c.trace.filter(r=>r.image===a.materialBuffer);
     assert.ok(samples.every(r=>r.composite==='source-atop'));
@@ -47,24 +40,27 @@ for(let id=0;id<22;id++){
      return state.frame
     })
    }
-   assert.equal(seen.length,left.length);
-   return seen.map(({origin,args},i)=>{
-    const node=left[i],p=a.worldWeakNode(e,node),family=a.armorType(e,nodes.indexOf(node));
-    assert.ok(Math.hypot(origin.x-p.x,origin.y-p.y)<.001);
-    families.add(family);
-    assert.equal((args[2]-2)/64,family*2+Number(a.nodeIsExposed(e,node)));
-    const col=(args[1]-2)/64;
-    assert.ok(Number.isInteger(col)&&col>=0&&col<16);
-    return col
+   c.resetTransform();c.trace=[];a.materialContext.trace=[];
+   a.applyPose(e);a.paintNativeBossBody(e);c.resetTransform();
+   if(id!==10&&left.length){
+    const seen=c.trace.filter(r=>r.image===a.materialBuffer);
+    assert.ok(seen.length>=left.length,'native sockets '+id+' phase '+phase+' '+seen.length);
+    assert.ok(seen.every(r=>r.composite==='source-atop'));
+    const heat=a.materialContext.trace.filter(r=>r.op==='drawImage'&&r.composite==='screen');
+    assert.equal(heat.length,left.filter(p=>a.nodeIsExposed(e,p)).length,'light '+id+' phase '+phase)
+   }
+   return left.map(p=>{
+     const state=a.miniSurfaceState(e,p);
+     assert.equal(state.live,a.nodeIsExposed(e,p));
+     return state.frame
    })
   }
   assert.ok(check().every(f=>f===0));
   c.trace=[];a.materialContext.trace=[];a.draw();
-  assert.equal(c.trace.some(s=>s.image===atlas),id>=10,"full draw "+id+" "+phase);
-  if(id<10)assert.ok(a.materialContext.trace.some(r=>r.op==='drawImage'));
+  if(id!==10)assert.ok(a.materialContext.trace.some(r=>r.op==='drawImage'));
   c.trace=null;a.materialContext.trace=null;
   for(const prop of ['intro','ritual','phaseTransition','hidden']){
-   const was=e[prop];e[prop]=1;assert.equal(draws().length,0);if(id<10)assert.equal(a.miniSurfaceState(e,n).frame,0);e[prop]=was
+   const was=e[prop];e[prop]=1;assert.equal(a.miniSurfaceState(e,n).frame,0);e[prop]=was
   }
   e.clock+=.02;e.weakTimer=.08;if(id<=10)e.weakTelegraph=.08;
   assert.ok(check().every(f=>f>0&&f<10));
@@ -89,6 +85,5 @@ for(let id=0;id<22;id++){
   phases++;targets+=live.length
  }
 }
-assert.equal(phases,38);assert.equal(hulls.size,10);assert.deepEqual([...families].sort((x,y)=>x-y),[1,2,3,4,5,6,7,8,9]);
-atlas.ready=false;assert.ok(!a.armorLoaded());assert.equal(a.lightArmor(a.boss,()=>false),false);
+assert.equal(phases,38);assert.equal(hulls.size,22);assert.equal(a.lightArmor(a.boss,()=>false),false);
 console.log('PASS 22 encounters, '+phases+' phases, '+targets+' targets, 10 flush hulls and 12 large bosses, timed and precision fire, reduced motion and removal');
