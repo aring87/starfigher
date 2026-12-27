@@ -126,6 +126,45 @@
       ctx.save();ctx.translate(g.x,g.y-f*2.4);ctx.rotate(clamp(g.vy/420,-.4,.4));ctx.scale(k,k);
       wing(2,glide?f*.92:.14+.86*Math.sin(g.beat-.24),.86,4);ctx.drawImage(im,0,0,144,142,-72,-100,144,142);wing(1,f,1,0);ctx.restore();
     }
+    // The sky painting has a fixed sun. Project its path onto the water
+    // before the three cloud layers. No particles or input state are changed.
+    function sunRoad(sway,rise){
+      const sunX=763,sunY=279+sway*.4+rise*6,horizon=sunY+59;
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      glow(sunX,sunY,100+warm*45,'255,176,76',.24);
+      ctx.save();ctx.translate(sunX,sunY);ctx.scale(1,.05);
+      glow(0,0,334,'255,194,106',.26+warm*.13);ctx.restore();
+      ctx.fillStyle='#ffe5ad';
+      for(let i=0;i<72;i++){
+        const phase=i*2.39996,t=calm?0:clock,depth=(i+.5)/72;
+        const z=.14+depth*depth*.86;
+        const y=horizon+z*190,x=sunX+Math.sin(phase+t*.39)*(14+z*95);
+        ctx.globalAlpha=(.15+.14*Math.sin(phase*4+t*2.6))*(1-depth*.73);
+        ctx.fillRect(x-z*15,y,3+z*(31+16*Math.cos(phase+t)),.5+z*1.5)
+      }
+      ctx.restore()
+    }
+    // Bank and engine pressure determine the visible length of each tip trail.
+    function wingMist(){
+      if(calm||stage==='fall'&&age<2.3)return;
+      const lift=clamp(.11+Math.abs(ship.vy)*.0025+kick*.62+lit*.14+ship.loop*.46);
+      const [x,y]=place(),length=120+160*lift;
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle());
+      ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      for(const side of [-1,1]){
+        const sy=side*41*ship.roll;
+        const haze=ctx.createLinearGradient(-18,sy,-length,sy);
+        haze.addColorStop(0,'#fff3d000');haze.addColorStop(.16,'#fff4dd');haze.addColorStop(1,'#fff4dd00');
+        ctx.strokeStyle=haze;
+        for(const broad of [true,false]){
+          ctx.globalAlpha=lift*(broad?.09:.39);ctx.lineWidth=broad?6:1.2;
+          ctx.beginPath();ctx.moveTo(-18,sy);
+          ctx.bezierCurveTo(-60,sy+3*side,-length*.74,sy+side*10,length*-1,sy+side*13+ship.vy*.09);
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+    }
     function drawShip(){
       const [x,y]=place(),im=pictures.ship,k=shipScale;ctx.save();ctx.translate(x,y);ctx.rotate(angle());
       // Seen edge-on for a moment in the middle of the roll, never as a line.
@@ -152,6 +191,7 @@
       ctx.setTransform(k,0,0,k,(bw-W*k)/2,(bh-H*k)/2);ctx.imageSmoothingQuality='high';
       const im=pictures,sway=calm?0:(ship.y-240)*-.022,rise=climb;
       if(ready(im.sky))ctx.drawImage(im.sky,-14,-8+sway*.4+rise*6,W+28,H+16);
+      sunRoad(sway,rise);
       strip(im.far,.575,292+rise*14+sway,scroll*.09);
       strip(im.mid,.6,318+rise*30+sway*1.7,scroll*.36);
       if(stage==='sun'&&age>gapFrom){
@@ -170,7 +210,7 @@
         const u=p.age/p.life,r=p.r*(1+u*(p.dark?2.9:1.5)),a=p.a*Math.min(1,p.age*9)*(1-u)*(p.dark?1:.8);ctx.globalAlpha=a;puff(p,r,!p.dark);
       }
       ctx.globalAlpha=1;for(const g of gulls)gull(g);
-      drawShip();
+      wingMist();drawShip();
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
       for(const p of sparks){const a=1-p.age/p.life;ctx.strokeStyle=p.blue?`rgba(150,218,255,${a})`:`rgba(255,${150+90*a|0},70,${a})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);ctx.stroke()}ctx.restore();
       for(const p of spray){const u=p.age/p.life,r=p.r*(1+u*1.4);ctx.globalAlpha=.75*(1-u);puff(p,r,true)}ctx.globalAlpha=1;

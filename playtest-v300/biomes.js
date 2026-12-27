@@ -1407,7 +1407,331 @@
       }
       return kit
     }
+    // One cropped Blender animation per sector. Keep only the active model.
+    // The environment owns its clock and never consumes a combat random number.
+    const landmarks={
+      // focal point, diameter, seconds per cycle, roll, depth of haze, key light
+      fleet:     [710,128,298,10,-.30,.78,'#93bfff'],
+      carrier:   [190, 20,185,12, .05,  0,'#ffc781'],
+      feeding:   [284,400,220,15, .73,.43,'#fc7e73'],
+      trains:    [710,466,252, 5,-.16,.88,'#ff8034'],
+      glassworks:[225, 21,188, 7, .40,.79,'#93dcff'],
+      furnace:   [760, 57,296, 4,-.30,.86,'#ff8831'],
+      shelf:     [676,168,224, 4,-.15,.64,'#79fae5'],
+      drop:      [392,135,188, 5,-.48,.52,'#58bdfc'],
+      bridge:    [728,108,135, 6, .10,.29,'#7dd0fa'],
+      cathedral: [642,110,308, 9,-.47,.78,'#b0acff'],
+      lightless: [287,452,243,10, .25,.53,'#6be0ff'],
+      geode:     [742,394,312, 8, .77,.73,'#c28aff'],
+      canopy:    [668,142,214, 7, .38,.76,'#f2d781'],
+      harvest:   [260,104,168, 6,-.17,.63,'#70e9be'],
+      clearing:  [723,153,208, 9,-.38,.67,'#ffdf93'],
+      shape:     [726,118,286, 6, .74,.45,'#a379e5'],
+      throat:    [345, 46,322, 4,-.38,.78,'#ff6472'],
+      chamber:   [730,446,295, 6, .72,.50,'#6df8ae'],
+      dead:      [633,370,234,11,-.31,.95,'#9cdcff'],
+      calls:     [740,387,185, 7, .38,.93,'#81c2ff'],
+      shield:    [238,374,252, 8,-.48,.93,'#7cffe6'],
+      mirrors:   [261,128,257, 8, .21,.73,'#ffdd79'],
+      scar:      [775,116,196, 6,-.38,.57,'#ff8543'],
+      bell:      [143, 66,154,10, .38,  0,'#cb9cf8'],
+      clockwork: [433,143,224, 8,-.37,.85,'#ffcf78'],
+      slow:      [288,285,235,13, .34,.78,'#b199ff'],
+      edge:      [252,119,156, 6,-.68,  0,'#ff9d63'],
+      turned:    [692,144,279, 8, .21,.74,'#9d9dff'],
+      quiet:     [308,386,168,12, .52,  0,'#c69af2'],
+      inside:    [735,222,264,10, .12,.54,'#ffbeed']
+    };
+    let relief=null,sector=0;
+    function loadRelief(stage){
+      const id=stage.story?0:stage.id;
+      if(sector===id)return;
+      sector=id;relief=null;
+      if(id>=1&&id<=10&&root.Image){
+        relief=new root.Image();relief.decoding='async';
+        relief.src='assets/field/depth-'+id+'-v312.webp'
+      }
+    }
+    function spill(c,color,x,y,w,h,power){
+      const lamp=dot(color);if(!lamp||power<=.001)return;
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=power;
+      c.drawImage(lamp,x-w,y-h,2*w,2*h);c.restore()
+    }
+    function skylight(c,color,x,y,w,h,lean,power){
+      const ray=shaft(color);if(!ray||power<.001)return;
+      c.save();c.globalAlpha*=power;c.globalCompositeOperation='lighter';
+      c.translate(x,y);c.rotate(lean);c.drawImage(ray,-w/2,0,w,h);
+      c.globalAlpha*=.55;c.drawImage(ray,-w*.045,0,w*.18,h*.86);c.restore()
+    }
+    // Structures connect to the same moving plane as their supports.
+    function anchor(c,id,x,y,r,key){
+      c.save();c.translate(x,y);c.scale(r/260,r/260);c.globalAlpha*=.92;
+      function beam(ax,ay,bx,by,w,color){
+        c.strokeStyle='#070e18';c.lineWidth=w+3;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+        c.strokeStyle=color;c.lineWidth=w;c.stroke()
+      }
+      if(id===7){
+        for(let j=0;j<6;j++){
+          const a=7+j*35,w=10+5*j;
+          for(const s of [-1,1]){
+            beam(s*w,a,s*(w+5),a+35,4,'#576678');
+            beam(s*w,a,-s*(w+5),a+35,1.5,'#4e5864')
+          }
+          beam(-w-2,a,w+2,a,4,'#73858e')
+        }
+        beam(0,0,0,49,18,'#253240');beam(-22,30,22,30,8,'#455262')
+      }else{
+        const up=y<270?-1:1;
+        for(const sign of [-1,1]){
+          beam(sign*42,up*14,sign*122,up*183,13,'#48302f');
+          beam(sign*26,up*25,sign*50,up*200,24,'#352533');
+          beam(sign*20,up*25,sign*43,up*200,4,'#945039')
+        }
+        c.beginPath();c.arc(0,0,106,0,Math.PI*2);c.fillStyle='#140f1c';c.fill();
+        c.strokeStyle='#744731';c.lineWidth=8;c.stroke();
+        spill(c,key,-16,-9,152,132,.55)
+      }
+      c.restore()
+    }
+    // A shallow disc of dust bends around the projected event horizon. Split
+    // the front and back at the equator so the far side disappears behind it.
+    function accretion(view,x,y,r){
+      if(view.clear||r<56)return;
+      const c=view.ctx,t=view.calm?0:view.t;
+      c.save();c.translate(x,y);c.rotate(-.16);c.globalCompositeOperation='lighter';c.lineCap='round';
+      for(let i=0;i<38;i++){
+        const orbit=1.58+hash(i,36)*1.4;
+        const a=hash(i,15)*6.283+t*1.55/Math.pow(orbit,1.5),depth=Math.sin(a);
+        if(depth<0&&Math.abs(Math.cos(a)*orbit)<1.09)continue;
+        const k=1/(1-depth*.14),len=.013+.1*hash(i,25);
+        c.strokeStyle=depth<0?'#ffa254':'#ffe8a4';
+        c.globalAlpha=(.24+.21*depth+.09*hash(i,12))*smooth((orbit-1.5)*2);
+        c.lineWidth=.65+hash(i,31)*1.45;c.beginPath();
+        for(let j=0;j<=3;j++){
+          const b=a+j*len/3;c.lineTo(r*orbit*Math.cos(b)*k,r*orbit*Math.sin(b)*k*.19+(hash(i,9)-.5)*r*.094)
+        }
+        c.stroke()
+      }
+      c.restore()
+    }
+    // The same broad light also catches the edge of the surface on the
+    // opposite side of the flight lane. Cache the falloff instead of filtering.
+    function wash(c,key,x,y,w,h,power){
+      if(power<=.002)return;
+      const id='mist'+key;
+      if(!dots.has(id)){
+        const pic=canvasOf(128,128),brush=pic.getContext('2d');if(!brush)return;
+        const fade=brush.createRadialGradient(64,64,0,64,64,64);
+        fade.addColorStop(0,key);fade.addColorStop(.34,key+'ac');fade.addColorStop(.72,key+'30');fade.addColorStop(1,key+'00');
+        brush.fillStyle=fade;brush.fillRect(0,0,128,128);dots.set(id,pic)
+      }
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=power;c.imageSmoothingEnabled=true;
+      c.drawImage(dots.get(id),x-w,y-h,w*2,h*2);c.restore()
+    }
+    function poseAt(c,x,y,size,roll,frame,alpha){
+      if(!relief?.complete||relief.naturalWidth!==1536||relief.naturalHeight!==768||alpha<.01)return;
+      const f=Math.floor(frame),frac=frame-f;
+      c.save();c.translate(x,y);c.rotate(roll);c.imageSmoothingEnabled=true;
+      const stamp=i=>c.drawImage(relief,i%8*192+2,(i>>3)*192+2,188,188,-size/2,-size/2,size,size);
+      // Interpolate through wraparound without doubling translucent silhouettes.
+      const strength=c.globalAlpha*alpha;
+      c.globalAlpha=strength*(1-frac)/(1-strength*frac);stamp(f&31);
+      if(frac>.001){c.globalAlpha=strength*frac;stamp((f+1)&31)}
+      c.restore()
+    }
+    // Backlit material in a perspective volume. Downstage fragments are larger
+    // and cross the frame faster. Only the outer banks carry substantial pieces.
+    function drift(c,view,key,kind,time,travel,gain){
+      const wind=kind==='leaf',hot=kind==='ember',foil=kind==='plate',air=kind==='air';
+      const count=foil?13:wind?21:air?19:31,seed=view.stage.id*19+view.zone;
+      c.save();c.fillStyle=key;
+      for(let i=0;i<count;i++){
+        const q=i+seed,depth=.47+1.34*hash(q,42),z=1/depth;
+        const x=((hash(q,41)*1150-travel*z*(foil?.47:air?.09:.24))%1150+1150)%1150-90;
+        const phase=hash(q,43)*6.283+time*(.34+z*.35);
+        let y=hash(q,44)*H;
+        if(foil)y=(i%2?H:0)+(i%2?-1:1)*(14+106*hash(i,33)+Math.sin(phase)*14);
+        if(wind)y=(y+time*25*z)%(H+40)-20;
+        if(hot)y=H-((y+time*46*z)%285);
+        if(air)y=H-((y+time*9*z)%H);
+        const edge=smooth((Math.abs(y-H/2)-60)/185);
+        const a=gain*(.09+.43*edge)*(.64+.36*Math.sin(phase));
+        const r=z*(foil?5+hash(q,5)*9:wind?4.6:hot?1.8:1.12);
+        if(foil||wind){
+          c.save();c.translate(x,y);c.rotate(phase*.72);
+          const f=Math.cos(phase)*r*.46;
+          c.globalAlpha=a;c.fillStyle=key;c.beginPath();c.moveTo(-r,0);c.lineTo(r*.25,f);c.lineTo(r,0);c.closePath();c.fill();
+          c.globalAlpha=Math.min(.84,a*1.24);c.fillStyle=wind?'#315344':'#090e21';c.beginPath();c.moveTo(-r,0);c.lineTo(r*.18,-f*.76);c.lineTo(r,0);c.closePath();c.fill();c.restore()
+        }else{
+          c.globalAlpha=a*(hot?smooth((y-H+270)/180):1);c.fillRect(x,y,r*.86,hot?r*2:r*.72)
+        }
+      }
+      c.restore()
+    }
+    // Two planes of small ice crystals turn at different depths on the
+    // climb. Project each orbit separately, keeping all of it behind the line.
+    function skyBand(c,t,weight,edge){
+      c.save();c.translate(edge-96,153);c.rotate(-.23);
+      for(let j=0;j<52;j++){
+        const r=218+hash(j,109)*146,a=hash(j,48)*6.283+t*(.077+6500/(r*r));
+        const z=Math.sin(a),k=740/(740-z*r),x=Math.cos(a)*r*k,y=z*r*.27*k;
+        const length=(2+8*hash(j,73))*k;
+        c.globalAlpha=weight*(.29+.17*z);c.fillStyle=z>.1?'#d6f1ff':'#7597c2';
+        c.beginPath();c.moveTo(x-length,y);c.lineTo(x+.22*length,y-length*.28);
+        c.lineTo(x+length,y+.13*length);c.lineTo(x,y+.22*length);c.closePath();c.fill()
+      }
+      c.restore()
+    }
+    // The recording room is dusty, and the door at the far end is brighter
+    // than the near one. Draw narrow fans under the real ceiling lights.
+    function louvers(c,key,x,angle,amount){
+      c.save();c.translate(x,-22);c.rotate(angle);c.globalCompositeOperation='lighter';
+      const light=c.createLinearGradient(0,0,0,352);
+      light.addColorStop(0,key+'60');light.addColorStop(.44,key+'22');light.addColorStop(1,key+'00');
+      c.fillStyle=light;c.globalAlpha*=amount;
+      for(let j=-2;j<=2;j++){
+        const a=j*12;c.beginPath();c.moveTo(a-3,0);c.lineTo(a+2,0);
+        c.lineTo(a*2+6,352);c.lineTo(a*2-6,352);c.closePath();c.fill()
+      }
+      c.restore()
+    }
+    function storyDepth(view,zone){
+      const {ctx:c,stage,story:s,calm}=view;
+      if(s.fade>=1||s.climb>0)return;
+      const time=calm?0:view.t,slide=calm?0:view.scroll,zoom=calm?0:(view.heroY-H*.5)*.027;
+      const i=stage.zones.indexOf(zone),id=stage.story;
+      const weight=((s.duel||view.fight) ? .38 : 1)*(1-(s.fade||0)),beat=.5+.5*Math.sin(time*.68);
+      const main=STORY_LIGHT[id];if(!main)return;
+      let key=main[0],kind='air';
+      c.save();c.globalAlpha=weight;
+      if(id==='exodus'){
+        wash(c,main[0],228,520,556,218,.17);
+        key=i===1?'#ff965a':'#ffd3a2';kind=i===1?'ember':'plate';
+        // Navigation lights in the distant departure lanes.
+        for(let j=0;j<3;j++){
+          const x=((1240+j*413+slide*(.24+j*.09))%1240)-90,y=64+((j*365)%438)+zoom;
+          spill(c,key,x,y,102,6,.54);spill(c,key,x,y,18,10,.42)
+        }
+        spill(c,key,102,H-12,490,200,.31)
+      }else if(id==='vigil'){
+        if(i===0){key='#6fcef5';kind='plate';wash(c,key,670,188,408,294,.13);spill(c,key,689,184,373,245,.24)}
+        else{
+          key=i===1?'#a1d9ff':'#9effb4';
+          for(const l of s.lamps||[]){
+            const x=l.at-(s.pan||0);if(x< -140||x>W+140||!l.level)continue;
+            const lip=134-H*.025-(calm?0:clamp(view.heroY/H-.5,-.5,.5)*H*.04);
+            skylight(c,key,x,lip,208,301,.06,.41*l.level);
+            spill(c,key,x,lip,109,39,.64*l.level);
+            wash(c,key,x-12,lip+296,102,19,.25*l.level)
+          }
+        }
+      }else if(id==='embassy'){
+        key=i===2?'#ffbe98':'#c6a9ff';
+        // House lights dim while the conductor gives an order.
+        wash(c,key,442,12,477,286,.14);
+        const flicker=s.order?.warn<=0?.24:.64+.19*beat;
+        if(i===2)louvers(c,key,488,.06,.7*flicker);
+        for(let j=0;j<3;j++)skylight(c,key,240+j*250,-30,180,494,(j-1)*.23,.43*flicker);
+        spill(c,key,485,33,470,120,.38*flicker)
+      }else if(id==='kite'){
+        key=i===3?'#ffbb65':'#fcc78c';
+        if(i===3){
+          wash(c,key,256,303,310,260,.24*(s.dawn||0));
+          const dawn=s.dawn||0;
+          spill(c,key,229,335,462,165,dawn*.53);
+          skylight(c,key,244,326,208,378,-2.72,dawn*.63)
+        }else if(i===0)spill(c,key,760,54,427,216,.35*s.lamp);
+        else{
+          const x=710-(s.pans?.[zone.id]||0)*410;
+          louvers(c,key,x,.25,.62);
+          skylight(c,key,x,0,230,492,.25,i===1?.31:.2)
+        }
+      }else if(id==='tether'){
+        key='#9fdaff';wash(c,key,262,89,420,220,.115);
+        // The climb reveals a band of ice far beyond the tether.
+        if(i!==2){
+          const fraction=clamp(s.now/34,0,1);
+          const edge=i===0?318-130*fraction:188-114*clamp((s.now-34)/44,0,1);
+          skyBand(c,time,weight*(i===0?.96:.6),edge);
+          wash(c,key,edge-22,117,103,273,.17);
+          spill(c,key,edge-20,104+zoom,327,42,.19+.11*beat)
+        }else spill(c,'#ffb8cd',813,124,292,292,s.hold?.04:.19)
+      }
+      c.restore();
+      drift(c,view,key,kind,time,slide,weight*.72)
+    }
+    function reliefPass(view,zone){
+      if(view.clear)return;
+      if(view.story){storyDepth(view,zone);return}
+      const profile=landmarks[zone.id];if(!profile)return;
+      const [cx,cy,size,period,roll,opacity,key]=profile;
+      const {ctx:c,calm,stage}=view,id=stage.id;
+      const time=calm?0:view.t,travel=calm?0:view.scroll,z=stage.zones.indexOf(zone);
+      const pilot=calm?0:clamp(view.heroY/H-.5,-.5,.5);
+      const phase=time*.31+id*.87+z*1.3,beat=.5+.5*Math.cos(phase*1.8);
+      const gain=view.fight?.34:view.pressure?.52:1;
+      // The camera moves a little with the pilot. Use a limited orbit for the
+      // structure and an independent, unbounded flight for the current riders.
+      const fixed=id===2||id===7;
+      const depth=fixed?1:1+.084*Math.cos(phase);
+      let x=cx+Math.sin(travel*.0016+id)*82,y=cy-pilot*36+Math.sin(phase)*12;
+      if(fixed){
+        x=cx+Math.sin(travel*.00055+id)*57;y=cy-pilot*24
+      }
+      if(id===9&&z===0)x=391+Math.sin(phase)*72;
+      if(id===3)x=1140-((travel*.45+[136,440,990][z])%1340);
+      const r=size*depth,pose=32*(time/period+z*.24),u=roll+.068*Math.cos(phase*.78);
+      c.save();c.globalAlpha=gain;
+      if(fixed&&relief?.complete&&relief.naturalWidth===1536)anchor(c,id,x,y,r,key);
+      if(id===6)y=(cy<200?58:H-52)-pilot*26;
+      if(id===5)y=cy+Math.sin(phase)*27-pilot*26;
+      if(zone.lantern){x=W*zone.lantern.x;y=H*zone.lantern.y-pilot*10}
+      if(id===4&&z!==0)y=H-51;
+      if(id===4&&z===0)y=68;
+      if(id===8&&z===0)x=388+Math.sin(phase)*92;
+      if(id===3||id===5){
+        for(let j=1;j<=2;j++){
+          const k=j*.28+.04,X=x+(j===1?-1:1)*(95+48*j),Y=y+(j===1?67:-83)+Math.cos(phase+j)*24;
+          poseAt(c,X,Y,r*k,u+.16*j,pose+j*8,opacity*.62)
+        }
+      }
+      if(id===2&&z===1)louvers(c,key,615,.13,.65);
+      if(id===3&&z===2)louvers(c,key,535,.27,.47);
+      if(id===4)skylight(c,key,x-72,-12,253,535,-.34,.44+.15*beat);
+      if(id===7&&z!==0)skylight(c,key,x-77,y-44,205,352,Math.PI+.53*Math.cos(time*.58),.23);
+      if(id===1&&z===1)louvers(c,key,475,.19,.54);
+      if(id===1&&z===1)for(let j=0;j<3;j++)skylight(c,key,142+337*j,-25,205,412,.19,.3+.17*beat);
+      if(id===2&&z===0)spill(c,'#ff5a16',x,y-87,328,199,.49);
+      if(id===6)spill(c,key,x,y,r,r,.19+.22*beat);
+      if(id===9&&z===2)wash(c,key,670,244,435,44,.09);
+      if(id===5&&relief?.complete&&relief.naturalWidth===1536){
+        // A suspended seed follows the movement of its stem.
+        c.strokeStyle='#283831';c.lineWidth=3;c.beginPath();c.moveTo(x-38,0);c.quadraticCurveTo(x-15,24,x,y-27);c.stroke()
+      }
+      // Fold the crown out with the authored beacon petals. Its central
+      // aperture must still show the knock and the final transmission.
+      const cover=zone.lantern?1-clamp(view.score?.open||0,0,1):1;
+      poseAt(c,x,y,r,u,pose,opacity*cover);
+      if(fixed)wash(c,key,x,y+r*.28,r*.92,r*.72,.17);
+      if(id===6)wash(c,key,x,y,r*.78,r*.68,.19+.06*beat);
+      if(id===3||id===4||id===5)wash(c,key,263+z*201,-38,397,270,.20+.08*beat);
+      if(id===1)wash(c,key,586+Math.sin(phase)*163,0,542,192,.13);
+      if(id===8&&z===2)wash(c,key,654,46,362,399,.13*(view.sun?.awake??1));
+      if(id===10)wash(c,key,x,y,r*1.17,r*.8,(.13+.06*beat)*cover);
+      if(id===2)wash(c,key,347+160*beat,H+30,629,187,.2);
+      if(id===4||id===8||id===9||id===10||id===1){
+        const a=opacity*(.13+.58*Math.pow(beat,4)),X=x+r*.21*Math.sin(phase),Y=y-r*.178;
+        spill(c,key,X,Y,r*.89,r*.045,a);spill(c,key,X,Y,r*.27,r*.26,a)
+      }
+      if(id===5||id===3||id===7)skylight(c,key,267+214*z,-34,349,481,.28,.24+.28*beat);
+      if(id===2||id===8)spill(c,key,476,H+8,715,135,.23+beat*.14);
+      if(id===10)spill(c,key,x,y,r*.78,r*.78,.35);
+      c.restore();
+      const kind=id===5?'leaf':id===2||id===8&&z===1?'ember':id===1||id===9?'plate':'air';
+      drift(c,view,key,kind,time,travel,gain)
+    }
     function prepare(stage){
+      loadRelief(stage);
       for(const [key,kit] of built)if(!key.startsWith(stage.id+'/')){kit.disposed=true;for(const strip of kit.strips)strip.painting.cancelled=true;if(kit.curtain)kit.curtain.cancelled=true;for(const part of ['shape','star','corona','bell'])if(kit[part])kit[part].cancelled=true;if(kit.core)kit.core.live.cancelled=kit.core.still.cancelled=true;for(const part of ['body','leg','farLeg'])if(kit.machine?.[part])kit.machine[part].cancelled=true;built.delete(key)}
       if(!stage.zones?.length)return;
       tools();for(const zone of stage.zones){if(zone.art)image(zone.art)?.preload?.();stripsOf(stage,zone);if(zone.fog)fogTile(zone.fog.tint)}
@@ -1697,7 +2021,7 @@
           ctx.globalAlpha=(.12+.5*u)*Math.min(1,(1-u)*8);ctx.lineWidth=.9+1.1*hash(i,6);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()
         }
       }
-      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore()
+      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore();accretion(view,x,y,r)
     }
     // The swarm. It closes in from both sides until there is no way left. Then every ship turns at once.
     function paintSwarm(view,zone){
@@ -1812,7 +2136,7 @@
     // All layers but the last sit in the middle distance.
     function middle(view){
       if(!current?.layers)return false;
-      regions(view,zone=>{const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}});
+      regions(view,zone=>{const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
         const c=view.ctx;c.save();
