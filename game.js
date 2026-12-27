@@ -1599,7 +1599,7 @@
   }
   // Where the ship was a moment ago, for the echo that flies it back.
   function trackedRow(age){const at=t-age;for(let i=relay.track.length-1;i>=0;i--)if(relay.track[i].t<=at)return relay.track[i].y;return relay.track[0]?.y??player.y}
-  function biomeView(){return{ctx,story:storyLevel,sun:sunlight,night:kiteClock,fight:!!boss||stageApexIntro>=0||!!victoryDelay,post:stagePostEliteClock,relay:relay.shown,hidden:relay.hidden,stage:currentStage(),zone:stageZoneIndex(),scroll,t,heroY:player?.y??H/2,alarm:stageHazards.find(h=>h.type==='alarm'&&!h.dead)?.phase??-1,score:conductor,out:conductor.out,heroX:player?.x??170,calm:settings.reducedMotion,clear:settings.clearCombat}}
+  function biomeView(){return{ctx,story:storyLevel,pressure:!!miniBoss||!!storyLevel?.duel,sun:sunlight,night:kiteClock,fight:!!boss||stageApexIntro>=0||!!victoryDelay,post:stagePostEliteClock,relay:relay.shown,hidden:relay.hidden,stage:currentStage(),zone:stageZoneIndex(),scroll,t,heroY:player?.y??H/2,alarm:stageHazards.find(h=>h.type==='alarm'&&!h.dead)?.phase??-1,score:conductor,out:conductor.out,heroX:player?.x??170,calm:settings.reducedMotion,clear:settings.clearCombat}}
   function headlightBeam(){
     if(!player||headlights.power<=0)return null;
     // Two cold starts, then a steady lamp.
@@ -6620,7 +6620,7 @@
       if(e.repairFlash>0)e.repairFlash=Math.max(0,e.repairFlash-dt);
       if(pod.owned&&podRams()&&hit(e,pod)){
         const dealt=damageFieldHull(e,28*player.podDamage*dt,'force-contact');
-        e.hitFlash=Math.max(e.hitFlash,.07);e.x+=45*dt;particlesAt(pod.x,pod.y,fieldImpactColor(e,'#4ef5ff'),1,45);addDose(dealt*.035)
+        e.hitFlash=Math.max(e.hitFlash,.07);if(!heldStill(e))e.x+=45*dt;particlesAt(pod.x,pod.y,fieldImpactColor(e,'#4ef5ff'),1,45);addDose(dealt*.035)
       }
       if(e.pairRole){
         if(e.hp>0&&hit(e,player)){damage(e.contactDamage||1,{kind:'contact'});if(state!=='playing')return}
@@ -7994,14 +7994,33 @@
       ctx.restore()
     }
   }
+  // Use the soonest live tell. Delayed waves do not drown out the current one.
+  function activeWarning(){
+    let next=null;
+    for(const h of stageHazards){
+      if(h.dead||h.delay>0||!(h.warn>0))continue;
+      if(!next||h.warn<next.warn)next=h
+    }
+    return next
+  }
   function drawStageWarning(){
     if(bossLab&&!bossLabLevel)return;
-    const stage=currentStage(),warning=stageHazards.find(h=>(h.warn||0)>0);
+    const stage=currentStage(),warning=activeWarning();
     if(warning){
-      ctx.save();ctx.globalAlpha=settings.reducedMotion?.8:.66+Math.sin(t*8)*.16;ctx.textAlign='center';
-      ctx.font='700 10px Oxanium, sans-serif';ctx.fillStyle=stage.accent;ctx.shadowBlur=10;ctx.shadowColor=stage.accent;
-      const words='CAUTION // '+(warning.label||warning.type==='gate'&&stageZone()?.hazardLabel||stage.hazardLabel);
-      ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#050a14';ctx.shadowBlur=0;ctx.strokeText(words,W/2,H-54);ctx.shadowBlur=10;ctx.fillText(words,W/2,H-54);ctx.restore()
+      const words='CAUTION   /   '+(warning.label||warning.type==='gate'&&stageZone()?.hazardLabel||stage.hazardLabel||'INCOMING');
+      const x=W/2,y=H-57,known=warning.full>0&&warning.full>=warning.warn;
+      ctx.save();ctx.font='700 11px Oxanium, sans-serif';ctx.textAlign='center';
+      const width=clamp(Math.ceil(ctx.measureText(words).width)+30,144,358),left=x-width*.5;
+      ctx.globalAlpha=Math.abs(player.x-x)<width*.5+27&&Math.abs(player.y-y)<34?.38:.96;
+      ctx.fillStyle='#040914e3';ctx.fillRect(left,y-12,width,24);
+      ctx.fillStyle='#ffca78';ctx.fillRect(left,y-12,3,24);
+      ctx.fillStyle='#fff4d4';ctx.fillText(words,x,y+3,width-18);
+      if(known){
+        const portion=clamp(warning.warn/warning.full,0,1);
+        ctx.fillStyle='#6c4730';ctx.fillRect(left+3,y+10,width-3,2);
+        ctx.fillStyle='#ffb859';ctx.fillRect(left+3,y+10,(width-3)*portion,2)
+      }
+      ctx.restore()
     }
   }
   // The prototype fires only after the last Story apex falls, including an epic
@@ -8259,7 +8278,17 @@
     if(!settings.clearCombat)drawStageForeground();
     // Grade scenery before gameplay. Decorative edge silhouettes must never
     // cover a fighter, projectile, hazard or native opening near the flight limit.
-    if(settings.clearCombat){ctx.fillStyle='#01071180';ctx.fillRect(0,0,W,H)}else if(!biomes?.grade?.(biomeView())){ctx.fillStyle='#0206112e';ctx.fillRect(0,0,W,H)}ctx.restore()
+    if(settings.clearCombat){ctx.fillStyle='#01071180';ctx.fillRect(0,0,W,H)}else{
+      if(!biomes?.grade?.(biomeView())){ctx.fillStyle='#0206112e';ctx.fillRect(0,0,W,H)}
+      const warning=activeWarning();
+      if(warning){
+        // Set back only the scenery. Never dim incoming fire, the ship or the tell.
+        const u=warning.full>0?clamp(1-warning.warn/warning.full,0,1):.5;
+        ctx.globalAlpha=settings.reducedMotion?.18:.1+.13*smoothStep(u);
+        ctx.fillStyle='#030818';ctx.fillRect(0,0,W,H)
+      }
+    }
+    ctx.restore()
   }
   // Darkness covers scenery only. Every ship, shot and hazard edge is painted above it.
   function drawStageLight(){
