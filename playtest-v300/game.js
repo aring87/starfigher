@@ -1059,7 +1059,7 @@
     $('#briefing-system').textContent=story?'PROTOTYPE EMITTER':rush?'ARSENAL':'SECTOR';
     $('#briefing-status').textContent=story?'STANDBY':rush?'READY':stage.sector;
     $('#briefing-hazard').textContent=rush?'APPROACH BYPASSED':stage.hazardLabel;
-    $('#briefing-elite').textContent=rush?'BYPASSED IN RUSH':opening?'NONE REPORTED':miniBossDefs[mission-1].name;
+    $('#briefing-elite').textContent=rush?'BYPASSED IN RUSH':opening?({kite:'SPOOL',tether:'COIL'}[stage.story]||'NONE REPORTED'):miniBossDefs[mission-1].name;
     $('#briefing-apex').textContent=storyApexName(opening&&stage.story)||bossTypes[bossTypeForWave(mission)].name;
     const drops=rush?[]:garageParts.dropsOf(mode==='story'?{story:'exodus'}:{story:storyId,wave:mission}),partBox=$('#briefing-parts');partBox.innerHTML='';$('#briefing-parts-row').hidden=!drops.length&&!rush;
     if(rush)partBox.textContent='EVERY BOSS DROPS ONE';else for(const drop of drops)partBox.appendChild(dropLabel(drop.part));
@@ -1071,7 +1071,7 @@
     state='briefing';$('#hud').classList.add('hidden');show('mission-briefing')
   }
   // Who waits at the end of a story level. Two of them have no boss at all.
-  function storyApexName(story){return{vigil:epicBossTypes[1].name,embassy:epicBossTypes[0].name,kite:'NONE REPORTED',tether:'NONE REPORTED'}[story]||''}
+  function storyApexName(story){return{vigil:epicBossTypes[1].name,embassy:epicBossTypes[0].name,kite:'GLASSWING',tether:'LODESTAR'}[story]||''}
   function closeMissionBriefing(){
     if(state!=='briefing')return;const origin=pendingBriefing?.origin;pendingBriefing=null;
     if(origin==='missions'&&anyLevelCleared())openMissionSelect();else if(origin==='garage')openGarage();else goMenu()
@@ -1242,6 +1242,12 @@
     }
     miniBossDefs.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss';button.innerHTML=`<b>ELITE ${String(index+1).padStart(2,'0')} / ${index===0?120:110+(index+1)*12} HP</b><span>${def.name}</span>`;button.onclick=()=>startMiniBossLab(index);miniGrid.appendChild(button)});
     bossRotation.forEach((type,index)=>{const def=bossTypes[type],button=document.createElement('button');button.className='boss-lab-boss';button.innerHTML=`<b>TEST ${(index+1).toString().padStart(2,'0')}</b><span>${def.name}</span>`;button.onclick=()=>startBossLab(type,false);grid.appendChild(button)});
+    for(const [id,title] of [['kite','GLASSWING + SPOOL'],['tether','LODESTAR + COIL']]){
+      if(!storyPacks[id])continue;
+      const button=document.createElement('button');button.className='boss-lab-boss';
+      button.innerHTML='<b>PAIR TEST / MISSION '+(id==='kite'?13:14)+'</b><span>'+title+'</span>';
+      button.onclick=()=>startPairLab(id);grid.appendChild(button)
+    }
     epicBossTypes.forEach((def,index)=>{const button=document.createElement('button');button.className='boss-lab-boss epic-test';button.innerHTML=`<b>EPIC TEST 0${index+1} // FOUR PHASES</b><span>${def.name}</span>`;button.onclick=()=>startEpicBossLab(index,false);epicGrid.appendChild(button)});renderWeaponLabOptions()
   }
   function openBossLab(status){window.StarfighterDestruction?.begin?.(null);stopBeamWeapon();if(weaponStudy)$('#loot-toast').className='loot-toast';weaponStudy=null;state='bosslab';boss=null;miniBoss=null;victoryDelay=null;mouse.firing=false;sfx.stopCharge();$('#hud').classList.add('hidden');renderBossLab(status);show('boss-lab')}
@@ -2623,7 +2629,168 @@
   // Home, the radio room, the shelter, then the watch over Mara's cable.
   // The five panes of the greenhouse are the level's own hull.
   const TRACE_NEED=106,PANE_X=i=>kitePack.GLASS.x+(i+.5)*kitePack.GLASS.step,PANE_Y=450;
+  // Two coordinated defenses. Keep actors in the normal target list so the
+  // pod, beam, homing weapons and swept shots all see the same hulls.
+  const pairSheet=loadBossAsset('assets/bosses/story-pairs-v311.webp',true);
+  function startPairLab(id){
+    startStoryLab(false,id==='kite'?kitePack.TIME.watch+2:tetherPack.TIME.seat,id);
+    const s=storyLevel;
+    if(id==='kite'){s.phase='watch';s.trace=.84}else tetherStep('free2');
+    startPair(s);s.duel.lab=true
+  }
+  function startPair(s){
+    const glass=s.stage.story==='kite';
+    pairSheet.preload();
+    for(const e of enemies)if(!e.dead)diagnostics.finishTarget?.(e,'escaped');
+    enemies.length=0;enemyShots.length=0;stageHazards=[];stageCue=null;
+    if(glass){s.pulls=[];s.risk.fill(0)}else{s.open=false;s.waves=[]}
+    function spawnMember(role,title,slot,hp,r,c){
+      return zoneEnemy(role==='main'?'turret':'drone',W+120,H/2,{
+        pairRole:role,title,slot,hp,max:hp,maxHp:hp,r,c,speed:0,pose:0,open:false,hitFlash:0
+      })
+    }
+    s.duel={glass,left:36,time:0,phase:1,rest:2.1,stun:0,lock:null,round:0,
+      main:spawnMember('main',glass?'GLASSWING':'LODESTAR',glass?0:2,glass?205:230,72,glass?'#7defff':'#ff885d'),
+      mini:spawnMember('mini',glass?'SPOOL':'COIL',glass?1:3,glass?40:46,36,glass?'#ffcf71':'#ff92d8')}
+  }
+  function pairMultiplier(e){
+    const d=storyLevel?.duel;
+    if(!d||e===d.mini)return 1;
+    if(d.stun>0)return 2;
+    const shield=d.glass&&!d.mini.dead;
+    return (shield?.25:1)*(e.open?1.65:1)
+  }
+  function breakPairMember(e){
+    const d=storyLevel?.duel;
+    diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;
+    const mini=e.pairRole==='mini';
+    score+=mini?500:1500;addDose(mini?12:22);
+    particlesAt(e.x,e.y,e.c,mini?24:48,230,true);sfx.impact();
+    if(!d)return;
+    enemyShots.length=0;d.lock=null;
+    if(mini){
+      d.stun=2.4;d.rest=1.25;d.main.open=true;d.main.pose=12;
+      particlesAt(d.main.x,d.main.y,e.c,16,130,true)
+    }
+  }
+  function finishPair(s){
+    const d=s.duel;
+    for(const e of [d.main,d.mini])if(!e.dead){diagnostics.finishTarget?.(e,'escaped');e.dead=true}
+    enemies=enemies.filter(e=>!e.pairRole);enemyShots.length=0;
+    s.duelDone=true;s.duel=null;
+    if(d.glass)s.trace=1;
+    if(d.lab){
+      storyLevel=null;
+      openBossLab(d.main.title+(d.main.hp<=0?' DEFEATED':d.left<=0?' DRIVEN OFF':' TEST ENDED'))
+    }
+  }
+  function pairHint(d){
+    if(d.stun>0)return 'LINK BROKEN · EXPOSED ×2';
+    if(!d.mini.dead)return d.mini.title+' '+Math.ceil(d.mini.hp)+' HP · '+(d.glass?'BREAK SHIELD':'STOP THE PULL');
+    return d.main.open?'CORE EXPOSED · FIRE':d.lock?'DODGE THE MARKED LANES':'DEFEAT OR SURVIVE'
+  }
+  function updatePair(s,dt){
+    const d=s.duel,{main:m,mini:b,glass}=d;
+    if(m.hp<=0&&!m.dead)defeatEnemy(m);
+    if(b.hp<=0&&!b.dead)defeatEnemy(b);
+    d.time+=dt;d.left=Math.max(0,36-d.time);
+    if(m.dead||d.left<=0){finishPair(s);return}
+    if(glass)s.trace=.84+.16*d.time/36;
+    const age=d.time,entry=1-smoothStep(Math.min(1,age/1.25));
+    d.phase=m.hp<=m.maxHp*.5||age>=20?2:1;
+    const fast=d.phase===2;
+    // The shooter braces during a lock. Its volley uses precisely the rays
+    // shown in the sight, even when the player doubles back.
+    if(!d.lock){
+      d.travel=(d.travel||0)+dt*(d.stun>0?.2:1);
+      const a=d.travel;
+      m.x=W*.805+Math.sin(a*.84)*29+340*entry;
+      m.y=H*.5+Math.sin(a*(glass?.76:.92))*119;
+      b.x=W*.575+Math.cos(a*1.28)*44+520*entry;
+      b.y=H*.5+Math.sin(a*1.15+Math.PI)*155
+    }
+    b.pose=(age*13)%24;
+    if(d.stun>0){d.stun=Math.max(0,d.stun-dt);return}
+    if(!d.lock){
+      d.rest-=dt;
+      m.open=d.round>0&&d.rest>.58;
+      m.pose=d.round===0?0:12+12*clamp(1-d.rest/1.05,0,1);
+      if(d.rest>0)return;
+      const x=player.x,y=player.y,aim=Math.atan2(y-m.y,x-m.x);
+      const lanes=glass?(fast?[-3,-2,-1,0,1,2,3]:[-2,-1,0,1,2]):(fast?[-2,-1,0,1,2]:[-1,0,1]);
+      d.lock={x,y,age:0,delay:glass?1.05:1.25,angles:lanes.map(i=>aim+i*(glass?.165:.205))};
+      d.round++
+    }
+    const l=d.lock;l.age+=dt;
+    const u=clamp(l.age/l.delay,0,1);
+    m.pose=12*u;m.open=u>=.8;
+    if(!glass&&!b.dead&&u>.22){
+      // A finite lateral force, never an input lock or a teleport.
+      player.y+=clamp((l.y-player.y)*2,-74,74)*dt
+    }
+    if(u>=1){
+      for(const a of l.angles)fireFrom(m.x,m.y,a,glass?255:305,6,{pairShot:true});
+      d.lock=null;d.rest=fast?1.42:1.92
+    }
+  }
+  function drawPair(d){
+    const {main:m,mini:b,lock:l}=d,calm=settings.reducedMotion;
+    ctx.save();
+    const line=(x,y,X,Y,c,w)=>{
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+    };
+    if(!b.dead&&!m.dead){
+      const tx=d.glass?m.x:player.x,ty=d.glass?m.y:player.y;
+      if(d.glass||l){
+        line(b.x,b.y,tx,ty,b.c+'35',7);
+        ctx.save();ctx.setLineDash([12,9]);ctx.lineDashOffset=calm?0:-d.time*54;
+        line(b.x,b.y,tx,ty,b.c,2);ctx.restore()
+      }
+      if(d.glass){
+        ctx.beginPath();ctx.arc(m.x,m.y,112,Math.PI*.61,Math.PI*1.39);
+        ctx.strokeStyle='#46ddff40';ctx.lineWidth=9;ctx.stroke();
+        ctx.strokeStyle='#c3fbff';ctx.lineWidth=1.6;ctx.stroke()
+      }
+    }
+    if(l){
+      ctx.save();ctx.setLineDash([9,8]);
+      for(const a of l.angles)line(m.x,m.y,m.x+1120*Math.cos(a),m.y+1120*Math.sin(a),'#ffb58bcc',1.6);
+      ctx.restore();
+      if(!d.glass&&!b.dead){
+        const dir=Math.sign(l.y-player.y);
+        if(Math.abs(l.y-player.y)>18)for(const dx of [-7,7])line(player.x+dx,player.y+dir*19,player.x,player.y+dir*26,b.c,2)
+      }
+    }
+    for(const e of [m,b]){
+      if(e.dead)continue;
+      const size=e===m?222:108;
+      ctx.save();ctx.translate(e.x,e.y);
+      if(!calm)ctx.rotate(.065*Math.cos(d.travel||0)*(e===m?1:-1));
+      if(pairSheet.ready){
+        const pose=calm?(e.open?12:0):e.pose,n=Math.floor(pose);
+        const paint=i=>ctx.drawImage(pairSheet,i%8*192+2,(e.slot*3+Math.floor(i/8))*192+2,188,188,-size/2,-size/2,size,size);
+        paint(n%24);
+        if(pose>n){ctx.globalAlpha=pose-n;paint((n+1)%24);ctx.globalAlpha=1}
+      }else{
+        ctx.fillStyle='#122437';ctx.strokeStyle=e.c;ctx.lineWidth=3;ctx.beginPath();
+        for(let i=0;i<6;i++)ctx.lineTo(Math.cos(i*Math.PI/3)*e.r,Math.sin(i*Math.PI/3)*e.r);
+        ctx.closePath();ctx.fill();ctx.stroke()
+      }
+      if(e.open||e.hitFlash>0||!pairSheet.ready){
+        const r=size*(e.open?.126:.075),g=ctx.createRadialGradient(0,0,0,0,0,r);
+        g.addColorStop(0,'#ffffff');g.addColorStop(.45,e.c+'aa');g.addColorStop(1,e.c+'00');
+        ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2)
+      }
+      if(e===b){
+        ctx.fillStyle='#05101b';ctx.fillRect(-31,48,62,5);
+        ctx.fillStyle=b.c;ctx.fillRect(-30,49,60*b.hp/b.maxHp,3)
+      }
+      ctx.restore()
+    }
+    ctx.restore()
+  }
   function newStoryLevel(clock=0,id='kite'){
+    if(id==='kite'||id==='tether')pairSheet.preload();
     if(id==='tether')return tetherArt?newTether(clock):null;
     if(id==='vigil')return vigilArt?newVigil(clock):null;
     if(id==='embassy')return embassyArt?newEmbassy(clock):null;
@@ -2633,9 +2800,10 @@
       pans:{home:0,radio:0,shelter:0},lamp:clock?0:1,look:{lamp:[1759,247],speaker:[942,147]},speaker:0,words:'',dawn:0,climb:0,rush:0,tilt:0,surge:-1,whip:0,hush:.45,
       marks:new Set(),found:new Set(),seen:{},wait:2.6,act:0,bag:[],end:0,beats:0,saved:clock>0,strain:0,taught:false}
   }
-  function storyHazardsOpen(){const s=storyLevel;if(s&&s.stage.story!=='kite')return s.open;return!!s&&(s.zone===0?t>5.4&&t<kitePack.TIME.radio-4.5:s.phase==='watch'&&t>kitePack.TIME.watch+9&&s.trace<.97)}
+  function storyHazardsOpen(){const s=storyLevel;if(s?.duel)return false;if(s&&s.stage.story!=='kite')return s.open;return!!s&&(s.zone===0?t>5.4&&t<kitePack.TIME.radio-4.5:s.phase==='watch'&&t>kitePack.TIME.watch+9&&s.trace<.97)}
   function storyMoment(call){const s=storyLevel;return call.t!==undefined?call.t>=s.began&&t>=call.t&&t<call.t+6:s.marks.has(call.on)}
   function skipStoryPart(){
+    if(storyLevel.duel){finishPair(storyLevel);return}
     if(storyLevel.stage.story==='tether'){skipTetherPart();return}
     if(storyLevel.stage.story==='vigil'){skipVigilPart();return}
     if(storyLevel.stage.story==='embassy'){skipEmbassyPart();return}
@@ -2700,7 +2868,10 @@
     else if(kind==='last'){addPullers(3);sendWatch('climber')}
   }
   function updateWatch(dt){
-    const s=storyLevel;s.dawn=clamp(s.trace*1.05,0,1);
+    const s=storyLevel;
+    if(!s.duelDone&&!s.duel&&s.trace>=.84&&s.trace<1)startPair(s);
+    if(s.duel){updatePair(s,dt);if(s.duel||state!=='playing')return}
+    s.dawn=clamp(s.trace*1.05,0,1);
     const holding=enemies.filter(e=>!e.dead&&e.kite&&(e.kite.mode==='grip'||e.kite.kind==='climber'&&e.y>20));
     s.pulls=holding.map(e=>({y:clamp(e.y,20,292),side:e.kite.side||(e.phase%2<1?1:-1)*.3,power:e.kite.kind==='climber'?.3:clamp(e.kite.hold/1.1,0,1)}));
     s.risk=s.risk.map((v,i)=>{const near=Math.max(0,...enemies.filter(e=>!e.dead&&e.kite?.pane===i).map(e=>e.kite.risk||0));return near>v?near:Math.max(near,v-dt*2)});
@@ -2782,7 +2953,7 @@
     if(!storyLevel?.tilt){paint();return}
     ctx.save();ctx.translate(player.x,player.y);ctx.rotate(-storyLevel.tilt);ctx.translate(-player.x,-player.y);paint();ctx.restore()
   }
-  function drawStoryPanel(){if(storyLevel?.art===kiteArt&&storyLevel?.zone===3&&storyLevel.phase!=='visit'&&!storyLevel.climb)kiteArt.panel(ctx,storyLevel,settings.reducedMotion)}
+  function drawStoryPanel(){if(storyLevel?.duel)return;if(storyLevel?.art===kiteArt&&storyLevel?.zone===3&&storyLevel.phase!=='visit'&&!storyLevel.climb)kiteArt.panel(ctx,storyLevel,settings.reducedMotion)}
   // What each ship is about to do: hooks on the cable, a closing ring, or a marked pane.
   function drawKiteShips(){
     const s=storyLevel,still=settings.reducedMotion;ctx.save();ctx.lineCap='round';
@@ -2866,7 +3037,13 @@
       if(age>.7)mark('lean');if(heard('lean',3.2,8)){s.lean=s.grip=s.tilt=0;tetherStep('free1')}
     }
     else if(s.step==='free1'){s.open=age<12.4;if(age>16.5)tetherStep('quiet1')}
-    else if(s.step==='free2'){s.open=age<11.4;if(age>15.5)tetherStep('quiet2')}
+    else if(s.step==='free2'){
+      s.open=false;
+      if(!s.duel&&!s.duelDone&&age>=1)startPair(s);
+      if(s.duel)updatePair(s,dt);
+      if(state!=='playing')return;
+      if(s.duelDone)tetherStep('quiet2')
+    }
     else if(s.step==='quiet1'){if(age>3)mark('welcome');if(heard('welcome',3.6,11))tetherStep('hold1')}
     else if(s.step==='quiet2'){if(age>3)mark('sit');if(heard('sit',3.6,13))tetherStep('hold2')}
     else if(s.step==='hold1'||s.step==='hold2'){
@@ -3824,7 +4001,7 @@
   function activateDelta(){
     const target=boss||miniBoss;
     if(!player||state!=='playing'||player.dose<100||deltaLocked(target))return;
-    diagnostics.event?.('delta',{});trainingNote('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.delta()}
+    diagnostics.event?.('delta',{});trainingNote('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;if(e.pairRole){damageFieldHull(e,e.maxHp*.22,'delta');continue}const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.delta()}
   const tacticalRetrofits=[
     {key:'forceTrim',category:'VANGUARD',name:'FORCE HARMONIZER',desc:'Force laser and contact output +6%.',note:'LOADOUT ADAPTATION · NO LASER LEVEL GRANTED',max:1,eligible:p=>p.pod.owned,apply:()=>player.podDamage*=1.06},
     {key:'missileTelemetry',category:'VANGUARD',name:'WARHEAD SYNCHRONIZER',desc:'Missile output +6% and guidance +8%.',note:'REQUIRES COLLECTED MISSILES · LEVEL REMAINS DROP-DRIVEN',max:1,eligible:p=>p.missileLevel>0,apply:()=>{player.missileDamage*=1.06;player.missileGuidance*=1.08}},
@@ -4450,6 +4627,7 @@
     sfx.stitchwingRepair()
   }
   function damageFieldHull(e,amount,source){
+    if(e.pairRole)amount*=pairMultiplier(e);
     const before=e.hp,armored=e.combatRole==='iris-scarab'&&!scarabPetalsOpen(e);
     e.hp=Math.max(0,before-amount*(armored ? .25 : 1));
     const dealt=before-e.hp;
@@ -4708,6 +4886,7 @@
   }
   function updateOrdinaryEnemyFire(e,dt){e.cool-=dt;if(e.telegraphFire){if(e.fireAnim>0){e.fireAnim+=dt;if(!e.fireReleased&&e.fireAnim>=.42){enemyFire(e,e.role==='lancer'?(e.shotCycle++%2?.08:-.08):0);e.fireReleased=true;e.recoil=.14;particlesAt(e.x-13,e.y,'#ffb36b',5,75)}if(e.fireAnim>=.76)e.fireAnim=0}else if(e.cool<=0&&e.x<W-100){e.fireAnim=.001;e.fireReleased=false;e.cool=e.role==='lancer'?1.7:rand(1.65,2.35)}}else if(e.type==='drone'){if(e.fireAnim>0){e.fireAnim+=dt;if(!e.fireReleased&&e.fireAnim>=.3){enemyFire(e);e.fireReleased=true}if(e.fireAnim>=.68)e.fireAnim=0}else if(e.cool<=0&&e.x<W-100){e.fireAnim=.001;e.fireReleased=false;e.cool=(e.role==='command'?2.05:rand(1.4,2.7))*(e.coolScale||1)}}else if(e.cool<=0&&e.x<W-100){enemyFire(e);e.cool=rand(1.4,2.7)*(e.coolScale||1)}}
   function updateEnemyRole(e,dt){
+    if(e.pairRole)return true;
     if(e.kite){updateKiteShip(e,dt);return true}
     if(e.vigil){updateVigilShip(e,dt);return true}
     if(e.habit){updateHabit(e,dt);return true}
@@ -6320,6 +6499,7 @@
   }
   function defeatEnemy(e){
     if(e.dead)return;
+    if(e.pairRole){breakPairMember(e);return}
     diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;if(e.kite)kiteShipLost(e);if(e.rider)riderGone(e);
     addDose(e.type==='turret'?7:4);score+=e.type==='turret'?100:40;drop(e);
     particlesAt(e.x,e.y,e.c,14,180,true);if(e.courier?.pane)particlesAt(e.x-19,e.y,'#aef0e6',16,150);
@@ -6442,7 +6622,9 @@
         const dealt=damageFieldHull(e,28*player.podDamage*dt,'force-contact');
         e.hitFlash=Math.max(e.hitFlash,.07);e.x+=45*dt;particlesAt(pod.x,pod.y,fieldImpactColor(e,'#4ef5ff'),1,45);addDose(dealt*.035)
       }
-      if(e.hp>0&&!e.rangeTarget&&!(e.combatRole==='wake-jackal'&&e.roleState.mode==='exit')&&hit(e,player)){diagnostics.finishTarget?.(e,'contact');e.hp=0;damage(e.contactDamage||1,{kind:'contact'});if(state!=='playing')return}
+      if(e.pairRole){
+        if(e.hp>0&&hit(e,player)){damage(e.contactDamage||1,{kind:'contact'});if(state!=='playing')return}
+      }else if(e.hp>0&&!e.rangeTarget&&!(e.combatRole==='wake-jackal'&&e.roleState.mode==='exit')&&hit(e,player)){diagnostics.finishTarget?.(e,'contact');e.hp=0;damage(e.contactDamage||1,{kind:'contact'});if(state!=='playing')return}
       for(const b of shots)if(e.hp>0&&!b.dead&&sweptHit(b,e)){
         damageFieldHull(e,b.d,diagnosticSource(b));e.hitFlash=Math.max(e.hitFlash,.12);
         particlesAt(b.x,b.y,fieldImpactColor(e,b.forceColor||e.c),3,70);sfx.impact();
@@ -6614,7 +6796,7 @@
     if(call.age>=call.length+(call.rest??.5)){endRadio();if(joins){radio.gap=0;radio.joins=true}}
   }
   function prefetchStageAssets(encounter=true){
-    flightSheet.preload();armorAtlas.preload();
+    flightSheet.preload();
     if(wave>=2&&fieldSpecialistsEnabled())specialistSheet.preload();
     if(runMode==='story'&&!bossLab&&!trainingSession)loadRadioPortrait(currentStage().speaker);
     if(storyLevel){storyLevel.art.prepare();biomes?.prepare(storyLevel.stage);for(const call of storyLevel.pack.calls)loadRadioPortrait(call.art);if(storyLevel.art===kiteArt)tetherArt?.prepare();return}
@@ -7869,19 +8051,21 @@
     else delete shell.dataset.encounterStrip;
   }
   function drawBossStatus(){
-    const e=(state==='playing'||state==='paused'||state==='art')&&(boss||miniBoss);
+    const d=storyLevel?.duel;
+    const e=(state==='playing'||state==='paused'||state==='art')&&(d?.main||boss||miniBoss);
     setEncounterStripVisible(!!e);
     if(!e)return;
     const strip=hudElement('encounter-strip'),track=hudElement('encounter-track');
-    const ritual=e.epic&&e.ritual,name=e.def?.name||'ELITE CORE',color=bossReadoutColor(e);
+    const ritual=e.epic&&e.ritual,name=e.pairRole?e.title:e.def?.name||'ELITE CORE',color=e.pairRole?e.c:bossReadoutColor(e);
     const ratio=clamp(ritual?ritual.timer/ritual.max:e.hp/e.max,0,1);
     const trail=ritual?ratio:clamp(encounterTrailHp(e)/e.max,ratio,1);
     const hpText=Number(Math.max(0,e.hp).toFixed(1))+' / '+Math.ceil(e.max)+' HP';
-    const value=ritual?'PHASE '+e.phase+' CLEARED · '+ritual.timer.toFixed(1)+'s':
+    const value=d?'P'+d.phase+' · '+Math.ceil(e.hp)+' HP · '+Math.ceil(d.left)+'s':ritual?'PHASE '+e.phase+' CLEARED · '+ritual.timer.toFixed(1)+'s':
       e.kind==='boss'?'PHASE '+e.phase+(e.epic?' / 4':'')+' · '+hpText:hpText;
     const notice=e.tacticalNotice,showNotice=notice&&notice.phase===(e.phase||1)&&e.clock<notice.until;
     let instruction;
-    if(ritual)instruction=epicRitualObjective(e);
+    if(d)instruction=pairHint(d);
+    else if(ritual)instruction=epicRitualObjective(e);
     else if(e.refractionLance)instruction=e.refractionLance.age<REFRACTION_WARN?'REFRACTION LANCE // LEAVE THE DASHED LINE':'REFRACTION LANCE // FIRING';
     else instruction=showNotice?notice.text:bossCoreInstruction(e);
     hudText('encounter-name',trainingSession?'PRACTICE · '+name:name);
@@ -7891,7 +8075,7 @@
       /EXPOSED/.test(instruction)?'open':/OPENING/.test(instruction)?'opening':'armor';
     if(strip.dataset.exposure!==exposure)strip.dataset.exposure=exposure;
     if(strip.dataset.color!==color){strip.dataset.color=color;strip.style.setProperty('--signal',color)}
-    const phases=e.kind==='boss'&&!ritual?(e.epic?'4':'2'):null;
+    const phases=d?'2':e.kind==='boss'&&!ritual?(e.epic?'4':'2'):null;
     if(phases){if(strip.dataset.phases!==phases)strip.dataset.phases=phases}else if(strip.dataset.phases)delete strip.dataset.phases;
     const fillWidth=(ratio*100).toFixed(2),trailWidth=(trail*100).toFixed(2)+'%';
     const fill=hudElement('encounter-fill'),lag=hudElement('encounter-trail');
@@ -8900,7 +9084,7 @@
       const cue=nodeMaterialCue(e,node,index),localHit=Number.isFinite(node.hitTime)?clamp(1-(e.clock-node.hitTime)/.14,0,1):0;
       ctx.save();ctx.translate(offset.dx,offset.dy);ctx.rotate(angle);
       const materialRx=core?type===2?28:28:type===1?16:type===2?18:type===4?13:rx,materialRy=core?type===2?24:22:type===1?11:type===2?14:type===4?13:ry;
-      drawMaterialSocketSample(asset,{x:sx+point[0]-materialRx,y:sy+point[1]-materialRy,w:materialRx*2,h:materialRy*2},{x:0,y:0,w:materialRx*2*scale,h:materialRy*2*scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,hue:[0,26,270,185,24][type],hueSpread:type===3?30:40,seed:index+type*3});ctx.restore()
+      drawMaterialSocketSample(asset,{x:sx+point[0]-materialRx,y:sy+point[1]-materialRy,w:materialRx*2,h:materialRy*2},{x:0,y:0,w:materialRx*2*scale,h:materialRy*2*scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,surface:miniSurfaceState(e,node),miniType:10+type,miniIndex:core?1:index===0?0:2,hue:[0,26,270,185,24][type],hueSpread:type===3?30:40,seed:index+type*3});ctx.restore()
     });ctx.restore()
     }finally{nativePaletteReadbackScope=previousReadbacks}
   }
@@ -9100,7 +9284,17 @@
     [-.78,'ribs',  0x9982ff,0xc079ff], // Static
     [-.78,'bloom', 0xff6619,0xffb522], // Torch
     [ .69,'iris',  0xb585ff,0x649fff], // Slingshot
-    [-.82,'ribs',  0xff469a,0x27eeff]  // Blackout
+    [-.82,'ribs',  0xff469a,0x27eeff], // Blackout
+    [ .68,'split', 0xff442e,0xff8945], // Redlash uses its native heat sequence
+    [ .38,'ribs',  0xff7723,0xffbd4e], // Splitjaw
+    [-.46,'iris',  0xb784ff,0xe7b3ff], // Spindle
+    [ .53,'vein',  0x50eaff,0x59ffc9], // Razorgill
+    [-.84,'bloom', 0xff8341,0xffcb4a], // Thornwheel
+    [ .43,'stack', 0x53ff97,0xaef765], // Undertow
+    [-.61,'split', 0x38cfff,0xa0f7ff], // Shatterwing
+    [-.78,'iris',  0xbc75ff,0xefacff], // Deathknell
+    [ .66,'bloom', 0xff8523,0xffe269], // Sunfang
+    [ .72,'ribs',  0xff3466,0xff7885]  // Conductor
   ];
   // Generated once per sampled surface in the existing bounded palette cache.
   // Extend the connected traces into their white centers and dark etched edges.
@@ -9243,7 +9437,7 @@
   let nativePaletteReadbackScope=null;
   function nativePaletteKey(asset,rect,options={}){
     if(!nativePaletteAssetIds.has(asset))nativePaletteAssetIds.set(asset,++nativePaletteAssetSerial);
-    return nativePaletteAssetIds.get(asset)+'/'+[rect.x,rect.y,rect.w,rect.h].map(v=>v.toFixed(3)).join('/')+'/'+(options.hue??'auto')+'/'+(options.hueSpread||38)+'/'+!!options.lowLight+(options.surface?'/inlay/'+options.seed:'')
+    return nativePaletteAssetIds.get(asset)+'/'+[rect.x,rect.y,rect.w,rect.h].map(v=>v.toFixed(3)).join('/')+'/'+(options.hue??'auto')+'/'+(options.hueSpread||38)+'/'+!!options.lowLight+(options.surface&&options.miniType<10?'/inlay/'+options.seed:'')
   }
   function prefetchNativeMaterialReadbacks(samples){
     const pending=[],seen=new Set(),N=96,LIMIT=16;
@@ -9451,7 +9645,7 @@
     const nodes=activeWeakNodes(e);for(let index=0;index<nodes.length;index++){
       const node=nodes[index];if(nativeSocketRemoved(e,node))continue;
       const point=frame.pointAt(index),glide=WEAK_POINT_GLIDE?lateBossSocketGlide(e,frame,index,blend):null,radius=lateBossSocketRadii(frame,index),rx=radius[0]/frame.factorX,ry=radius[1]/frame.factorY,cue=nodeMaterialCue(e,node,index),localHit=Number.isFinite(node.hitTime)?clamp(1-(e.clock-node.hitTime)/.14,0,1):0;
-      drawMaterialSocketSample(asset,{x:sx+point[0]-rx,y:sy+point[1]-ry,w:rx*2,h:ry*2},{x:(point[0]-frame.cellW/2)*frame.factorX*frame.scale-frame.recoil+(glide?glide[0]:0),y:(point[1]-frame.cellH/2)*frame.factorY*frame.scale+(glide?glide[1]:0),w:radius[0]*2*frame.scale,h:radius[1]*2*frame.scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,filter,hue:frame.type===5?120:frame.type===6?188:frame.type===7?270:frame.type===8?25:345,hueSpread:frame.type===6?22:45,seed:index+frame.type})
+      drawMaterialSocketSample(asset,{x:sx+point[0]-rx,y:sy+point[1]-ry,w:rx*2,h:ry*2},{x:(point[0]-frame.cellW/2)*frame.factorX*frame.scale-frame.recoil+(glide?glide[0]:0),y:(point[1]-frame.cellH/2)*frame.factorY*frame.scale+(glide?glide[1]:0),w:radius[0]*2*frame.scale,h:radius[1]*2*frame.scale},{...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,filter,surface:miniSurfaceState(e,node),miniType:10+frame.type,miniIndex:index, hue:frame.type===5?120:frame.type===6?188:frame.type===7?270:frame.type===8?25:345,hueSpread:frame.type===6?22:45,seed:index+frame.type})
     }
     }finally{nativePaletteReadbackScope=previousReadbacks}
     if(hit>0){ctx.save();ctx.globalAlpha*=Math.min(.34,hit*3);ctx.filter=filter==='none'?'brightness(1.8) saturate(.75)':filter+' brightness(1.65)';ctx.drawImage(asset,...sourceRect,...targetRect);ctx.restore()}
@@ -9535,10 +9729,6 @@
       drawMaterialSocketSample(asset,sourceRect,{x:offset.dx,y:offset.dy,w:rx*2,h:ry*2},{frameBounds:{x:col*sw,y:row*sh,w:sw,h:sh},...cue,health:node.hp/node.max,destroyed:node.destroyed,hit:localHit,surface:miniSurfaceState(e,node),miniType:e.type,miniIndex:index,hue:miniBossMaterialHues[e.type]?.[index],hueSpread:42,lowLight:true,seed:index+e.type*3})
     }
   }
-  // The armor is rendered separately from the baked hull and its cut masks.
-  // Each pair of rows has identical joint travel. Only the second row emits.
-  const armorAtlas=loadBossAsset('assets/bosses/core-armor-v309.webp',true);
-  const armorLoaded=()=>armorAtlas.ready&&armorAtlas.naturalWidth===1024&&armorAtlas.naturalHeight===1536;
   const armorLight=['#44d6ff','#ff9126','#ff254e','#bd74ff','#46f4a4','#ff5e24',
     '#35c5ff','#ff4aae','#b76aff','#76ff69','#9982ff','#48ffd2'];
   const armorMini=[[0,8,0],[11,1,11],[4,9,4],[3,8,3],[11,4,11],
@@ -9563,7 +9753,7 @@
     armorLayers.set(key,layer);return layer
   }
   function lightArmor(e,paint){
-    if(!armorLoaded()||artInspection||nativeSpritePartCapture||settings.clearCombat)return paint();
+    if(!(ctx.canvas?.width>0)||artInspection||nativeSpritePartCapture||settings.clearCombat)return paint();
     const mini=e.kind==='mini',out=ctx,{span,density,hull:c,rim}=armorLayer(mini);
     if(!c||!rim)return paint();
     const half=span*.5,px=span*density,r=mini?94:nativeBossRenderSize(e)*.48;
@@ -9581,23 +9771,6 @@
       key.addColorStop(.48,'#09132600');key.addColorStop(.78,'#02041444');
       key.addColorStop(1,armorLight[armorType(e,1)]+(hot?'42':'26'));
       c.globalCompositeOperation='source-atop';c.fillStyle=key;c.fillRect(-half,-half,span,span);
-      // A recessed occlusion shadow around each live joint changes into
-      // reflected core light. Source-atop keeps holes and fins transparent.
-      if(!mini&&bossDamageAllowed(e)){
-        const nodes=activeWeakNodes(e),motion=bossSpriteMotion(e);
-        for(let i=0;i<nodes.length;i++){
-          const node=nodes[i];if(node.destroyed||node.hp<=0)continue;
-          const q=localWeakNode(e,node),x=q.dx*motion.x,y=q.dy*motion.y;
-          if(!Number.isFinite(x+y))continue;
-          const active=nodeIsExposed(e,node),tone=armorLight[armorType(e,i)];
-          const radius=28*(active?1.18:1);
-          const glow=c.createRadialGradient(x,y,0,x,y,radius);
-          glow.addColorStop(0,active?tone+'a4':'#010413ca');
-          glow.addColorStop(.52,active?tone+(hot?'54':'40'):'#01031761');
-          glow.addColorStop(1,active?tone+'00':'#02061600');
-          c.fillStyle=glow;c.fillRect(x-radius,y-radius,radius*2,radius*2)
-        }
-      }
       rim.save();
       try{
         rim.clearRect(0,0,px,px);rim.drawImage(c.canvas,0,0);
@@ -9613,13 +9786,8 @@
   }
 // The game owns vulnerability. Shutter travel never opens or extends a damage window.
 const signalShutters=(()=>{
-  const tracking=new WeakMap(),cache=new Map();
+  const tracking=new WeakMap();
   const sat=n=>Math.max(0,Math.min(1,n)),ease=t=>t*t*(3-2*t);
-  const spectra=['#37e5ff','#d58aff','#ff436d','#ff9941','#72ff96','#86acff'];
-  const hues=[2,3,1,0,4,0,1,1,3,2];
-  function color(e,i){
-    return e.epic?(e.epicId===0?1:4):hues[e.type]??1
-  }
   function read(e,n,local,open,calm){
     const prior=tracking.get(n),tm=e.clock||0;
     const pre=e.kind==='mini'?.52:e.type===0&&!e.epic?(e.phase===1?.55:.42):0;
@@ -9639,92 +9807,8 @@ const signalShutters=(()=>{
     }
     return {step:Math.round(part*14),frame:Math.round(part*15),live:open,warn:!open&&tell>0,stress:local.stress>.48}
   }
-  function texture(tone,s){
-    const key=tone*1000+s.step*8+(s.live?4:s.warn?2:s.stress?1:0);
-    if(cache.has(key))return cache.get(key);
-    const tex=document.createElement('canvas');tex.width=tex.height=100;
-    const b=tex.getContext('2d'),u=s.step/14,hot=spectra[tone],edge=s.live?'#f4ffff':s.warn?hot:'#6783a8';
-    b.translate(50,50);
-    function poly(points,fill,stroke,l=1){
-      b.beginPath();for(let i=0;i<points.length;i+=2)i?b.lineTo(points[i],points[i+1]):b.moveTo(points[i],points[i+1]);
-      b.closePath();b.fillStyle=fill;b.fill();if(stroke){b.lineWidth=l;b.strokeStyle=stroke;b.stroke()}
-    }
-    function grad(y,z,colors){const g=b.createLinearGradient(0,y,0,z);colors.forEach((c,j)=>g.addColorStop(j/(colors.length-1),c));return g}
-    // Tapered internal cavity, guides and two opposing armor leaves.
-    const mouth=[-40,0,-25,-21,12,-24,35,-13,40,0,25,21,-12,24,-35,13];
-    poly(mouth,'#050712','#090e1d',4);
-    b.save();b.clip();
-    const light=b.createRadialGradient(0,0,1,0,0,32);
-    light.addColorStop(0,s.live?'#ffffff':s.warn?hot:'#243450');
-    light.addColorStop(.5,s.live?hot:s.warn?hot+'6a':'#121a32');
-    light.addColorStop(1,s.live?hot+'40':'#040615');b.fillStyle=light;b.fillRect(-43,-30,86,60);
-    if(s.live){
-      b.shadowColor=hot;b.shadowBlur=9;
-      poly([-30,0,-9,-13,10,-12,30,0,8,13,-11,11],hot,'#ffffff',2);
-      poly([-21,0,-7,-9,5,-9,20,0,6,9,-7,9],'#ffffff');
-      b.shadowBlur=0
-    }
-    b.restore();
-    for(let j=0;j<2;j++){
-      b.save();if(j)b.rotate(Math.PI);
-      b.translate(u*5,-u*18);b.rotate(u*.06);
-      const steel=grad(-23,3,j?['#0b101e','#1c2437','#373f5a','#101628']:['#8797b2','#45546c','#1d2639','#0b1020']);
-      poly([-41,-1,-29,-17,-7,-24,23,-21,36,-9,39,0,8,0,2,-4,-6,0],steel,'#060914',3);
-      poly([-36,-3,-27,-15,-6,-21,20,-18,8,-15,-23,-12],j?'#3b475d':'#aab9d4');
-      poly([-23,-4,-15,-12,18,-12,29,-4,7,-5,2,-9,-7,-4],'#080e1c');
-      poly([-13,-8,-9,-11,13,-11,17,-8],s.warn||s.live||s.stress?hot:'#354866');
-      poly([-33,-2,-6,-3,1,-6,8,-3,32,-2,9,0,2,-3,-6,0],edge);
-      b.restore()
-    }
-    if(s.live){
-      b.globalCompositeOperation='lighter';b.fillStyle='#ebffff';b.fillRect(-29,-1.4,58,2.8)
-    }
-    cache.set(key,tex);return tex
-  }
-  function draw(c,e,nodes,point,view,exposed,calm,angle=0){
-    const rendered=armorLoaded();
-    const points=nodes.map(n=>n.destroyed||n.hp<=0?null:point(e,n));
-    for(let i=0;i<nodes.length;i++){
-      const n=nodes[i],p=points[i];
-      if(!p||!Number.isFinite(p.x+p.y+p.r)){tracking.delete(n);continue}
-      const s=read(e,n,view(e,n),exposed(e,n),calm);
-      const side=e.type===2&&i<2;
-      const lean=side?(i===0?-.38:.38):0;
-      c.save();c.translate(p.x,p.y);c.rotate(angle+lean);
-      c.imageSmoothingEnabled=true;
-      if(rendered){
-        const row=armorType(e,i),tone=armorLight[row];
-        // Preserve separate aim points on crowded heads and epics.
-        let d=p.r*(side?2.23:2.56);
-        for(const q of points)if(q&&p!==q)d=Math.min(d,Math.max(1.42*p.r,1.08*Math.hypot(q.x-p.x,q.y-p.y)));
-        const width=d,height=d*(side?.86:.92);
-        const col=s.frame;
-        c.drawImage(armorAtlas,col*64+2,(row*2+Number(s.live))*64+2,60,60,-width/2,-height/2,width,height);
-        // Tiny status lights stay on the sliding rails. White is reserved for
-        // the exposed emitter, even during the last few closing frames.
-        if(s.live||s.warn||s.stress){
-          c.globalCompositeOperation='lighter';
-          c.globalAlpha*=s.live?.72:s.warn?.62:.38;
-          c.fillStyle=tone;
-          for(const sign of [-1,1]){
-            const y=sign*height*(.082+.117*col/15);
-            c.fillRect(-width*.155,y-.56,width*.31,1.12)
-          }
-        }
-      }else{
-        const w=p.r*(side?1.86:2.42),h=p.r*(side?1.6:2.05);
-        c.drawImage(texture(color(e,i),s),-w/2,-h/2,w,h)
-      }
-      c.restore()
-    }
-  }
-  return {draw,read}
+  return {read}
 })();
-
-  function drawSignalShutters(e){
-    if(!e||e.kind==='mini'||!bossDamageAllowed(e)||e.leaving!=null&&e.kind==='boss'&&e.leaving>0)return;
-    signalShutters.draw(ctx,e,activeWeakNodes(e),worldWeakNode,(actor,n)=>coreExposure.view(actor,n),nodeIsExposed,settings.reducedMotion,bossVisualAngle(e))
-  }
   function drawMiniBossWeakPoints(e){ctx.save();applyEnemyPose(e,true);paintMiniBossWeakPoints(e);ctx.restore()}
   function drawWeakPoints(e){
     const isBoss=e.kind==='boss';if(!isBoss){drawMiniBossWeakPoints(e);return}
@@ -9998,7 +10082,8 @@ const signalShutters=(()=>{
     for(const e of enemies)if(e.combatRole==='splice-moth'&&!e.dead)drawMothField(e);
     gunKit()?.drawUnder(ctx);
     bossFragments.forEach(drawBossFragment);
-    if(biomes&&stageZone())drawNightEnemies(enemies);else for(const e of enemies)drawEnemySprite(e);
+    if(storyLevel?.duel)drawPair(storyLevel.duel);
+    else if(biomes&&stageZone())drawNightEnemies(enemies);else for(const e of enemies)drawEnemySprite(e);
     for(const e of enemies)if(e.repairFlash>0&&!e.dead)drawMothRepair(e);
     if(storyLevel?.art===kiteArt)drawKiteShips();else storyLevel?.art.front(ctx,storyLevel,player,{calm:settings.reducedMotion,label:inputLabel('fire')});
     // The echo flies in front of the pack, so nobody loses sight of it.
@@ -10025,7 +10110,7 @@ const signalShutters=(()=>{
         drawRefractionLine(beam,warning,true);
         drawEmitterCharge(beam.x,beam.y,warning?beam.age/REFRACTION_WARN:1,beam.color);
       }
-      drawWeakPoints(boss);drawSignalShutters(boss);if(boss.type===0)drawBloodstarAttackCue(boss);
+      drawWeakPoints(boss);if(boss.type===0)drawBloodstarAttackCue(boss);
     }
     drawBrokenJoints(miniBoss);drawBrokenJoints(boss);
     debris.forEach(drawScrap);
@@ -10044,7 +10129,7 @@ const signalShutters=(()=>{
       recorder.sample(t,player,enemyShots,cameraX,cameraY,state==='gameover')
     }
   }
-  function stageCountdown(stage){if(exodusIn())return exodusObjective();if(storyLevel?.art===vigilArt&&vigilArt)return vigilObjective();if(storyLevel?.art===embassyArt&&embassyArt)return embassyObjective();if(storyLevel?.art===tetherArt&&tetherArt)return storyLevel.hold?'KNOCK BACK':storyLevel.zone===2&&!['turn','answer'].includes(storyLevel.step)?'DO NOT SIT DOWN':'FOLLOW THE CABLE';if(storyLevel)return storyLevel.phase==='traced'?'FOLLOW THE CABLE':storyLevel.phase==='watch'?'KEEP THEM OFF THE CABLE':'FIND MARA';const first=stage.id===1&&wave===1;return stagePostEliteClock>=0?`${Math.max(0,Math.ceil((first?LEVEL_ONE_POST_TIME:STAGE_POST_ELITE_TIME)-stagePostEliteClock))}s POST-ELITE RUN`:`${Math.max(0,Math.ceil((first?LEVEL_ONE_ELITE_TIME:STAGE_ELITE_TIME)-t))}s TO ELITE`}
+  function stageCountdown(stage){if(storyLevel?.duel)return 'DEFEAT OR SURVIVE · '+Math.ceil(storyLevel.duel.left)+'s';if(exodusIn())return exodusObjective();if(storyLevel?.art===vigilArt&&vigilArt)return vigilObjective();if(storyLevel?.art===embassyArt&&embassyArt)return embassyObjective();if(storyLevel?.art===tetherArt&&tetherArt)return storyLevel.hold?'KNOCK BACK':storyLevel.zone===2&&!['turn','answer'].includes(storyLevel.step)?'DO NOT SIT DOWN':'FOLLOW THE CABLE';if(storyLevel)return storyLevel.phase==='traced'?'FOLLOW THE CABLE':storyLevel.phase==='watch'?'KEEP THEM OFF THE CABLE':'FIND MARA';const first=stage.id===1&&wave===1;return stagePostEliteClock>=0?`${Math.max(0,Math.ceil((first?LEVEL_ONE_POST_TIME:STAGE_POST_ELITE_TIME)-stagePostEliteClock))}s POST-ELITE RUN`:`${Math.max(0,Math.ceil((first?LEVEL_ONE_ELITE_TIME:STAGE_ELITE_TIME)-t))}s TO ELITE`}
   function inspectionFrame(e){
     if(e.kind==='mini')return miniBossFrame(e);
     if(e.epic)return epicAnimationState(e).drawFrame;
