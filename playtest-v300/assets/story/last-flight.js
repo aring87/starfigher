@@ -1,5 +1,5 @@
 /* Both Engines Out. The story Kira started telling five years ago, flown by the player.
-   Nothing here can be lost, scored or saved. The film owns the clock, the captions and the voices. */
+   The host can recognize a finished loop. The film owns the clock, the captions and the voices. */
 (function(root){
   'use strict';
   const W=960,H=540,TAU=Math.PI*2,folder='assets/story/flight/';
@@ -18,7 +18,7 @@
     return pictures;
   }
   const ready=im=>!!im&&im.complete&&im.naturalWidth>0;
-  function create(canvas){
+  function create(canvas,onLoop){
     const ctx=canvas.getContext?.('2d');prepare();
     let stage='',age=0,clock=0,scroll=0,ground=0,pace=1,climb=0,lit=0,calm=false,wantLoop=false,trailClock=0,kick=0,warm=0,last=-1;
     const ship={x:200,y:-90,vx:0,vy:0,roll:1,tilt:0,loop:0,turn:-1};
@@ -75,7 +75,10 @@
       }
       ship.tilt+=(clamp(ship.vy/560-ax*.03,-.42,.42)-ship.tilt)*Math.min(1,dt*4.2);
       if((input.loop||wantLoop)&&ship.loop<=0&&hands>=1&&!(stage==='up'&&age<rollAt+rollFor)){ship.loop=1;ship.turn=ship.y<250?1:-1}
-      wantLoop=false;ship.loop=Math.max(0,ship.loop-dt/1.55);
+      wantLoop=false;
+      const turning=ship.loop>0;
+      ship.loop=Math.max(0,ship.loop-dt/1.55);
+      if(turning&&!ship.loop)onLoop?.();
       if(stage==='up')ship.roll=ship.loop>0&&ship.roll===1&&age<rollAt?1:Math.cos(Math.PI*ease(rollAt,rollAt+rollFor,age));else ship.roll=reached('sun')?-1:1;
       const spin=ship.loop>0?Math.sin(Math.PI*(1-ship.loop)):0,hurry=1+clamp(ship.vx/900+ship.vy/900,-.3,.4)+lit*.45+kick;
       kick=Math.max(0,kick-dt*.8);pace+=((hurry*(1-.62*spin))-pace)*Math.min(1,dt*4);const air=178*pace*(calm?.6:1);

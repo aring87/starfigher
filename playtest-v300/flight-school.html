@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="touch-controls.css?v=302" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
   <link rel="stylesheet" href="assets/story/theater.css?v=300" />
-  <link rel="stylesheet" href="ship-skins.css?v=300.7" />
+  <link rel="stylesheet" href="ship-skins.css?v=300.13" />
 </head>
 <body>
   <script src="flight-school-boot.js?v=187"></script>
@@ -63,6 +63,7 @@
           <h2 id="briefing-title">SHATTERED MERIDIAN</h2>
           <p id="briefing-sector" class="briefing-sector">ORBITAL GRAVEYARD</p>
           <p id="briefing-copy" class="briefing-copy">Break up the wreckage with your cannon or ram it with the Force Pod.</p>
+          <div id="briefing-goal" class="skin-goal" hidden></div>
           <div class="briefing-hazard-readout"><span>PRIMARY HAZARD</span><b id="briefing-hazard">DRIFTING WRECKAGE</b></div>
           <dl class="briefing-encounters">
             <div class="briefing-encounter"><dt>ELITE SIGNATURE</dt><dd id="briefing-elite">SCRAPPER</dd></div>
@@ -224,7 +225,7 @@
           <div><dt>HULL</dt><dd id="pause-hull"></dd></div><div><dt>SHIELDS</dt><dd id="pause-shields"></dd></div>
           <div><dt>DELTA</dt><dd id="pause-delta"></dd></div><div><dt>FLIGHT TIME</dt><dd id="pause-time"></dd></div>
         </dl>
-        <div class="pause-advice"><strong id="pause-contact"></strong><p id="pause-guidance"></p></div>
+        <div class="pause-advice"><strong id="pause-contact"></strong><p id="pause-guidance"></p><div id="pause-goal" class="skin-goal" hidden></div></div>
       </aside>
       <p id="pause-save-note" class="pause-save-note" role="status"></p>
       <div class="pause-actions">
@@ -345,6 +346,7 @@
       <div id="spotify-mini" class="spotify-mini" hidden><span id="spotify-mini-title" class="spotify-mini-title">Spotify connected</span><div class="spotify-mini-buttons"><button id="spotify-mini-prev" type="button">PREV</button><button id="spotify-mini-toggle" type="button">PLAY</button><button id="spotify-mini-next" type="button">NEXT</button></div></div>
       <!-- spotify:end -->
     </div>
+    <div id="skin-unlock" role="status" hidden></div>
     <div id="loot-toast" class="loot-toast" role="status" aria-live="polite"></div>
     <div id="controller-hint" class="controller-hint" hidden></div>
     <dialog id="skin-shop" aria-labelledby="skin-title">
@@ -352,7 +354,11 @@
       <div class="skin-grid">
         <section><canvas id="skin-preview" width="600" height="370" aria-label="Banking fighter preview"></canvas>
           <h3 id="skin-label"></h3><p id="skin-help" aria-live="polite"></p></section>
-        <div><div id="skin-options" role="group" aria-label="Preview a finish"></div><button id="skin-equip" class="primary"></button></div>
+        <div><div class="paint-tabs" role="group" aria-label="Skin collection">
+          <button type="button" id="paint-tab-0">FLEET</button>
+          <button type="button" id="paint-tab-1">M 01–08</button>
+          <button type="button" id="paint-tab-2">M 09–16</button>
+        </div><div id="skin-options" role="group" aria-label="Preview a finish"></div><button id="skin-equip" class="primary"></button></div>
       </div>
     </dialog>
     <dialog id="controls-dialog"></dialog>
@@ -452,9 +458,9 @@
   <script src="beam-weapon.js?v=187"></script>
   <script src="assets/story/scenes.js?v=300"></script>
   <script src="assets/story/score.js?v=300"></script>
-  <script src="assets/story/last-flight.js?v=312"></script>
-  <script src="assets/story/theater.js?v=300"></script>
+  <script src="assets/story/last-flight.js?v=313"></script>
+  <script src="assets/story/theater.js?v=313"></script>
   <script src="flight-recorder.js?v=300"></script>
-  <script src="game.js?v=300.12"></script>
+  <script src="game.js?v=300.13"></script>
 </body>
 </html>
