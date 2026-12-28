@@ -308,6 +308,25 @@
   let activeLabLoadout=null;
   // Each row is a separately painted render of the same 3D airframe.
   // Keep IDs stable across releases. The order here matches the baked atlas.
+  // In campaign order. Keys are permanent save IDs, independent of wave numbers.
+  const missionPaint=[
+    ['lifeline','Lifeline','#ff6417','#89ffef','pods',4,'Escort 4 rescue pods home'],
+    ['wreck','Salvage Ace','#eac581','#00eaff','kill',15,'Destroy 15 enemy ships'],
+    ['forge','Blast Furnace','#ed2031','#ffbc21','block',5,'Block 5 shots with the Force Pod'],
+    ['abyss','Abyss Diver','#00c4df','#c6ff46','kill',25,'Destroy 25 enemy ships'],
+    ['facet','Prism Edge','#ae79ff','#4efbff','weak',3,'Break 3 boss or elite weak points'],
+    ['orchard','Copperleaf','#9de127','#ff8023','delta',2,'Fire Delta twice'],
+    ['chitin','Chrysalis','#e24495','#adff45','egg',3,'Destroy 3 eggs before they hatch'],
+    ['echo','Afterglow','#5bf5ce','#b473ff','dish',6,'Light 6 relay dishes'],
+    ['lullaby','Lullaby','#bfd4ff','#ff598a','voice',1,'Shoot an old speaker to play your voice'],
+    ['envoy','Night Envoy','#5158be','#ff9951','husk',6,'Destroy 6 small ship husks'],
+    ['corona','Corona','#ffd51c','#ff3721','storm',2,'Dodge 2 solar storms or bell tolls'],
+    ['redshift','Redshift','#6927cd','#ff345e','slip',1,'Slip through the wall of ships behind you'],
+    ['canopy','Glasshouse','#18af71','#fff0a4','panes',3,'Finish with 3 or more panes intact'],
+    ['rime','Frostline','#80e7ff','#4169ff','answer',2,'Escape 2 holds by tapping fire twice'],
+    ['beacon','Beacon Zero','#ff3270','#00ebff','apex',1,'Defeat the final boss'],
+    ['daybreak','Daybreak','#fff4d9','#ff9022','loop',1,'Complete a loop during the final flight']
+  ].map(([id,name,paint,jet,event,target,task],i)=>({id,name,paint,jet,event,target,task,mission:i+1}));
   const liveries=[
     {id:'signal',name:'Signal Blue',paint:'#287bff',jet:'#16cbff'},
     {id:'flare',name:'Solar Flare',paint:'#ff3343',jet:'#ff5525'},
@@ -316,13 +335,75 @@
     {id:'void',name:'Void Bloom',paint:'#9951ff',jet:'#c043ff',wins:3},
     {id:'frost',name:'Whiteout',paint:'#edfbff',jet:'#8ce8ff',drop:true},
     {id:'pulse',name:'Neon Pulse',paint:'#ff429c',jet:'#ff2784',drop:true},
-    {id:'eclipse',name:'Eclipse',paint:'#ffc457',jet:'#ffbd35',wins:10}
+    {id:'eclipse',name:'Eclipse',paint:'#ffc457',jet:'#ffbd35',wins:10},
+    ...missionPaint
   ];
   const fighterSheet=new Image();fighterSheet.src='assets/fighter-bank-v307.webp';
+  const missionSheet=new Image();
+  function loadMissionPaint(){
+    if(!missionSheet.src)missionSheet.src='assets/mission-skins-v313.webp'
+  }
+  function goalFor(level){
+    return missionPaint[levelList.findIndex(row=>row.story===(level.story||null)&&row.wave===level.wave)]
+  }
+  function activeGoal(){
+    if(!runActive||bossLab||trainingSession||window.STARFIGHTER_TRAINING_SANDBOX||runMode==='rush')return null;
+    return goalFor(levelHere())
+  }
+  function goalProgress(goal){
+    const p=garage.cosmetics.paint;
+    return p.owned.includes(goal.id)?goal.target:p.goals?.[goal.id]||0
+  }
+  function goalCaption(goal){
+    const n=goalProgress(goal);
+    return n===goal.target?'✓ '+goal.name+' unlocked':goal.task+'  ·  '+n+'/'+goal.target+'  →  '+goal.name
+  }
+  function missionName(goal){
+    const {story,wave}=levelList[goal.mission-1];
+    return story==='flight'?'BOTH ENGINES OUT':storyPacks[story]?.stage.name||stageDefs[wave-1].name
+  }
+  // Aggregate rapid kills so storage never serializes a profile per projectile.
+  let goalTimer=null,unlockTimer=null;
+  function flushGoals(){if(goalTimer!==null)saveProfile()}
+  function creditGoal(event,amount=1){
+    const flight=event==='loop';
+    if(flight&&!flightGoalOpen())return;
+    const goal=flight?missionPaint[15]:activeGoal();
+    if(!goal||goal.event!==event||goalProgress(goal)>=goal.target)return;
+    const p=garage.cosmetics.paint,old=goalProgress(goal);
+    const n=Math.min(goal.target,event==='panes'?Math.max(old,amount):old+amount);
+    if(n===old)return;
+    (p.goals??={})[goal.id]=n;
+    if(n<goal.target){
+      if(goalTimer===null)goalTimer=setTimeout(flushGoals,900);
+      return
+    }
+    p.owned.push(goal.id);p.fresh=goal.id;saveProfile();
+    if(flight){
+      if(state==='missions')renderMissionSelect();
+      return goal.name
+    }
+    const toast=$('#skin-unlock');
+    toast.style.setProperty('--paint',goal.paint);
+    toast.textContent='SKIN UNLOCKED   /   '+goal.name.toUpperCase();
+    toast.hidden=false;
+    clearTimeout(unlockTimer);unlockTimer=setTimeout(()=>toast.hidden=true,3800)
+  }
+  function flightGoalOpen(){
+    return !bossLab&&!trainingSession&&!window.STARFIGHTER_TRAINING_SANDBOX&&
+      (state==='missions'&&levelCleared(levelList[15])||
+       runMode==='story'&&(runActive&&wave===10&&endingShown||state==='complete'&&profile.progress.missionsCleared[9]))
+  }
+  window.addEventListener('pagehide',flushGoals);
   function readPaint(raw,progress){
+    const goals={};
+    for(const goal of missionPaint){
+      const n=raw?.goals?.[goal.id];
+      if(Number.isInteger(n)&&n>0)goals[goal.id]=Math.min(n,goal.target)
+    }
     const wins=progress.normalBossesDefeated.filter(Boolean).length;
-    const owned=liveries.filter(l=>l.drop?Array.isArray(raw?.owned)&&raw.owned.includes(l.id):!l.wins||wins>=l.wins).map(l=>l.id);
-    return {owned,active:owned.includes(raw?.active)?raw.active:'signal',
+    const owned=liveries.filter(l=>l.mission?goals[l.id]===l.target:l.drop?Array.isArray(raw?.owned)&&raw.owned.includes(l.id):!l.wins||wins>=l.wins).map(l=>l.id);
+    return {owned,goals,active:owned.includes(raw?.active)?raw.active:'signal',
       misses:Number.isInteger(raw?.misses)?clamp(raw.misses,0,3):0,
       fresh:owned.includes(raw?.fresh)?raw.fresh:null}
   }
@@ -364,13 +445,22 @@
     const hint=l.drop?'Elite bonus drop · 25% chance of a new skin. Guaranteed within '+(4-p.misses)+' more elite '+(p.misses===3?'win':'wins')+'.':
       'Defeat '+l.wins+' different campaign '+(l.wins===1?'boss':'bosses')+' · '+wins+' / '+l.wins;
     $('#skin-label').textContent=l.name;
-    $('#skin-help').textContent=owned?'Cosmetic only · Same stats and hitbox.':hint;
+    $('#skin-help').textContent=l.mission?
+      'M'+String(l.mission).padStart(2,'0')+'  /  '+missionName(l)+' · '+l.task+' · '+(owned?'Complete':goalProgress(l)+' / '+l.target+(l.event==='panes'?' best':' total')):owned?'Cosmetic only · Same stats and hitbox.':hint;
     $('#skin-count').textContent=p.owned.length+' / '+liveries.length+' OWNED';
     const b=$('#skin-equip');b.disabled=active||!owned;b.textContent=active?'EQUIPPED':owned?'EQUIP SKIN':'LOCKED';
     $('#skin-shop').style.setProperty('--paint',l.paint);
+    const page=Math.floor(i/8);
+    for(let k=0;k<3;k++)$('#paint-tab-'+k).setAttribute('aria-pressed',String(page===k));
     for(const [j,row] of liveries.entries()){
       const option=$('#skin-'+row.id);
+      option.hidden=Math.floor(j/8)!==page;
       option.setAttribute('aria-pressed',String(i===j));
+      if(row.mission){
+        option.innerHTML='<b>'+String(row.mission).padStart(2,'0')+' · '+row.name+'</b><small>'+
+          (p.active===row.id?'EQUIPPED':p.owned.includes(row.id)?'✓ OWNED':goalProgress(row)+' / '+row.target)+'</small>';
+        continue
+      }
       option.textContent=row.name+(p.active===row.id?' ✓':p.owned.includes(row.id)?'':' · LOCKED')
     }
     previewFrame(-1)
@@ -381,10 +471,12 @@
     c.clearRect(0,0,600,370);c.save();c.translate(316,185);c.scale(5.9,5.9);
     const ok=paintFighter(c,previewSkin,calm||ms<0?0:.95*Math.sin(ms*.00155),calm||ms<0?0:ms*.001,calm);
     c.restore();
-    if(!ok){c.fillStyle='#d9f5ff';c.font='22px sans-serif';c.textAlign='center';c.fillText(fighterSheet.complete?'Preview unavailable':'Loading airframe…',300,182)}
+    if(!ok){c.fillStyle='#d9f5ff';c.font='22px sans-serif';c.textAlign='center';c.fillText((liveries[previewSkin].mission?missionSheet:fighterSheet).complete?'Preview unavailable':'Loading airframe…',300,182)}
   }
   function initPaint(){
     const shop=$('#skin-shop');
+    for(let i=0;i<3;i++)$('#paint-tab-'+i).onclick=()=>selectPaint(i*8);
+    missionSheet.onload=()=>previewFrame(-1);
     for(const l of liveries){
       const b=document.createElement('button');b.type='button';b.id='skin-'+l.id;
       b.style.setProperty('--chip',l.paint);
@@ -398,7 +490,7 @@
     };
     $('#skin-btn').onclick=()=>{
       if(state!=='garage'||shop.open)return;
-      shop.showModal();
+      loadMissionPaint();shop.showModal();
       const p=garage.cosmetics.paint;
       selectPaint(p.fresh?liveries.findIndex(l=>l.id===p.fresh):skinIndex());
       if(p.fresh){p.fresh=null;saveGarage();paintButton()}
@@ -415,7 +507,10 @@
   // Local coordinates are centered on the original player. Roll is sampled
   // from stick travel. Only the engines animate when the pilot holds course.
   function paintFighter(c,row,bank,clock,calm,rear=false){
-    if(!fighterSheet.complete||fighterSheet.naturalWidth!==2720)return false;
+    const mission=liveries[row].mission;
+    if(mission)loadMissionPaint();
+    const sheet=mission?missionSheet:fighterSheet;
+    if(!sheet.complete||sheet.naturalWidth!==2720)return false;
     const frame=8+Math.round(clamp(bank,-1,1)*8),color=liveries[row].jet;
     if(!rear){
       const thrust=calm?12:16+2.6*Math.sin(clock*23)+1.6*Math.sin(clock*37);
@@ -427,14 +522,14 @@
       c.lineTo(-37-thrust*.5,0);c.lineTo(-36,2.4);c.fill()
     }
     c.imageSmoothingEnabled=true;
-    c.drawImage(fighterSheet,frame*160,row*112,160,112,-43,-30.1,86,60.2);
+    c.drawImage(sheet,frame*160,(mission?mission-1:row)*112,160,112,-43,-30.1,86,60.2);
     return true
   }
   const garageThemes=[{id:'signal',name:'SIGNAL BLUE',cost:0},{id:'cinder',name:'CINDER FOUNDRY',cost:18},{id:'nebula',name:'NEBULA VEIL',cost:28},{id:'solar',name:'SOLAR VAULT',cost:42},{id:'void',name:'VOID CATHEDRAL',cost:60}];
   const garageEmblems=[{id:'signal',name:'LAST SIGNAL',glyph:'◇',cost:0},{id:'wing',name:'VOID WING',glyph:'≪',cost:10},{id:'comet',name:'COMET SPEAR',glyph:'✦',cost:18},{id:'crown',name:'APEX CROWN',glyph:'♢',cost:30}];
   const PROFILE_SLOTS=3,profileStorageKey=slot=>`starfighterProfileSlot${slot+1}`; 
   const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  function freshGarage(){return{inventory:[],equipped:{weapon:null,armor:null,engine:null,pod:null},materials:0,capacity:GARAGE_CAPACITY,...garageParts.fresh(),cosmetics:{paint:{active:'signal',owned:['signal','flare'],misses:0,fresh:null},theme:'signal',owned:['signal'],emblem:'signal',ownedEmblems:['signal'],bayName:'LAST SIGNAL BAY'}}}
+  function freshGarage(){return{inventory:[],equipped:{weapon:null,armor:null,engine:null,pod:null},materials:0,capacity:GARAGE_CAPACITY,...garageParts.fresh(),cosmetics:{paint:{active:'signal',goals:{},owned:['signal','flare'],misses:0,fresh:null},theme:'signal',owned:['signal'],emblem:'signal',ownedEmblems:['signal'],bayName:'LAST SIGNAL BAY'}}}
   function loadLegacyGarage(){try{const saved=JSON.parse(storage.getItem('starfighterGarage')||'null');if(saved&&Array.isArray(saved.inventory)&&saved.equipped)return saved}catch{}return freshGarage()}
   function freshLifetime(){return{runs:0,bestScore:0,waves:0,kills:0,bosses:0,epicBosses:0,miniBosses:0,playSeconds:0,gear:0,exotics:0,ritualsWon:0,ritualsFailed:0}}
   function finiteOr(value,fallback=0){const number=Number(value);return Number.isFinite(number)?number:fallback}
@@ -462,7 +557,7 @@
   function readProfileSlot(slot){let key=profileStorageKey(slot),raw=storage.getItem(key);if(!raw&&slot===0){key='starfighterProfile';raw=storage.getItem(key)}if(!raw)return null;try{const saved=normalizeProfile(JSON.parse(raw),slot);if(!saved)throw new Error('Unreadable profile');return saved}catch{storage.protectItem(key);storage.protectItem(profileStorageKey(slot));if(slot===0)for(const alias of['starfighterProfile','starfighterGarage','lastSignalBest'])storage.protectItem(alias);return null}}
   function damagedSlot(slot){const key=profileStorageKey(slot);return !!(storage.getItem(key)||(slot===0&&storage.getItem('starfighterProfile')))&&!readProfileSlot(slot)}
   let activeProfileSlot=clamp(Math.floor(finiteOr(storage.getItem('starfighterActiveProfile'),0)),0,PROFILE_SLOTS-1),profile=readProfileSlot(activeProfileSlot)||freshProfile(activeProfileSlot),garage=profile.garage;best=Number(profile.lifetime.bestScore||0);let lootToastTimer=0;
-  function saveProfile(message='PROFILE SAVED'){profile.garage=garage;profile.lifetime.bestScore=Math.max(profile.lifetime.bestScore||0,best);storage.setItem(profileStorageKey(activeProfileSlot),JSON.stringify(profile));storage.setItem('starfighterActiveProfile',activeProfileSlot);if(activeProfileSlot===0){storage.setItem('starfighterProfile',JSON.stringify(profile));storage.setItem('starfighterGarage',JSON.stringify(garage));storage.setItem('lastSignalBest',best)}const status=$('#profile-save-status');if(status)status.textContent=message}
+  function saveProfile(message='PROFILE SAVED'){if(goalTimer!==null){clearTimeout(goalTimer);goalTimer=null}profile.garage=garage;profile.lifetime.bestScore=Math.max(profile.lifetime.bestScore||0,best);storage.setItem(profileStorageKey(activeProfileSlot),JSON.stringify(profile));storage.setItem('starfighterActiveProfile',activeProfileSlot);if(activeProfileSlot===0){storage.setItem('starfighterProfile',JSON.stringify(profile));storage.setItem('starfighterGarage',JSON.stringify(garage));storage.setItem('lastSignalBest',best)}const status=$('#profile-save-status');if(status)status.textContent=message}
   function saveGarage(){saveProfile()}
   function renderProfileMenu(){
     const holder=$('#profile-menu-slots');if(!holder)return;holder.innerHTML='';
@@ -477,7 +572,7 @@
     $('#active-profile-name').textContent=profile.name;$('#best-menu').textContent='BEST: '+best.toString().padStart(6,'0');const menuButton=$('#profiles-menu-btn');if(menuButton)menuButton.textContent='PROFILES // '+profile.name;renderRunMenu()
   }
   function activateProfile(slot){if(damagedSlot(slot)){const notice=$('#profiles-status');if(notice)notice.textContent='SLOT '+(slot+1)+' HAS A DAMAGED SAVE // CLEAR IT TO REUSE THE SLOT OR PICK ANOTHER';return}const saved=readProfileSlot(slot);switchProfile(slot);if(saved&&state==='profiles')goMenu()}
-  function switchProfile(slot){clearGarageIntro();lossGarageContext=null;onboardingController?.close();activeProfileSlot=clamp(Math.floor(slot),0,PROFILE_SLOTS-1);storage.setItem('starfighterActiveProfile',activeProfileSlot);profile=readProfileSlot(activeProfileSlot)||freshProfile(activeProfileSlot);garage=profile.garage;best=Number(profile.lifetime.bestScore||0);renderProfileMenu();const status=$('#profiles-status');if(status)status.textContent='SLOT '+(activeProfileSlot+1)+' // '+(readProfileSlot(activeProfileSlot)?'PROFILE ACTIVE':'EMPTY SLOT SELECTED')}
+  function switchProfile(slot){flushGoals();clearGarageIntro();lossGarageContext=null;onboardingController?.close();activeProfileSlot=clamp(Math.floor(slot),0,PROFILE_SLOTS-1);storage.setItem('starfighterActiveProfile',activeProfileSlot);profile=readProfileSlot(activeProfileSlot)||freshProfile(activeProfileSlot);garage=profile.garage;best=Number(profile.lifetime.bestScore||0);renderProfileMenu();const status=$('#profiles-status');if(status)status.textContent='SLOT '+(activeProfileSlot+1)+' // '+(readProfileSlot(activeProfileSlot)?'PROFILE ACTIVE':'EMPTY SLOT SELECTED')}
   function openProfiles(){state='profiles';$('#hud').classList.add('hidden');renderProfileMenu();show('profiles');const status=$('#profiles-status');if(status)status.textContent='ACTIVE SLOT '+(activeProfileSlot+1)+' // SELECT A PROFILE TO CONTINUE'}
   function deleteProfile(slot){
     const saved=readProfileSlot(slot),damaged=!saved&&damagedSlot(slot);if(!saved&&!damaged)return;if(!window.confirm(saved?'Delete '+saved.name+' from slot '+(slot+1)+'? This save cannot be recovered.':'Clear the damaged save in slot '+(slot+1)+'? The game could not read it and has kept it untouched. This cannot be undone.'))return;
@@ -857,6 +952,7 @@
   function clearInput(){resetMenuNavigation();keys.clear();padFrame=gamepadController?.requireNeutral()||emptyPadFrame();mouse.firing=false;mouse.inside=false;const pointerId=mouse.pointerId;mouse.pointerId=null;if(pointerId!=null&&canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);if(player){player.charge=0;player.focus=false}sfx.stopCharge();stopBeamWeapon()}
   function musicPlaybackAllowed(){return!trainingFrame&&!spotifyHeld&&!introActive&&!theater?.active&&(menuMusicStates.has(state)||state==='playing'||state==='upgrade')&&!document.hidden&&!$('#flight-deck')?.open&&!fieldGuide?.isOpen}
   function show(id){
+    if(id)flushGoals();
     if(id!=='gameover')recorder?.pause();if(id&&id!=='pause')setEncounterStripVisible(false);
     if(['menu','gameover','complete','bosslab'].includes(state))runActive=false;
     clearInput();sfx.setMuted(muted||document.hidden);
@@ -896,7 +992,7 @@
     if(soundtrack.paused)soundtrack.play().catch(()=>{})
   }
 
-  function reset(ruleset=DEFAULT_RUN_RULESET,progression=null,neutralLoadout=false){recorder?.reset();impactCue=null;encounterReward=null;stopBeamWeapon();weaponStudy=null;enemyRoleHints.clear();diagnosticAbandon();diagnosticEncounter='';clearGarageIntro();runEpoch++;lossGarageContext=null;lastCombatLoss=null;retryPoint=null;runRuleset=ruleset===CLASSIC_RULESET?CLASSIC_RULESET:runRewards.ruleset;runProgression=runRewards.validate(progression)||runRewards.fresh();onboardingController?.close();garageRunContext=null;cancelBossMusicFade();pendingBriefing=null;bossLabMini=false;artInspection=null;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';t=score=kills=scroll=shake=0;wave=1;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;bossLabIndex=0;storyLevel=null;runStory=null;upgradeOpensTree=false;boss=miniBoss=null;miniBossSpawned=false;pendingUpgrade=victoryDelay=null;lootToastTimer=0;$('#loot-toast').className='loot-toast';shots=[];enemies=[];enemyShots=[];particles=[];debris=[];bossFragments=[];pickups=[];spawn=.8;stars=Array.from({length:150},()=>({x:rand(0,W),y:rand(0,H),z:rand(.04,.95),warm:Math.random()<.12}));depthRocks=Array.from({length:20},(_,i)=>({x:rand(0,W+260),y:rand(70,H-70),z:rand(.12,.62),r:rand(7,30),rot:rand(0,Math.PI*2),shape:5+i%4}));depthDust=Array.from({length:38},()=>({x:rand(0,W),y:rand(35,H-35),z:rand(.65,1.35),r:rand(.7,2.4)}));player={x:145,y:H/2,r:12,hp:3,maxHp:3,speed:255,rate:.16,gun:1,damage:1,chargeDamage:1,critChance:0,chargeSpeed:1,podDamage:1,weakDamage:1,evade:0,repairOnVictory:0,repairOnApex:0,podAuto:false,podAutoTimer:0,rank:1,skillPoints:0,skillsSpent:0,skillCap:10,skills:{},upgrades:{},retrofits:{},fire:0,charge:0,shield:0,shieldWake:0,shieldHit:0,hullHit:0,inv:.8,laserColor:null,laserLevel:0,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,missileLevel:0,missileTimer:0,missileDamage:1,missileGuidance:1,bits:0,bitDose:0,podBlockDose:0,shieldDose:0,dose:0,doseGain:1,deltaFlash:0,podMove:1,rearForce:1,signalPower:100,resonance:'NONE',gearMagnet:210,lootSurge:0,lootSurgePower:.06,lootInvulnerability:0,salvageRepair:false,salvageRepairStage:-1,ablativeOwned:false,ablativeReady:false,weakBreakDose:0,weakOverdrive:0,surplusDose:2,lootSurgeStrength:.06,secondChance:false,secondChanceReady:false,pod:{owned:false,mode:'docked',dockSide:'front',returnSide:'front',x:195,y:H/2,r:13,phase:0}};if(neutralLoadout)diagnosticLoadout={equipment:[],sets:[],pairs:[]};else applyLoadout();player.parts=neutralLoadout?{}:garageParts.codes(garage);runFinds=[];applyRunPerks();beginStage(false);hud();updateControlHints()}
+  function reset(ruleset=DEFAULT_RUN_RULESET,progression=null,neutralLoadout=false){$('#skin-unlock').hidden=true;recorder?.reset();impactCue=null;encounterReward=null;stopBeamWeapon();weaponStudy=null;enemyRoleHints.clear();diagnosticAbandon();diagnosticEncounter='';clearGarageIntro();runEpoch++;lossGarageContext=null;lastCombatLoss=null;retryPoint=null;runRuleset=ruleset===CLASSIC_RULESET?CLASSIC_RULESET:runRewards.ruleset;runProgression=runRewards.validate(progression)||runRewards.fresh();onboardingController?.close();garageRunContext=null;cancelBossMusicFade();pendingBriefing=null;bossLabMini=false;artInspection=null;$('#art-inspector').hidden=true;$('#game-shell').dataset.artView='false';t=score=kills=scroll=shake=0;wave=1;bossLab=false;bossLabLevel=false;bossLabEpic=false;bossLabRunAll=false;bossLabIndex=0;storyLevel=null;runStory=null;upgradeOpensTree=false;boss=miniBoss=null;miniBossSpawned=false;pendingUpgrade=victoryDelay=null;lootToastTimer=0;$('#loot-toast').className='loot-toast';shots=[];enemies=[];enemyShots=[];particles=[];debris=[];bossFragments=[];pickups=[];spawn=.8;stars=Array.from({length:150},()=>({x:rand(0,W),y:rand(0,H),z:rand(.04,.95),warm:Math.random()<.12}));depthRocks=Array.from({length:20},(_,i)=>({x:rand(0,W+260),y:rand(70,H-70),z:rand(.12,.62),r:rand(7,30),rot:rand(0,Math.PI*2),shape:5+i%4}));depthDust=Array.from({length:38},()=>({x:rand(0,W),y:rand(35,H-35),z:rand(.65,1.35),r:rand(.7,2.4)}));player={x:145,y:H/2,r:12,hp:3,maxHp:3,speed:255,rate:.16,gun:1,damage:1,chargeDamage:1,critChance:0,chargeSpeed:1,podDamage:1,weakDamage:1,evade:0,repairOnVictory:0,repairOnApex:0,podAuto:false,podAutoTimer:0,rank:1,skillPoints:0,skillsSpent:0,skillCap:10,skills:{},upgrades:{},retrofits:{},fire:0,charge:0,shield:0,shieldWake:0,shieldHit:0,hullHit:0,inv:.8,laserColor:null,laserLevel:0,redForce:1,blueForce:1,blueVelocity:1,yellowForce:1,yellowGuidance:1,missileLevel:0,missileTimer:0,missileDamage:1,missileGuidance:1,bits:0,bitDose:0,podBlockDose:0,shieldDose:0,dose:0,doseGain:1,deltaFlash:0,podMove:1,rearForce:1,signalPower:100,resonance:'NONE',gearMagnet:210,lootSurge:0,lootSurgePower:.06,lootInvulnerability:0,salvageRepair:false,salvageRepairStage:-1,ablativeOwned:false,ablativeReady:false,weakBreakDose:0,weakOverdrive:0,surplusDose:2,lootSurgeStrength:.06,secondChance:false,secondChanceReady:false,pod:{owned:false,mode:'docked',dockSide:'front',returnSide:'front',x:195,y:H/2,r:13,phase:0}};if(neutralLoadout)diagnosticLoadout={equipment:[],sets:[],pairs:[]};else applyLoadout();player.parts=neutralLoadout?{}:garageParts.codes(garage);runFinds=[];applyRunPerks();beginStage(false);hud();updateControlHints()}
   function rollEpicEncounter(){if(!profile.progress.epicUnlocked)return null;const roll=Math.random();if(roll>=.1)return null;return{id:roll<.05?0:1,wave:1+Math.floor(Math.random()*10)}}
   // On screen every level carries its number in story order. `wave`, `stage.id` and comments keep the game's own one to ten.
   function missionNumber(stage){const tactics=window.StarfighterEncounterTactics;return String(tactics.storyNumbers[stage.story]||tactics.missionNumber(stage.id)).padStart(2,'0')}
@@ -1058,6 +1154,9 @@
       rush?'Attack the exposed cores. Break outer parts to thin the next volley.':stage.dispatch||stage.zones?.[1]?.note||'';
     $('#briefing-system').textContent=story?'PROTOTYPE EMITTER':rush?'ARSENAL':'SECTOR';
     $('#briefing-status').textContent=story?'STANDBY':rush?'READY':stage.sector;
+    const objective=$('#briefing-goal'),goal=goalFor({wave:mission,story:stage.story});
+    objective.hidden=rush||!goal;
+    if(!objective.hidden){objective.style.setProperty('--paint',goal.paint);objective.textContent='SKIN  /  '+goalCaption(goal)}
     $('#briefing-hazard').textContent=rush?'APPROACH BYPASSED':stage.hazardLabel;
     $('#briefing-elite').textContent=rush?'BYPASSED IN RUSH':opening?({kite:'SPOOL',tether:'COIL'}[stage.story]||'NONE REPORTED'):miniBossDefs[mission-1].name;
     $('#briefing-apex').textContent=storyApexName(opening&&stage.story)||bossTypes[bossTypeForWave(mission)].name;
@@ -1151,13 +1250,19 @@
   function renderMissionSelect(){
     const grid=$('#mission-grid');grid.innerHTML='';
     $('#mission-count').textContent=`${levelList.filter(levelCleared).length} / ${levelList.length}`;
-    $('#mission-select-status').textContent='Pick a mission to fly it again. Its card shows which parts it drops, and the best color you have found.';
+    $('#mission-select-status').textContent='Replay missions to earn skins. Progress carries over between attempts. See all objectives in Garage → Ship Skins.';
     for(const level of levelList){
       const flight=level.story==='flight',stage=flight?{story:'flight',name:'BOTH ENGINES OUT',art:'assets/story/flight/sky.jpg'}:storyPacks[level.story]?.stage||stageDefs[level.wave-1];
       const button=document.createElement('button'),open=levelReady(level)&&levelCleared(level);
       button.className='mission-card';button.disabled=!open;button.style.setProperty('--mission-art',`url("${stage.art}")`);
       button.innerHTML=`<small class="mission-number">MISSION ${missionNumber(stage)}</small><b class="mission-name">${stage.name}</b><span class="mission-state">${open?flight?'ONE MINUTE · NO GEAR':'FLY AGAIN':'LOCKED'}</span>`;
       if(open){const drops=garageParts.dropsOf(level);if(drops.length){const list=document.createElement('span');list.className='mission-drops';for(const drop of drops)list.appendChild(dropLabel(drop.part));button.appendChild(list)}}
+      if(open){
+        const goal=goalFor(level),badge=document.createElement('span');
+        badge.className='mission-skin';badge.style.setProperty('--paint',goal.paint);
+        badge.textContent=flight?goalCaption(goal):goal.name+'  ·  '+(goalProgress(goal)===goal.target?'✓':goalProgress(goal)+'/'+goal.target);
+        button.appendChild(badge)
+      }
       button.onclick=()=>startLevelReplay(level);grid.appendChild(button)
     }
   }
@@ -1203,6 +1308,10 @@
     if(bossLab||!runActive)return;diagnostics.event?.('run-end',{reason:'complete'});diagnostics.captureBuild?.('run-complete');diagnosticAbandon();runOutcome='complete';runActive=false;clearRunCheckpoint();best=Math.max(best,score|0);finalizeRunProfile();state='complete';boss=miniBoss=null;pendingUpgrade=victoryDelay=null;clearInput();$('#hud').classList.add('hidden');
     $('#complete-title').textContent=runMode==='rush'?'RUSH COMPLETE':runMode==='replay'?'MISSION COMPLETE':'LAST SIGNAL SENT';
     $('#complete-subtitle').textContent=runMode==='rush'?'TEN APEX SIGNALS SILENCED':runMode==='replay'?(storyPacks[runStory]?.stage||stageDefs[runStartWave-1]).name:'PEREGRINE // HIVE COMMAND DISRUPTED';
+    if(runMode==='replay'){
+      const goal=goalFor({story:runStory,wave:runStartWave});
+      if(goal)$('#complete-subtitle').textContent+='   /   '+goal.name.toUpperCase()+' '+(goalProgress(goal)===goal.target?'✓ OWNED':goalProgress(goal)+'/'+goal.target)
+    }
     const response=$('#complete-story');
     response.hidden=runMode!=='story';
     response.textContent=runMode==='story'?'DR. SEN:  I played your recorder to every ship, Peregrine. Everybody knows what we did to her.\nMERCY FOUR:  We turned around, Peregrine. We’re coming to bring you both home. She won’t make the trip alone.':'';
@@ -1751,7 +1860,7 @@
     for(const shot of shots){if(h.hp<=0)break;if(shot.dead||Math.hypot((shot.x-h.x)/(20+shot.r),(shot.y-h.y)/(27+shot.r))>1)continue;h.hp-=shot.d;h.jolt=.18;if(shot.pierce>0)shot.pierce--;else shot.dead=true;particlesAt(shot.x,shot.y,'#d6ffc0',3,80)}
     if(h.hp>0&&player.pod.owned&&hit(player.pod,h))h.hp=0;
     h.jolt=Math.max(0,(h.jolt||0)-dt);
-    if(h.hp<=0){h.dead=h.burst=true;score+=30;particlesAt(h.x,h.y,h.color,14,150);return}
+    if(h.hp<=0){h.dead=h.burst=true;creditGoal('egg');score+=30;particlesAt(h.x,h.y,h.color,14,150);return}
     if(h.x<-50){h.dead=h.burst=true;return}
     // Nothing opens on top of the ship.
     if(h.hatch<0){if(h.x<h.opens&&h.x>player.x+230)h.hatch=1.15;return}
@@ -1947,7 +2056,7 @@
       }
       if(h.hp>0&&player.pod.owned&&h.x<W&&hit(player.pod,h))h.hp=0;
       if(h.hp<=0){
-        h.on=.001;h.row.lit++;relay.lit++;relay.taught=true;score+=100;sfx.pickup(2);particlesAt(h.x+16,h.y-22,'#dffcff',16,170);
+        h.on=.001;h.row.lit++;relay.lit++;creditGoal('dish');relay.taught=true;score+=100;sfx.pickup(2);particlesAt(h.x+16,h.y-22,'#dffcff',16,170);
         if(h.row.lit===h.row.count){const bonus=h.row.paid=100*h.row.count;score+=bonus;setStageCue('WHOLE ROW LIT','+'+bonus+'. '+stageZone().relay.note,2.6)}
       }
     }else{
@@ -2028,7 +2137,7 @@
       return
     }
     h.active-=dt;
-    if(h.active<=0){h.dead=h.burst=true;if(!h.touched){score+=150;sunlight.got+=1;setStageCue(toll?'SHE IS STILL AWAKE':'SAFE IN THE SHADOW','+150',1.8)}return}
+    if(h.active<=0){h.dead=h.burst=true;if(!h.touched){creditGoal('storm');score+=150;sunlight.got+=1;setStageCue(toll?'SHE IS STILL AWAKE':'SAFE IN THE SHADOW','+150',1.8)}return}
     const front=stormFront(h);
     for(const e of enemies)if(!e.dead&&e.stormed!==h&&e.x>front&&e.x<W+20&&!stormSafe(h,e.y)){
       e.stormed=h;e.hitFlash=.12;
@@ -2175,7 +2284,7 @@
       ship.look.hitFlash=Math.max(0,ship.look.hitFlash-dt);
       if(!out&&Math.abs(player.y-ship.at)<48&&player.x<ship.x+32&&player.x>ship.x-30){player.x=Math.min(W-90,ship.x+32);behind=false}
     }
-    if(behind&&!h.slipped&&!out){h.slipped=true;score+=150;setStageCue('YOU SLIPPED THROUGH','+150',1.8)}
+    if(behind&&!h.slipped&&!out){h.slipped=true;creditGoal('slip');score+=150;setStageCue('YOU SLIPPED THROUGH','+150',1.8)}
   }
   // A place where time has nearly stopped. Everything in it crawls except this ship, and the clock at home races.
   const POCKET_PACE=.34;
@@ -2662,7 +2771,7 @@
   }
   function breakPairMember(e){
     const d=storyLevel?.duel;
-    diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;
+    diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;creditGoal('kill');
     const mini=e.pairRole==='mini';
     score+=mini?500:1500;addDose(mini?12:22);
     particlesAt(e.x,e.y,e.c,mini?24:48,230,true);sfx.impact();
@@ -2938,7 +3047,7 @@
     if(s.end>=11)finishStoryLevel()
   }
   function finishStoryLevel(){
-    const whole=wholePanes().length;storyLevel=null;applyMusicVolume();clearInput();
+    const whole=wholePanes().length;creditGoal('panes',whole);storyLevel=null;applyMusicVolume();clearInput();
     if(bossLab){openBossLab(`KITE STATION COMPLETE / ${whole} OF 5 PANES KEPT`);return}
     giftPart('kite');
     if(storyLevelDone('kite'))return;
@@ -3001,7 +3110,7 @@
   function releaseShip(answered){
     const s=storyLevel;s.hold=null;s.grip=0;s.back=.9;s.muted=.45;s.firing=true;s.holds++;
     if(answered){
-      player.inv=Math.max(player.inv,1.6);tetherPack.sounds.free(sfx);particlesAt(player.x,player.y,'#8ff4ff',26,230);
+      creditGoal('answer');player.inv=Math.max(player.inv,1.6);tetherPack.sounds.free(sfx);particlesAt(player.x,player.y,'#8ff4ff',26,230);
       tetherStep(s.step==='hold1'?'free2':'answer')
     }else{
       s.misses++;s.rest=3.6;player.inv=0;tetherPack.sounds.seat(sfx);damage(1,{kind:'seat'});if(state!=='playing')return;
@@ -3208,7 +3317,7 @@
     for(const sp of s.speakers){
       sp.rest=Math.max(0,sp.rest-dt);const x=sp.at-s.pan;if(!sp.live||sp.rest>0||s.voice||x<30||x>W-14)continue;
       for(const shot of shots)if(!shot.dead&&Math.hypot(shot.x-x,shot.y-sp.y)<34+shot.r){
-        shot.dead=true;s.voices++;s.voice={age:0,long:VOICE_LONG,from:sp,x,y:sp.y};sp.rest=VOICE_LONG+VOICE_REST;vigilPack.sounds.voice(sfx);vigilPack.sounds.turn(sfx);if(stageCue?.kicker==='AN OLD SPEAKER')stageCue=null;break
+        shot.dead=true;s.voices++;creditGoal('voice');s.voice={age:0,long:VOICE_LONG,from:sp,x,y:sp.y};sp.rest=VOICE_LONG+VOICE_REST;vigilPack.sounds.voice(sfx);vigilPack.sounds.turn(sfx);if(stageCue?.kicker==='AN OLD SPEAKER')stageCue=null;break
       }
     }
     const v=s.voice;if(v){v.age+=dt;v.x=v.from.at-s.pan;if(v.age>=v.long||v.x<-60){s.voice=null;vigilPack.sounds.turn(sfx)}}
@@ -3370,7 +3479,7 @@
     const s=storyLevel;h.state='spent';s.answers++;const x=h.x+Math.cos(h.aim)*h.size*.3,y=h.y+Math.sin(h.aim)*h.size*.3;
     for(const lean of h.fan)fireFrom(x,y,h.aim+lean,h.big?205:h.fan.length>1?212:248,5,{husk:h});if(s.now-(s.lastAnswer||0)>.08){s.lastAnswer=s.now;embassyPack.sounds.answer(sfx,h.big)}embassyPack.sounds.sleep(sfx,h.big)
   }
-  function breakHusk(h){h.dead=true;particlesAt(h.x,h.y,'#9fb6cc',h.big?30:12,150);debrisAt(h.x,h.y,'#5d6c7c',h.big?16:6,h.big?1.3:.8);embassyPack.sounds.broken(sfx)}
+  function breakHusk(h){h.dead=true;creditGoal('husk');particlesAt(h.x,h.y,'#9fb6cc',h.big?30:12,150);debrisAt(h.x,h.y,'#5d6c7c',h.big?16:6,h.big?1.3:.8);embassyPack.sounds.broken(sfx)}
   function updateHusks(dt){
     const s=storyLevel,calm=settings.reducedMotion;
     for(const h of s.husks){
@@ -3626,7 +3735,7 @@
       }
       if(p.state==='board'){
         p.go=Math.min(1,p.go+dt/.5);const u=smoothStep(p.go);p.x=p.fromX+(p.bus.x-12-p.fromX)*u;p.y=p.fromY+(p.bus.y+(p.bus.high?24:-24)-p.fromY)*u;
-        if(p.go>=1){p.state='home';p.bus.count++;s.home++;sound.home(sfx,s.home-1);if(!p.swept){s.carried++;score+=150}s.notes.push({text:s.home===EXODUS_PODS?'EVERYBODY IS ABOARD':s.home+' HOME',x:p.bus.x,y:p.bus.y+(p.bus.high?66:-54),age:0})}
+        if(p.go>=1){p.state='home';p.bus.count++;s.home++;sound.home(sfx,s.home-1);if(!p.swept){s.carried++;creditGoal('pods');score+=150}s.notes.push({text:s.home===EXODUS_PODS?'EVERYBODY IS ABOARD':s.home+' HOME',x:p.bus.x,y:p.bus.y+(p.bus.high?66:-54),age:0})}
       }
     }
     const board=(p,q,swept)=>{p.state='board';p.go=0;p.bus=q;p.fromX=p.x;p.fromY=p.y;p.swept=swept};
@@ -4001,7 +4110,7 @@
   function activateDelta(){
     const target=boss||miniBoss;
     if(!player||state!=='playing'||player.dose<100||deltaLocked(target))return;
-    diagnostics.event?.('delta',{});trainingNote('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;if(e.pairRole){damageFieldHull(e,e.maxHp*.22,'delta');continue}const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.delta()}
+    diagnostics.event?.('delta',{});trainingNote('delta');creditGoal('delta');deltaEffectOrigins.set(player,{x:player.x,y:player.y});player.deltaFlash=1.2;enemyShots.length=0;shake=28;for(const e of enemies){if(e.dead)continue;if(e.pairRole){damageFieldHull(e,e.maxHp*.22,'delta');continue}const previousHp=e.hp;e.hp=0;diagnosticHit(e,previousHp,previousHp,'delta');particlesAt(e.x,e.y,'#fff07a',20,260)}if(target){for(const node of activeWeakNodes(target)){if(node.destroyed)continue;damageWeakNode(target,node,Math.max(5,node.max*.22),'core','delta')}}player.dose=0;diagnostics.captureBuild?.('delta-used');particlesAt(player.x,player.y,'#ffffff',90,430);systemToast(trainingSession?.id==='first-flight'?'DELTA DISCHARGED · KILLS AND FORCE BLOCKS RECHARGE DOSE':'DELTA WEAPON // SIGNAL ERASURE','#fff07a');sfx.delta()}
   const tacticalRetrofits=[
     {key:'forceTrim',category:'VANGUARD',name:'FORCE HARMONIZER',desc:'Force laser and contact output +6%.',note:'LOADOUT ADAPTATION · NO LASER LEVEL GRANTED',max:1,eligible:p=>p.pod.owned,apply:()=>player.podDamage*=1.06},
     {key:'missileTelemetry',category:'VANGUARD',name:'WARHEAD SYNCHRONIZER',desc:'Missile output +6% and guidance +8%.',note:'REQUIRES COLLECTED MISSILES · LEVEL REMAINS DROP-DRIVEN',max:1,eligible:p=>p.missileLevel>0,apply:()=>{player.missileDamage*=1.06;player.missileGuidance*=1.08}},
@@ -6258,7 +6367,7 @@
     if(e.kind==='boss'&&e.type===4){e.ironDamageKick=Math.max(e.ironDamageKick||0,impact);e.ironDamageSlot=node.ironBloomIndex??0;if(node.hp>.001){const stage=ratio<.25?2:ratio<.55?1:0;if(stage>(node.damageStage||0)){node.damageStage=stage;const w=worldWeakNode(e,node);shedIronBloomShards(e,w,stage===2?7:4);shake=Math.max(shake,stage===2?9:5)}}}
     if(!node.damageShown&&ratio<.5&&node.hp>.001){node.damageShown=true;const w=worldWeakNode(e,node);particlesAt(w.x,w.y,'#ff7849',10,105);debrisAt(w.x,w.y,'#7d2637',4,.55)}
     if(node.hp<=.001){
-      node.hp=0;node.destroyed=true;diagnostics.mark('part-break');
+      node.hp=0;node.destroyed=true;diagnostics.mark('part-break');creditGoal('weak');
       if(runStats&&!bossLab)runStats.weakspotsDestroyed++;
       if(player.weakBreakDose)addDose(player.weakBreakDose);
       if(player.weakOverdrive){if(streamlined())player.lootSurgeStrength=Math.max(player.lootSurge>0?player.lootSurgeStrength||.06:0,.06);player.lootSurge=Math.max(player.lootSurge,player.weakOverdrive)}
@@ -6383,7 +6492,7 @@
       victoryDelay=defeatMoment(b,1.15,()=>{if(bossLabRunAll&&nextLabIndex<total)(bossLabEpic?launchEpicBossLabBoss:launchBossLabBoss)(nextLabIndex);else openBossLab(bossLabRunAll?`ALL ${total} ${bossLabEpic?'EPIC ':''}BOSSES VERIFIED — SELECT ANOTHER TEST`:`${defeatedName} VERIFIED — SELECT ANOTHER BOSS`)});
       return
     }
-    clearRunCheckpoint();if(runMode!=='rush')profile.progress.missionsCleared[wave-1]=true;
+    creditGoal('apex');clearRunCheckpoint();if(runMode!=='rush')profile.progress.missionsCleared[wave-1]=true;
     if(b.epic){
       if(runStats)runStats.epicBosses++;profile.progress.epicBossesDefeated[b.epicId]++;score+=12000+wave*700;
       awardPart(b,'secret');saveProfile('EPIC VICTORY AUTOSAVED');
@@ -6500,7 +6609,7 @@
   function defeatEnemy(e){
     if(e.dead)return;
     if(e.pairRole){breakPairMember(e);return}
-    diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;if(e.kite)kiteShipLost(e);if(e.rider)riderGone(e);
+    diagnostics.finishTarget?.(e,'killed');e.dead=true;kills++;creditGoal('kill');if(e.kite)kiteShipLost(e);if(e.rider)riderGone(e);
     addDose(e.type==='turret'?7:4);score+=e.type==='turret'?100:40;drop(e);
     particlesAt(e.x,e.y,e.c,14,180,true);if(e.courier?.pane)particlesAt(e.x-19,e.y,'#aef0e6',16,150);
     const first=debris.length;
@@ -6653,7 +6762,7 @@
     if(chargingJackal&&!chargingJackal.dead&&chargingJackal.hp>0)releaseJackalAttack(chargingJackal);
     if(scarabReadyToFire&&!scarabReadyToFire.dead&&scarabReadyToFire.hp>0)fireIrisScarab(scarabReadyToFire);
     if(repairingMoth)resolveMothRepair(repairingMoth);
-    for(const b of enemyShots)if(!b.dead&&!(b.warn>0)){const bit=!b.piercing&&bitPositions().find(bit=>sweptHit(b,bit));if(bit){b.dead=true;diagnostics.event?.('bit-block',{});trainingNote('bitBlock');if(player.bitDose)addDose(player.bitDose);particlesAt(bit.x,bit.y,'#d9f8ff',5,80);sfx.podBlock()}else if(!b.piercing&&pod.owned&&sweptHit(b,pod)){b.dead=true;shipPod?.blocked(b);diagnostics.event?.('force-block',{});trainingNote('podBlock');addDose(2.5+player.podBlockDose);particlesAt(b.x,b.y,forceColors[player.laserColor]||'#4ef5ff',7,95);sfx.podBlock()}else if(sweptHit(b,player)){b.dead=true;damage(b.damage||1,{kind:'projectile',piercing:!!b.piercing,pressureLance:!!b.pressureLance,wall:!!b.wall,homing:!!b.homing,echo:!!b.echo},b);if(state!=='playing')return}}
+    for(const b of enemyShots)if(!b.dead&&!(b.warn>0)){const bit=!b.piercing&&bitPositions().find(bit=>sweptHit(b,bit));if(bit){b.dead=true;diagnostics.event?.('bit-block',{});trainingNote('bitBlock');if(player.bitDose)addDose(player.bitDose);particlesAt(bit.x,bit.y,'#d9f8ff',5,80);sfx.podBlock()}else if(!b.piercing&&pod.owned&&sweptHit(b,pod)){b.dead=true;shipPod?.blocked(b);diagnostics.event?.('force-block',{});creditGoal('block');trainingNote('podBlock');addDose(2.5+player.podBlockDose);particlesAt(b.x,b.y,forceColors[player.laserColor]||'#4ef5ff',7,95);sfx.podBlock()}else if(sweptHit(b,player)){b.dead=true;damage(b.damage||1,{kind:'projectile',piercing:!!b.piercing,pressureLance:!!b.pressureLance,wall:!!b.wall,homing:!!b.homing,echo:!!b.echo},b);if(state!=='playing')return}}
     for(const p of pickups){
       p.spin+=dt;
       if(p.flightAssistAfter&&p.spin>p.flightAssistAfter){
@@ -7967,7 +8076,7 @@
     if(stageIntro>0){
       const age=5.2-stageIntro,alpha=Math.min(1,age*1.8,stageIntro/1.15);
       const dispatch=runMode==='story'&&!trainingSession&&!radioCalls()?.some(call=>call.on==='start')&&stage.dispatch;
-      const x=44,y=110,w=475,h=dispatch?147:97,plate=ctx.createLinearGradient(x,0,x+w,0);
+      const goal=activeGoal(),x=44,y=110,w=475,h=(dispatch?147:97)+(goal?24:0),plate=ctx.createLinearGradient(x,0,x+w,0);
       ctx.save();ctx.globalAlpha=alpha*clamp(Math.max((player.y-221)/43,(player.x-491)/52),.24,1);
       plate.addColorStop(0,'#02050de8');plate.addColorStop(.86,'#02050dbf');plate.addColorStop(1,'#02050d00');
       ctx.fillStyle=plate;ctx.fillRect(x-14,y-25,w,h);
@@ -7990,6 +8099,12 @@
         ctx.fillText(speaker+'  //  '+(stage.speaker==='visor'?'FLIGHT LOG':'INCOMING'),x+67,y+86);
         ctx.letterSpacing='.1px';ctx.fillStyle='#f0ffff';ctx.font='600 12px Oxanium, sans-serif';
         ctx.fillText(dispatch,x+67,y+105,372)
+      }
+      if(goal){
+        const top=y+h-35;
+        ctx.fillStyle=goal.paint;ctx.fillRect(x,top-10,4,12);
+        ctx.fillStyle='#edfbff';ctx.font='700 12px Oxanium,sans-serif';ctx.letterSpacing='.25px';
+        ctx.fillText('SKIN  /  '+goalCaption(goal),x+10,top,430)
       }
       ctx.restore()
     }
@@ -10416,6 +10531,9 @@ const signalShutters=(()=>{
     $('#pause-guidance').textContent=trainingSession?'Resume to continue your current flight exercise.':
       victoryDelay?'Resume to continue to the debrief.':
       enemy?.ritual?epicRitualObjective(enemy):record?record.tactic:stage.briefing;
+    const goal=activeGoal(),readout=$('#pause-goal');
+    readout.hidden=!goal;
+    if(goal){readout.style.setProperty('--paint',goal.paint);readout.textContent='SKIN  /  '+goalCaption(goal)}
     $('#pause-time').textContent=flightTime(bossLab||trainingSession?t:runElapsed);
     $('#pause-hull').textContent=player.hp+' / '+player.maxHp;
     $('#pause-shields').textContent=String(player.shield||0);
@@ -10694,6 +10812,7 @@ const signalShutters=(()=>{
   garageView=garageParts.mount(document,{place:placeName,changed:garageChanged});
   gunLab=window.StarfighterGunParts?.mountLab(document,{pods:window.StarfighterPodParts,hulls:window.StarfighterHullParts,fly:(gun,pod,hull)=>startGunLab(gun,undefined,pod,hull)})||null;$('#epic-boss-lab-all-btn').onclick=()=>startEpicBossLab(0,true);$('#boss-lab-back-btn').onclick=goMenu;$('#sound-btn').onclick=()=>{muted=!muted;storage.setItem('starfighterMuted',muted);soundtrack.muted=muted;applyMusicVolume();sfx.setMuted(muted);if(!muted)resumeMusic();$('#sound-btn').textContent=`SOUND: ${muted?'OFF':'ON'}`};$('#mouse-btn').onclick=toggleMouse;$('#tree-btn').onclick=()=>{if(state==='playing')openSkillTree()};$('#tree-continue').onclick=closeSkillTree;
   initPaint();
+  if(liveries[skinIndex()].mission)loadMissionPaint();
   $('#garage-save-btn').onclick=()=>{profile.name=($('#profile-name').value.trim()||'LAST SIGNAL PILOT').slice(0,20);saveProfile();renderGarage();renderProfileMenu();$('#profile-save-status').textContent='PROFILE SAVED'};
   $('#start-btn').onclick=launchNewRun;$('#garage-launch-btn').onclick=launchFromGarage;$('#briefing-depart-btn').onclick=departMission;$('#briefing-back-btn').onclick=closeMissionBriefing;$('#upgrade-garage-btn').onclick=openRoundGarage;$('#tree-garage-btn').onclick=openRoundGarage;$('#complete-garage-btn').onclick=openGarage;
   $('#briefing-training-btn').onclick=()=>chooseBriefingIntro(true);$('#briefing-skip-intro-btn').onclick=()=>chooseBriefingIntro(false);$('#briefing-empty-garage-btn').onclick=()=>chooseBriefingGarage(true);$('#briefing-keep-garage-btn').onclick=()=>chooseBriefingGarage(false);
@@ -10771,6 +10890,8 @@ const signalShutters=(()=>{
       mute:value=>{if(value!==muted)$('#sound-btn').click()},
       audio:()=>({context:sfx.init(),music:spotifyHeld?0:musicVolume,fx:sfxVolume*SFX.mixGain}),
       input:()=>({actions:code=>bindingsAPI.actionsForKey(controlBindings,code),label:inputLabel,keys:id=>inputDevice==='touch'?inputLabel(id):(controlBindings[inputDevice][id]||[]).slice(0,2).map(inputDevice==='controller'?bindingsAPI.labelButton:bindingsAPI.labelKey).join(' / '),device:inputDevice,mouse:mouse.move}),
+      loopGoal:()=>flightGoalOpen()&&goalProgress(missionPaint[15])<1?missionPaint[15].name:'',
+      loopComplete:()=>creditGoal('loop'),
       enter(){clearInput();pauseMusic()},
       leave(){last=0;clearInput();resumeMusic()}
     });

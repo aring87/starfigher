@@ -16,3 +16,31 @@
 #skin-equip {margin-top:12px!important;width:100%}
 #skin-equip:disabled {background:#213348;color:#afc6d4;opacity:1}
 @media(max-width:600px) and (orientation:portrait){#skin-shop .skin-grid {display:block}#skin-preview{max-height:29dvh}#skin-options button{min-height:46px}#skin-shop header{gap:8px}#skin-shop header span{font-size:10px}}
+
+/* Three groups keep all eight choices in reach on a landscape tablet. */
+#skin-shop .paint-tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}
+#skin-shop .paint-tabs button {background:#081321;color:#9cbad1;padding:6px 3px;border:1px solid #274460;min-height:36px}
+#skin-shop .paint-tabs button[aria-pressed=true] {background:#19394b;border-color:#73f1ea;color:#acfff9}
+#skin-options button[hidden],.skin-goal[hidden],#skin-unlock[hidden] {display:none}
+#skin-options b,#skin-options small {display:block;line-height:1.25}
+#skin-options b {color:#edf7ff;letter-spacing:.025em}
+#skin-options small {color:#a8d8ea;font-size:.89em;margin-top:.25em}
+#skin-options button[aria-pressed=true] small {color:white}
+#skin-options button {padding:7px 9px}
+.skin-goal,.mission-skin,#skin-unlock {font-family:Oxanium,system-ui,sans-serif;border-left:3px solid var(--paint);background:#071626ed;color:#e4f9ff;font-weight:600;letter-spacing:.025em;line-height:1.35}
+.skin-goal {font-size:clamp(11px,1.13cqw,19px);padding:.53cqw .72cqw;margin:.55cqw 0}
+#pause-goal {margin:1cqw 0 0}
+.mission-card .mission-skin {display:block;margin-top:.45cqw;padding:.21cqw .4cqw;font-size:clamp(10px,.84cqw,16px);white-space:normal}
+#skin-unlock {position:absolute;z-index:5;top:14%;left:50%;transform:translateX(-50%);padding:.5cqw 1.1cqw;letter-spacing:.1em;font-size:clamp(11px,1.2cqw,19px);pointer-events:none;white-space:nowrap;box-shadow:0 3px 10px #01041380}
+.screen.active ~ #skin-unlock {display:none}
+@media (max-height:520px) and (orientation:landscape){
+  #skin-shop {padding:9px 14px}
+  #skin-shop header {padding-bottom:5px}
+  #skin-shop .skin-grid {padding-top:6px}
+  #skin-shop button {min-height:33px;padding:5px}
+  #skin-options {gap:4px}
+  #skin-options button {min-height:40px;padding:4px 6px}
+  #skin-shop .paint-tabs {margin-bottom:5px}
+  #skin-equip {margin-top:5px!important}
+  #skin-preview {max-height:40dvh}
+}
