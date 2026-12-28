@@ -1647,6 +1647,49 @@ test('Hollow Engine scenery and hazards follow the zone, clear mode and mission 
   assert.ok(!bio.bite(ctx,gate,100,false,false)&&!bio.engineEgg(ctx,h,0,0)&&!bio.antibody(ctx,h,false,false));
 });
 
+test('Necropolis Relay scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[6];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, relay = 0, hidden = 0) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,relay,hidden,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/relay/'+name+'-v321.webp';
+  const start=paint(0,2);
+  assert.ok(start.includes(art('dead'))&&start.includes(art('array')));
+  assert.ok(!paint(0,5,true).includes(art('hardware')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['dead','calls','hardware'])assert.ok(crossing.includes(art(name)),name);
+  const calls=paint(1,28,false,.5);
+  assert.ok(calls.includes(art('calls'))&&calls.includes(art('cloudbank'))&&!calls.includes(art('dead')));
+  paint(2,56);
+  const last=paint(2,63,false,.8);
+  assert.ok(last.includes(art('shield'))&&!last.includes(art('calls')));
+  const station=hidden=>{
+    paint(2,65,false,1,hidden);
+    return ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('array')&&e.args[1]===312)
+  };
+  assert.ok(station(0)&&!station(1));
+  const h={x:351,y:211,r:34,phase:1,on:0,jolt:0,side:-1},saved={...h};
+  const off=bio.receiver(ctx,h,false,false),lit=bio.receiver(ctx,{...h,on:.45},false,false);
+  assert.ok(Number.isFinite(off.x)&&Number.isFinite(lit.y)&&lit.y<off.y);
+  assert.deepEqual(h,saved);
+  assert.ok(bio.arrayMast(ctx,h,312,true));
+  assert.ok(bio.relayIce(ctx,{...h,variant:'icicle',warn:.4},true,true));
+  assert.ok(!bio.relayIce(ctx,{...h,variant:'rock'},false,false));
+  const gate={variant:'emp',width:52,phase:.8};
+  for(const length of [42,316])assert.ok(bio.relayGate(ctx,gate,length,false,false));
+  assert.ok(!bio.relayGate(ctx,{...gate,variant:'collapse'},120,false,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[5]);
+  assert.ok(!bio.receiver(ctx,h,false,false)&&!bio.relayGate(ctx,gate,80,true,true));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

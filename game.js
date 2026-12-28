@@ -7137,6 +7137,7 @@
     ctx.restore()
   }
   function drawGateArm(h,length){
+    if(currentStage().id===7&&biomes?.relayGate?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===6&&biomes?.bite?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===5&&biomes?.cableBloom?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===4&&biomes?.caveTooth?.(ctx,h,length,headlightBeam(),settings.reducedMotion,settings.clearCombat))return;
@@ -7292,6 +7293,7 @@
       if(!settings.reducedMotion)ctx.translate(Math.sin(h.phase*61)*1.5*near,0)
     }
     ctx.globalAlpha=1;ctx.translate(h.x,h.y);
+    if(currentStage().id===7&&biomes?.relayIce?.(ctx,h,settings.reducedMotion,settings.clearCombat)){ctx.restore();return}
     if(currentStage().id===4&&biomes?.vesperFall?.(ctx,h,settings.reducedMotion,settings.clearCombat)){ctx.restore();return}
     if(crystal){
       const long=h.r*2.5,w=h.r*.74;
@@ -7611,6 +7613,7 @@
   }
   function drawStrike(h){
     ctx.save();
+    if(currentStage().id===7)biomes?.relayBeacon?.(ctx,h,settings.reducedMotion);
     if(h.variant==='tower'&&h.warn<=0){
       // A tower somewhere below sends everything it has straight up.
       const on=clamp((1.05-h.active)/.1,0,1)*clamp(h.active/.24,0,1),w=h.width/2*on,flow=settings.reducedMotion?0:h.phase*420;
@@ -7653,24 +7656,27 @@
   // A relay dish on its mast: frosted steel until somebody wakes it, then a line of light.
   function drawDish(h){
     const x=h.x,y=h.y,R=h.r+4,lit=h.on>0,wake=lit?clamp(h.on/.35,0,1):0,calm=settings.reducedMotion,tilt=.62;if(x<-90||x>W+90)return;
-    const fx=x+Math.sin(tilt)*R*.8,fy=y-Math.cos(tilt)*R*.8;
     ctx.save();ctx.lineCap=ctx.lineJoin='round';
-    // The mast stands behind the fight, so it is drawn plain and dim.
-    ctx.globalAlpha=.85;ctx.strokeStyle='#0a121c';ctx.lineWidth=5;ctx.beginPath();for(const side of [-1,1]){ctx.moveTo(x+side*5,y+14);ctx.lineTo(x+side*9,H+8)}ctx.stroke();
-    ctx.strokeStyle=lit?'#6f9fb4':'#526b7c';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();for(let at=y+26,i=0;at<H;at+=20,i++){const side=i%2?1:-1;ctx.moveTo(x-side*7,at);ctx.lineTo(x+side*7,at+20)}ctx.stroke();ctx.globalAlpha=1;
-    if(lit){
-      const hum=calm?.8:.8+.2*Math.sin(h.phase*7),wide=13*wake,beam=ctx.createLinearGradient(fx-wide*2,0,fx+wide*2,0);beam.addColorStop(0,'#8ff4ff00');beam.addColorStop(.4,'#8ff4ff');beam.addColorStop(.5,'#ffffff');beam.addColorStop(.6,'#8ff4ff');beam.addColorStop(1,'#8ff4ff00');
-      ctx.globalAlpha=(settings.clearCombat?.2:.42)*wake*hum;ctx.fillStyle=beam;ctx.fillRect(fx-wide*2,0,wide*4,fy)
+    const feed=currentStage().id===7?biomes?.receiver?.(ctx,h,calm,settings.clearCombat):null;
+    const fx=feed?.x??(x+Math.sin(tilt)*R*.8),fy=feed?.y??(y-Math.cos(tilt)*R*.8);
+    if(!feed){
+      // The mast stands behind the fight, so it is drawn plain and dim.
+      ctx.globalAlpha=.85;ctx.strokeStyle='#0a121c';ctx.lineWidth=5;ctx.beginPath();for(const side of [-1,1]){ctx.moveTo(x+side*5,y+14);ctx.lineTo(x+side*9,H+8)}ctx.stroke();
+      ctx.strokeStyle=lit?'#6f9fb4':'#526b7c';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1.2;ctx.beginPath();for(let at=y+26,i=0;at<H;at+=20,i++){const side=i%2?1:-1;ctx.moveTo(x-side*7,at);ctx.lineTo(x+side*7,at+20)}ctx.stroke();ctx.globalAlpha=1;
+      if(lit){
+        const hum=calm?.8:.8+.2*Math.sin(h.phase*7),wide=13*wake,beam=ctx.createLinearGradient(fx-wide*2,0,fx+wide*2,0);beam.addColorStop(0,'#8ff4ff00');beam.addColorStop(.4,'#8ff4ff');beam.addColorStop(.5,'#ffffff');beam.addColorStop(.6,'#8ff4ff');beam.addColorStop(1,'#8ff4ff00');
+        ctx.globalAlpha=(settings.clearCombat?.2:.42)*wake*hum;ctx.fillStyle=beam;ctx.fillRect(fx-wide*2,0,wide*4,fy)
+      }
+      ctx.save();ctx.translate(x+(h.jolt>0&&!calm?Math.sin(h.jolt*70)*1.6:0),y);ctx.rotate(tilt);
+      ctx.fillStyle='#152231';ctx.strokeStyle='#060c14';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,R,R*.52,0,0,Math.PI);ctx.closePath();ctx.stroke();ctx.fill();
+      ctx.strokeStyle=lit?'#8fd9ea':'#6d8799';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,0,R,R*.52,0,0,Math.PI);ctx.stroke();
+      const face=ctx.createLinearGradient(-R,0,R,0);for(const [at,off,on] of [[0,'#6f8b9c','#ffffff'],[.45,'#3b5163','#b5f6ff'],[1,'#22323f','#3fb6dc']])face.addColorStop(at,lit?on:off);
+      ctx.fillStyle=face;ctx.strokeStyle='#060c14';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,R,R*.36,0,0,Math.PI*2);ctx.stroke();ctx.fill();
+      ctx.globalAlpha=.55;ctx.strokeStyle=lit?'#1f86aa':'#17232e';ctx.lineWidth=1.1;ctx.beginPath();for(const k of [.36,.7])for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;ctx[i?'lineTo':'moveTo'](Math.cos(a)*R*k,Math.sin(a)*R*.36*k)}for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2;ctx.moveTo(Math.cos(a)*R*.16,Math.sin(a)*R*.06);ctx.lineTo(Math.cos(a)*R*.97,Math.sin(a)*R*.35)}ctx.stroke();ctx.globalAlpha=1;
+      ctx.strokeStyle=lit?'#ffffff':'#c3d6df';ctx.lineWidth=1.9;ctx.beginPath();ctx.ellipse(0,0,R,R*.36,0,0,Math.PI*2);ctx.stroke();
+      for(const [wide,color] of [[4.4,'#060c14'],[2,lit?'#e4fdff':'#9db4c1']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(-R*.62,0);ctx.lineTo(0,-R*.8);ctx.lineTo(R*.62,0);ctx.stroke()}
+      ctx.restore();
     }
-    ctx.save();ctx.translate(x+(h.jolt>0&&!calm?Math.sin(h.jolt*70)*1.6:0),y);ctx.rotate(tilt);
-    ctx.fillStyle='#152231';ctx.strokeStyle='#060c14';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,R,R*.52,0,0,Math.PI);ctx.closePath();ctx.stroke();ctx.fill();
-    ctx.strokeStyle=lit?'#8fd9ea':'#6d8799';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,0,R,R*.52,0,0,Math.PI);ctx.stroke();
-    const face=ctx.createLinearGradient(-R,0,R,0);for(const [at,off,on] of [[0,'#6f8b9c','#ffffff'],[.45,'#3b5163','#b5f6ff'],[1,'#22323f','#3fb6dc']])face.addColorStop(at,lit?on:off);
-    ctx.fillStyle=face;ctx.strokeStyle='#060c14';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,R,R*.36,0,0,Math.PI*2);ctx.stroke();ctx.fill();
-    ctx.globalAlpha=.55;ctx.strokeStyle=lit?'#1f86aa':'#17232e';ctx.lineWidth=1.1;ctx.beginPath();for(const k of [.36,.7])for(let i=0;i<=24;i++){const a=i/24*Math.PI*2;ctx[i?'lineTo':'moveTo'](Math.cos(a)*R*k,Math.sin(a)*R*.36*k)}for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.2;ctx.moveTo(Math.cos(a)*R*.16,Math.sin(a)*R*.06);ctx.lineTo(Math.cos(a)*R*.97,Math.sin(a)*R*.35)}ctx.stroke();ctx.globalAlpha=1;
-    ctx.strokeStyle=lit?'#ffffff':'#c3d6df';ctx.lineWidth=1.9;ctx.beginPath();ctx.ellipse(0,0,R,R*.36,0,0,Math.PI*2);ctx.stroke();
-    for(const [wide,color] of [[4.4,'#060c14'],[2,lit?'#e4fdff':'#9db4c1']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(-R*.62,0);ctx.lineTo(0,-R*.8);ctx.lineTo(R*.62,0);ctx.stroke()}
-    ctx.restore();
     // The lamp at the feed: a slow amber blink while it waits.
     const blink=lit?1:calm?.8:.35+.65*Math.pow(.5+.5*Math.sin(h.phase*3.4),2),glow=lit?'#dffcff':'#ffb347';
     ctx.shadowColor=glow;ctx.shadowBlur=settings.clearCombat?0:lit?22:12;ctx.fillStyle='#0a0f16';ctx.beginPath();ctx.arc(fx,fy,6.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=blink;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(fx,fy,4.6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
@@ -7703,7 +7709,14 @@
     for(const side of [-1,1]){
       const a=way+side*open,b=way+side*1.72;
       for(const [wide,color,alpha] of [[17,'#0a2b52',.62],[11,'#3fb3ff',.8],[4.6,'#f2feff',1]]){ctx.globalAlpha=alpha*fade;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.arc(h.ox,h.oy,h.radius,Math.min(a,b),Math.max(a,b));ctx.stroke()}
-      if(!settings.clearCombat){ctx.globalAlpha=.3*fade;ctx.strokeStyle='#8fe9ff';ctx.lineWidth=1.6;for(const k of [16,30]){if(h.radius<k+40)continue;ctx.beginPath();ctx.arc(h.ox,h.oy,h.radius-k,Math.min(a,b),Math.max(a,b));ctx.stroke()}}
+      if(!settings.clearCombat){ctx.globalAlpha=.3*fade;ctx.strokeStyle='#8fe9ff';ctx.lineWidth=1.6;for(const k of [16,30]){if(h.radius<k+40)continue;ctx.beginPath();const inner=h.radius-k;
+        let start=a;
+        if(currentStage().id===7){
+          if(inner<half+5)continue;
+          start=way+side*Math.asin((half+4)/inner)
+        }
+        ctx.arc(h.ox,h.oy,inner,Math.min(start,b),Math.max(start,b));ctx.stroke()}}
+      if(currentStage().id===7)biomes?.wavelets?.(ctx,h,side,a,b,fade,settings.reducedMotion,settings.clearCombat);
       // The two ends of the ring, in the same green as every other way through.
       const ex=h.ox+Math.cos(a)*h.radius,ey=h.oy+Math.sin(a)*h.radius;ctx.globalAlpha=fade;
       ctx.save();ctx.translate(ex,ey);ctx.rotate(way);for(const [wide,color] of [[5.4,'#061523'],[2.6,'#83ffde']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(-9,-side*7);ctx.lineTo(0,0);ctx.lineTo(9,-side*7);ctx.stroke()}ctx.restore()
@@ -7721,6 +7734,7 @@
       if(!ready){ctx.fillStyle='#ffffff';for(const k of [.3,.55,.8]){const a=-Math.PI/2+h.side*Math.PI/2*k,px=h.x+Math.cos(a)*(MAST_LONG-14),py=H+Math.sin(a)*(MAST_LONG-14);ctx.save();ctx.translate(px,py);ctx.rotate(a+h.side*Math.PI/2);ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-5,-6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore()}}
     }
     ctx.translate(h.x+(ready||settings.reducedMotion?0:Math.sin(h.phase*47)*1.6*near),H);ctx.rotate(angle);ctx.globalAlpha=ready?clamp(h.active/.3,0,1):.35+.65*clamp((1.4-h.warn)/.35,0,1);
+    if(currentStage().id===7&&biomes?.arrayMast?.(ctx,h,MAST_LONG,settings.reducedMotion)){ctx.restore();return}
     const half=u=>13-7*u;
     for(const [wide,color] of [[9,'#0a1119'],[4.2,'#8ba4b2']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();for(const side of [-1,1]){ctx.moveTo(side*half(0),4);ctx.lineTo(side*half(1),-MAST_LONG+22)}ctx.stroke()}
     ctx.strokeStyle='#5f7684';ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<13;i++){const a=i/13,b=(i+1)/13,side=i%2?1:-1,at=u=>-u*(MAST_LONG-22);ctx.moveTo(-side*half(a),at(a));ctx.lineTo(side*half(b),at(b));ctx.moveTo(-half(b),at(b));ctx.lineTo(half(b),at(b))}ctx.stroke();
