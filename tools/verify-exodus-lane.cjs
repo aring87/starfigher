@@ -23,6 +23,34 @@ const still=a=>{const s=a.story;s.act=99;s.ships=[];s.wall=null;s.pods=[];s.buse
 const flee=a=>{run(a,()=>a.foe,safe(a),40);run(a,()=>a.foe?.intro<=0,safe(a),6);a.foe.hp=a.foe.max*.49;run(a,()=>a.story?.step==='after',safe(a),12)};
 let passed=0,failed=0;const test=(name,fn)=>{try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack)}};
 
+test('the evacuation art loads and Redlash draws finite geometry from the first frame',()=>{
+  const loads=new Set(),seen=new Set(),noop=()=>{};
+  const ctx=new Proxy({
+    createRadialGradient:()=>({addColorStop:noop}),createLinearGradient:()=>({addColorStop:noop}),
+    drawImage(image,...args){if(image.src)seen.add(image.src);assert.ok(args.every(Number.isFinite))}
+  },{get:(obj,k)=>obj[k]??((...args)=>{for(const v of args)if(typeof v==='number')assert.ok(Number.isFinite(v),String(k))})});
+  const window={document:{createElement:()=>({getContext:()=>ctx})},
+    Image:class{set src(p){loads.add(p);this.path=p;this.complete=true;this.naturalWidth=960;this.naturalHeight=540}get src(){return this.path}}};
+  vm.runInNewContext(read('exodus-lane.js'),{window});
+  const pack=window.StarfighterExodus,art=pack.create({W:960,H:540});
+  art.prepare();assert.ok(art.ready);assert.ok(loads.has(pack.stage.art));
+  const count=loads.size;
+  for(const calm of [false,true])for(const [zone,now] of [[0,6],[1,57],[2,106]]){
+    const story={now,zone,ships:[],pods:[],buses:[],notes:[],buoys:[],ring:132},view={ctx,story,calm,clear:calm,heroX:180,heroY:260};
+    if(!zone){story.wall={x:210,near:.6};story.ships=['ferry','bus','hauler','tanker'].map(kind=>({x:610,y:150,kind,seed:2,left:1}))}
+    if(zone===1){story.pods=[{state:'held',x:110,y:260,seed:1}];story.buses=[{x:595,goal:595,y:104,high:true,stay:4,seed:1}]}
+    if(zone===2){story.mercy={x:176,y:296,light:.3};story.buoys=[{x:210,y:432,on:0}]}
+    art.far(view,pack.stage.zones[zone]);
+    for(const u of [0,.01,.43,1]){
+      if(zone===2)story.reach={mode:u===1?'hold':'go',x0:680,y0:272,x1:250,y1:296,cx:445,cy:460,bend:176,u,hp:4,max:6};
+      art.glow(view)
+    }
+  }
+  assert.equal(loads.size,count,'no unprepared art during flight');
+  for(const name of loads)assert.ok(fs.statSync(path.join(root,name)).size>800,name);
+  for(const name of loads)if(name.endsWith('-v314.webp'))assert.ok(seen.has(name),name);
+});
+
 test('a new story run starts here, and no mission changes its number',()=>{
   const {a,sandbox}=visit();assert.equal(a.story.stage.name,'EXODUS LANE');assert.equal(a.wave,1);assert.equal(a.clock,0);assert.equal(a.currentStage(),a.story.stage);
   assert.deepEqual([...sandbox.STARFIGHTER_STAGES.map(s=>s.id)],[1,2,3,4,5,6,7,8,9,10]);assert.equal(a.profile.checkpoint.story,'exodus');assert.equal(a.profile.checkpoint.wave,1);assert.equal(a.story.stage.zones[0].note,'EVERYONE ELSE IS GOING THE OTHER WAY.');
