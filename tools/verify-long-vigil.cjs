@@ -23,6 +23,85 @@ const safe=a=>()=>{a.player.inv=1};
 const reader=(a,look=()=>{})=>()=>{const s=a.story,p=a.player;p.inv=1;if(!s)return;const gx=s.page?.mode==='wait'?s.page.lamp.at-s.pan:200;p.x+=Math.max(-5,Math.min(5,gx-p.x));p.y+=Math.max(-5,Math.min(5,300-p.y));look(s)};
 const finish=a=>{for(let i=0;i<4000&&a.foe;i++){if(!a.foe.ritual)a.foe.hp=Math.min(a.foe.hp,1);a.player.inv=1;a.foe.hp-=a.foe.ritual?0:1;if(a.foe.hp<=0)a.defeatEnemy(a.foe);a.update(step)}};
 let passed=0,failed=0;const test=(name,fn)=>{try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack)}};
+test('quarantine hazards and guardian charge stay aligned under every display setting',()=>{
+  const {a}=lab(360),s=a.story,c=a.drawingContext;
+  const list=[
+    {variant:'floe',x:450,y:365,r:22,rot:.8,seed:32},
+    {type:'watch',x:631,y:119,long:345,half:.19,aim:2.7,seen:.5,flash:0},
+    {type:'watch',x:533,y:141,lock:{angle:2.71,time:.34},seen:1,flash:.03},
+    {type:'pod',x:410,y:297,fuse:.33,full:.85,phase:1,r:17},
+    {type:'clean',half:1,active:.68,warn:0,long:1.15},
+    {type:'clean',half:0,phase:.54,warn:.6,full:1.7},
+    {type:'bulkhead',x:710,wide:46,gapY:260,gap:158,topEdge:181,lowEdge:339,phase:2,shut:1}
+  ];
+  const guard={x:236,y:241,r:31,active:true,dead:false,hp:16,max:28,cool:.09,clock:1,color:'#78ff56'};
+  const initial=JSON.stringify([guard,list]),matrix=()=>Object.values(c.getTransform()).slice(0,6);
+  for(const calm of [false,true])for(const clear of [false,true]){
+    Object.assign(a.settings,{reducedMotion:calm,clearCombat:clear});
+    for(const h of [...list,guard]){
+      const before=matrix();c.trace=[];
+      if(h===guard)a.drawEpicHeavy(h);else s.art.hazard(c,h,s,a.player,{calm,clear});
+      assert.deepEqual(matrix(),before);
+      const stamps=c.trace.filter(r=>r.op==='drawImage'&&String(r.args[0]).includes('-v322.webp'));
+      assert.ok(stamps.length,h.type||h.variant||'guardian');
+      if(h.type==='bulkhead')for(const r of stamps){
+        const [x,y,w,d]=r.args.slice(5),m=r.matrix;
+        const ends=[y,y+d].map(v=>m[3]*v+m[5]);assert.ok(Math.max(...ends)<=181||Math.min(...ends)>=339)
+      }
+      c.trace=null
+    }
+    assert.equal(JSON.stringify([guard,list]),initial)
+  }
+});
+
+test('Vigil only emits poison haze while a damage tick is pending',()=>{
+  const {a}=lab(360);run(a,()=>a.foe,safe(a),12);
+  const ctx=a.drawingContext,b=a.foe;
+  b.phase=2;b.toxinHits=0;b.toxinProtected=false;b.toxinTick=1.2;
+  const paint=()=>{
+    const before=[b.toxinHits,b.toxinTick,b.toxinProtected,a.player.hp];
+    ctx.trace=[];a.draw();
+    const bars=ctx.trace.filter(e=>e.op==='fillRect'&&e.args[1]===6&&e.args[3]===3);
+    ctx.trace=null;assert.deepEqual([b.toxinHits,b.toxinTick,b.toxinProtected,a.player.hp],before);
+    return bars
+  };
+  for(const calm of [false,true])for(const clear of [false,true]){
+    Object.assign(a.settings,{reducedMotion:calm,clearCombat:clear});
+    b.toxinHits=0;b.toxinTick=1.2;b.toxinProtected=false;
+    const early=paint();assert.equal(early.length,2);
+    b.toxinTick=.1;assert.ok(paint()[0].args[2]>early[0].args[2]);
+    b.toxinHits=1;assert.equal(paint().length,2);
+    b.toxinHits=2;assert.equal(paint().length,0);
+    b.toxinHits=0;b.toxinProtected=true;assert.equal(paint().length,0)
+  }
+  b.toxinProtected=false;a.beginEpicRitual(b);assert.equal(paint().length,0)
+});
+
+test('Vigil props load once, respect the lamp positions and recede from the last wall',()=>{
+  const {a,assetRequests}=visit(),s=a.story,ctx=a.drawingContext,art=s.art;
+  const cast=()=>{
+    ctx.trace=[];const view={ctx,story:s,heroX:174,heroY:270,clear:false,calm:false};
+    art.far(view,s.stage.zones[s.zone]);art.glow(view);
+    const images=ctx.trace.filter(e=>e.op==='drawImage'&&String(e.args[0]).includes('-v322.webp'));
+    ctx.trace=null;return images
+  };
+  const count=(list,name)=>list.filter(e=>e.args[0].endsWith('/'+name+'-v322.webp')).length;
+  art.prepare();art.prepare();
+  assert.equal(assetRequests.filter(f=>f.includes('story/vigil/')&&f.includes('-v322.webp')).length,5);
+  assert.equal(count(cast(),'orbit'),1);
+  for(const zone of [1,2]){
+    s.zone=zone;s.lamps=art.lampsOf(zone===1?0:3);
+    for(const l of s.lamps.filter(l=>l.page>=0)){
+      s.pan=l.at-560;l.level=1;
+      const stamps=cast();
+      assert.ok(stamps.some(e=>e.args[0].endsWith('ward-v322.webp')&&e.args[5]+e.args[7]/2===560&&e.args[7]===207));
+      if(zone===2)assert.ok(count(stamps,'roots')>0)
+    }
+  }
+  s.zone=3;s.pan=140;s.wither=0;assert.ok(count(cast(),'roots')>0);
+  s.wither=1;assert.equal(count(cast(),'roots'),0)
+});
+
 
 test('it comes right after Mission 7, before Mission 8, and changes no mission number',()=>{
   const {a,films,sandbox}=visit();assert.equal(a.story.stage.name,'LONG VIGIL');assert.equal(a.wave,8);assert.equal(a.currentStage(),a.story.stage);assert.deepEqual(films,[]);
