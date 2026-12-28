@@ -1602,6 +1602,51 @@ test('Iron Orchard scenery and hazards follow the zone, clear mode and mission l
   assert.ok(!bio.cableBloom(ctx,gate,100,false,false)&&!bio.millLeg(ctx,{},false)&&!bio.seedCase(ctx,{},0,true));
 });
 
+test('Hollow Engine scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[5];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, alarm = -1) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,alarm,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/hollow/'+name+'-v320.webp';
+  const start=paint(0,1);
+  assert.ok(start.includes(art('orbit'))&&!start.includes(art('leviathan')));
+  assert.ok(paint(0,12).includes(art('leviathan')));
+  assert.ok(!paint(0,13,true).includes(art('relics')));
+  paint(1,18);
+  const bite=paint(1,20);
+  for(const name of ['orbit','throat','jaws'])assert.ok(bite.includes(art(name)),name);
+  const inside=paint(1,26);
+  assert.ok(inside.includes(art('throat'))&&!inside.includes(art('orbit')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('chamber'))&&!last.includes(art('throat')));
+  // Only the living heart draws the first rectangle in this atlas.
+  const lit=alarm=>{
+    paint(2,65,false,alarm);
+    return ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('relics')&&e.args[1]===0&&e.args[2]===0)
+  };
+  assert.ok(lit(-1)&&!lit(0)&&!lit(1.89)&&lit(1.91));
+  const gate={variant:'organic',width:68,phase:1};
+  for(const len of [38,288])assert.ok(bio.bite(ctx,gate,len,false,false));
+  assert.ok(!bio.bite(ctx,{...gate,variant:'vine'},110,true,true));
+  const h={x:40,y:24,phase:3,seed:4,r:16,hp:2,rot:.77},saved={...h};
+  assert.ok(bio.orbitalWreck(ctx,h,false)&&!bio.orbitalWreck(ctx,{...h,mine:true},false));
+  assert.ok(bio.engineEgg(ctx,h,.85,.4)&&bio.antibody(ctx,h,false,false));
+  const feeler={variant:"feeler",reach:244,width:51,lean:-22,grow:.8,phase:2,seed:4,warn:.1};
+  assert.ok(!bio.senseSpine(ctx,feeler,false,false));
+  for(const grow of [0,.25,1])assert.ok(bio.senseSpine(ctx,{...feeler,warn:0,grow},true,true));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[4]);
+  assert.ok(!bio.bite(ctx,gate,100,false,false)&&!bio.engineEgg(ctx,h,0,0)&&!bio.antibody(ctx,h,false,false));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

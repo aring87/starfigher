@@ -7100,6 +7100,7 @@
     }
   }
   function drawSalvage(h){
+    if(currentStage().id===6&&biomes?.orbitalWreck?.(ctx,h,settings.reducedMotion))return;
     if(currentStage().id===3&&biomes?.seaDebris?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===1&&biomes?.salvage?.(ctx,h))return;
     const r=h.r;
@@ -7136,6 +7137,7 @@
     ctx.restore()
   }
   function drawGateArm(h,length){
+    if(currentStage().id===6&&biomes?.bite?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===5&&biomes?.cableBloom?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===4&&biomes?.caveTooth?.(ctx,h,length,headlightBeam(),settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===3&&biomes?.seaDoor?.(ctx,h,length,settings.reducedMotion))return;
@@ -7381,6 +7383,7 @@
   }
   // Burning fuel, loose current and living root all use the spear's exact reach.
   function drawWallReach(h){
+    if(currentStage().id===6&&biomes?.senseSpine?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     const long=h.reach*h.grow,w=h.width/2,quick=settings.reducedMotion?0:Math.floor(h.phase*18),noise=(i,k)=>{const n=Math.sin((i+1)*12.9898+(quick+h.seed)*k*4.1414)*43758.5453;return n-Math.floor(n)};
     if(long<4)return;
     const at=u=>h.lean*h.grow*u,glow=settings.clearCombat?0:16;ctx.lineJoin=ctx.lineCap='round';
@@ -7545,6 +7548,8 @@
       ctx.save();ctx.clip();const lit=ctx.createLinearGradient(0,h.y-46,0,h.y+46);lit.addColorStop(0,'#9a7fc0');lit.addColorStop(.3,'#4b3270');lit.addColorStop(.7,'#22123a');lit.addColorStop(1,'#0c0618');ctx.fillStyle=lit;ctx.fillRect(tip,h.y-60,end-tip,120);
       ctx.strokeStyle='#0a0414';ctx.lineWidth=5;for(let x=tip+120;x<end;x+=74){ctx.beginPath();ctx.moveTo(x,h.y-60);ctx.quadraticCurveTo(x+24,h.y,x,h.y+60);ctx.stroke()}
       ctx.strokeStyle='#ff7cc0';ctx.lineWidth=1.8;for(let x=tip+124;x<end;x+=74){ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(x,h.y-60);ctx.quadraticCurveTo(x+24,h.y,x,h.y+60);ctx.stroke()}
+      ctx.globalAlpha=1;
+      if(currentStage().id===6)biomes?.clawScales?.(ctx,h,tip,settings.reducedMotion,settings.clearCombat);
       ctx.globalAlpha=.9;ctx.fillStyle='#f4e6ff';ctx.beginPath();ctx.moveTo(tip,h.y+10);ctx.quadraticCurveTo(tip+44,h.y-3,tip+96,h.y-9);ctx.quadraticCurveTo(tip+46,h.y+7,tip,h.y+10);ctx.fill();ctx.restore()
     }
     ctx.restore()
@@ -7561,6 +7566,7 @@
     }
     const deep=ctx.createLinearGradient(0,top,0,H);deep.addColorStop(0,'#d9ff6a');deep.addColorStop(.12,'#9ad22e');deep.addColorStop(.5,'#4a7a18');deep.addColorStop(1,'#1c3a10');
     ctx.globalAlpha=.93;ctx.fillStyle=deep;ctx.shadowColor=h.color;ctx.shadowBlur=settings.clearCombat?0:22;ctx.beginPath();ctx.moveTo(-4,H+4);for(let x=-4;x<=W+8;x+=12)ctx.lineTo(x,top+wave(x));ctx.lineTo(W+8,H+4);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    if(currentStage().id===6)biomes?.acidLight?.(ctx,h,top,still,settings.clearCombat,wave);
     ctx.globalAlpha=1;ctx.strokeStyle='#f7ffd0';ctx.lineWidth=3;ctx.beginPath();for(let x=-4;x<=W+8;x+=12)ctx.lineTo(x,top+wave(x));ctx.stroke();
     if(H-top>26)for(let i=0;i<(settings.clearCombat?12:30);i++){
       const x=(i*97.3+h.seed)%W,run=H-top-8,y=H-((i*61+(still?0:h.phase*(34+(i*17)%40)))%run),r=1.6+(i*7)%5;
@@ -7575,6 +7581,7 @@
     // Roots of the sac, holding on to the wall.
     ctx.strokeStyle='#2a0c18';ctx.lineWidth=7;const roots=()=>{for(const x of [-22,-9,8,23]){ctx.beginPath();ctx.moveTo(x*.5,14);ctx.quadraticCurveTo(x,24,x*1.5,h.top?74:48);ctx.stroke()}};roots();ctx.strokeStyle='#8a4a52';ctx.lineWidth=3;roots();
     if(!settings.clearCombat){const halo=ctx.createRadialGradient(0,0,8,0,0,62);halo.addColorStop(0,h.color);halo.addColorStop(1,h.color+'00');ctx.globalAlpha=.18+.2*beat+.3*due;ctx.fillStyle=halo;ctx.fillRect(-64,-64,128,128);ctx.globalAlpha=1}
+    if(currentStage().id===6&&biomes?.engineEgg?.(ctx,h,due,beat)){ctx.restore();return}
     const skin=ctx.createRadialGradient(-6,-9,3,0,0,30);skin.addColorStop(0,'#f2ffdc');skin.addColorStop(.35,due>0?'#d8ff8a':'#9be27e');skin.addColorStop(1,'#2f6a3c');
     ctx.fillStyle=skin;ctx.strokeStyle='#0c1a10';ctx.lineWidth=4.4;ctx.beginPath();ctx.ellipse(0,0,19+due*2.5,26+due*2,0,0,Math.PI*2);ctx.stroke();ctx.fill();
     ctx.fillStyle='#17301f';ctx.globalAlpha=.82;ctx.beginPath();ctx.moveTo(-11,1);ctx.quadraticCurveTo(-2,-7,9,-10);ctx.lineTo(3,0);ctx.lineTo(9,11);ctx.quadraticCurveTo(-3,8,-11,1);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#eaffc8';ctx.fillRect(-7,-1,3,3);
@@ -7583,6 +7590,7 @@
     ctx.restore()
   }
   function drawCell(h){
+    if(currentStage().id===6&&biomes?.antibody?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     const still=settings.reducedMotion,r=h.r;ctx.save();ctx.translate(h.x,h.y);ctx.lineJoin='round';
     const skin=scale=>{ctx.beginPath();for(let i=0;i<=22;i++){const a=i/22*Math.PI*2,d=r*scale*(1+.1*Math.sin(a*3+(still?0:h.phase*3.1)+h.seed)+.07*Math.sin(a*5-(still?0:h.phase*4.3)));ctx.lineTo(Math.cos(a)*d,Math.sin(a)*d)}ctx.closePath()};
     ctx.strokeStyle='#120810';ctx.lineWidth=5.4;skin(1.06);ctx.stroke();

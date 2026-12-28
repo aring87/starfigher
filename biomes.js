@@ -2413,6 +2413,288 @@
       }
       spill(c,'#ff9e27',0,9,25,44,h.stir>0?.57:.08+.26*beat);return true
     }
+    // Hollow Engine. Keep the original sky, jaw and heart available until each layer decodes.
+    let hollow=null;
+    function loadHollow(active){
+      if(hollow)hollow.disposed=true;
+      const kit=hollow=active?{}:null;if(!kit)return;
+      for(const name of ['orbit','leviathan','relics','jaws','throat','chamber']){
+        const path='assets/field/hollow/'+name+'-v320.webp',cover=name==='orbit'&&image?.(path);
+        if(cover){kit.cover=cover;cover.preload?.();continue}
+        loadPlate(kit,path,pic=>{
+          kit[name]=pic;
+          if(name==='relics'){
+            const still=canvasOf(226,396),b=still.getContext('2d');
+            b.drawImage(pic,0,0,226,396,0,0,226,396);b.globalCompositeOperation='source-atop';
+            b.fillStyle='#031714d9';b.fillRect(0,0,226,396);kit.still=still
+          }
+        })
+      }
+    }
+    function hollowArt(zone){
+      if(!hollow||!zone)return null;
+      if(zone.id==='shape')return hollow.leviathan&&(hollow.cover?.ready?hollow.cover:hollow.orbit);
+      if(zone.id==='chamber'&&!hollow.still)return null;
+      return hollow[zone.id]
+    }
+    // Approach the jaws on the authored clock. The moon and stars sit behind the hull.
+    function eclipse(view,zone,x,y,w,h){
+      const c=view.ctx,look=zone.space.shape,t=view.calm?0:view.t;
+      const u=view.calm?.52:clamp((t-look.from)/look.over,0,1);
+      const sx=W+30-u*(W+30+654),sy=-56+(.5-view.heroY/H)*(view.calm?0:16);
+      const size=1932,eye=sx+size*.496,ey=sy+644*.262;
+      if(!view.clear){
+        const sun=x+w*.698;
+        spill(c,'#a3eeff',sun,y+h*.144,182,29,.35);
+        for(let i=0;i<66;i++){
+          const depth=hash(i,39),px=((hash(i,41)*(W+8)-t*(2+depth*6))%(W+8)+W+8)%(W+8);
+          c.fillStyle=i%4?'#9cdcff':'#ffdeca';c.globalAlpha=.44+.3*Math.sin(t*1.9+i);
+          c.fillRect(px,hash(i,18)*H,depth+1,depth+1)
+        }
+        c.globalAlpha=1
+      }
+      if(sx>=W)return;
+      c.drawImage(hollow.leviathan,sx,sy,size,644);
+      c.fillStyle='#100820';c.globalAlpha=(view.clear?.36:.19)*smooth(u*3);c.fillRect(0,0,W,H);c.globalAlpha=1;
+      if(view.clear)return;
+      const p=.52+.35*Math.sin(1.65*t);
+      spill(c,look.heart,eye,ey,151,61,p);
+      for(let i=0;i<5;i++)spill(c,'#ff4689',sx+1284+i*47,sy+379-i*3,36,68,.16+.11*Math.sin(t*2-i*.84))
+    }
+    function listeningHeart(view,zone){
+      const c=view.ctx,quiet=view.alarm>=0&&view.alarm<HUSH,p=view.calm?.34:pulseOf(zone,view);
+      const x=zone.core.x*W-(view.calm?0:Math.sin(view.scroll*.0016)*18);
+      const y=-43+(view.calm?0:(.5-view.heroY/H)*8),w=153+11*p,h=272+8*p;
+      c.save();c.translate(x,y);c.imageSmoothingQuality='medium';
+      c.drawImage(hollow.still,-w/2,0,w,h);
+      if(!quiet){
+        c.globalAlpha=(view.clear?.41:.66)+.29*p;
+        c.drawImage(hollow.relics,0,0,226,396,-w/2,0,w,h);
+        if(!view.clear){
+          spill(c,zone.core.glow,0,h*.62,124+p*52,113+p*45,.27+.63*p);
+          skylight(c,zone.core.glow,0,h*.76,183,189,0,.09+.29*p)
+        }
+      }
+      c.restore()
+    }
+    function hollowSky(view,zone){
+      const c=view.ctx,pic=hollowArt(zone),t=view.calm?0:view.t;
+      const outer=zone.id==='shape',throat=zone.id==='throat';
+      const h=H*1.05,w=h*pic.naturalWidth/pic.naturalHeight;
+      const pan=outer?.55+.21*smooth(t/19):throat?.5+.45*Math.sin(.098*t+3):.47+.31*Math.sin(.091*t);
+      const x=(W-w)*pan,y=(H-h)*.5-(view.calm?0:clamp(view.heroY/H-.5,-.5,.5)*20);
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(pic,x,y,w,h);
+      if(outer)eclipse(view,zone,x,y,w,h);
+      else if(throat&&!view.clear){
+        // A pressure wave passes through the sacs above the lane.
+        for(const [u,v] of [[.031,.269],[.29,.185],[.624,.243],[.836,.237],[.98,.266]]){
+          const p=view.calm?.28:breath(t+(1-u)*1.55,zone.breath);
+          spill(c,'#ff6123',x+w*u,y+h*v,97,68,.19+.49*p);
+          skylight(c,'#fa4825',x+w*u,y+h*v,155,194,.14,.09+.12*p)
+        }
+        for(const [u,v] of [[.21,.801],[.58,.77],[.507,.953],[.787,.943]]){
+          spill(c,'#b5eb34',x+w*u,y+h*v,116,34,.29+.12*Math.sin(t*3+u*25));
+          for(let i=0;i<3;i++){
+            const age=(i/3+t*.39+u)%1;
+            spill(c,'#b4d944',x+w*u+18*Math.sin(5*age+u),y+h*v-67*age,23+16*age,29,.17*(1-age))
+          }
+        }
+      }else if(!throat){
+        if(!view.clear){
+          const power=view.alarm>=0&&view.alarm<HUSH?.065:.19+.24*pulseOf(zone,view);
+          for(const u of [.286,.79])skylight(c,'#bbffc0',x+w*u,y+4,226,350,.49,power)
+        }
+        listeningHeart(view,zone)
+      }
+      c.restore()
+    }
+    function ribBed(c,x,y,width,top){
+      c.save();c.translate(x,y);c.scale(1,top?-1:1);
+      c.drawImage(hollow.relics,252,400,388,184,-width*.5,-width*.47,width,width*.48);c.restore()
+    }
+    function hollowPass(view,zone){
+      if(!hollowArt(zone))return false;
+      if(view.clear||!hollow.relics)return true;
+      const c=view.ctx,t=view.calm?0:view.t,scroll=view.calm?0:view.scroll;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality=zone.id==='throat'?'low':'medium';
+      if(zone.id==='shape'){
+        for(let i=0;i<9;i++){
+          const x=((i*157+114-scroll*.24)%1413+1413)%1413-97;
+          if(x>W+60)continue;
+          const y=hash(i,21)*126;
+          c.save();c.translate(x,i%3?H-y:y);c.rotate(i*2.7+t*.08);c.globalAlpha=.31;
+          const r=10+hash(i,31)*18;c.drawImage(hollow.relics,0,400,246,248,-r,-r,r*2,r*2);c.restore()
+        }
+      }else if(zone.id==='throat'){
+        const b=view.calm?.5:breath(t,zone.breath);
+        for(let i=0;i<5;i++){
+          const x=((315*i+122-scroll*.39)%1575+1575)%1575-120;
+          if(x>W+103)continue;
+          const upper=i%2===1,size=112+54*hash(i,7);
+          poseAt(c,x,upper?15+23*b:H-20-23*b,size,upper?3.1:.04,5*i+t*1.9,.68)
+        }
+      }else{
+        // The beacons fall silent together, then answer one after another.
+        const quiet=view.alarm>=0&&view.alarm<HUSH;
+        for(let i=0;i<5;i++){
+          const x=((349*i+180-scroll*.38)%1745+1745)%1745-150;
+          if(x>W+134)continue;
+          const r=[158,95,208,121,88][i];
+          c.save();c.translate(x,H+17);c.scale(i%2?-1:1,1);c.globalAlpha=view.fight?.56:.79;
+          c.drawImage(hollow.relics,232,0,376,396,-r*.5,-r,r,r);
+          if(!quiet){
+            const p=view.calm?.48:heart(t+i*.26,view.alarm>=0?zone.heart*.55:zone.heart);
+            spill(c,'#ffb22c',r*.375,-r*.87,33,20,.38+.56*p)
+          }
+          c.restore()
+        }
+      }
+      c.restore();return true
+    }
+    function hollowLedge(view,zone){
+      if(!hollowArt(zone))return false;
+      if(zone.motes)paintMotes(view,zone.motes);
+      if(view.clear||!hollow.relics)return true;
+      const c=view.ctx,t=view.calm?0:view.t,scroll=view.calm?0:view.scroll;
+      c.save();c.imageSmoothingEnabled=true;
+      for(let i=0;i<7;i++){
+        const x=((i*258+114-scroll*.94)%1806+1806)%1806-174;
+        if(x>W+173)continue;
+        const top=i%3===2;
+        if(zone.id==='shape'){
+          const r=36+49*hash(i,12);
+          c.save();c.translate(x,top?-18:H+19);c.rotate(t*.16+i);c.globalAlpha=.83;
+          c.drawImage(hollow.relics,0,400,246,248,-r,-r,2*r,2*r);c.restore()
+        }else{
+          const width=217+hash(i,4)*128;
+          const pulse=zone.id==='throat'?breath(t+i*.23,zone.breath):pulseOf(zone,view)*.38;
+          const offset=width*.36-zone.swell*pulse;
+          c.globalAlpha=zone.id==='throat'?.94:.61;ribBed(c,x,top?-offset:H+offset,width,top)
+        }
+      }
+      c.restore();return true
+    }
+    function hollowJoin(view,x){
+      const c=view.ctx,closing=!!current.mouth;
+      c.save();c.imageSmoothingEnabled=true;c.translate(x,0);
+      const shade=c.createLinearGradient(-174,0,174,0);
+      shade.addColorStop(0,'#0d040b00');shade.addColorStop(.38,'#0d040b');shade.addColorStop(.62,'#0d040b');shade.addColorStop(1,'#0d040b00');
+      c.fillStyle=shade;c.fillRect(-174,0,348,H);
+      if(closing){
+        // This is a passage behind the ship, distinct from the gates that can hit it.
+        const shut=smooth(((view.heroX??170)-70-x)/120),len=169+151*shut;
+        for(const side of [-1,1]){
+          c.save();c.translate(side*18,side===1?H:0);c.scale(1,-side);
+          c.drawImage(hollow.jaws,108,0,416,268,-180,len-264,360,264);c.restore()
+        }
+      }else{
+        c.globalAlpha=.51;c.drawImage(hollow.jaws,0,0,100,400,-68,-29,136,H+58);
+        c.globalAlpha=.97;
+        ribBed(c,0,H+27,314,false);ribBed(c,-8,-26,306,true)
+      }
+      c.restore()
+    }
+    function orbitalWreck(c,h,calm){
+      if(!hollow?.relics||h.mine)return false;
+      const r=h.r*1.08;
+      c.save();c.translate(h.x,h.y);c.rotate(calm?0:h.rot);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+      c.drawImage(hollow.relics,0,400,246,248,-r,-r,r*2,r*2);
+      // Two bright arcs mark the actual radius. Distant ice has no markings.
+      c.lineWidth=1.75;c.strokeStyle=h.color||'#92f6ff';
+      for(const a of [.35,3.49]){c.beginPath();c.arc(0,0,h.r,a,a+1.58);c.stroke()}
+      spill(c,'#72eaff',-r*.29,r*.09,r*.58,r*.56,.67);c.restore();return true
+    }
+    function bite(c,h,length,calm,clear){
+      if(!hollow?.jaws||h.variant!=='organic')return false;
+      const r=h.width*.55,t=calm?0:h.phase;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+      for(let y=31;y<length;y+=264){
+        c.drawImage(hollow.jaws,0,0,100,400,-r,y,r*2,284);
+        if(!clear)for(let k=0;k<8;k++)spill(c,'#ff3a75',0,y+31+k*31,28,12,.29+.26*Math.sin(5*t-k*.83))
+      }
+      c.scale(1,-1);
+      c.drawImage(hollow.jaws,108,0,416,268,-r,-57,r*2,58);
+      c.strokeStyle='#ffc09b';c.lineWidth=1.5;c.beginPath();c.moveTo(-r,6);c.lineTo(-r+7,0);c.lineTo(r-7,0);c.lineTo(r,6);c.stroke();
+      c.restore();return true
+    }
+    // The game supplies the exact collision profile as a clip, including the hooked tip.
+    function clawScales(c,h,tip,calm,clear){
+      if(!hollow?.jaws)return;
+      c.save();c.translate(tip,h.y);c.rotate(-Math.PI/2);c.imageSmoothingEnabled=true;
+      for(let y=17;y<W-tip;y+=342)c.drawImage(hollow.jaws,0,0,100,400,-53,y,106,371);
+      if(!clear)for(let i=0;i<15;i++)spill(c,'#ff58ba',0,38+65*i,50,35,.22+.14*Math.sin((calm?0:h.phase*5)+i*.67));
+      c.restore()
+    }
+    function engineEgg(c,h,due,beat){
+      if(!hollow?.jaws)return false;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+      const w=47+due*3,ht=60+beat*1.5;
+      c.drawImage(hollow.jaws,0,0,100,400,-17,15,34,86);
+      for(const side of [-1,1]){
+        c.save();c.translate(11*side,16);c.rotate(-side*.28);
+        c.drawImage(hollow.jaws,0,0,100,400,-6,0,12,64);c.restore()
+      }
+      c.drawImage(hollow.jaws,108,272,106,128,-w/2,-28,w,ht);
+      spill(c,h.jolt>0?'#ffffff':'#c7ff52',0,-4,21,25,h.jolt>0?.91:.08+.13*beat+.29*due);
+      if(due>0||h.hp<3){
+        c.lineWidth=2;c.strokeStyle='#faffde';c.beginPath();c.moveTo(-3,-26);c.lineTo(4,-16);c.lineTo(-3,-8);
+        if(due>.34||h.hp<2){c.lineTo(4,0);c.lineTo(-4,10)}
+        c.stroke()
+      }
+      c.strokeStyle='#edffac';c.lineWidth=1.5;c.beginPath();c.ellipse(0,-4,20,24,0,3.47,5.95);c.stroke();
+      c.restore();return true
+    }
+    function antibody(c,h,calm,clear){
+      if(!hollow?.jaws)return false;
+      const t=calm?0:h.phase,d=calm?0:.044*Math.sin(5*t+h.seed),r=h.r*1.17;
+      c.save();c.translate(h.x,h.y);c.rotate(h.seed+t*.68);c.scale(1+d,1-d);
+      c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+      if(!clear)spill(c,'#ffe8ca',0,0,r*1.8,r*1.8,.42);
+      c.drawImage(hollow.jaws,220,272,134,128,-r,-r,r*2,r*2);c.restore();return true
+    }
+    // Segments follow the feeler's live reach. Keep the warning cone and its endpoints fixed.
+    function senseSpine(c,h,calm,clear){
+      if(!hollow?.jaws||h.variant!=='feeler'||h.warn>0)return false;
+      const length=h.reach*h.grow;if(length<4)return true;
+      const t=calm?0:h.phase,w=h.width*.5,tip=h.lean*h.grow;
+      const axis=u=>tip*u+Math.sin(7*u+h.seed+4*t)*5*u*(1-u);
+      const radius=u=>w*Math.pow(1-u,.62);
+      c.save();c.lineCap=c.lineJoin='round';
+      const shine=c.createLinearGradient(0,0,0,length);
+      shine.addColorStop(0,'#101917');shine.addColorStop(.76,'#1d503b');shine.addColorStop(1,'#a2ffba');
+      c.fillStyle=shine;c.strokeStyle='#a7f6cb';c.lineWidth=1.7;c.beginPath();
+      for(const side of [-1,1])for(let j=0;j<=20;j++){
+        const u=side<0?j/20:1-j/20;c.lineTo(axis(u)+side*radius(u),length*u)
+      }
+      c.closePath();c.fill();c.stroke();c.clip();
+      c.imageSmoothingEnabled=true;c.globalAlpha=.47;c.drawImage(hollow.jaws,0,0,100,400,-w+Math.min(0,tip),length-258,w*2+Math.abs(tip),258);
+      c.globalAlpha=1;c.strokeStyle='#87ffb6';c.lineWidth=1.7;c.beginPath();
+      for(let i=0;i<=24;i++){
+        const u=i/24;c.lineTo(axis(u)+.56*radius(u)*Math.sin(u*15+t*2),length*u)
+      }
+      c.stroke();c.restore();
+      const y=Math.max(0,length-5);
+      if(!clear)spill(c,'#7dffa3',tip,y,25,26,.72);
+      c.fillStyle='#e3ffe6';c.beginPath();c.arc(tip,y,5,0,Math.PI*2);c.fill();return true
+    }
+    function acidLight(c,h,top,calm,clear,wave){
+      if(!hollow||clear||H-top<24)return;
+      // Pin the light just below each crest using the same wave as the surface.
+      c.save();const t=calm?0:h.phase;
+      for(let i=0;i<11;i++){
+        const x=i*98+24*Math.sin(1.4*t+i)+13*Math.sin(i*38);
+        const crest=top+wave(x);
+        spill(c,'#d2ff51',x,crest+11,93,16,.38);
+        skylight(c,'#dcff88',x,crest+4,73+35*hash(i,2),94+72*hash(i,13),.32*Math.sin(t+i),.14+.16*hash(i,11))
+      }
+      c.lineWidth=1.4;c.strokeStyle='#caff71';
+      for(let i=0;i<6;i++){
+        c.globalAlpha=.29-i*.039;c.beginPath();
+        for(let x=0;x<W+16;x+=14)c.lineTo(x,top+18+i*16+6*Math.sin(.04*x+2*t+i)+5*Math.sin(.019*x-3*t+i*2));
+        c.stroke()
+      }
+      c.restore()
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -2516,7 +2798,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);
+      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);loadHollow(id===6);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -2829,6 +3111,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(hollowArt(zone)){hollowSky(view,zone);return}
       if(orchardArt(zone)){paintOrchard(view,zone);return}
       if(vesperArt(zone)){vault(view,zone);return}
       if(seaPlate(zone)){ocean(view,zone);return}
@@ -3212,7 +3495,7 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone))return;
+        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone)||hollowPass(view,zone))return;
         const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
@@ -3273,7 +3556,7 @@
     function near(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone))return;
+        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone)||hollowLedge(view,zone))return;
         if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
         if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
@@ -3297,7 +3580,9 @@
       return true
     }
     function paintJoin(view){
-      if(!previous)return;if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
+      if(!previous)return;
+      if(hollow?.jaws&&hollow.relics&&hollowArt(current)){hollowJoin(view,seam(view));return}
+      if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
       if(meridian?.rib&&hasMeridian(current)){threshold(view,seam(view));return}
       if(cinder?.foundry&&cinderSky(current)){cinderJoin(view,seam(view));return}
       if(sea?.pressure&&sea.reef&&seaPlate(current)){seaJoin(view,seam(view));return}
@@ -3330,7 +3615,7 @@
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
-        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone))continue;
+        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone)||hollowArt(zone))continue;
         const layers=stripsOf(view.stage,zone).strips;
         for(const strip of layers){
           if(cinderSky(zone)&&cinder.foundry&&cinder['rolling-stock']&&strip!==layers[layers.length-1])continue;
@@ -3516,7 +3801,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,orbitalWreck,bite,clawScales,engineEgg,antibody,senseSpine,acidLight,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);
