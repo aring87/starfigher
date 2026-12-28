@@ -1515,6 +1515,50 @@ test('Pelagic Trench scenery and hazards follow the zone, clear mode and mission
   assert.ok(!bio.seaDoor(ctx,door,100,false) && !bio.seaDebris(ctx,mine,false,false));
 });
 
+test('Crystal Vesper scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[3];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/vesper/'+name+'-v318.webp';
+  const start=paint(0,3);
+  for(const name of ['cathedral','relics'])assert.ok(start.includes(art(name)),name);
+  assert.ok(!paint(0,4,true).includes(art('relics')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['cathedral','lightless','hazards'])assert.ok(crossing.includes(art(name)),name);
+  const cave=paint(1,26);
+  assert.ok(cave.includes(art('lightless'))&&!cave.includes(art('cathedral')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('geode'))&&!last.includes(art('lightless')));
+  const gate={variant:'cavern',x:550,gapY:210,width:52,phase:.3};
+  for(const len of [38,288])assert.ok(bio.caveTooth(ctx,gate,len,null,false,false));
+  assert.ok(!bio.caveTooth(ctx,{...gate,variant:'vine'},120,null,true,true));
+  const spear={variant:'crystal',reach:245,width:43,lean:-16,grow:.85,phase:1,warn:0};
+  assert.ok(!bio.vesperSpear(ctx,{...spear,warn:.5},false,false),'keep the original warning');
+  for(const grow of [0,.08,.86,1])assert.ok(bio.vesperSpear(ctx,{...spear,grow},false,false));
+  for(const variant of ['rock','crystal'])assert.ok(bio.vesperFall(ctx,{...spear,variant,r:17,rot:.5},true,true));
+  const line={variant:'prism',x:240,y:180,angle:.23,warn:1},saved={...line};
+  for(const warning of [true,false]){
+    ctx.trace=[];
+    assert.ok(bio.prismLine(ctx,line,warning,false,false,1.35));
+    assert.deepEqual(ctx.trace.find(e=>e.op==='translate').args,[line.x,line.y]);
+    assert.equal(ctx.trace.find(e=>e.op==='rotate').args[0],line.angle);
+    if(warning)for(const y of [-13,13])assert.ok(ctx.trace.some(e=>e.op==='lineTo'&&e.args[1]===y));
+    assert.deepEqual(line,saved);
+  }
+  bio.prepare(sandbox.STARFIGHTER_STAGES[2]);
+  assert.ok(!bio.caveTooth(ctx,gate,120,null,false,false)&&!bio.vesperSpear(ctx,spear,false,false));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

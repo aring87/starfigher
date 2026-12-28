@@ -127,7 +127,7 @@
     },
     {
       speaker:'sen',dispatch:'Fly between the crystals. I can trace her signal.',
-      id:4,name:'CRYSTAL VESPER',sector:'PRISM CATHEDRAL',art:'assets/levels/level-04-crystal-vesper.png',
+      id:4,name:'CRYSTAL VESPER',sector:'PRISM CATHEDRAL',art:'assets/field/vesper/cathedral-v318.webp',
       formation:[-46,46,-25,25],
       briefing:'Move clear of the two guide rails before the prism fires along them.',hazard:'prism',hazardLabel:'REFRACTION LANCE',
       sky:['#07051a','#222061','#56369a'],accent:'#c8f8ff',accent2:'#df78ff',silhouette:'#080717',enemyStyle:'mirror',scroll:.94,
