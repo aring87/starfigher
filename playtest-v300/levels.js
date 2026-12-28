@@ -229,7 +229,7 @@
     },
     {
       speaker:'mara',dispatch:'Kira… I can feel where all their ships are.',
-      id:7,name:'NECROPOLIS RELAY',sector:'DEAD SIGNAL ARRAY',art:'assets/levels/level-07-necropolis-relay.png',
+      id:7,name:'NECROPOLIS RELAY',sector:'DEAD SIGNAL ARRAY',art:'assets/field/relay/dead-v321.webp',
       lanes:[.32,.72,.39,.65],formation:[-56,0,56,0],
       briefing:'Shoot the dead dishes to light them. Each relay gate shifts once, so follow its markers.',hazard:'emp',hazardLabel:'RELAY GATE',
       sky:['#030711','#15223c','#342658'],accent:'#86efff',accent2:'#aa79ff',silhouette:'#03060d',enemyStyle:'ghost',scroll:.86,
