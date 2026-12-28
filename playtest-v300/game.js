@@ -7099,6 +7099,7 @@
     }
   }
   function drawSalvage(h){
+    if(currentStage().id===3&&biomes?.seaDebris?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===1&&biomes?.salvage?.(ctx,h))return;
     const r=h.r;
     ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot);
@@ -7134,6 +7135,7 @@
     ctx.restore()
   }
   function drawGateArm(h,length){
+    if(currentStage().id===3&&biomes?.seaDoor?.(ctx,h,length,settings.reducedMotion))return;
     if(currentStage().id===2&&biomes?.crusher?.(ctx,h,length,settings.reducedMotion))return;
     const r=h.width*.55,color=h.color,variant=h.variant,phase=settings.reducedMotion?0:h.phase;
     const gradient=ctx.createLinearGradient(-r,0,r,0);
@@ -7481,6 +7483,7 @@
   // Air from a side tunnel. It only moves the ship, so it is drawn as streaks, not edges.
   // A bell that opens and closes, with a pale rim so it reads as solid in dark water.
   function drawStinger(h){
+    if(currentStage().id===3&&biomes?.seaDebris?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     const beat=settings.reducedMotion?0:Math.sin(h.phase*3.1),r=h.r,wide=r*(1.02+.12*beat),tall=r*(1.02-.16*beat),swing=k=>settings.reducedMotion?0:Math.sin(h.phase*2.2+k)*5;
     ctx.save();ctx.translate(h.x,h.y);ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle='#050b1c';ctx.lineWidth=5;const arms=()=>{for(let i=-2;i<=2;i++){const x=i*r*.36;ctx.beginPath();ctx.moveTo(x,r*.2);ctx.quadraticCurveTo(x+swing(i),r*1.1,x*1.15-swing(i+1.4),r*(2.1-Math.abs(i)*.22));ctx.stroke()}};
