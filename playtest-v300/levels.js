@@ -194,7 +194,7 @@
     },
     {
       speaker:'visor',dispatch:'The walls are breathing. I’m inside one of them.',
-      id:6,name:'HOLLOW ENGINE',sector:'LIVING DREADNOUGHT',art:'assets/levels/level-06-hollow-engine.png',
+      id:6,name:'HOLLOW ENGINE',sector:'LIVING DREADNOUGHT',art:'assets/field/hollow/orbit-v320.webp',
       lanes:[.5,.37,.63,.43],formation:[-32,16,50,-10],
       briefing:'Its claws light up their rows first. Inside, aim for the middle of the jaws.',hazard:'maw',hazardLabel:'CLAWS AND JAWS',
       sky:['#090307','#321019','#173d2a'],accent:'#69ff86',accent2:'#ff526e',silhouette:'#080306',enemyStyle:'pulse',scroll:.78,
