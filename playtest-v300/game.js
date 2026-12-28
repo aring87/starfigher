@@ -6983,6 +6983,7 @@
     const stage=currentStage(),id=stage.id;ctx.save();ctx.globalAlpha=.052;ctx.strokeStyle=stage.accent;ctx.fillStyle=stage.silhouette;ctx.lineWidth=1;for(let i=0;i<7;i++){const x=wrapX(90+i*185,.12+(i%3)*.025,W+380),y=105+(i%4)*112,scale=.72+(i%3)*.22;ctx.save();ctx.translate(x,y);if(id===1){ctx.rotate(i*.31+t*.025);ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,42*scale,.2,2.55);ctx.stroke();ctx.fillRect(-48,-4,27,8)}else if(id===2){ctx.fillRect(-22,-75,44,150);ctx.strokeRect(-17,-65,34,130);for(let q=-2;q<3;q++)ctx.fillRect(-28,q*23,56,5)}else if(id===3){ctx.beginPath();ctx.ellipse(0,0,32*scale,76*scale,.3,0,Math.PI*2);ctx.stroke();for(let q=-2;q<3;q++){ctx.beginPath();ctx.arc(q*13,0,22+q%2*8,3.4,6);ctx.stroke()}}else if(id===4){ctx.rotate(t*.04+i);poly(0,0,54*scale,3,Math.PI/2);ctx.fill();ctx.stroke()}else if(id===5){for(let q=0;q<7;q++){ctx.rotate(Math.PI*2/7);ctx.beginPath();ctx.ellipse(30*scale,0,31*scale,11*scale,0,0,Math.PI*2);ctx.fill();ctx.stroke()}ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.stroke()}else if(id===6){ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,70*scale,.4,2.75);ctx.stroke();for(let q=0;q<5;q++){ctx.rotate(.5);ctx.fillRect(20,-4,52,8)}}else if(id===7){ctx.rotate(-.25);ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,52,3.35,6.05);ctx.stroke();ctx.fillRect(-4,0,8,72)}else if(id===8){ctx.rotate(i*.5);ctx.lineWidth=13;ctx.beginPath();ctx.arc(0,0,58*scale,.25,2.8);ctx.stroke();ctx.lineWidth=2;for(let q=0;q<8;q++){ctx.rotate(Math.PI/4);ctx.fillRect(48,-1,34,2)}}else if(id===9){ctx.rotate(t*.035*(i%2?1:-1));ctx.lineWidth=3+i%3*3;ctx.beginPath();ctx.arc(0,0,34+i%3*14,0,7);ctx.stroke()}else{ctx.fillRect(-13,-82,26,164);ctx.strokeRect(-19,-88,38,176);ctx.beginPath();ctx.moveTo(0,-82);ctx.lineTo(0,82);ctx.stroke()}ctx.restore()}ctx.restore()
   }
   function drawRefractionLine(beam,warning,fromMuzzle=false){
+    if(!fromMuzzle&&currentStage().id===4&&biomes?.prismLine?.(ctx,beam,warning,settings.reducedMotion,settings.clearCombat,REFRACTION_WARN))return;
     ctx.save();ctx.translate(beam.x,beam.y);ctx.rotate(beam.angle);
     if(!fromMuzzle){
       ctx.beginPath();ctx.moveTo(-1350,0);ctx.lineTo(1350,0);ctx.strokeStyle='#030b19bc';ctx.lineWidth=warning?5:29;ctx.stroke();
@@ -7135,6 +7136,7 @@
     ctx.restore()
   }
   function drawGateArm(h,length){
+    if(currentStage().id===4&&biomes?.caveTooth?.(ctx,h,length,headlightBeam(),settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===3&&biomes?.seaDoor?.(ctx,h,length,settings.reducedMotion))return;
     if(currentStage().id===2&&biomes?.crusher?.(ctx,h,length,settings.reducedMotion))return;
     const r=h.width*.55,color=h.color,variant=h.variant,phase=settings.reducedMotion?0:h.phase;
@@ -7287,6 +7289,7 @@
       if(!settings.reducedMotion)ctx.translate(Math.sin(h.phase*61)*1.5*near,0)
     }
     ctx.globalAlpha=1;ctx.translate(h.x,h.y);
+    if(currentStage().id===4&&biomes?.vesperFall?.(ctx,h,settings.reducedMotion,settings.clearCombat)){ctx.restore();return}
     if(crystal){
       const long=h.r*2.5,w=h.r*.74;
       if(h.warn<=0&&!settings.reducedMotion){
@@ -7471,6 +7474,7 @@
       ctx.globalAlpha=.6+.4*near*pulse;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(-h.width/2,0);ctx.lineTo(h.lean,h.reach);ctx.lineTo(h.width/2,0);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-9,18);ctx.lineTo(-3,30+9*near);ctx.lineTo(2,18);ctx.lineTo(7,26+6*near);ctx.lineTo(11,16);ctx.closePath();ctx.fill()
     }else if(h.variant!=='crystal')drawWallReach(h);
+    else if(currentStage().id===4&&biomes?.vesperSpear?.(ctx,h,settings.reducedMotion,settings.clearCombat)){ctx.restore();return}
     else{
       const long=h.reach*h.grow,w=h.width/2,tip=h.lean*h.grow,neck=Math.max(0,long-h.width*1.1),at=y=>tip*(long?y/long:0);
       const face=(a,b,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(b,0);ctx.lineTo(b*.94+at(neck),neck);ctx.lineTo(tip,long);ctx.lineTo(a*.94+at(neck),neck);ctx.closePath();ctx.fill()};

@@ -1965,6 +1965,249 @@
       if(!calm)spill(c,'#ffae42',0,r*1.8,r*.45,r*1.34,.4+.2*Math.cos(4*h.phase));
       c.restore();return true
     }
+    // Crystal Vesper. Keep the moving backdrop, its lamps and the reflected
+    // rose window in one camera space. Only the nearer ledges scroll past.
+    let vesper=null;
+    function loadVesper(active){
+      if(vesper)vesper.disposed=true;
+      const kit=vesper=active?{}:null;if(!kit)return;
+      for(const slot of ['cathedral','lightless','geode','relics','hazards']){
+        const path='assets/field/vesper/'+slot+'-v318.webp';
+        const cover=slot==='cathedral'&&image?.(path);
+        if(cover){kit.cover=cover;cover.preload?.()}
+        else loadPlate(kit,path,pic=>{kit[slot]=pic})
+      }
+    }
+    function vesperArt(zone){
+      if(!vesper||!zone)return null;
+      return zone.id==='cathedral'&&vesper.cover?.ready?vesper.cover:vesper[zone.id]
+    }
+    function vaultFrame(view,zone){
+      const pic=vesperArt(zone),t=view.calm?0:view.t;
+      const lift=view.calm?0:clamp(view.heroY/H-.5,-.5,.5);
+      const h=H*1.055,w=h*pic.naturalWidth/pic.naturalHeight;
+      const pan=zone.id==='cathedral'?.1+.59*smooth(t/21):zone.id==='lightless'?.54+.38*Math.sin(.073*t-2):.5+.15*Math.sin(t*.095);
+      return {pic,t,w,h,x:(W-w)*pan,y:(H-h)*.5-lift*22}
+    }
+    function astrolabe(c,x,y,r,angle,alpha){
+      if(!vesper.relics)return;
+      c.save();c.globalAlpha*=alpha;c.translate(x,y);c.rotate(angle);
+      c.drawImage(vesper.relics,360,360,356,356,-r,-r,r*2,r*2);c.restore()
+    }
+    const spectrum=['#ff727f','#ffc568','#94ffda','#7acbff','#ab7fff'];
+    function vault(view,zone){
+      const {ctx:c,calm,clear}=view,{pic,t,x,y,w,h}=vaultFrame(view,zone);
+      c.save();c.translate(x,y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(pic,0,0,w,h);
+      if(!clear&&zone.id==='cathedral'){
+        const cx=w*.257,cy=h*.157,ry=h*.878;
+        astrolabe(c,cx,cy,97,t*.072,.47);
+        // Pick up the window's actual colors in the pool. Offset thin bands
+        // at slightly different speeds, confined to the reflected image.
+        if(!calm){
+          c.save();c.globalAlpha=.58;
+          for(let j=0;j<12;j++){
+            const row=.818+j*.009,dx=Math.sin(2.4*t+j*1.7)*2.8+Math.sin(t+3*j);
+            c.drawImage(pic,pic.naturalWidth*.182,pic.naturalHeight*row,pic.naturalWidth*.15,pic.naturalHeight*.009,
+              cx-w*.075+dx,h*row,w*.15,h*.009)
+          }
+          c.restore()
+        }
+        // The mirrored movement shares the exact hinge of the window.
+        c.save();c.translate(cx,ry);c.scale(1,-.48);
+        astrolabe(c,0,0,97,t*.072,.29);c.restore();
+        const sun=.67+.12*Math.sin(t*1.4);
+        spill(c,'#ffdc97',cx,cy,112,102,sun);
+        spill(c,'#ffdf9e',cx,ry,93,26,sun);
+        for(let j=0;j<5;j++)skylight(c,spectrum[j],cx,cy,76,266,.25+.049*j+.095*Math.sin(.47*t),.235);
+        for(let i=0;i<14;i++){
+          const u=hash(i,77),a=t*2.45+u*27;
+          spill(c,'#9bb9ff',cx+156*Math.sin(13*u)+10*Math.sin(a),ry+(u-.57)*65,12+u*24,2,.22+.18*Math.cos(a))
+        }
+      }else if(!clear&&zone.id==='lightless'){
+        // Thin vertical streaks stay inside the two tiers of the waterfall.
+        for(let j=0;j<15;j++){
+          const lower=j%2,u=(hash(8,j)+t*(.8+.37*hash(9,j)))%1;
+          spill(c,'#77ffe1',w*((lower?.24:.17)+hash(7,j)*.072),h*((lower?.885:.773)+u*(lower?.052:.094)),2,10,.64*Math.sin(u*Math.PI))
+        }
+        astrolabe(c,w*.966,h*.916,w*.137,-t*.05,.52)
+      }else if(zone.id==='geode'){
+        const b=calm?.46:breath(t,zone.breath),cx=w*.501,cy=h*.829;
+        // Keep the pearl in its socket. Light travels out through the seams.
+        if(!clear){
+          // Fine points travel along the painted gold veins on the exhale.
+          const u=t%zone.breath/zone.breath;
+          if(!calm&&u>.42)for(const side of [-1,1]){
+            const v=(u-.42)/.58;
+            const px=cx+side*w*(.104+.238*v),py=cy+h*(.082-.105*v-.021*Math.sin(v*7));
+            spill(c,'#ff9152',px,py,64,9,Math.sin(v*Math.PI)*.57)
+          }
+        }
+        if(!clear)for(const side of [-1,1])for(let j=1;j<6;j++){
+          const u=j/6,p=calm?.23:breath(t+zone.breath-u*1.1,zone.breath);
+          spill(c,'#ff9455',cx+side*u*w*.52,h*(.904-.089*u+.028*Math.cos(u*10)),98,21,p*.48)
+        }
+      }
+      c.restore()
+    }
+    // Project drifting minerals through a shallow volume. The larger pieces
+    // move faster. None enter the central ribbon used by the warning rails.
+    function vesperPass(view,zone){
+      if(!vesperArt(zone))return false;
+      if(view.clear)return true;
+      const {ctx:c,calm}=view,t=calm?0:view.t,d=calm?0:view.scroll;
+      const cave=zone.id==='lightless',warm=zone.id==='geode';
+      const gain=view.fight?.4:view.pressure?.6:1;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      if(!cave)for(let j=0;j<5;j++){
+        const z=.54+hash(j,48)*.72;
+        const x=((j*368+478-d*.23*z)%1840+1840)%1840-135;
+        if(x< -115||x>W+115)continue;
+        const y=(j%2?H-86:85)+13*Math.sin(t*.63+j);
+        poseAt(c,x,y,122*z,.14*Math.sin(t*.55+j),t*(4+z)+j*12,gain*(warm?.25:.48))
+      }
+      const color=cave?'#6fe8ff':warm?'#ffb684':'#c8e0ff';
+      for(let j=0;j<24;j++){
+        const z=.4+hash(j,39),u=hash(j,5),x=((u*1370-d*z*.51)%1370+1370)%1370-82;
+        if(x<0||x>W)continue;
+        const side=hash(j,4)>.5,y=(side?H:0)+(side?-1:1)*(28+hash(j,2)*109+13*Math.sin(j+t*.58));
+        const p=Math.pow(.5+.5*Math.cos(t*1.64+40*u),4)*gain;
+        if(p<.04)continue;
+        spill(c,color,x,y,z*6,z*6,p*.91);
+        if(p>.58)spill(c,color,x,y,z*18,1.2,p*.6)
+      }
+      c.restore();return true
+    }
+    function vesperLedge(view,zone){
+      if(!vesperArt(zone))return false;
+      if(!vesper.relics)return true;
+      const {ctx:c,calm}=view,d=calm?0:view.scroll,t=calm?0:view.t;
+      const cave=zone.id==='lightless',warm=zone.id==='geode';
+      const lift=calm?0:(view.heroY/H-.5)*31;
+      const stride=cave?310:376;
+      for(let i=0;i<6;i++){
+        const x=((i*stride+152-d*.81)%(stride*6)+stride*6)%(stride*6)-136;
+        if(x< -145||x>W+145)continue;
+        const n=hash(i,23),w=(cave?184:warm?156:100)+86*n;
+        c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.translate(x,(cave?-24:H+25)-lift);c.scale(i%2?-1:1,1);
+        if(cave){
+          c.globalAlpha=.89;c.drawImage(vesper.relics,0,360,356,332,-w/2,-12,w,w*.69);
+          spill(c,'#48ffc7',w*.088,w*.43-12,20,46,.43+.15*Math.cos(i+2*t))
+        }else{
+          const h=w*(warm?.55:.82);
+          c.globalAlpha=view.fight?.63:.87;
+          if(warm)c.drawImage(vesper.relics,360,0,356,260,-w*.5,-h,w,h);
+          else c.drawImage(vesper.relics,0,0,312,356,-w*.5,-h,w,h);
+          const p=Math.pow(.5+.5*Math.sin(t*1.9+i),5);
+          spill(c,warm?'#ffac80':'#b2edff',w*(warm?.277:.067),-h*.78,36,5,.75*p)
+        }
+        c.restore()
+      }
+      return true
+    }
+    function crystalThreshold(view,x){
+      const {ctx:c}=view,geo=current.id==='geode',t=view.calm?0:view.t;
+      c.save();c.translate(x,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      c.fillStyle='#0a0913';c.fillRect(-37,0,74,H);
+      for(const side of [-1,1]){
+        c.save();if(side<0){c.translate(0,H);c.scale(-1,-1)}
+        c.drawImage(vesper.hazards,96,0,116,472,-58,-50,116,442);
+        if(geo){c.scale(1,-1);c.drawImage(vesper.relics,360,0,356,260,-114,-134,228,173)}
+        else c.drawImage(vesper.relics,0,360,356,332,-121,-36,242,202);
+        c.restore()
+      }
+      astrolabe(c,0,H*.5,70,t*.25,.73);c.restore()
+    }
+    function vesperGlow(view,zone){
+      if(!vesperArt(zone)||zone.id==='cathedral')return;
+      const {ctx:c}=view,{x,y,w,h,t}=vaultFrame(view,zone);
+      if(zone.id==='geode'){
+        const p=view.calm?.4:breath(t,zone.breath);
+        if(!view.clear)spill(c,'#ffc684',x+w*.478,y+h*.785,52,8,.31*p)
+      }else if(!view.clear){
+        for(let j=0;j<13;j++){
+          const u=hash(j,31);
+          spill(c,'#58efff',x+w*u,y+h*(.108+hash(j,37)*.125),5,13,.29+.25*Math.sin(t*1.7+u*28))
+        }
+      }
+    }
+    // Local y=0 is the edge of the safe gap. Full-width lit caps show
+    // exactly where the stone stops, even with the player's lamp turned away.
+    function caveTooth(c,h,length,beam,calm,clear){
+      if(!vesper?.hazards||h.variant!=='cavern'||length<=0)return false;
+      const r=h.width*.55,seen=lit(beam,h.x,h.gapY),p=calm?.7:.67+.15*Math.sin(h.phase*3);
+      c.save();c.beginPath();c.rect(-r,0,2*r,length);c.clip();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      c.fillStyle='#0c1828';c.fillRect(-r,0,r*2,length);
+      c.save();c.globalAlpha*=.67+.33*seen;
+      c.drawImage(vesper.hazards,96,95,116,375,-r,0,2*r,Math.max(length,145));c.restore();
+      if(vesper.relics)c.drawImage(vesper.relics,0,369,356,104,-r,0,2*r,37);
+      c.fillStyle='#89fff1';c.fillRect(-r,0,r*2,2.6);
+      for(const s of [-1,1]){
+        c.fillStyle='#eaffff';c.fillRect(s*r-4,0,8,5);
+        if(!clear)spill(c,'#56ffda',s*r*.63,6,23,28,p)
+      }
+      c.restore();return true
+    }
+    function vesperFall(c,h,calm,clear){
+      if(!vesper?.hazards||!['crystal','rock'].includes(h.variant))return false;
+      const r=h.r,a=vesper.hazards;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      if(h.variant==='crystal'){
+        if(h.warn<=0&&!calm&&!clear)spill(c,'#d484ff',0,-r*1.55,r*.65,r*2.65,.69);
+        // Dark keyline against the rose window, white bevel in the nave.
+        c.lineJoin='round';c.beginPath();c.moveTo(0,-r*1.26);c.lineTo(.8*r,-r*.16);
+        c.lineTo(0,1.49*r);c.lineTo(-.8*r,-.16*r);c.closePath();
+        c.strokeStyle='#16092c';c.lineWidth=5;c.stroke();
+        c.strokeStyle='#f6eaff';c.lineWidth=2.5;c.stroke();
+        c.drawImage(a,220,0,152,264,-r*.82,-r*1.29,r*1.64,r*2.8);
+        spill(c,'#ffe2ff',0,-r*.15,r*.76,r*.6,calm?.63:.54+.24*Math.sin(h.phase*8))
+      }else{
+        if(!clear)spill(c,'#55ffdd',0,0,r*1.6,r*1.6,.54);
+        c.rotate(calm?0:h.rot);c.drawImage(a,380,0,232,230,-r*1.07,-r*1.07,r*2.14,r*2.14)
+      }
+      c.restore();return true
+    }
+    function vesperSpear(c,h,calm,clear){
+      if(!vesper?.hazards||h.variant!=='crystal'||h.warn>0)return false;
+      const len=h.reach*h.grow;if(len<=0)return true;
+      const w=h.width,tip=Math.min(len,1.1*w),stem=len-tip;
+      // The point travels with the collision line. Reveal the shaft behind
+      // it without stretching the facets on the tip during extension.
+      c.save();c.transform(1,0,h.lean/h.reach,1,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      if(stem>0)c.drawImage(vesper.hazards,4,348-stem*1.25,80,stem*1.25,-w/2,0,w,stem+.5);
+      c.drawImage(vesper.hazards,4,348,80,124,-w/2,stem,w,tip);
+      if(!clear)spill(c,'#f496ff',0,len-4,21,22,calm?.65:.67+.23*Math.cos(h.phase*7));
+      c.restore();return true
+    }
+    // The stage lance follows one frozen line. Keep both rails in place
+    // throughout the countdown and limit the white core to the firing time.
+    function prismLine(c,h,warning,calm,clear,duration){
+      if(!vesper||h.variant!=='prism')return false;
+      c.save();c.translate(h.x,h.y);c.rotate(h.angle);
+      const line=(y,width,color)=>{
+        c.strokeStyle=color;c.lineWidth=width;
+        c.beginPath();c.moveTo(-1250,y);c.lineTo(1250,y);c.stroke()
+      };
+      if(warning){
+        const heat=1-clamp(h.warn/duration,0,1);
+        c.fillStyle='#110b2bb8';c.fillRect(-1250,-15,2500,30);
+        for(const s of [-1,1]){
+          line(s*13,4,'#110f28');line(s*13,1.6,'#d4fcff')
+        }
+        c.setLineDash([13,14]);c.lineDashOffset=calm?0:-heat*81;
+        line(0,2,'#ffaceb');c.setLineDash([]);
+        const n=calm?5:9-heat*6;
+        c.fillStyle='#fff6ff';
+        for(let i=-2;i<=8;i++)for(const sign of [-1,1]){
+          const x=i*136;c.beginPath();c.moveTo(x-5,11*sign);c.lineTo(x+5,11*sign);c.lineTo(x,n*sign);c.fill()
+        }
+      }else{
+        line(0,30,'#14092c');line(0,26,'#af6afe');line(0,21,'#79e5ff');line(0,14,'#ffffff');
+        if(!clear){
+          c.globalCompositeOperation='lighter';line(-17,6,'#da93ff40');line(17,6,'#70deff40')
+        }
+      }
+      c.restore();return true
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -2068,7 +2311,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);
+      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -2381,6 +2624,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(vesperArt(zone)){vault(view,zone);return}
       if(seaPlate(zone)){ocean(view,zone);return}
       if(hasMeridian(zone)){orbitalSky(view,zone);return}
       const foundry=cinderSky(zone);if(foundry){paintFoundry(view,zone,foundry);return}
@@ -2762,7 +3006,7 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone))return;
+        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone))return;
         const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
@@ -2823,7 +3067,7 @@
     function near(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(reefEdge(view,zone))return;
+        if(reefEdge(view,zone)||vesperLedge(view,zone))return;
         if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
         if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
@@ -2851,6 +3095,7 @@
       if(meridian?.rib&&hasMeridian(current)){threshold(view,seam(view));return}
       if(cinder?.foundry&&cinderSky(current)){cinderJoin(view,seam(view));return}
       if(sea?.pressure&&sea.reef&&seaPlate(current)){seaJoin(view,seam(view));return}
+      if(vesper?.hazards&&vesper.relics&&vesperArt(current)){crystalThreshold(view,seam(view));return}
       const curtain=stripsOf(view.stage,current).curtain;
       if(curtain?.ready){const {ctx}=view;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(curtain.canvas,seam(view)-165,0,330,H);ctx.restore()}
     }
@@ -2870,6 +3115,7 @@
     }
     // Lights that survive the dark: glow-worms, crystal hearts, embers.
     function paintGlows(view,lamps=null){
+      if(vesper)regions(view,zone=>vesperGlow(view,zone));
       if(sea)regions(view,zone=>beaconGlow(view,zone));
       if(meridian?.ward&&meridian.fracture&&(current?.id==='carrier'||previous?.id==='carrier'))
         regions(view,zone=>{if(zone.id==='carrier')wardPass(view,zone,true)});
@@ -2877,7 +3123,7 @@
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
-        if(seaPlate(zone))continue;
+        if(seaPlate(zone)||vesperArt(zone))continue;
         const layers=stripsOf(view.stage,zone).strips;
         for(const strip of layers){
           if(cinderSky(zone)&&cinder.foundry&&cinder['rolling-stock']&&strip!==layers[layers.length-1])continue;
@@ -2955,6 +3201,25 @@
         // Keep the source at the local origin. Some canvas backends clip
         // negative destination offsets in destination-out mode.
         b.translate(0,-LAMP_HALF*k);b.drawImage(cone,0,0,LAMP_REACH*k,LAMP_HALF*2*k);b.restore()
+      }
+      // Reveal the painted pearl from within without blowing out its facets.
+      if(vesper?.geode&&current.id==='geode'){
+        const {x,y,w,h}=vaultFrame(view,current),p=view.calm?.42:breath(view.t,current.breath);
+        b.save();
+        if(previous){const edge=clamp(seam(view)*k,0,LW);b.beginPath();b.rect(edge,0,LW-edge,LH);b.clip()}
+        b.globalAlpha=.3+.64*p;b.drawImage(ball,(x+w*.5-245)*k,(y+h*.835-160)*k,490*k,320*k);
+        b.restore()
+      }
+      // Keep a rim of ambient light above and below the dark cave.
+      if(vesper?.lightless&&(current.id==='lightless'||previous?.id==='lightless')){
+        b.save();
+        if(previous){
+          const edge=clamp(seam(view)*k,0,LW),entering=current.id==='lightless';
+          b.beginPath();b.rect(entering?edge:0,0,entering?LW-edge:edge,LH);b.clip()
+        }
+        b.globalAlpha=.73;
+        for(const y of [0,LH])b.drawImage(ball,-.51*LW,y-.45*LH,2.02*LW,.9*LH);
+        b.restore()
       }
       // Cool ambient light on the distant walls only. This mask never
       // changes the gameplay darkness sampled by the headlights.
@@ -3044,7 +3309,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);
