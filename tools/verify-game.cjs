@@ -1475,6 +1475,46 @@ test('Cinder Rail scenery and hazards follow the zone, clear mode and mission li
   assert.ok(!bio.crusher(ctx,ram,100,false) && !bio.ladle(ctx,car,false,false));
 });
 
+test('Pelagic Trench scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[2];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/pelagic/'+name+'-v317.webp';
+  const first = paint(0,3);
+  for(const name of ['shelf','reef'])assert.ok(first.includes(art(name)),name);
+  paint(1,18);
+  const crossing = paint(1,20);
+  assert.ok(crossing.includes(art('shelf')) && crossing.includes(art('drop')));
+  const deep=paint(1,25.5);
+  assert.ok(deep.includes(art('drop')) && !deep.includes(art('shelf')));
+  assert.ok(ctx.trace.some(e=>e.op==='arc'&&e.args[0]>500&&e.args[0]<960&&e.args[2]>100),'sonar originates at the beacon');
+  assert.ok(!paint(1,26,true).includes(art('reef')));
+  paint(2,56);
+  const bridge=paint(2,62);
+  for(const name of ['bridge','pressure'])assert.ok(bridge.includes(art(name)),name);
+  assert.ok(!paint(2,63,true).includes(art('pressure')));
+  const door={variant:'bulkhead',width:52,phase:1},mine={x:630,y:182,r:17,rot:1,phase:1,mine:true,color:'#82ff72'};
+  for(const size of [48,312])assert.ok(bio.seaDoor(ctx,door,size,false));
+  assert.ok(!bio.seaDoor(ctx,{...door,variant:'metal'},100,true));
+  for(const h of [mine,{...mine,mine:false,variant:'jelly'}]){
+    const before={...h};
+    assert.ok(bio.seaDebris(ctx,h,false,false));
+    assert.ok(bio.seaDebris(ctx,h,true,true));
+    assert.deepEqual(h,before);
+  }
+  assert.ok(!bio.seaDebris(ctx,{...mine,mine:false},false,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[1]);
+  assert.ok(!bio.seaDoor(ctx,door,100,false) && !bio.seaDebris(ctx,mine,false,false));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

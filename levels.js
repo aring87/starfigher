@@ -88,7 +88,7 @@
     },
     {
       speaker:'visor',dispatch:'A Federation beacon. Something’s calling from under the water.',
-      id:3,name:'PELAGIC TRENCH',sector:'ABYSSAL FACILITY',art:'assets/levels/level-03-pelagic-trench.png',
+      id:3,name:'PELAGIC TRENCH',sector:'ABYSSAL FACILITY',art:'assets/field/pelagic/shelf-v317.webp',
       lanes:[.51,.42,.6,.45],formation:[10,-39,-51,26],
       briefing:'Ride the current through gaps in the mines. Shoot a mine to open a path.',hazard:'current',hazardLabel:'PRESSURE SURGE',
       sky:['#01080e','#052d3c','#087b77'],accent:'#54fff0',accent2:'#82ff72',silhouette:'#010a0d',enemyStyle:'swim',scroll:.82,

@@ -1763,6 +1763,208 @@
       spill(c,'#ff8b22',0,-r*.34,1.28*r,.54*r,.54+.18*Math.sin(t*7));
       c.restore();return true
     }
+    // Pelagic Trench. The first plate doubles as the mission thumbnail.
+    let sea=null;
+    function loadSea(active){
+      if(sea)sea.disposed=true;
+      const kit=sea=active?{}:null;if(!kit)return;
+      for(const name of ['shelf','drop','bridge','reef','pressure']){
+        const src='assets/field/pelagic/'+name+'-v317.webp';
+        const cover=name==='shelf'&&image?.(src);
+        if(cover){kit.cover=cover;cover.preload?.()}
+        else loadPlate(kit,src,pic=>{kit[name]=pic})
+      }
+    }
+    function seaPlate(zone){
+      if(!sea)return null;
+      return zone.id==='shelf'&&sea.cover?.ready?sea.cover:sea[zone.id]
+    }
+    // All painted highlights, reflections and the sonar share one projection.
+    function seaFrame(view,zone){
+      const pic=seaPlate(zone),t=view.calm?0:view.t;
+      const h=H*1.045,w=h*pic.naturalWidth/pic.naturalHeight;
+      const pan=zone.id==='shelf'?.12+.74*smooth(t/21):zone.id==='drop'?.45+.34*Math.sin(.071*t-2):.5+.076*Math.sin(.14*t);
+      const x=(W-w)*pan,y=(H-h)*.5-(view.calm?0:clamp(view.heroY/H-.5,-.5,.5)*19);
+      return {pic,t,x,y,w,h,bx:x+w*(zone.id==='drop'?.758:.743),by:y+h*(zone.id==='drop'?.582:.671)}
+    }
+    function ocean(view,zone){
+      const {ctx:c,clear}=view,{pic,t,x,y,w,h}=seaFrame(view,zone);
+      c.save();c.imageSmoothingEnabled=true;c.drawImage(pic,x,y,w,h);
+      c.translate(x,y);
+      if(zone.id==='bridge'){
+        // The nameplate sits on the step beneath the missing command chair.
+        c.save();c.translate(w*.5,h*.865);
+        c.fillStyle='#0b141a';c.fillRect(-69,-7,138,14);
+        c.strokeStyle='#987944';c.lineWidth=.9;c.strokeRect(-69,-7,138,14);
+        c.textAlign='center';c.font='bold 10px sans-serif';c.fillStyle='#e5cba1';
+        c.fillText('A M B A S S A D O R',0,3,127);c.restore()
+      }
+      if(!clear&&zone.id==='shelf'){
+        // Small changes in angle about the same pool of sunlight.
+        for(let i=0;i<6;i++){
+          const a=Math.sin(t*.57+i*2.6);
+          skylight(c,'#d0fff6',w*(.105+i*.03),10,110+i*10,290+i*30,-.22-i*.083+a*.048,.25+.09*a)
+        }
+        for(let j=0;j<17;j++){
+          const u=hash(j,18),f=.5+.5*Math.sin(t*1.75+27*u);
+          spill(c,'#b8ffe8',w*(.3+.36*u)+15*f,h*(.88+.1*hash(j,4)),34,5,.45*f)
+        }
+      }else if(!clear&&zone.id==='bridge'){
+        const a=Math.sin(t*.74);
+        skylight(c,'#81fbff',w*.685,h*.215,210,445,.55+.03*a,.42);
+        spill(c,'#66faff',w*.691,h*.211,110,13,.54+.21*a);
+        spill(c,'#ffdda6',w*.5,h*.8,133,18,.34+.12*a)
+      }
+      c.restore()
+    }
+    // A shoal climbs into the upper light, turning its tails in depth.
+    // Body and tail angles follow the same path with a short phase delay.
+    function shoal(view,t,d){
+      const c=view.ctx;
+      c.save();c.fillStyle='#033443';c.strokeStyle='#62c2bb';c.lineWidth=.8;
+      for(let i=0;i<22;i++){
+        const u=hash(i,7),z=hash(i,49),a=9*t+u*31;
+        const x=1400-((d*.84+u*306+136)%1780),y=117+49*z+18*Math.sin(t*.88+u*3);
+        if(x< -24||x>W+24)continue;
+        const scale=.37+.55*z,tail=10+6*Math.cos(a);
+        c.save();c.translate(x,y);c.rotate(-.13*Math.cos(t*.88+u*3));c.scale(scale,scale);
+        c.globalAlpha=.27+.38*z;
+        c.beginPath();c.moveTo(-14,0);c.quadraticCurveTo(-4,-7,8,-1);
+        c.lineTo(tail,-5);c.lineTo(tail-1,4);c.lineTo(8,1);c.quadraticCurveTo(-3,6,-14,0);c.fill();
+        c.beginPath();c.moveTo(-12,-1);c.quadraticCurveTo(-5,-6,4,-2);c.stroke();c.restore()
+      }
+      c.restore()
+    }
+    function seaPass(view,zone){
+      if(!seaPlate(zone))return false;
+      const {ctx:c,clear,calm}=view,t=calm?0:view.t,d=calm?0:view.scroll;
+      const lift=calm?0:(view.heroY/H-.5)*22;
+      c.save();c.imageSmoothingEnabled=true;
+      if(zone.id==='shelf'){
+        if(!clear){
+          shoal(view,t,d);
+          // One migrating pair, high and behind the shoal.
+          if(!calm)for(let i=0;i<2;i++){
+            const x=1370+148*i-88*t;
+            if(x> -120&&x<W+120)poseAt(c,x,110+28*i+14*Math.sin(t*.62+i),165-49*i,.12,t*9+11*i,.34-.09*i)
+          }
+        }
+        if(sea.reef){
+          // Two grounded escorts, each passing once before the shelf ends.
+          for(const [cx,y,w,angle,flip] of [[298,480,537,.055,1],[1034,468,397,-.14,-1]]){
+            const x=cx-d*.39;if(x< -w*.6||x>W+w*.6)continue;
+            c.save();c.translate(x,y-lift);c.rotate(angle);c.scale(flip,1);
+            c.globalAlpha=clear?.35:.93;c.drawImage(sea.reef,0,0,896,236,-w/2,-w*.145,w,w*.264);
+            if(!clear)spill(c,'#8effea',w*.16,w*.019,77,8,.16+.11*Math.cos(t*1.5));
+            c.restore()
+          }
+        }
+      }else if(zone.id==='drop'&&sea.reef&&!clear){
+        for(let j=0;j<6;j++){
+          const x=((j*282-d*.39)%1692+1692)%1692-112;
+          if(x< -104||x>W+104)continue;
+          const h=100+hash(j,18)*110;
+          c.save();c.translate(x,H+19-lift);c.scale(j%2?1:-1,1);
+          c.globalAlpha=view.pressure?.55:.88;
+          c.drawImage(sea.reef,600,244,260,344,-h*.37,-h,h*.74,h);
+          spill(c,'#665aff',h*.135,-h*.665,46,21,.6+.22*Math.sin(t*1.94+j));c.restore()
+        }
+      }else if(zone.id==='bridge'&&sea.pressure&&!clear){
+        for(let j=0;j<3;j++){
+          const x=((j*546-d*.49)%1638+1638)%1638-100;
+          if(x< -91||x>W+91)continue;
+          const w=104+hash(j,81)*74;
+          c.save();c.translate(x,-14-lift);c.rotate(.035*Math.sin(t*1.23+j));
+          c.globalAlpha=view.fight?.4:.8;c.drawImage(sea.pressure,100,254,286,258,-w/2,0,w,w*.9);c.restore()
+        }
+      }
+      c.restore();return true
+    }
+    function reefEdge(view,zone){
+      if(!seaPlate(zone))return false;
+      const {ctx:c,calm}=view,t=calm?0:view.t,d=calm?0:view.scroll;
+      if(zone.id==='shelf'&&sea.reef){
+        for(let j=0;j<9;j++){
+          const x=((j*187+70-d*.83)%1683+1683)%1683-100;
+          if(x< -110||x>W+110)continue;
+          const h=115+hash(j,38)*70;
+          c.save();c.translate(x,H+22-(calm?0:(view.heroY/H-.5)*31));
+          if(j%3===0){
+            c.globalAlpha=.89;c.drawImage(sea.reef,276,244,320,250,-h*.62,-h*.75,h*1.24,h*.97)
+          }else{
+            c.rotate(-.18+.07*Math.sin(t*1.45+j*2));c.scale(j%2?1:-1,1);
+            c.globalAlpha=.72;c.drawImage(sea.reef,0,244,272,316,-h*.36,-h,h*.72,h)
+          }
+          c.restore()
+        }
+      }
+      paintBubbles(view,zone.bubbles);return true
+    }
+    function beaconGlow(view,zone){
+      if(!seaPlate(zone)||zone.id==='shelf')return;
+      const {ctx:c,calm,clear}=view,{bx,by,t}=seaFrame(view,zone);
+      const f=calm?.48:Math.pow(1-Math.min(1,t%3.6/1.24),2);
+      spill(c,'#ff9730',bx,by,32+f*64,32+f*64,.50+.24*f);
+      spill(c,'#ffde83',bx,by,11+13*f,9,.81);
+      if(!clear){
+        spill(c,'#ffb148',bx,by,115,3,f*.77);
+        if(zone.id==='bridge')spill(c,'#ff9336',bx,by+82,11,82,.48*f)
+      }
+    }
+    function seaJoin(view,x){
+      const c=view.ctx;
+      c.save();c.translate(x,0);
+      if(current.id==='drop'){
+        c.fillStyle='#04162b';c.fillRect(-40,0,80,H);
+        for(let j=0;j<4;j++){
+          c.save();c.translate(0,145*j-28);c.scale(j%2?-1:1,1);
+          c.drawImage(sea.reef,600,249,260,339,-110,-25,220,291);c.restore()
+        }
+      }else{
+        for(let i=0;i<2;i++){
+          c.save();if(i===1){c.translate(0,H);c.scale(1,-1)}
+          c.drawImage(sea.pressure,0,210,90,306,-43,0,86,H/2+1);c.restore()
+        }
+      }
+      c.restore()
+    }
+    // Gameplay coordinates are the anchor, including the exact door lips.
+    function seaDebris(c,h,calm,clear){
+      if(!sea?.pressure||(!h.mine&&h.variant!=='jelly'))return false;
+      const r=h.r,t=calm?0:h.phase,p=sea.pressure;
+      c.save();c.translate(h.x,h.y);c.imageSmoothingEnabled=true;
+      if(h.mine){
+        const pulse=.76+.18*Math.cos(t*5);
+        c.save();c.rotate(calm?0:h.rot);
+        c.drawImage(p,0,0,200,200,-r,-r,2*r,2*r);c.restore();
+        // Keep the mine's hot core legible at the minimum 13px radius.
+        c.beginPath();c.arc(0,0,r*.278,0,Math.PI*2);c.lineWidth=1.4;c.strokeStyle=h.color;c.stroke();
+        spill(c,h.color,0,0,r*.76,r*.76,pulse);
+        spill(c,'#eaffec',-r*.08,-r*.08,r*.29,r*.29,.83);
+        if(!clear)spill(c,h.color,0,0,r*1.6,r*1.6,.32*pulse)
+      }else{
+        // Trailing filaments lag the contraction of the bell. The shear is
+        // zero at the join, so the two parts never separate as it swims.
+        const beat=Math.sin(3.1*t),w=r*(1.17+.11*beat),bell=r*(1.52-.17*beat);
+        const lip=bell*.39,shear=.17*Math.sin(t*2.25),tail=r*(1.35+.16*Math.sin(3.1*t-.8));
+        if(!clear)spill(c,'#846cff',0,0,r*1.75,r*1.5,.5);
+        c.drawImage(p,212,0,240,139,-w,lip-bell,2*w,bell);
+        c.translate(0,lip);c.transform(1,0,shear,1,0,0);
+        c.drawImage(p,212,139,240,107,-w,-.3,2*w,tail);
+      }
+      c.restore();return true
+    }
+    function seaDoor(c,h,length,calm){
+      if(!sea?.pressure||h.variant!=='bulkhead'||length<=0)return false;
+      const r=h.width*.55,p=sea.pressure;
+      c.save();c.beginPath();c.rect(-r,0,r*2,length);c.clip();
+      c.fillStyle='#131e28';c.fillRect(-r,0,r*2,length);
+      // Retain the heavy sealing edge even on very short arms.
+      for(let y=0;y<length;y+=r*6.68)c.drawImage(p,0,210,90,306,-r,y,r*2,r*6.8);
+      c.fillStyle='#ffdd84';c.fillRect(-r,0,r*2,2);
+      if(!calm)spill(c,'#ffae42',0,r*1.8,r*.45,r*1.34,.4+.2*Math.cos(4*h.phase));
+      c.restore();return true
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -1866,7 +2068,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);
+      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -2179,6 +2381,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(seaPlate(zone)){ocean(view,zone);return}
       if(hasMeridian(zone)){orbitalSky(view,zone);return}
       const foundry=cinderSky(zone);if(foundry){paintFoundry(view,zone,foundry);return}
       const wall=stripsOf(view.stage,zone).strips[0];if(wall?.fill&&(wall.ready||wall.plate))return;
@@ -2559,7 +2762,7 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(meridianPass(view,zone)||cinderMiddle(view,zone))return;
+        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone))return;
         const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
@@ -2620,6 +2823,7 @@
     function near(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
+        if(reefEdge(view,zone))return;
         if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
         if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
@@ -2646,6 +2850,7 @@
       if(!previous)return;if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
       if(meridian?.rib&&hasMeridian(current)){threshold(view,seam(view));return}
       if(cinder?.foundry&&cinderSky(current)){cinderJoin(view,seam(view));return}
+      if(sea?.pressure&&sea.reef&&seaPlate(current)){seaJoin(view,seam(view));return}
       const curtain=stripsOf(view.stage,current).curtain;
       if(curtain?.ready){const {ctx}=view;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(curtain.canvas,seam(view)-165,0,330,H);ctx.restore()}
     }
@@ -2665,12 +2870,14 @@
     }
     // Lights that survive the dark: glow-worms, crystal hearts, embers.
     function paintGlows(view,lamps=null){
+      if(sea)regions(view,zone=>beaconGlow(view,zone));
       if(meridian?.ward&&meridian.fracture&&(current?.id==='carrier'||previous?.id==='carrier'))
         regions(view,zone=>{if(zone.id==='carrier')wardPass(view,zone,true)});
       const {ctx}=view,x0=seam(view);ctx.save();ctx.globalCompositeOperation='lighter';
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
+        if(seaPlate(zone))continue;
         const layers=stripsOf(view.stage,zone).strips;
         for(const strip of layers){
           if(cinderSky(zone)&&cinder.foundry&&cinder['rolling-stock']&&strip!==layers[layers.length-1])continue;
@@ -2745,13 +2952,30 @@
       for(const l of lights){const r=l.r*k;b.globalAlpha=clamp(l.power,0,1);b.drawImage(ball,l.x*k-r,l.y*k-r,r*2,r*2)}
       if(lamps){
         b.globalAlpha=lamps.power;b.save();b.translate(lamps.x*k,lamps.y*k);b.rotate(lamps.angle);
-        b.drawImage(cone,0,-LAMP_HALF*k,LAMP_REACH*k,LAMP_HALF*2*k);b.restore()
+        // Keep the source at the local origin. Some canvas backends clip
+        // negative destination offsets in destination-out mode.
+        b.translate(0,-LAMP_HALF*k);b.drawImage(cone,0,0,LAMP_REACH*k,LAMP_HALF*2*k);b.restore()
       }
+      // Cool ambient light on the distant walls only. This mask never
+      // changes the gameplay darkness sampled by the headlights.
+      const entering=current.id==='drop',trench=entering?current:previous?.id==='drop'?previous:null;
+      const sounder=trench&&seaPlate(trench)?seaFrame(view,trench):null;
+      if(sounder){
+        b.save();
+        if(previous){
+          const edge=clamp(seam(view)*k,0,LW);
+          b.beginPath();b.rect(entering?edge:0,0,entering?LW-edge:edge,LH);b.clip()
+        }
+        b.globalAlpha=.72;
+        for(const y of [-32,H+20])b.drawImage(ball,-.25*LW,y*k-.58*LH,1.5*LW,1.16*LH);
+        b.globalAlpha=.85;b.drawImage(ball,(sounder.bx-200)*k,(sounder.by-202)*k,400*k,500*k);b.restore()
+      }
+      const sx=sounder?sounder.bx:W+330,sy=sounder?sounder.by:H*.62;
       // A far beacon calls. Each call shows the walls for a moment as it goes by.
-      const ping=!view.calm&&!previous&&current.ping,call=ping?view.t%ping.every/1.7:2,radius=260+call*1220;
-      if(call<1)for(const [wide,power] of [[260,.1],[200,.13],[140,.17],[84,.2],[38,.2]]){b.globalAlpha=power*(1-call*.55);b.strokeStyle='#fff';b.lineWidth=wide*k;b.beginPath();b.arc((W+330)*k,H*.62*k,radius*k,0,Math.PI*2);b.stroke()}
+      const ping=!view.calm&&!previous&&current.ping,call=ping?view.t%ping.every/1.7:2,radius=sounder?call*1040:260+call*1220;
+      if(call<1)for(const [wide,power] of [[260,.1],[200,.13],[140,.17],[84,.2],[38,.2]]){b.globalAlpha=power*(1-call*.55);b.strokeStyle='#fff';b.lineWidth=wide*k;b.beginPath();b.arc(sx*k,sy*k,radius*k,0,Math.PI*2);b.stroke()}
       ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(shade,0,0,W,H);ctx.restore();
-      if(call<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(view.clear?.16:.34)*(1-call);ctx.strokeStyle=ping.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(W+330,H*.62,radius,0,Math.PI*2);ctx.stroke();ctx.restore()}
+      if(call<1){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(view.clear?.16:.34)*(1-call);ctx.strokeStyle=ping.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);ctx.stroke();ctx.restore()}
       paintGlows(view,lamps);if(out>.05){if(current.watchers)paintEyes(view,current);if(current.lantern)paintLantern(view,current,true)}
       extra(lamps);if(lamps)paintLamps(view,lamps);
       return true
@@ -2759,7 +2983,7 @@
     function paintLamps(view,lamps){
       const {ctx}=view,here=darkness(view,lamps.x+120);if(here<.05)return;
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(lamps.x,lamps.y);ctx.rotate(lamps.angle);
-      ctx.globalAlpha=(view.clear?.05:.11)*lamps.power*here;ctx.drawImage(glass,0,-LAMP_HALF,LAMP_REACH,LAMP_HALF*2);
+      ctx.globalAlpha=(view.clear?.05:.11)*lamps.power*here;ctx.save();ctx.translate(0,-LAMP_HALF);ctx.drawImage(glass,0,0,LAMP_REACH,LAMP_HALF*2);ctx.restore();
       if(!view.clear){
         // Dust hangs in the place, not on the beam, so it streams past the ship.
         ctx.fillStyle='#dff4ff';
@@ -2820,7 +3044,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,salvage,crusher,ladle,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);
