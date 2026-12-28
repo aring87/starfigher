@@ -1690,6 +1690,61 @@ test('Necropolis Relay scenery and hazards follow the zone, clear mode and missi
   assert.ok(!bio.receiver(ctx,h,false,false)&&!bio.relayGate(ctx,gate,80,true,true));
 });
 
+test('Helios Scar scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[7];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, fight = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,fight,sun:{awake:.87,blaze:0,toll:.23,lit:.28},t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/helios/'+name+'-v324.webp';
+  const start=paint(0,2);
+  assert.ok(start.includes(art('mirrors'))&&start.includes(art('panels')));
+  assert.ok(!paint(0,5,true).includes(art('panels')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['mirrors','scar','panels'])assert.ok(crossing.includes(art(name)),name);
+  const scar=paint(1,28);
+  assert.ok(scar.includes(art('scar'))&&!scar.includes(art('mirrors')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('bell'))&&last.includes(art('chime'))&&!last.includes(art('scar')));
+  const bell=()=>ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('chime')&&e.args[1]===0&&e.args[2]===0);
+  assert.ok(bell());
+  paint(2,68,false,true);
+  paint(2,70,false,true);
+  assert.ok(!bell());
+  const h={x:351,y:211,r:34,phase:1,seed:14,rot:2,width:58,reach:216,grow:.95,lean:37},saved={...h};
+  assert.ok(bio.solarFoil(ctx,h,false)&&bio.solarShield(ctx,930,210,66,.5)&&bio.solarWeight(ctx,h));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[6]);
+  assert.ok(!bio.solarFoil(ctx,h,true)&&!bio.solarShield(ctx,930,210,66,1)&&!bio.solarWeight(ctx,h));
+});
+
+test('Helios Scar scenery shows the union of safe lanes in every display mode', () => {
+  const {api:a}=createGame({ruleset:'streamlined-v1'});a.startLevelLab(7);a.draw();
+  const ct=a.drawingContext,baseline=ct.getTransform();
+  for(const reducedMotion of [true,false])for(const clearCombat of [true,false])for(const warn of [.9,0])for(const variant of ['sun','toll'])for(const split of [true,false]){
+   Object.assign(a.settings,{reducedMotion,clearCombat});
+   a.stageHazards.length=0;
+   const rows=[{y:180,way:0,run:0},{y:split?385:245,way:0,run:0}];
+   a.stageHazards.push({type:'storm',variant,full:2.9,phase:2,warn,active:1.18,rows,half:66,seed:9},{type:'debris',variant:'foil',rot:.4,x:421,y:210,seed:34,r:38},{type:'spear',variant:'weight',top:true,x:678,width:53,grow:.96,reach:210,lean:-56,warn:0,phase:2});
+   const before=JSON.stringify(a.stageHazards);ct.trace=[];a.drawStageHazards();
+   assert.equal(before,JSON.stringify(a.stageHazards));
+   const after=ct.getTransform();for(const k of ['a','b','c','d','e','f'])assert.equal(after[k],baseline[k]);
+   for(const item of ['chime','panels'])assert.ok(ct.trace.some(e=>e.op==='drawImage'&&String(e.args[0]).includes('/'+item+'-v324')),item);
+   const guides=ct.trace.filter(e=>e.op==='lineTo'&&e.args[0]===(variant==='sun'?960-44:960)).map(e=>e.args[1]);
+   const r=66-a.player.r*.35;
+   assert.deepEqual(guides.map(y=>+y.toFixed(4)),split?[180-r,180+r,385-r,385+r]:[180-r,245+r]);
+   ct.trace=null
+  }
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
