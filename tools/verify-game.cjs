@@ -1559,6 +1559,49 @@ test('Crystal Vesper scenery and hazards follow the zone, clear mode and mission
   assert.ok(!bio.caveTooth(ctx,gate,120,null,false,false)&&!bio.vesperSpear(ctx,spear,false,false));
 });
 
+test('Iron Orchard scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[4];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/orchard/'+name+'-v319.webp';
+  const start=paint(0,3);
+  for(const name of ['canopy','bloom'])assert.ok(start.includes(art(name)),name);
+  assert.ok(!paint(0,4,true).includes(art('bloom')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['canopy','harvest','bloom'])assert.ok(crossing.includes(art(name)),name);
+  const factory=paint(1,26);
+  assert.ok(factory.includes(art('harvest'))&&!factory.includes(art('canopy')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('clearing'))&&!last.includes(art('harvest')));
+  const gate={variant:'vine',width:58,phase:1};
+  for(const len of [38,288])assert.ok(bio.cableBloom(ctx,gate,len,false,false));
+  assert.ok(!bio.cableBloom(ctx,{...gate,variant:'cavern'},120,true,true));
+  for(const foot of [168,286,528]){
+    const leg={x:516,foot,width:66},saved={...leg};
+    ctx.trace=[];
+    assert.ok(bio.millLeg(ctx,leg,false));
+    const shoe=ctx.trace.find(e=>e.op==='drawImage'&&e.args[0]===art('gear')&&e.args[1]===164);
+    assert.equal(shoe.args[6]+shoe.args[8],foot);
+    assert.equal(shoe.args[7],leg.width*1.1);
+    assert.deepEqual(leg,saved);
+  }
+  assert.ok(bio.millCarriage(ctx,0,0,2,true,false));
+  assert.ok(bio.millBlade(ctx,{r:28},true,true));
+  assert.ok(bio.seedCase(ctx,{way:1},.3,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[3]);
+  assert.ok(!bio.cableBloom(ctx,gate,100,false,false)&&!bio.millLeg(ctx,{},false)&&!bio.seedCase(ctx,{},0,true));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
