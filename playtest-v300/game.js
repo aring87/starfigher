@@ -7385,6 +7385,7 @@
   }
   // Burning fuel, loose current and living root all use the spear's exact reach.
   function drawWallReach(h){
+    if(h.variant==='weight'&&currentStage().id===8&&biomes?.solarWeight?.(ctx,h))return;
     if(currentStage().id===6&&biomes?.senseSpine?.(ctx,h,settings.reducedMotion,settings.clearCombat))return;
     const long=h.reach*h.grow,w=h.width/2,quick=settings.reducedMotion?0:Math.floor(h.phase*18),noise=(i,k)=>{const n=Math.sin((i+1)*12.9898+(quick+h.seed)*k*4.1414)*43758.5453;return n-Math.floor(n)};
     if(long<4)return;
@@ -7753,43 +7754,93 @@
     if(!sunlight.seen.ray||h.filled===0&&h.phase-h.delay<2.2){ctx.globalAlpha=h.on;ctx.font='700 12px Oxanium, sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#1c0f04';ctx.strokeText('FLY IN THE LIGHT',W*.5,h.y+4);ctx.fillStyle='#fff3c4';ctx.fillText('FLY IN THE LIGHT',W*.5,h.y+4)}
     ctx.restore()
   }
-  function drawStorm(h){
-    const toll=h.variant==='toll',still=settings.reducedMotion,plain=settings.clearCombat,near=clamp(1-h.warn/h.full,0,1),pulse=still?.85:.72+.28*Math.sin(h.phase*(4+near*7)),burning=h.warn<=0,out=burning?smoothStep(h.active/.4):1,half=h.half,arrive=smoothStep(h.phase/.6);
-    const rows=h.rows.map(row=>stormRow(h,row)).sort((a,b)=>a-b),front=stormFront(h);
-    const open=(from,to)=>{let y=0;for(const row of rows){ctx.fillRect(from,y,to-from,row-half-y);y=row+half}ctx.fillRect(from,y,to-from,H-y)};
-    ctx.save();
-    if(toll){
-      ctx.fillStyle='#080414';ctx.globalAlpha=(.14+.26*near)*arrive*(burning?out:1);open(0,W);
-      for(const y of rows){const shine=ctx.createLinearGradient(0,y-half,0,y+half);for(const [at,a] of [[0,'48'],[.5,'e8'],[1,'48']])shine.addColorStop(at,'#ffcf6a'+a);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=arrive*(plain?.34:.54)*(burning?out:.7+.3*pulse);ctx.fillStyle=shine;ctx.fillRect(0,y-half,W,half*2);ctx.globalCompositeOperation='source-over'}
-    }else{
-      const heat=ctx.createLinearGradient(W,0,0,0);heat.addColorStop(0,'#ffd98a');heat.addColorStop(.5,'#ff8a2a');heat.addColorStop(1,'#a02a08');
-      if(!burning){ctx.fillStyle=heat;ctx.globalAlpha=(.05+.23*near*near)*pulse*arrive;open(0,W)}
-      ctx.fillStyle='#050b20';for(const y of rows){ctx.globalAlpha=arrive*(burning?.6*out:.42+.14*near);ctx.fillRect(0,y-half,W-34,half*2)}
+  // Guides track the center of the ship. Merge intersecting shelters before
+  // drawing either edge so a second row cannot paint back over a safe lane.
+  function stormBands(h){
+    const radius=h.half-player.r*.35,bands=[];
+    for(const y of h.rows.map(row=>stormRow(h,row)).sort((a,b)=>a-b)){
+      const last=bands[bands.length-1];
+      if(last&&y-radius<last.bottom)last.bottom=y+radius;
+      else bands.push({top:y-radius,bottom:y+radius})
     }
-    if(burning){
+    return bands
+  }
+  function drawStorm(h){
+    const toll=h.variant==='toll',still=settings.reducedMotion,plain=settings.clearCombat,near=clamp(1-h.warn/h.full,0,1),pulse=still?.85:.72+.28*Math.sin(h.phase*(4+near*7)),burning=h.warn<=0,out=burning?smoothStep(h.active/.4):1,arrive=smoothStep(h.phase/.6);
+    const bands=stormBands(h),front=stormFront(h),edge=clamp(front,0,W);
+    ctx.save();
+    // Only the region behind the front can hit the player. Clip the entire
+    // effect, including the thin crests of the pressure waves.
+    ctx.save();ctx.beginPath();
+    let start=0;
+    for(const {top,bottom} of bands){
+      if(top>start)ctx.rect(0,start,W,top-start);
+      start=bottom
+    }
+    if(start<H)ctx.rect(0,start,W,H-start);
+    ctx.clip();
+    const heat=ctx.createLinearGradient(W,0,0,0);
+    heat.addColorStop(0,'#ffdd9a');heat.addColorStop(.53,'#ff7a24');heat.addColorStop(1,'#982309');
+    ctx.fillStyle=toll?'#09031d':heat;
+    ctx.globalAlpha=arrive*out*(toll?.14+.26*near:(.05+.19*near*near)*pulse);
+    ctx.fillRect(0,0,W,H);
+    if(burning&&edge<W){
+      ctx.beginPath();ctx.rect(edge,0,W-edge,H);ctx.clip();
+      const wave=ctx.createLinearGradient(front,0,front+304,0);
+      wave.addColorStop(0,toll?'#ccbeff':'#fff6ce');wave.addColorStop(.05,toll?'#51369c':'#ffc55a');
+      wave.addColorStop(.32,toll?'#301a69':'#ff781f');wave.addColorStop(1,toll?'#100623':'#ba340b');
+      ctx.fillStyle=wave;ctx.globalAlpha=out*(plain||still?.56:.78);ctx.fillRect(edge,0,W-edge,H);
+      ctx.globalAlpha=out;ctx.fillStyle=toll?'#f1eaff':'#fff7ce';ctx.fillRect(front,0,3,H);
       if(toll){
-        // The sound itself: a wall of dusk with rings in it.
-        const dusk=ctx.createLinearGradient(front-10,0,front+260,0);dusk.addColorStop(0,'#2a1a5a');dusk.addColorStop(1,'#07040f');
-        ctx.save();ctx.beginPath();let y=0;for(const row of rows){ctx.rect(0,y,W,row-half-y);y=row+half}ctx.rect(0,y,W,H-y);ctx.clip();
-        ctx.fillStyle=dusk;ctx.globalAlpha=.78*out;ctx.beginPath();ctx.arc(W+90,H*.44,Math.max(1,W+130-front),0,Math.PI*2);ctx.fill();
-        for(let i=0;i<(plain?3:7);i++){const r=W+130-front-i*46-(still?0:(h.phase*30)%46);if(r<60)continue;ctx.globalAlpha=out*(i?.34-i*.03:.95);ctx.strokeStyle=i?'#8a74e0':'#f1eaff';ctx.lineWidth=i?2:4;ctx.beginPath();ctx.arc(W+90,H*.44,r,Math.PI*.6,Math.PI*1.4);ctx.stroke()}
-        ctx.restore()
+        for(let i=0;i<(plain?3:9);i++){
+          const r=W+90-front-i*56-(still?0:(h.phase*43)%56);if(r<48)continue;
+          ctx.globalAlpha=out*(i?.41-i*.036:.86);ctx.strokeStyle=i?'#ac94ff':'#f1eaff';ctx.lineWidth=i?2:4;
+          ctx.beginPath();ctx.arc(W+90,H*.44,r,Math.PI*.58,Math.PI*1.42);ctx.stroke()
+        }
       }else{
-        const flash=ctx.createLinearGradient(W,0,0,0);flash.addColorStop(0,'#fff8dc');flash.addColorStop(.4,'#ffd06a');flash.addColorStop(1,'#ff7a22');ctx.fillStyle=flash;ctx.globalAlpha=(plain||still?.5:.76)*out;open(Math.max(0,front),W);
-        ctx.fillStyle='#fffdf0';for(let i=0;i<(plain?10:30);i++){const y=(i*83.7+h.seed)%H;if(rows.some(row=>Math.abs(y-row)<half+3))continue;const run=W+300,x=W+100-((i*211+(still?0:h.phase*(900+(i*71)%500)))%run),long=70+(i*37)%150;if(x+long<front)continue;ctx.globalAlpha=(.24+.4*((i*13)%7)/7)*out;ctx.fillRect(Math.max(x,front),y,long,1.4+i%3)}
+        ctx.fillStyle='#ffdfa4';
+        for(let i=0;i<(plain?12:46);i++){
+          const y=(i*83.7+h.seed)%H,x=W+100-((i*211+(still?0:h.phase*(870+(i*71)%500)))%(W+300));
+          ctx.globalAlpha=(.16+.36*((i*13)%7)/7)*out;ctx.fillRect(x,y,70+(i*37)%150,1.4+i%3)
+        }
       }
     }
-    // The edges of the way through, in the same green as every other one.
-    for(const y of rows){
-      for(const side of [-1,1])for(const [wide,color] of [[5,'#061523'],[2.2,'#83ffde']]){ctx.globalAlpha=arrive*out*(.7+.3*near);ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash([16,13]);ctx.lineDashOffset=still?0:-h.phase*40;ctx.beginPath();ctx.moveTo(0,y+side*half);ctx.lineTo(W-40,y+side*half);ctx.stroke()}
-      ctx.setLineDash([]);
-      if(!burning){const word=toll?'LIGHT':'SHADOW';ctx.globalAlpha=arrive*pulse;ctx.font='700 13px Oxanium, sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#061523';ctx.strokeText(word,W*.5,y+5);ctx.fillStyle='#d4fff2';ctx.fillText(word,W*.5,y+5)}
+    ctx.restore();
+    for(const {top,bottom} of bands){
+      const y=(top+bottom)/2,half=(bottom-top)/2;
+      const ribbon=ctx.createLinearGradient(0,top,0,bottom);
+      ribbon.addColorStop(0,toll?'#ffa328':'#21466a');ribbon.addColorStop(.5,toll?'#fff3bd':'#020514');
+      ribbon.addColorStop(1,toll?'#ffa328':'#21466a');
+      ctx.save();ctx.fillStyle=ribbon;ctx.globalCompositeOperation=toll?'lighter':'source-over';
+      ctx.globalAlpha=arrive*out*(toll?(plain?.34:.5):.66+.21*near);ctx.fillRect(0,top,W,bottom-top);
+      if(toll&&!plain){
+        ctx.fillStyle='#fff3bd';ctx.globalAlpha=arrive*out*.61;
+        for(let i=0;i<26;i++)ctx.fillRect(W-((i*137+(still?0:h.phase*(135+i%4*45)))%(W+39)),y+((i*61)%100/50-1)*half*.77,8+i%7*4,1.4)
+      }
+      ctx.restore();ctx.globalAlpha=arrive*out*(.77+.23*near);
+      ctx.beginPath();
+      for(const side of [-1,1]){
+        const line=y+side*half;
+        ctx.moveTo(0,line);ctx.lineTo(toll?W:W-44,line);
+        for(let x=74;x<W-50;x+=plain?280:164){
+          ctx.moveTo(x-7,line-side*5);ctx.lineTo(x,line-side*10);ctx.lineTo(x+7,line-side*5)
+        }
+      }
+      ctx.lineJoin='round';ctx.strokeStyle='#071325';ctx.lineWidth=5;ctx.stroke();
+      ctx.strokeStyle='#89ffdb';ctx.lineWidth=2;ctx.stroke();
+      if(!burning){
+        const word=toll?'LIGHT':'SHADOW';
+        ctx.globalAlpha=arrive*(.82+.18*pulse);ctx.font='700 15px Oxanium, sans-serif';ctx.textAlign='center';
+        ctx.lineWidth=5;ctx.strokeStyle='#061523';ctx.strokeText(word,W*.5,y+5);
+        ctx.fillStyle=toll?'#fff4cd':'#cbfffb';ctx.fillText(word,W*.5,y+5)
+      }
       if(!toll)drawSunShield(W-30+90*(1-arrive)+(burning?90*(1-out):0),y,half,burning?1:near)
     }
     ctx.restore()
   }
   // A slab of mirror ship, edge on. Its shadow is the only cool place left.
   function drawSunShield(x,y,half,heat){
+    if(currentStage().id===8&&biomes?.solarShield?.(ctx,x,y,half,heat))return;
     ctx.save();ctx.translate(x,y);ctx.globalAlpha=1;ctx.lineJoin='round';const tall=half+9,body=ctx.createLinearGradient(-20,0,22,0);
     for(const [at,c] of [[0,'#0b0f1f'],[.45,'#2a2f4a'],[.8,'#5b4a44'],[1,'#ffcf7a']])body.addColorStop(at,c);
     ctx.fillStyle=body;ctx.strokeStyle='#05070f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-14,-tall+16);ctx.lineTo(4,-tall);ctx.lineTo(20,-tall+10);ctx.lineTo(24,0);ctx.lineTo(20,tall-10);ctx.lineTo(4,tall);ctx.lineTo(-14,tall-16);ctx.closePath();ctx.stroke();ctx.fill();
@@ -7829,6 +7880,7 @@
   }
   // A torn piece of mirror sail, still in its frame. It flashes each time it turns to face the sun.
   function drawFoil(h){
+    if(currentStage().id===8&&biomes?.solarFoil?.(ctx,h,settings.reducedMotion))return;
     const r=h.r*1.12,noise=i=>{const n=Math.sin((i+1)*12.9898+h.seed*4.1)*43758.5453;return n-Math.floor(n)},still=settings.reducedMotion,face=still?.7:Math.cos(h.rot*1.3+h.seed),flat=.5+.5*Math.abs(face),bright=Math.max(0,face),bow=r*.24;
     ctx.save();ctx.translate(h.x,h.y);ctx.rotate(.5*Math.sin(h.rot*.8+h.seed)+.3);ctx.scale(flat,1);ctx.lineJoin='round';ctx.lineCap='round';
     // Four corners, one of them ripped away.

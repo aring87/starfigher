@@ -270,7 +270,7 @@
     },
     {
       speaker:'mara',dispatch:'Keep talking to me. When I sleep, it uses my hands.',
-      id:8,name:'HELIOS SCAR',sector:'CORONAL HARVESTER',art:'assets/levels/level-08-helios-scar.png',
+      id:8,name:'HELIOS SCAR',sector:'CORONAL HARVESTER',art:'assets/field/helios/mirrors-v324.webp',
       lanes:[.30,.70,.35,.72],formation:[-57,-19,19,57],
       briefing:'Light fills the emitter. When the sun flares, get into a shadow. When the bell tolls, stay in the light.',hazard:'flare',hazardLabel:'CORONAL FRONT',
       sky:['#120805','#7e280d','#ffe07a'],accent:'#fff3ad',accent2:'#ff6638',silhouette:'#0e0807',enemyStyle:'solar',scroll:1.16,

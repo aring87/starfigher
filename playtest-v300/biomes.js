@@ -2913,6 +2913,153 @@
       }
       c.stroke();c.restore()
     }
+    // Helios Scar. Reuse the stage cover and leave the procedural strips available
+    // until the corresponding plate has decoded.
+    let helios=null;
+    function loadHelios(active){
+      if(helios)helios.disposed=true;
+      const kit=helios=active?{}:null;if(!kit)return;
+      for(const name of ['mirrors','scar','bell','panels','chime']){
+        const path='assets/field/helios/'+name+'-v324.webp',cover=name==='mirrors'&&image?.(path);
+        if(cover){kit.cover=cover;cover.preload?.()}
+        else loadPlate(kit,path,pic=>{kit[name]=pic})
+      }
+    }
+    function heliosArt(zone){
+      if(!zone?.sunlight||!helios)return null;
+      return zone.id==='mirrors'&&helios.cover?.ready?helios.cover:helios[zone.id]
+    }
+    function heliosSky(view,zone){
+      const c=view.ctx,pic=heliosArt(zone),t=view.calm?0:view.t;
+      const h=H*1.05,w=Math.max(W,h*pic.naturalWidth/pic.naturalHeight);
+      const pan=zone.bell?.08+.2*smooth(view.post/32):zone.melt?.48+.46*Math.sin(.096*t-3):.05+.85*smooth(t/21);
+      const x=(W-w)*pan,y=(H-h)*.5-(view.calm?0:clamp(view.heroY/H-.5,-.5,.5)*21);
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(pic,x,y,w,h);
+      if(zone.melt&&!view.clear){
+        // Moving highlights stay on the photosphere, below the playable plasma arcs.
+        for(let i=0;i<7;i++){
+          const u=(.11+i*.15+.012*t)%1,px=x+w*u,py=y+h*(.866+.28*(u-.5)**2);
+          if(px>-112&&px<W+112)spill(c,'#ff7a2a',px,py,112,41,.24+.17*Math.sin(i*5+t*1.8))
+        }
+        c.fillStyle='#ffcc74';
+        for(let i=0;i<34;i++){
+          const life=(i*.382+t*(.24+i%4*.034))%1;
+          c.globalAlpha=.7*Math.sin(life*Math.PI);
+          c.fillRect((i*173-48*life+W)%W,H-46-life*(55+i%6*16),1.5,1+3*life)
+        }
+      }
+      if(zone.bell)spill(c,'#bd98ff',x+.056*w,y+h*.625,80,155,.21+.08*Math.sin(t));
+      if(zone.star)paintStar(view,zone);
+      c.restore()
+    }
+    function chimePart(c,index,x,y,w,h){
+      c.drawImage(helios.chime,(index%2)*352,(index>>1)*320,352,320,x-w/2,y,w,h)
+    }
+    function bellCasting(view,center,sun){
+      const c=view.ctx,t=view.calm?0:view.t,impact=view.calm?0:Math.exp(-sun.toll*1.6);
+      const swing=.025*Math.sin(t*.8)+.39*impact*Math.sin(sun.toll*7);
+      c.save();c.translate(0,center);
+      chimePart(c,1,0,-335,49,208);
+      c.save();c.rotate(-swing);chimePart(c,1,0,42,21,86);
+      chimePart(c,2,0,121,53,59);c.restore();
+      chimePart(c,0,0,-145,281,269);
+      spill(c,'#bd98ff',0,-18,114,124,.11+.52*impact+.24*(sun.lit||0));
+      if(!view.clear)spill(c,'#ffcf8a',0,92,158,27,.18+.43*impact);
+      c.restore()
+    }
+    // Foreshorten the array around the vertical hinge. The thick, unlit
+    // return edge changes sides as the mirrored surface turns.
+    function mirror(c,x,y,r,tilt,turn,torn,live){
+      const face=Math.cos(turn),depth=Math.sin(turn),width=r*((live?1.51:1.36)+(live?.53:.66)*Math.abs(face));
+      const shine=Math.max(0,face)**8,lip=r*.112*depth;
+      c.save();c.translate(x,y);c.rotate(tilt);
+      c.transform(1,.105*depth,0,1,0,0);
+      c.fillStyle=live?'#623717':'#241421';c.fillRect(-width*.43+lip,-r*.87,width*.86,r*1.75);
+      c.drawImage(helios.panels,torn?330:0,0,330,228,-width*.5,-r,width,r*2.27);
+      if(live||shine>.15){
+        const sx=width*(torn?-.19:.27*depth),sy=r*(.14-.32*depth);
+        spill(c,'#ffd184',sx,sy,width*.39,r*.66,.08+shine*.59);
+        if(live)spill(c,'#fff0bc',sx,sy,r*1.32,3,.38+.53*shine)
+      }
+      c.restore()
+    }
+    function heliosPass(view,zone){
+      if(!heliosArt(zone))return false;
+      if(view.clear)return true;
+      const c=view.ctx,t=view.calm?0:view.t,scroll=view.calm?0:view.scroll,lift=view.calm?0:.5-view.heroY/H;
+      c.save();c.imageSmoothingEnabled=true;
+      for(const layer of zone.layers){
+        if(layer.sails&&helios.panels){
+          for(const d of layer.sails){
+            const x=((d.x*STRIP-scroll*layer.speed+205)%STRIP+STRIP)%STRIP-205;
+            if(x<-d.r*1.7||x>W+d.r*1.7)continue;
+            const far=layer.speed<.3,turn=d.x*32+t*(far?.27:.48);
+            c.globalAlpha=(far?.31:zone.melt?.38:.63)*(.81+.19*Math.cos(turn));
+            mirror(c,x,d.y*H+lift*layer.lift,d.r*(far?.64:.82),d.tilt+.06*Math.sin(turn),turn,!!d.torn,false)
+          }
+        }else if(layer.scene==='chains'&&helios.chime){
+          for(let i=0;i<layer.count;i++){
+            const x=((i*STRIP/layer.count-scroll*layer.speed+80)%STRIP+STRIP)%STRIP-80;
+            if(x>W+80||x<-80)continue;
+            const w=layer.size*.46,len=layer.drop*(.21+.65*(i*.618%1));
+            c.save();c.translate(x,-8);c.rotate(.07*Math.sin(t*.72+i*4));c.globalAlpha=w>15?.6:.31;
+            for(let y=len;y>0;y-=w*3.17)chimePart(c,1,0,y-w*3.5,w,w*3.5);
+            c.restore()
+          }
+        }
+      }
+      c.restore();return true
+    }
+    function heliosFront(view,zone){
+      if(!heliosArt(zone))return false;
+      const c=view.ctx,scroll=view.calm?0:view.scroll;
+      c.save();c.imageSmoothingEnabled=true;
+      for(let i=0;i<3;i++){
+        const x=((i*540-scroll*.93+310)%1620+1620)%1620-310;
+        if(x>W+18)continue;
+        if(zone.bell&&helios.chime){
+          c.globalAlpha=.78;chimePart(c,3,x+117,-74,234,135)
+        }else if(!zone.bell&&helios.panels){
+          c.globalAlpha=.72;c.drawImage(helios.panels,330,228,330,228,x,i===1||zone.melt?-63:H-34,286,102)
+        }
+      }
+      c.restore();if(zone.motes)paintMotes(view,zone.motes);return true
+    }
+    function heliosJoin(view,x){
+      const c=view.ctx;c.save();c.translate(x,H/2);c.rotate(Math.PI/2);c.imageSmoothingEnabled=true;
+      c.fillStyle='#160e19';c.fillRect(-H/2,-33,H,66);
+      c.drawImage(helios.panels,330,228,330,228,-H/2-61,-76,H+130,191);
+      c.rotate(-Math.PI/2);
+      for(const side of [-1,1])mirror(c,0,side*H*.51,92,.22*side,1.1,true,false);
+      c.restore()
+    }
+    function solarShield(c,x,y,half,heat){
+      if(!helios?.panels)return false;
+      c.save();c.globalAlpha=1;c.imageSmoothingEnabled=true;
+      c.drawImage(helios.panels,0,228,330,228,x-25,y-half-7,52,2*half+14);
+      spill(c,'#ff8a24',x+17,y,46,half*1.38,.23+heat*.67);
+      spill(c,'#fff0bc',x+23,y,5,half*1.21,heat*.95);
+      c.restore();return true
+    }
+    function solarFoil(c,h,calm){
+      if(!helios?.panels)return false;
+      c.save();c.imageSmoothingEnabled=true;
+      const a=calm?.45:h.rot;
+      spill(c,'#ff6a1c',h.x,h.y,h.r*1.66,h.r*1.66,.47);
+      mirror(c,h.x,h.y,h.r*1.09,.3+.5*Math.sin(a*.8+h.seed),a*1.3+h.seed,true,true);
+      c.restore();return true
+    }
+    function solarWeight(c,h){
+      if(!helios?.chime)return false;
+      const length=h.reach*h.grow,dx=h.lean*h.grow;
+      if(length<4)return true;
+      const span=Math.hypot(dx,length),size=Math.min(span,h.width*1.14);
+      c.save();c.imageSmoothingEnabled=true;c.rotate(-Math.atan2(dx,length));
+      for(let y=span-size+4;y>0;y-=49)chimePart(c,1,0,y-54,15,54);
+      chimePart(c,2,0,span-size,size*.9,size);
+      spill(c,'#bd98ff',0,span-size*.42,size*.48,size*.42,.63);
+      c.restore();return true
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -3016,7 +3163,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);loadHollow(id===6);loadRelay(id===7);
+      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);loadHollow(id===6);loadRelay(id===7);loadHelios(id===8);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -3329,6 +3476,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(heliosArt(zone)){heliosSky(view,zone);return}
       if(relayArt(zone)){relaySky(view,zone);return}
       if(hollowArt(zone)){hollowSky(view,zone);return}
       if(orchardArt(zone)){paintOrchard(view,zone);return}
@@ -3567,19 +3715,32 @@
       const {ctx}=view,s=zone.star,kit=stripsOf(view.stage,zone),sun=view.sun||{awake:1,blaze:0,toll:9},lift=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*12,grown=s.over?view.calm?.6:smooth(view.t/s.over):1,hush=zone.bell?1-sun.awake:0,blaze=zone.bell?smooth(sun.blaze):0;
       const r=s.r[0]+(s.r[1]-s.r[0])*grown,x=s.x*W,y=s.y*H+lift,glow=dot(s.glow),breathe=view.calm?0:Math.sin(view.t*.7);
       ctx.save();
+      // The eclipse follows the bell's departure. Restore the disc with the
+      // existing victory blaze so the boss always reads against the night sky.
+      const eclipse=zone.bell&&helios&&view.fight
+        ?(view.calm?1:smooth((view.t-(helios.depart??view.t))/1.2))*(1-blaze):0;
       const halo=haloOf(kit,glow,view);
-      if(halo){const c=r*HALO*(1+.012*breathe+.4*blaze);ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.globalAlpha=(view.clear?.55:1)*(1-.62*hush);ctx.drawImage(halo,x-c,y-c,c*2,c*2)}
-      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+      if(halo){const c=r*HALO*(1+.012*breathe+.4*blaze);ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.globalAlpha=(view.clear?.55:1)*(1-.62*hush)*(1-.69*eclipse);ctx.drawImage(halo,x-c,y-c,c*2,c*2)}
+      ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1-.79*eclipse;
       if(kit.star?.ready){
         if(kit.star.painted){ctx.save();ctx.imageSmoothingEnabled=true;ctx.translate(x,y);ctx.rotate(view.calm?0:view.t*.002);ctx.drawImage(kit.star.canvas,-r,-r,r*2,r*2);ctx.restore()}
         else{ctx.imageSmoothingEnabled=false;ctx.drawImage(kit.star.canvas,x-r*1.067,y-r*1.067,r*2.133,r*2.133)}
       }
+      ctx.globalAlpha=1;
       const bell=kit.bell;
-      if(bell?.ready){
+      if(bell?.ready||zone.bell&&helios?.chime){
         // It hangs where the sun should be. When the fight starts, it is no longer hanging.
-        const post=view.post??0,near=view.calm?.7:smooth((post-1)/28),gone=view.fight?1:0;bellAway+=clamp(gone-bellAway,-.05,.012);if(!view.fight)bellAway=0;
+        const post=view.post??0,near=view.calm?.7:smooth((post-1)/28),gone=view.fight?1:0;
+        if(helios){
+          if(!view.fight)helios.depart=null;
+          else helios.depart??=view.t;
+          bellAway=view.calm?gone:view.fight?smooth((view.t-helios.depart)/1.2):0
+        }else{bellAway+=clamp(gone-bellAway,-.05,.012);if(!view.fight)bellAway=0}
         const size=(.84+.3*near)*(1+.5*bellAway),toll=view.calm?0:.13*Math.sin(sun.toll*4.4)*Math.exp(-sun.toll*.85)+.012*Math.sin(view.t*.8);
-        if(bellAway<1){ctx.translate(x-6,-40-bellAway*330);ctx.rotate(toll);ctx.scale(size,size);ctx.globalAlpha=1-smooth(bellAway*1.2-.2);ctx.imageSmoothingEnabled=true;ctx.drawImage(bell.canvas,-BELL.w/2,y/size-189+40/size,BELL.w,BELL.h)}
+        if(bellAway<1){ctx.translate(x-6,-40-bellAway*330);ctx.rotate(toll);ctx.scale(size,size);ctx.globalAlpha=1-smooth(bellAway*1.2-.2);ctx.imageSmoothingEnabled=true;
+          if(helios?.chime)bellCasting(view,(y+40)/size,sun);
+          else ctx.drawImage(bell.canvas,-BELL.w/2,y/size-189+40/size,BELL.w,BELL.h)
+        }
       }
       ctx.restore();
       if(zone.bell){
@@ -3720,7 +3881,7 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone)||hollowPass(view,zone)||relayPass(view,zone))return;
+        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone)||hollowPass(view,zone)||relayPass(view,zone)||heliosPass(view,zone))return;
         const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
@@ -3781,7 +3942,7 @@
     function near(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone)||hollowLedge(view,zone)||relayFront(view,zone))return;
+        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone)||hollowLedge(view,zone)||relayFront(view,zone)||heliosFront(view,zone))return;
         if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
         if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
@@ -3806,6 +3967,7 @@
     }
     function paintJoin(view){
       if(!previous)return;
+      if(helios?.panels&&heliosArt(current)){heliosJoin(view,seam(view));return}
       if(relayKit?.array&&relayKit.hardware&&relayArt(current)){relayJoin(view,seam(view));return}
       if(hollow?.jaws&&hollow.relics&&hollowArt(current)){hollowJoin(view,seam(view));return}
       if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
@@ -3841,7 +4003,7 @@
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
-        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone)||hollowArt(zone)||relayArt(zone))continue;
+        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone)||hollowArt(zone)||relayArt(zone)||heliosArt(zone))continue;
         const layers=stripsOf(view.stage,zone).strips;
         for(const strip of layers){
           if(cinderSky(zone)&&cinder.foundry&&cinder['rolling-stock']&&strip!==layers[layers.length-1])continue;
@@ -4027,7 +4189,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,orbitalWreck,bite,clawScales,engineEgg,antibody,senseSpine,acidLight,receiver,arrayMast,relayGate,relayIce,relayBeacon,wavelets,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,orbitalWreck,bite,clawScales,engineEgg,antibody,senseSpine,acidLight,receiver,arrayMast,relayGate,relayIce,relayBeacon,wavelets,solarFoil,solarShield,solarWeight,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);
