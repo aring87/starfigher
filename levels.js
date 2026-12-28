@@ -51,7 +51,7 @@
     },
     {
       speaker:'visor',dispatch:'Kite used to buy glass here. The furnaces are still hot.',
-      id:2,name:'CINDER RAIL',sector:'MOBILE FOUNDRY',art:'assets/levels/level-02-cinder-rail.png',
+      id:2,name:'CINDER RAIL',sector:'MOBILE FOUNDRY',art:'assets/field/cinder/viaduct-v316.webp',
       lanes:[.50,.34,.66,.42,.63],formation:[-35,-12,12,35],
       briefing:'Follow the green markers through alternating openings in the piston line.',hazard:'piston',hazardLabel:'CRUSHER ARRAY',
       sky:['#0a0505','#4a130c','#e35b16'],accent:'#ffb13c',accent2:'#3ff3df',silhouette:'#090506',enemyStyle:'rail',scroll:1.12,

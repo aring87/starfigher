@@ -1444,6 +1444,37 @@ test('Shattered Meridian layers follow the zone, clear mode and mission lifetime
   assert.ok(!bio.salvage(ctx,piece),'do not put Meridian hazards in Cinder Rail');
 });
 
+test('Cinder Rail scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[1];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/cinder/'+name+'-v316.webp';
+  const first = paint(0,2);
+  for(const name of ['viaduct','rolling-stock'])assert.ok(first.includes(art(name)),name);
+  paint(1,18);
+  const join = paint(1,20);
+  assert.ok(join.includes(art('foundry')) && join.includes(art('cathedral')));
+  assert.ok(!paint(1,24).includes(art('rolling-stock')));
+  assert.ok(paint(1,25,true).includes(art('cathedral')));
+  paint(2,56);
+  assert.ok(paint(2,62).includes(art('heart')));
+  const ram={variant:'metal',width:52,phase:0},car={type:'runner',warn:0,x:650,y:210,r:25,phase:1};
+  for(const length of [42,369])assert.ok(bio.crusher(ctx,ram,length,false));
+  assert.ok(!bio.crusher(ctx,{...ram,variant:'jelly'},42,false));
+  assert.ok(bio.ladle(ctx,car,false,false));
+  assert.ok(!bio.ladle(ctx,{...car,warn:1.3},true,true),'keep the original warning');
+  bio.prepare(sandbox.STARFIGHTER_STAGES[0]);
+  assert.ok(!bio.crusher(ctx,ram,100,false) && !bio.ladle(ctx,car,false,false));
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
