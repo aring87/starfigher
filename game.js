@@ -7099,6 +7099,7 @@
     }
   }
   function drawSalvage(h){
+    if(currentStage().id===1&&biomes?.salvage?.(ctx,h))return;
     const r=h.r;
     ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot);
     const steel=ctx.createLinearGradient(0,-r,0,r);

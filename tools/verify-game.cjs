@@ -1413,28 +1413,59 @@ test('HUD tolerates out-of-range hull values and remains drawable', () => {
   api.draw();
 });
 
+test('Shattered Meridian layers follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[0];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/meridian/'+name+'-v315.webp';
+  const first = paint(0,2);
+  for(const name of ['fracture','halo','wrecks'])assert.ok(first.includes(art(name)),name);
+  assert.ok(!paint(0,3,true).includes(art('halo')));
+  paint(1,19);
+  const join = paint(1,21);
+  assert.ok(join.includes(art('rib')) && join.includes(art('ward')));
+  assert.ok(paint(1,24).includes(art('fracture')),'outside the windows');
+  paint(2,56);
+  const last = paint(2,63);
+  for(const name of ['shadow','briar','wrecks'])assert.ok(last.includes(art(name)),name);
+  assert.ok(!paint(2,64,true).includes(art('briar')));
+  const piece={x:40,y:210,r:23,rot:1,color:stage.accent};
+  assert.ok(bio.salvage(ctx,piece));
+  assert.ok(!bio.salvage(ctx,{...piece,mine:true}));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[1]);
+  assert.ok(!bio.salvage(ctx,piece),'do not put Meridian hazards in Cinder Rail');
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
-  const pngs = isolated.assetRequests.filter(asset => asset.endsWith('.png'));
-  assert.deepEqual([...new Set(pngs)].sort(), [
+  const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
+  assert.deepEqual([...new Set(plates)].sort(), [
     'assets/combat-sprite-atlas.png',
-    'assets/levels/level-01-shattered-meridian.png',
+    'assets/field/meridian/fracture-v315.webp',
   ]);
-  assert.equal(pngs.length, 2, 'Menu assets should each be requested once');
+  assert.equal(plates.length, 2, 'Menu assets should each be requested once');
 });
 
 test('campaign preloads only the selected stage and encounter artwork', () => {
   const isolated = createGame(); isolated.api.draw(); isolated.api.start();
-  const pngs = isolated.assetRequests.filter(asset => asset.endsWith('.png'));
+  const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
   const destruction=JSON.parse(fs.readFileSync(path.join(root,'assets/destruction/manifest.json'),'utf8')).sources['assets/minibosses/elite-01-shattered-meridian-atlas-alpha-v2.png'];
   const prepared=[destruction.core,...destruction.parts.map(part=>part.file),'assets/destruction/joint-caps.png'];
-  assert.equal(new Set(pngs).size, 29+prepared.length);
-  assert.equal(pngs.length, 29+prepared.length, 'Preload must be idempotent');
-  for(const file of prepared)assert.ok(pngs.includes(file),'Selected first-stage prepared anatomy must be ready before combat');
-  assert.ok(pngs.some(asset => asset.includes('bloodstar-phase1-4frame')));
-  assert.ok(!pngs.some(asset => /bloodstar-phase\d-node\d-pixel/.test(asset)), 'Legacy floating core overlays should not be fetched');
-  assert.ok(pngs.some(asset => asset.includes('elite-01-')));
-  assert.ok(!pngs.some(asset => /boss-0[2-9]-|boss-10-|elite-0[2-9]-|level-0[2-9]-/.test(asset)), 'First stage should not fetch later encounters');
+  assert.equal(new Set(plates).size, 29+prepared.length);
+  assert.equal(plates.length, 29+prepared.length, 'Preload must be idempotent');
+  for(const file of prepared)assert.ok(plates.includes(file),'Selected first-stage prepared anatomy must be ready before combat');
+  assert.ok(plates.some(asset => asset.includes('bloodstar-phase1-4frame')));
+  assert.ok(!plates.some(asset => /bloodstar-phase\d-node\d-pixel/.test(asset)), 'Legacy floating core overlays should not be fetched');
+  assert.ok(plates.some(asset => asset.includes('elite-01-')));
+  assert.ok(!plates.some(asset => /boss-0[2-9]-|boss-10-|elite-0[2-9]-|level-0[2-9]-/.test(asset)), 'First stage should not fetch later encounters');
 });
 
 test('direct Undertow lab loads both selected phases without Bloodstar layers', () => {

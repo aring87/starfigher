@@ -4,7 +4,7 @@
   window.STARFIGHTER_STAGES = [
     {
       speaker:'sen',dispatch:'Sen here. I saw you turn. I’ll keep the channel open.',
-      id:1,name:'SHATTERED MERIDIAN',sector:'ORBITAL GRAVEYARD',art:'assets/levels/level-01-shattered-meridian.png',
+      id:1,name:'SHATTERED MERIDIAN',sector:'ORBITAL GRAVEYARD',art:'assets/field/meridian/fracture-v315.webp',
       briefing:'Break up the wreckage with your cannon or ram it with the Force Pod.',hazard:'wreck',hazardLabel:'DRIFTING WRECKAGE',
       sky:['#030718','#21114a','#5b2876'],accent:'#62eaff',accent2:'#d66cff',silhouette:'#050815',enemyStyle:'drift',scroll:1,
       // First flight: places turn a little later and random dangers come slower and smaller.
