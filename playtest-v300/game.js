@@ -9853,14 +9853,22 @@
   function drawVoidLeviathanWeakPoints(e){/* Material state is composited inside the animated body. */}
   function epicAnimationState(e){return boss32AnimationState(e,3.35+e.phase*.14)}
   function drawEpicBossSprite(b,size,hit){const filter=b.epicId===0?'hue-rotate(24deg) saturate(1.4) contrast(1.08)':'hue-rotate(76deg) saturate(1.45) contrast(1.08)',drawn=renderIntegratedLateBoss(b,size,hit,filter);if(drawn&&b.epicId===0&&embassyArt&&storyLevel?.art===embassyArt){ctx.save();ctx.translate(embassyPack.CHAIR[0]*size/292,embassyPack.CHAIR[1]*size/292);embassyArt.seated(ctx,76*size/292,1,b.clock,settings.reducedMotion);ctx.restore()}return drawn}
-  function drawEpicAtmosphere(){if(!boss?.epic||boss.phase<2)return;const color=boss.epicId===0?'#d33cff':'#5dff47';ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.09+boss.phase*.018;const fog=ctx.createRadialGradient(W*.55+Math.sin(t*.18)*80,H*.5,20,W*.55,H*.5,W*.72);fog.addColorStop(0,color);fog.addColorStop(.48,color+'55');fog.addColorStop(1,'#00000000');ctx.fillStyle=fog;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.05;ctx.fillStyle=color;for(let i=0;i<7;i++){const x=(i*187+t*(9+i*1.5))%(W+240)-120,y=80+(i*97)%Math.max(100,H-160);ctx.beginPath();ctx.ellipse(x,y,150+i*9,28+i*2,Math.sin(i)*.25,0,Math.PI*2);ctx.fill()}ctx.restore()}
+  function drawEpicAtmosphere(){
+    if(!boss?.epic||boss.phase<2)return;
+    if(vigilArt?.poison&&storyLevel?.art===vigilArt){
+      vigilArt.poison(ctx,boss,t,settings.reducedMotion,settings.clearCombat);
+      return
+    }
+    const color=boss.epicId===0?'#d33cff':'#5dff47';ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.09+boss.phase*.018;const fog=ctx.createRadialGradient(W*.55+Math.sin(t*.18)*80,H*.5,20,W*.55,H*.5,W*.72);fog.addColorStop(0,color);fog.addColorStop(.48,color+'55');fog.addColorStop(1,'#00000000');ctx.fillStyle=fog;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.05;ctx.fillStyle=color;for(let i=0;i<7;i++){const x=(i*187+t*(9+i*1.5))%(W+240)-120,y=80+(i*97)%Math.max(100,H-160);ctx.beginPath();ctx.ellipse(x,y,150+i*9,28+i*2,Math.sin(i)*.25,0,Math.PI*2);ctx.fill()}ctx.restore()}
   function drawEpicHeavy(h){
     if(embassyArt&&storyLevel?.art===embassyArt){embassyArt.puppet(ctx,h,{calm:settings.reducedMotion,now:t});return}
     const active=h.active&&!h.dead,charging=active&&h.cool<.2,filter=(h.color==='#78ff56'?'hue-rotate(155deg) saturate(1.08)':'hue-rotate(-18deg)')+(h.hitFlash>0?' brightness(1.45)':'');
     ctx.save();ctx.translate(h.x,h.y);ctx.globalAlpha=h.dead?.1:active?1:.28;ctx.shadowColor=h.color;ctx.shadowBlur=active?5:0;
+    const vigilGuard=active&&vigilArt&&storyLevel?.art===vigilArt;
+    if(vigilGuard)vigilArt.guardian?.(ctx,h,settings.reducedMotion,settings.clearCombat);
     // Ritual sentinels use the same authored organic machinery as the fleet.
     // The firing pose winds up at the real fan-release beat; idle mounts stay still.
-    if(!atlasCell(charging?1:0,3,0,0,78,78,1,filter)){
+    if(!atlasCell(charging?1:0,3,0,0,78,78,1,filter+(vigilGuard?' brightness(1.36)':''))){
       ctx.fillStyle='#121c28';ctx.strokeStyle=h.color;ctx.lineWidth=1.3;poly(0,0,25,6,Math.PI/6);ctx.fill();ctx.stroke()
     }
     ctx.shadowBlur=0;
