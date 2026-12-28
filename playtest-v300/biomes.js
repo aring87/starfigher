@@ -1343,6 +1343,200 @@
       pic.onerror=()=>{pic.onload=pic.onerror=null};
       pic.src=path
     }
+    // Shattered Meridian. The carrier is an open shell: the planet keeps
+    // moving behind the broken glass, independently of the bunks and ribs.
+    const mFiles=['fracture','ward','shadow','wrecks','rib','salvage','halo','briar'];
+    let meridian=null;
+    function loadMeridian(enabled){
+      if(meridian)meridian.disposed=true;
+      const set=meridian=enabled?{}:null;
+      if(!set)return;
+      for(const name of mFiles){
+        const path='assets/field/meridian/'+name+'-v315.webp';
+        // Share the mission card and the distant sky, including while loading.
+        const cover=name==='fracture'&&image?.(path);
+        if(cover){cover.preload?.();Object.defineProperty(set,name,{get:()=>cover.ready?cover:null})}
+        else loadPlate(set,path,pic=>{set[name]=pic})
+      }
+    }
+    function hasMeridian(zone){
+      if(!meridian)return false;
+      switch(zone.id){
+        case 'fleet':return !!meridian.fracture;
+        case 'carrier':return !!(meridian.ward&&meridian.fracture);
+        case 'feeding':return !!meridian.shadow;
+        default:return false
+      }
+    }
+    // Only damageable hull fragments. All other stages, mines and unloaded
+    // sheets keep the original renderer. Keep the existing physics radius.
+    function salvage(c,h){
+      const pic=meridian?.salvage;
+      if(!pic||h.mine||h.variant)return false;
+      const col=h.color==='#62eaff'?0:1,row=Math.floor(h.r)%2,r=h.r*1.08;
+      c.save();c.translate(h.x,h.y);c.rotate(h.rot);c.imageSmoothingEnabled=true;
+      c.drawImage(pic,col*176+1,row*176+1,174,174,-r,-r,2*r,2*r);
+      const dx=col?(row?.32:.2):.13,dy=col?(row?-.03:.02):(row?.06:-.3);
+      spill(c,h.color,r*dx,r*dy,r*.56,r*.53,.54);
+      c.restore();return true
+    }
+    function orbitalSky(view,zone){
+      const {ctx:c,calm,clear,heroY,scroll}=view,ward=zone.id==='carrier',hot=zone.id==='feeding',
+        pic=hot?meridian.shadow:meridian.fracture,t=calm?0:view.t,tilt=calm?0:clamp(heroY/H-.5,-.5,.5),
+        h=H*1.046,w=h*pic.naturalWidth/pic.naturalHeight,
+        pan=ward?.5+.45*Math.sin(t*.14):hot?.60+.28*Math.sin(t*.058):.42+.47*Math.sin(t*.065),
+        x=(W-w)*pan,y=ward?-302-tilt*13:(H-h)*.30-tilt*14;
+      c.save();c.imageSmoothingEnabled=true;c.fillStyle='#030614';c.fillRect(0,0,W,H);
+      c.drawImage(pic,x,y,w,h);
+      if(!ward&&!clear){
+        const a=hot?.36:.22,light=hot?'#ff5429':'#8ddaff',k=a*(.76+.24*Math.cos(t*1.34));
+        const sx=x+w*(hot?.352:.78),sy=y+h*(hot?.23:.036);
+        spill(c,light,sx,sy,98,78,k);spill(c,light,sx,sy,155,3.5,k*.91);
+        if(!hot){
+          // A broken wheel in a lower orbit than the moon.
+          const d=calm?0:scroll;
+          if(meridian.halo){
+            c.save();c.translate(143-d*.188,408-tilt*23);c.rotate(-.07+t*.027);
+            c.globalAlpha=.81;c.drawImage(meridian.halo,-115,-115,230,230);
+            spill(c,'#ff8a43',83,-81,33,26,.54+.21*Math.cos(t*3));
+            spill(c,'#ffa76d',72,45,21,17,.68);c.restore()
+          }else poseAt(c,158-d*.105,385-tilt*16,184,-.48+t*.022,t*2.2,.59)
+        }
+      }
+      if(ward&&!clear){
+        const d=calm?0:scroll;
+        poseAt(c,1050-(d*.116%1320),98-tilt*17,130,-.52,t*2,.57)
+      }
+      c.restore()
+    }
+    // An emergency light and the reflected pool below it share a circuit.
+    // Use the same transform for lettering, light and damage as for the wall.
+    const lampsAt=[258,714,1307,1798];
+    function wardPass(view,zone,lights){
+      const {ctx:c,calm,clear}=view,strip=stripsOf(view.stage,zone).strips[0];
+      if(!strip)return;
+      const time=calm?0:view.t,y=-strip.lift*(calm?.5:clamp(view.heroY/H,0,1));
+      c.save();c.imageSmoothingEnabled=true;
+      for(let x=stripAt(view,strip);x<W;x+=STRIP){
+        c.save();c.translate(x,y);c.scale(STRIP/2021,(H+strip.lift)/778);
+        if(!lights){
+          c.drawImage(meridian.ward,0,0,2022,778);
+          if(!clear)for(let j=0;j<2;j++){
+            const dx=315+j*1008;
+            skylight(c,'#a2baff',dx+Math.sin(.36*time)*42,88,261,465,.34,.16);
+            spill(c,'#a7bdff',dx+56,256,240,26,.22)
+          }
+        }else for(let j=0;j<lampsAt.length;j++){
+          const dx=lampsAt[j],power=calm?.68:.27+.73*failing(time+j*2.51),a=power*(clear?.46:view.pressure?.74:1);
+          if(dx*STRIP/2021+x< -190||dx*STRIP/2021+x>W+190)continue;
+          spill(c,'#ffae51',dx,458,92,32,a*.74);
+          spill(c,'#ffca85',dx,458,41,6,a);
+          spill(c,'#ff9945',dx,694,127,12,a*.53);
+          if(!clear)skylight(c,'#ffb370',dx,456,196,248,0,.51*a)
+        }
+        c.restore()
+      }
+      c.restore()
+    }
+    // The length of each track is longer than the viewport plus its ship.
+    // The two torn ends of a wreck rotate around the cable at the break.
+    const lostFleet=[
+      [0,267,113,492,-.16,26,2],[1,653,396,466,.12,39,0],
+      [0,1316,133,369,.18,33,5],[1,1638,356,610,-.15,42,1]
+    ],feedingFleet=[
+      [2,320,426,512,.12,31,3],[1,924,85,427,-.16,37,0],
+      [2,1500,389,594,-.18,42,4],[2,2020,141,365,.16,33,0]
+    ];
+    function derelicts(view,zone){
+      const {ctx:c,calm,clear}=view,hot=zone.id==='feeding',t=calm?0:view.t,
+        elapsed=calm?0:hot?Math.max(0,view.post||0):t,art=meridian.wrecks,
+        pilot=calm?0:clamp(view.heroY/H-.5,-.5,.5),gain=clear?.53:view.fight?.76:1;
+      c.save();c.imageSmoothingEnabled=true;
+      for(const [row,start,line,w,angle,speed,number] of hot?feedingFleet:lostFleet){
+        const period=hot?2440:2250,x=((start+430-speed*elapsed)%period+period)%period-430;
+        if(x< -w*.6||x>W+w*.6)continue;
+        const h=w*.225,p=t*.34+start,y=line+Math.sin(p)*5-pilot*speed*.76;
+        c.save();c.translate(x,y);c.rotate(angle+.034*Math.sin(p*.57));
+        c.scale(w/960,h/216);
+        c.globalAlpha=gain*(row===1?.76:.85);
+        if(row===1){
+          c.save();c.translate(143,3);c.rotate(.081*Math.sin(p));
+          c.drawImage(art,0,217,624,214,-623,-110,624,214);
+          if(number){
+            c.fillStyle='#dfe8fc';c.font='bold 20px DejaVu Sans, sans-serif';c.textAlign='center';
+            c.fillText('KITE RELIEF '+number,-262,22,100)
+          }
+          c.restore();
+          c.drawImage(art,623,217,337,214,143,-107,337,214)
+        }else c.drawImage(art,0,row*216+1,960,214,-480,-107,960,214);
+        if(number&&row!==1){
+          c.fillStyle='#f0f5ff';c.font='bold 20px DejaVu Sans, sans-serif';c.textAlign='center';c.textBaseline='middle';
+          c.fillText('KITE RELIEF '+number,row===0?101:-123,row===0?32:16,row===0?97:122)
+        }
+        if(!clear){
+          const k=.45+.47*Math.sin(p*4),key=hot?'#ff371e':'#ff9e50';
+          if(row===0){
+            spill(c,'#91edff',234,-22,32,16,.44+.37*k);
+            spill(c,'#ffa362',-64,62,30,37,.34+.2*k)
+          }else if(row===1){
+            spill(c,key,105,7,89,57,.6+.34*k);
+            for(let j=0;j<9;j++){
+              const v=(t*.34+j*.618)%1;
+              spill(c,'#ffc378',112+v*96*Math.sin(j*8),10+v*(j%2?1:-1)*(76+j*8),4,5,.88*(1-v))
+            }
+          }else{
+            for(let j=0;j<5;j++){
+              const power=.25+.55*Math.pow(.5+.5*Math.cos(t*2-j*1.3),3);
+              const xx=66+j*58,yy=25+19*Math.cos(j*1.9);
+              spill(c,key,xx,yy,78,59,power);
+              spill(c,'#ff7045',xx,yy,14,11,power)
+            }
+          }
+        }
+        c.restore()
+      }
+      c.restore()
+    }
+    function meridianPass(view,zone){
+      if(!hasMeridian(zone))return false;
+      if(zone.id==='carrier')wardPass(view,zone,false);
+      else if(meridian.wrecks)derelicts(view,zone);
+      else return false;
+      if(!view.clear){
+        const indoor=zone.id==='carrier',hot=zone.id==='feeding';
+        drift(view.ctx,view,indoor?'#ebd7b2':hot?'#ff8050':'#a1c6ff',indoor?'air':hot?'ember':'plate',
+          view.calm?0:view.t,view.calm?0:view.scroll,view.pressure||view.fight?.37:.82)
+      }
+      return true
+    }
+    function threshold(view,x){
+      const c=view.ctx;
+      c.save();c.translate(x,0);c.imageSmoothingEnabled=true;
+      // The lamp sits on the near steel. The ship and live fire are always above it.
+      c.drawImage(meridian.rib,-128,-4,256,H+8);
+      for(const side of [-1,1])for(const y of [H*.40,H*.61]){
+        spill(c,'#ff962e',side*31,y,view.clear?12:37,24,.6)
+      }
+      c.restore()
+    }
+    // A near broken truss skims the edges of the frame. Leave the center
+    // free of thorns, including while the pilot hugs the ceiling.
+    function brambles(view){
+      const c=view.ctx,offset=view.calm?0:view.scroll*.89,t=view.calm?0:view.t;
+      const lift=view.calm?0:clamp(view.heroY/H-.5,-.5,.5)*15;
+      c.save();c.imageSmoothingEnabled=true;
+      for(const side of [1,-1]){
+        const base=side===1?0:H;
+        let x=(((side>0?335:910)-offset)%1260+1260)%1260-630;
+        for(;x<W+490;x+=1260){
+          c.save();c.translate(x,base-lift);c.scale(side,side);
+          c.globalAlpha=view.fight?.65:.88;
+          c.drawImage(meridian.briar,-480,-74,960,122);
+          spill(c,'#e53727',-23,2,72,28,.38+.16*Math.cos(t*1.45+side));c.restore()
+        }
+      }
+      c.restore()
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -1446,7 +1640,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;
+      sector=id;relief=null;loadMeridian(id===1);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -1759,6 +1953,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(hasMeridian(zone)){orbitalSky(view,zone);return}
       const wall=stripsOf(view.stage,zone).strips[0];if(wall?.fill&&(wall.ready||wall.plate))return;
       if(zone.space){paintSpace(view,zone);if(zone.star)paintStar(view,zone);if(zone.hole)paintHole(view,zone);if(zone.swarm)paintSwarm(view,zone);if(zone.world)paintWorld(view,zone.world);if(zone.tether)paintTether(view,zone);if(zone.lantern)paintLantern(view,zone);if(zone.watchers)paintWatchers(view,zone);if(zone.aurora)paintAurora(view,zone.aurora);if(zone.kite)paintKite(view,zone.kite);return}
       const {ctx,stage}=view,art=image(zone.art||stage.art);
@@ -2136,7 +2331,9 @@
     // All layers but the last sit in the middle distance.
     function middle(view){
       if(!current?.layers)return false;
-      regions(view,zone=>{const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
+      regions(view,zone=>{
+        if(meridianPass(view,zone))return;
+        const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
         const c=view.ctx;c.save();
@@ -2195,7 +2392,9 @@
     }
     function near(view){
       if(!current?.layers)return false;
-      regions(view,zone=>{if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
+      regions(view,zone=>{
+        if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
+        if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
       return true
     }
@@ -2218,6 +2417,7 @@
     }
     function paintJoin(view){
       if(!previous)return;if(current.mouth){paintMouth(view,current.mouth,seam(view));return}
+      if(meridian?.rib&&hasMeridian(current)){threshold(view,seam(view));return}
       const curtain=stripsOf(view.stage,current).curtain;
       if(curtain?.ready){const {ctx}=view;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(curtain.canvas,seam(view)-165,0,330,H);ctx.restore()}
     }
@@ -2237,11 +2437,16 @@
     }
     // Lights that survive the dark: glow-worms, crystal hearts, embers.
     function paintGlows(view,lamps=null){
+      if(meridian?.ward&&meridian.fracture&&(current?.id==='carrier'||previous?.id==='carrier'))
+        regions(view,zone=>{if(zone.id==='carrier')wardPass(view,zone,true)});
       const {ctx}=view,x0=seam(view);ctx.save();ctx.globalCompositeOperation='lighter';
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
-        for(const strip of stripsOf(view.stage,zone).strips){
+        const layers=stripsOf(view.stage,zone).strips;
+        for(const strip of layers){
+          if(zone.id==='feeding'&&meridian?.briar&&strip===layers[1])continue;
+          if(strip===layers[0]&&hasMeridian(zone)&&(zone.id==='carrier'||meridian.wrecks))continue;
           const base=stripAt(view,strip),lift=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*strip.lift;
           if(strip.ready||strip.plate)for(const beam of strip.beams){
             let x=beam.x+base;if(x<-150)x+=STRIP;if(x>W+150||previous&&(zone===current?x<x0:x>x0))continue;
@@ -2386,7 +2591,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);
