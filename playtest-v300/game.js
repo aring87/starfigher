@@ -7136,6 +7136,7 @@
     ctx.restore()
   }
   function drawGateArm(h,length){
+    if(currentStage().id===5&&biomes?.cableBloom?.(ctx,h,length,settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===4&&biomes?.caveTooth?.(ctx,h,length,headlightBeam(),settings.reducedMotion,settings.clearCombat))return;
     if(currentStage().id===3&&biomes?.seaDoor?.(ctx,h,length,settings.reducedMotion))return;
     if(currentStage().id===2&&biomes?.crusher?.(ctx,h,length,settings.reducedMotion))return;
@@ -7514,6 +7515,7 @@
   }
   function drawHarvesterLeg(h,far){
     if(h.x<-60||h.x>W+60)return;
+    if(currentStage().id===5&&biomes?.millLeg?.(ctx,h,far))return;
     const look=biomes?.machine?.(currentStage(),stageZone()),leg=far?look?.farLeg:look?.leg,foot=h.foot;
     ctx.save();
     if(!far){const near=clamp((foot-150)/(H-162),0,1);ctx.fillStyle='#020608';ctx.globalAlpha=.24+.4*near;ctx.beginPath();ctx.ellipse(h.x,H-9,28+22*near,7,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
@@ -7524,6 +7526,7 @@
   function drawHarvester(h){
     const look=biomes?.machine?.(currentStage(),stageZone()),left=h.x-h.w,bob=settings.reducedMotion?0:3*Math.sin(h.phase*4.2);if(left>W)return;
     [330,546,762].forEach((at,i)=>{const step=settings.reducedMotion?.4:.5+.5*Math.sin(h.phase*2.1+i*2.1);drawHarvesterLeg({x:left+at,foot:H-26-150*step},true)});
+    if(currentStage().id===5&&biomes?.millCarriage?.(ctx,left,bob,h.phase,settings.reducedMotion,settings.clearCombat))return;
     if(!look?.body?.ready)return;
     ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(look.body.canvas,left,-9+bob,look.w,look.h);ctx.restore()
   }
@@ -7632,6 +7635,7 @@
     if(!ready){ctx.globalAlpha=.6+.4*pulse;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;ctx.setLineDash([9,9]);ctx.stroke();ctx.setLineDash([])}
     ctx.globalAlpha=1;ctx.strokeStyle='#0b0d0c';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(h.x,top);ctx.lineTo(h.bx,h.by);ctx.stroke();ctx.strokeStyle='#8c9a92';ctx.lineWidth=4.4;ctx.stroke();ctx.strokeStyle='#dfe8d8';ctx.lineWidth=1.2;ctx.stroke();
     ctx.translate(h.bx,h.by);ctx.rotate(h.spin*(h.side>0?1:-1));
+    if(currentStage().id===5&&biomes?.millBlade?.(ctx,h,ready,settings.clearCombat)){ctx.restore();return}
     const teeth=14;ctx.beginPath();for(let i=0;i<teeth*2;i++){const a=i/(teeth*2)*Math.PI*2+(i%2?.1:0),r=i%2?h.r*.8:h.r*1.12;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();
     ctx.shadowColor=h.color;ctx.shadowBlur=settings.clearCombat||!ready?0:12;ctx.fillStyle='#aeb9b4';ctx.strokeStyle='#15110a';ctx.lineWidth=2.6;ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#fff3cf';ctx.lineWidth=1.2;ctx.stroke();
     ctx.fillStyle='#5d6a68';ctx.beginPath();ctx.arc(0,0,h.r*.56,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e8edda';for(let i=0;i<3;i++){const a=i*2.094;ctx.beginPath();ctx.arc(Math.cos(a)*h.r*.36,Math.sin(a)*h.r*.36,2.4,0,Math.PI*2);ctx.fill()}
@@ -7976,6 +7980,7 @@
     ctx.save();ctx.lineCap='round';ctx.strokeStyle='#17110b';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(h.x-10,-6);ctx.quadraticCurveTo(h.x+16,h.y*.5,x,h.y-ry-8);ctx.stroke();ctx.strokeStyle='#a88a58';ctx.lineWidth=2.6;ctx.stroke();
     ctx.translate(x+stir,h.y);
     if(!settings.clearCombat){const halo=ctx.createRadialGradient(0,0,14,0,0,74);halo.addColorStop(0,'#ffc05a');halo.addColorStop(1,'#ffc05a00');ctx.globalAlpha=.2+.34*beat;ctx.fillStyle=halo;ctx.fillRect(-76,-76,152,152);ctx.globalAlpha=1}
+    if(currentStage().id===5&&biomes?.seedCase?.(ctx,h,beat,settings.reducedMotion)){ctx.restore();return}
     const glass=ctx.createRadialGradient(-4,-6,4,0,0,44);glass.addColorStop(0,'#ffe9ae');glass.addColorStop(.55,h.stir>0?'#ffcf74':'#f0a840');glass.addColorStop(1,'#9a5418');
     ctx.fillStyle=glass;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fill();
     const who=biomes?.asleep?.();if(who){const size=h.grown||1;ctx.save();ctx.scale((h.way||1)*size,size);ctx.imageSmoothingEnabled=true;ctx.drawImage(who,-25,-44+(1-size)*20+(settings.reducedMotion?0:beat*.8),50,90);ctx.restore()}
