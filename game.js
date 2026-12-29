@@ -1252,7 +1252,7 @@
     $('#mission-count').textContent=`${levelList.filter(levelCleared).length} / ${levelList.length}`;
     $('#mission-select-status').textContent='Replay missions to earn skins. Progress carries over between attempts. See all objectives in Garage → Ship Skins.';
     for(const level of levelList){
-      const flight=level.story==='flight',stage=flight?{story:'flight',name:'BOTH ENGINES OUT',art:'assets/story/flight/sky.jpg'}:storyPacks[level.story]?.stage||stageDefs[level.wave-1];
+      const flight=level.story==='flight',stage=flight?{story:'flight',name:'BOTH ENGINES OUT',art:'assets/story/flight/sky-v329.webp'}:storyPacks[level.story]?.stage||stageDefs[level.wave-1];
       const button=document.createElement('button'),open=levelReady(level)&&levelCleared(level);
       button.className='mission-card';button.disabled=!open;button.style.setProperty('--mission-art',`url("${stage.art}")`);
       button.innerHTML=`<small class="mission-number">MISSION ${missionNumber(stage)}</small><b class="mission-name">${stage.name}</b><span class="mission-state">${open?flight?'ONE MINUTE · NO GEAR':'FLY AGAIN':'LOCKED'}</span>`;
