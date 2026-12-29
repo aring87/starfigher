@@ -312,7 +312,7 @@
     },
     {
       speaker:'mara',dispatch:'Kira, I can feel your ship. Why can I feel your ship?',
-      id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/levels/level-09-eventide-engine.png',
+      id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/field/eventide/clockwork-v325.webp',
       lanes:[.48,.73,.28,.61,.36],formation:[0,-52,52,0],
       briefing:'Steer against the pull and stay off the bright rim of each well. If the swarm pushes, look for the gap.',hazard:'gravity',hazardLabel:'GRAVITY WELL',
       sky:['#010208','#100d2d','#39226a'],accent:'#b8f6ff',accent2:'#9e68ff',silhouette:'#02030a',enemyStyle:'orbit',scroll:.72,
