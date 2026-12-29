@@ -1,6 +1,5 @@
-/* Starfighter · Tether Line. The story level between the last film and Mission 10.
-   Kira follows Mara's cable up to Beacon Zero. Nobody shoots. Everything here is words,
-   pictures and sound. The rules of the flight live in game.js. */
+/* Starfighter · Tether Line. Mission 14, between Kite Station and Last Signal.
+   Kira follows Mara's cable up to Beacon Zero. The fleet watches in silence until the Lodestar duel. The rules of the flight live in game.js. */
 (function(root){
   'use strict';
   const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
@@ -55,9 +54,13 @@
   }
 
   function create({W,H,document=root.document}){
-    const pictures=new Map(),dots=new Map(),files=['ships.webp','ball.webp','limb.webp','moon.webp','haze.webp','beacon.webp','chair.webp'];
-    function picture(name){let image=pictures.get(name);if(image)return image;image=new root.Image();image.src='assets/story/tether/'+name;pictures.set(name,image);return image}
-    const ready=image=>image.complete&&image.naturalWidth>0,prepare=()=>files.forEach(picture);
+    const pictures=new Map(),dots=new Map(),files=['ships.webp','moon.webp','haze.webp','beacon.webp','chair.webp'];
+    function picture(name){let image=pictures.get(name);if(image)return image;image=new root.Image();if(name==='kite-v327.webp')image.onerror=()=>{picture('ball.webp');picture('limb.webp')};
+      image.src='assets/story/tether/'+name;pictures.set(name,image);return image}
+    const ready=image=>image.complete&&image.naturalWidth>0,prepare=()=>{
+      files.forEach(picture);
+      for(const name of ['kite','dawn','choir','fragments'])picture(name+'-v327.webp')
+    };
     function dot(color){
       let sprite=dots.get(color);if(sprite)return sprite;
       sprite=document.createElement('canvas');sprite.width=sprite.height=64;const b=sprite.getContext('2d');if(!b)return null;
@@ -74,6 +77,22 @@
       const {ctx,story,calm}=view,now=story.now,up=clamp((now-16)/62,0,1)*2,i=Math.min(1,Math.floor(up)),k=smooth(up-i);
       const sky=ctx.createLinearGradient(0,0,W*.55,H);SKIES[0].forEach((_,n)=>sky.addColorStop(n/2,blend(SKIES[i][n],SKIES[i+1][n],k)));ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
       const travel=calm?0:story.travel,haze=smooth((now-22)/50);
+      // The sky changes once, without a wrap or a camera cut. Let the dust bank
+      // overtake the slower aurora as the last polar lights recede behind us.
+      const clouds=smooth((now-14)/36),drift=calm?0:smooth(now/79);
+      const dawn=picture('dawn-v327.webp'),choir=picture('choir-v327.webp');
+      ctx.save();
+      if(ready(dawn)&&clouds<1){
+        ctx.globalAlpha=.93*(1-clouds);
+        ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
+        ctx.drawImage(dawn,-112+110*drift,-55+44*drift,W+120,H+68);
+        ctx.restore()
+      }
+      if(ready(choir)&&clouds>0){
+        ctx.globalAlpha=clouds*(.88-.23*smooth((now-60)/16));
+        ctx.drawImage(choir,-190*drift,-104+96*drift,W+192,H+108)
+      }
+      ctx.restore();
       ctx.save();ctx.fillStyle='#e6eeff';
       for(let n=0;n<210;n++){
         const deep=.2+.8*hash(n,3),x=((hash(n,1)*(W+20)-travel*4*deep)%(W+20)+W+20)%(W+20)-10,y=hash(n,2)*H,size=.6+1.5*hash(n,4)*deep;
@@ -83,18 +102,27 @@
       const moon=picture('moon.webp');if(ready(moon)){ctx.save();ctx.globalAlpha=.95*(1-.75*smooth((now-50)/26));const size=mix(232,150,clamp(now/90,0,1));ctx.drawImage(moon,mix(560,392,clamp(now/90,0,1))-size/2,112-size/2,size,size);ctx.restore()}
       home(view);
       const mist=picture('haze.webp');
-      if(ready(mist)&&haze>.01){ctx.save();const wide=1180,tall=664,x=-((calm?0:travel*7)%wide);ctx.globalAlpha=.62*haze;for(let n=0;n<2;n++)ctx.drawImage(mist,x+n*wide,-62,wide,tall);ctx.restore()}
+      if(ready(mist)&&haze>.01){ctx.save();const wide=1180,tall=664,x=-((calm?0:travel*7)%wide);ctx.globalAlpha=(ready(choir)?.26:.62)*haze;for(let n=0;n<2;n++)ctx.drawImage(mist,x+n*wide,-62,wide,tall);ctx.restore()}
       heart(view);return true
     }
     function home(view){
       const {ctx,story,calm}=view,now=story.now,u=clamp(now/TIME.crowd,0,1),v=clamp((now-TIME.crowd)/44,0,1);
       const r=now<TIME.crowd?1500*Math.pow(620/1500,smooth(u)*.5+u*.5):620*Math.pow(210/620,v),edge=now<TIME.crowd?mix(318,188,u):mix(188,74,v),x=edge-r,y=H*.56-(calm?0:clamp((view.heroY-H/2)/H,-.5,.5)*18);
-      const ball=picture('ball.webp'),limb=picture('limb.webp'),near=smooth((r-690)/70);
+      const globe=picture('kite-v327.webp');
       ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-      if(near<1&&ready(ball)){ctx.globalAlpha=1;ctx.drawImage(ball,x-1.16*r,y-1.16*r,2.32*r,2.32*r)}
-      if(near>0&&ready(limb)){ctx.globalAlpha=near;ctx.fillStyle='#050a18';ctx.fillRect(0,0,Math.max(0,x+.68*r),H);ctx.drawImage(limb,x+.66*r,y-.44*r,.43*r,.88*r)}
+      if(ready(globe)){
+        // The atmosphere ends 3% inside the frame. Sample only the visible
+        // crescent at native resolution on the way out of the atmosphere.
+        const half=r/.938,src=globe.naturalWidth/(2*half),w=x+half,dy=Math.min(y,half),ht=dy+Math.min(H-y,half);
+        ctx.globalAlpha=.78+.22*smooth(now/46);
+        ctx.drawImage(globe,(half-x)*src,(half-dy)*src,w*src,ht*src,0,y-dy,w,ht)
+      }else if(pictures.has('ball.webp')){
+        const ball=picture('ball.webp'),limb=picture('limb.webp'),near=smooth((r-690)/70);
+        if(near<1&&ready(ball)){ctx.globalAlpha=1;ctx.drawImage(ball,x-1.16*r,y-1.16*r,2.32*r,2.32*r)}
+        if(near>0&&ready(limb)){ctx.globalAlpha=near;ctx.fillStyle='#050a18';ctx.fillRect(0,0,Math.max(0,x+.68*r),H);ctx.drawImage(limb,x+.66*r,y-.44*r,.43*r,.88*r)}
+      }
       // Dawn is close. It waits just behind the edge of the world.
-      ctx.globalCompositeOperation='lighter';const sx=x+r*.798,sy=y-r*.603,g=clamp(now/120,.12,1);spark(ctx,'#ff9a58',sx,sy,90+150*g,.42);spark(ctx,'#ffd6a0',sx,sy,30+46*g,.7);ctx.restore()
+      ctx.globalCompositeOperation='lighter';const sx=x+r*.801,sy=y-r*.599,g=clamp(now/120,.12,1);spark(ctx,'#ff9a58',sx,sy,90+150*g,.42);spark(ctx,'#ffd6a0',sx,sy,30+46*g,.7);ctx.restore()
     }
     let round=null;
     function smallHeart(){
@@ -156,17 +184,19 @@
     }
     function drawCrowd(view){
       const {ctx,story,calm}=view,image=picture('ships.webp'),many=gather(story.now);if(many<=0||!ready(image))return;
-      const h=heartAt(story.now),soft=view.clear?.5:1,x=-((calm?0:story.travel*9)%W);
+      const h=heartAt(story.now),soft=(view.clear?.5:1)*(story.duel?.38:1),x=-((calm?0:story.travel*9)%W);
       ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-      for(const awake of [0,1]){const c=sheet(awake),a=awake?story.turn:1-story.turn;if(!c||a<=0)continue;ctx.globalAlpha=.72*many*a*soft;ctx.drawImage(c,x,0,W,H);ctx.drawImage(c,x+W,0,W,H)}
+      for(const awake of [0,1]){const c=sheet(awake),a=awake?story.turn:1-story.turn;if(!c||a<=0)continue;ctx.globalAlpha=.43*many*a*soft;ctx.drawImage(c,x,0,W,H);ctx.drawImage(c,x+W,0,W,H)}
       for(const one of crowd){
         const seen=clamp((many-one.arrive)*6,0,1);if(!seen||one.x<-120||one.x>W+120)continue;
-        const y=calm?one.y+one.off:one.py,q=one.turn||0,face=(tx,ty)=>{const a=Math.atan2(ty-y,tx-one.x),dir=Math.cos(a)<0?-1:1,r=Math.atan2(Math.sin(a),Math.abs(Math.cos(a)));return[dir,r]};
+        const y=calm?one.y+one.off:one.py,q=one.turn||0,face=(tx,ty)=>{const a=Math.atan2(ty-y,tx-one.x),dir=clamp((tx-one.x)/Math.max(22,one.size*.6),-1,1),r=Math.atan2(Math.sin(a),Math.abs(Math.cos(a)));return[dir,r]};
         const [d0,r0]=face(h.x,h.y),[d1,r1]=face(view.heroX,view.heroY),flip=d0===d1?d0:mix(d0,d1,smooth(q))||.01,tilt=mix(r0*.6,r1*.9,smooth(q)),art=SHIPS[one.kind],k=one.size/art.w;
         ctx.save();ctx.translate(one.x,y);ctx.scale(Math.abs(flip)<.08?.08*(flip<0?-1:1):flip,1);ctx.rotate(tilt);
-        const light=(one.near?.96:.5+.5*one.deep)*seen*soft,w=CELL.w*k,t=CELL.h*k;
+        // Keep moving silhouettes off the bright edge of the seat and the player.
+        const space=Math.min(1,Math.hypot((one.x-view.heroX)*.72,y-view.heroY)/110);
+        const light=(one.near?.98:.25+.63*one.deep)*seen*soft*(.3+.7*smooth(space)),w=CELL.w*k,t=CELL.h*k;
         if(q<1){ctx.globalAlpha=light;ctx.drawImage(image,one.kind*CELL.w,0,CELL.w,CELL.h,-w/2,-t/2,w,t)}
-        if(q>0){ctx.globalAlpha=light*q;ctx.drawImage(image,one.kind*CELL.w,CELL.h,CELL.w,CELL.h,-w/2,-t/2,w,t);ctx.globalCompositeOperation='lighter';spark(ctx,'#ff5a86',art.eye[0]*k,art.eye[1]*k,one.size*(.2+.22*Math.sin(q*Math.PI)),.9*q*seen)}
+        if(q>0){ctx.globalAlpha=light*q;ctx.drawImage(image,one.kind*CELL.w,CELL.h,CELL.w,CELL.h,-w/2,-t/2,w,t);ctx.globalCompositeOperation='lighter';spark(ctx,'#ff5a86',art.eye[0]*k,art.eye[1]*k,one.size*(.2+.22*Math.sin(q*Math.PI)),.9*q*seen*soft)}
         ctx.restore()
       }
       ctx.restore()
@@ -178,6 +208,21 @@
       ctx.save();ctx.lineCap=ctx.lineJoin='round';
       const thick=ctx.createLinearGradient(0,0,h.x,0);thick.addColorStop(0,'#05030b');thick.addColorStop(.3,'#05030bd0');thick.addColorStop(.72,'#05030b00');ctx.strokeStyle=thick;ctx.lineWidth=11;run(0,0);ctx.stroke();
       ['#9a7cc8','#6d5a96','#b894d6','#59507c'].forEach((color,i)=>{const g=ctx.createLinearGradient(0,0,h.x,0);g.addColorStop(0,color);g.addColorStop(1,'#ff9ad0');ctx.strokeStyle=g;ctx.globalAlpha=.9;ctx.lineWidth=1.7;run(3.4,i*Math.PI/2);ctx.stroke()});
+      // Foreshortened crimp bands recede into the heart. Derive their angle
+      // from the same moving curve as the hazard so the metal rides the whip.
+      const phase=calm?0:(story.travel*.34)%1;
+      for(let n=0;n<9;n++){
+        const depth=(n+1-phase)/9,u=1-(1-depth)**1.65,x=mix(-20,h.x,u),y=cableY(story,x,calm);
+        const slope=(cableY(story,x+3,calm)-cableY(story,x-3,calm))/6,k=1.1-.8*u;
+        ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan(slope));ctx.scale(k,k);
+        ctx.globalAlpha=.96*(1-smooth((u-.78)/.2));
+        ctx.fillStyle='#131124';ctx.fillRect(-7,-6,14,12);
+        ctx.fillStyle='#746b81';ctx.fillRect(-5,-5,10,9);
+        ctx.fillStyle='#251b36';ctx.fillRect(-3,-5,6,10);
+        ctx.fillStyle='#f5dbb4';ctx.fillRect(-5,-4,10,2);
+        ctx.fillStyle='#ff8fc4';ctx.fillRect(-2,0,4,2);
+        ctx.restore()
+      }
       ctx.globalCompositeOperation='lighter';
       for(let i=0;i<7;i++){const u=calm?(i+.5)/7:(story.now*.13+i/7)%1,x=-20+(h.x+20)*u;spark(ctx,'#ff8fd0',x,cableY(story,x,calm),12*(1-u*.7),.85*Math.sin(u*Math.PI))}
       ctx.restore()
@@ -188,11 +233,18 @@
       const {ctx,story,calm}=view,h=heartAt(story.now),show=smooth((h.k-.42)/.4),image=picture('chair.webp');if(show<=0||!ready(image))return;
       const seat=seatAt(story),w=172*h.k,t=w*460/490,sway=calm?0:Math.sin(story.now*.6)*3,x=seat.x,y=seat.y+sway,grip=story.hold?clamp(story.hold.age/1.2,0,1):0;
       ctx.save();ctx.globalAlpha=show;ctx.globalCompositeOperation='lighter';spark(ctx,'#ff5aa0',x,y-8,(120+30*grip)*h.k,.55*show);spark(ctx,'#ffd0e2',x+6,y-20,70*h.k,.7*show);ctx.globalCompositeOperation='source-over';
+      // The warm chair must read against a white-hot core.
+      const shade=ctx.createRadialGradient(x,y,0,x,y,t*.68);
+      shade.addColorStop(0,'#12081cf7');shade.addColorStop(.42,'#240e31d8');shade.addColorStop(.61,'#5512327a');shade.addColorStop(1,'#210d2800');
+      ctx.globalAlpha=show;ctx.fillStyle=shade;ctx.fillRect(x-t,y-t,t*2,t*2);
       // Threads hold it up, the way they held Mara's.
       ctx.lineCap='round';for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3,r=(190+60*hash(i,41))*h.k,bx=x+Math.cos(a)*w*.36,by=y+Math.sin(a)*t*.3,ex=x+Math.cos(a)*r,ey=y+Math.sin(a)*r*.8,b=calm?0:Math.sin(story.now*.9+i)*14;ctx.strokeStyle='#ff7ab8';ctx.globalAlpha=.55*show;ctx.lineWidth=2.4*h.k;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo((bx+ex)/2+b,(by+ey)/2-b,ex,ey);ctx.stroke();ctx.strokeStyle='#ffe0ee';ctx.lineWidth=.8;ctx.stroke()}
+      ctx.globalCompositeOperation='lighter';
+      spark(ctx,'#ffa156',x-w*.08,y-t*.19,t*.53,show*(.22+.08*grip));
+      ctx.globalCompositeOperation='source-over';
       ctx.globalAlpha=show;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,x-w/2,y-t/2,w,t);
       // Its straps are open, and they are looking for her.
-      for(let s=0;s<2;s++){const ax=x-w*(s?.2:.42),ay=y-t*.13+s*6,reach=(24+74*grip)*h.k;ctx.strokeStyle=s?'#ff9ac8':'#ffb8d8';ctx.lineWidth=3*h.k;ctx.globalAlpha=.9*show;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(ax-reach*.4,ay-26*h.k+(calm?0:Math.sin(story.now*1.7+s*2)*9),ax-reach,ay-(calm?0:Math.sin(story.now*1.3+s)*12));ctx.stroke()}
+      for(let s=0;s<2;s++){const ax=x-w*(s?.05:.19),ay=y-t*.13+s*6,reach=(24+74*grip)*h.k;ctx.strokeStyle=s?'#ff9ac8':'#ffb8d8';ctx.lineWidth=3*h.k;ctx.globalAlpha=.9*show;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo(ax-reach*.4,ay-26*h.k+(calm?0:Math.sin(story.now*1.7+s*2)*9),ax-reach,ay-(calm?0:Math.sin(story.now*1.3+s)*12));ctx.stroke()}
       ctx.restore()
     }
     function glow(view){
@@ -211,14 +263,17 @@
     function front(ctx,story,hero,{calm,label}){
       const hold=story.hold,pull=hold?clamp(hold.age/1,0,1):story.lean;if(pull<=0)return;
       const seat=seatAt(story),h=heartAt(story.now);ctx.save();ctx.lineCap='round';
-      for(let i=0;i<5;i++){const bend=(i-2)*26+(calm?0:Math.sin(story.now*2.2+i*1.7)*16),ax=seat.x-60*h.k,ay=seat.y-14+i*7,bx=hero.x+12,by=hero.y+(i-2)*4;for(const [wide,color,a] of [[5,'#ff3f92',.22],[1.6,'#ffc2de',.8]]){ctx.globalAlpha=a*pull;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)/2,(ay+by)/2+bend,bx,by);ctx.stroke()}}
+      for(let i=0;i<5;i++){const bend=(i-2)*26+(calm?0:Math.sin(story.now*2.2+i*1.7)*16),ax=seat.x-(39+5*Math.sin(i))*h.k,ay=seat.y-14+i*7+(calm?0:Math.sin(story.now*.6)*3),bx=hero.x+12,by=hero.y+(i-2)*4;for(const [wide,color,a] of [[5,'#ff3f92',.22],[1.6,'#ffc2de',.8]]){ctx.globalAlpha=a*pull;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(ax,ay);ctx.quadraticCurveTo((ax+bx)/2,(ay+by)/2+bend,bx,by);ctx.stroke()}}
       if(!hold){ctx.restore();return}
       const left=clamp(hold.age/hold.ring,0,1),hot=left>.62,r=40-6*left;
       ctx.globalAlpha=.85*pull;ctx.strokeStyle='#07040c';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hero.x,hero.y,r,0,Math.PI*2);ctx.stroke();
-      ctx.globalAlpha=hot&&!calm&&Math.sin(story.now*16)<-.3?.45:1;ctx.strokeStyle=hot?'#ff4f6e':'#ffc98a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hero.x,hero.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*left);ctx.stroke();
+      // Keep the remaining time legible even when the heart flashes.
+      ctx.globalAlpha=1;ctx.strokeStyle=hot?'#ff6978':'#ffc98a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hero.x,hero.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*left);ctx.stroke();
+      const angle=Math.PI*(2*left-.5),tx=hero.x+Math.cos(angle)*r,ty=hero.y+Math.sin(angle)*r;
+      ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();
       // The words come with the taps, always in the same place.
       const say=clamp((hold.age-.7)/.35,0,1);if(say>0){
-        const x=W/2-60,y=104;ctx.globalAlpha=.86*say;ctx.fillStyle='#04040cf0';ctx.fillRect(x-176,y-34,352,84);ctx.fillStyle='#ffc98a';ctx.fillRect(x-176,y-34,352,2);
+        const x=W/2-60,y=104;ctx.globalAlpha=.96*say;ctx.fillStyle='#04040cf0';ctx.fillRect(x-176,y-34,352,84);ctx.fillStyle='#ffc98a';ctx.fillRect(x-176,y-34,352,2);
         ctx.globalAlpha=say;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='700 25px Oxanium, sans-serif';ctx.fillStyle='#ffffff';ctx.fillText('KNOCK BACK',x,y-4);
         ctx.font='700 12px Oxanium, sans-serif';const word=label.toUpperCase(),wide=Math.max(54,ctx.measureText(word).width+26),next=hold.count;
         ctx.textAlign='left';ctx.fillStyle='#c9d6e8';ctx.font='600 11px Oxanium, sans-serif';const lead='TAP TWICE',lw=ctx.measureText(lead).width,total=lw+14+wide*2+10;let at=x-total/2;ctx.fillText(lead,at,y+30);at+=lw+14;ctx.textAlign='center';ctx.font='700 12px Oxanium, sans-serif';
@@ -231,7 +286,7 @@
     function hazard(ctx,h,story,hero,{calm,clear}){
       ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
       if(h.variant==='satellite')satellite(ctx,h,calm);
-      else if(h.variant==='cableice')ice(ctx,h);
+      else if(h.variant==='cableice')ice(ctx,h,calm);
       else if(h.type==='whip'){
         const near=clamp(1-h.warn/h.full,0,1),end=heartAt(story.now).x,flat={now:story.now};
         if(h.warn>0||h.x>120){ // the space the wave will use
@@ -263,6 +318,14 @@
     // One of the old shield's satellites. It has not worked for years.
     function satellite(ctx,h,calm){
       const r=h.r;ctx.translate(h.x,h.y);ctx.rotate(h.rot);
+      const atlas=picture('fragments-v327.webp');
+      if(ready(atlas)){
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.drawImage(atlas,(h.seed&1)*280,0,280,152,-2.15*r,-1.31*r,4.3*r,2.12*r);
+        const power=calm?.45:.5+.5*Math.sin(h.phase*2.2+h.seed);
+        ctx.globalCompositeOperation='lighter';spark(ctx,'#ff674f',r*.32,r*.36,r*.55,.25+.7*power);
+        return
+      }
       for(const s of [-1,1]){
         ctx.fillStyle='#07090f';ctx.fillRect(s>0?r*.5-2:-r*2.15-2,-r*.52-2,r*1.65+4,r*1.04+4);
         for(let i=0;i<3;i++)for(let j=0;j<2;j++){const gone=hash(h.seed+i*3+s,j)<.24;ctx.fillStyle=gone?'#0a0e18':['#233d70','#2c4c86','#1c3260'][(i+j)%3];ctx.fillRect((s>0?r*.5:-r*2.15)+i*r*.55+1,-r*.52+j*r*.52+1,r*.55-2,r*.52-2)}
@@ -273,8 +336,17 @@
       ctx.strokeStyle='#e8e2d2';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-r*1.06,r*.42,.25,Math.PI-.25);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-r*.72);ctx.lineTo(0,-r*1.16);ctx.stroke();
       ctx.globalCompositeOperation='lighter';if(calm||Math.sin(h.phase*2.2+h.seed)>.6)spark(ctx,'#ff5a4a',r*.3,r*.4,9,.9)
     }
-    function ice(ctx,h){
-      const r=h.r;ctx.translate(h.x,h.y);ctx.rotate(h.rot);ctx.beginPath();for(let i=0;i<7;i++){const a=i/7*Math.PI*2,q=r*(.72+.5*hash(h.seed+i,2));ctx.lineTo(Math.cos(a)*q*1.35,Math.sin(a)*q*.8)}ctx.closePath();
+    function ice(ctx,h,calm){
+      const r=h.r;ctx.translate(h.x,h.y);ctx.rotate(h.rot);
+      const atlas=picture('fragments-v327.webp');
+      if(ready(atlas)){
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.drawImage(atlas,(h.seed&1)*280,152,280,152,-1.36*r,-.8*r,2.72*r,1.6*r);
+        ctx.globalCompositeOperation='lighter';
+        spark(ctx,'#94edff',-.28*r,-.4*r,r*.88,calm?.28:.15+.6*Math.pow(Math.cos(h.rot+.6),8));
+        return
+      }
+      ctx.beginPath();for(let i=0;i<7;i++){const a=i/7*Math.PI*2,q=r*(.72+.5*hash(h.seed+i,2));ctx.lineTo(Math.cos(a)*q*1.35,Math.sin(a)*q*.8)}ctx.closePath();
       ctx.strokeStyle='#071222';ctx.lineWidth=4;ctx.stroke();const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#f2fbff');g.addColorStop(.5,'#8fc3e6');g.addColorStop(1,'#3a6496');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#e8f8ff';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#ffffffb0';ctx.beginPath();ctx.moveTo(-r*.7,-r*.1);ctx.lineTo(-r*.1,-r*.5);ctx.lineTo(r*.1,-r*.1);ctx.closePath();ctx.fill()
     }
     return{prepare,far:view=>far(view),glow,lights(){},front,hazard,tick,crowd,seatAt,get ready(){return files.every(name=>ready(picture(name)))}}
