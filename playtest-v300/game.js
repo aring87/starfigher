@@ -1255,7 +1255,7 @@
       const flight=level.story==='flight',stage=flight?{story:'flight',name:'BOTH ENGINES OUT',art:'assets/story/flight/sky-v329.webp'}:storyPacks[level.story]?.stage||stageDefs[level.wave-1];
       const button=document.createElement('button'),open=levelReady(level)&&levelCleared(level);
       button.className='mission-card';button.disabled=!open;button.style.setProperty('--mission-art',`url("${stage.art}")`);
-      button.innerHTML=`<small class="mission-number">MISSION ${missionNumber(stage)}</small><b class="mission-name">${stage.name}</b><span class="mission-state">${open?flight?'ONE MINUTE · NO GEAR':'FLY AGAIN':'LOCKED'}</span>`;
+      button.innerHTML=`<small class="mission-number">MISSION ${missionNumber(stage)}</small><b class="mission-name">${stage.name}</b><span class="mission-state">${open?flight?'32 SEC · NO GEAR':'FLY AGAIN':'LOCKED'}</span>`;
       if(open){const drops=garageParts.dropsOf(level);if(drops.length){const list=document.createElement('span');list.className='mission-drops';for(const drop of drops)list.appendChild(dropLabel(drop.part));button.appendChild(list)}}
       if(open){
         const goal=goalFor(level),badge=document.createElement('span');
