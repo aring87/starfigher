@@ -2497,6 +2497,7 @@
   }
   // One curved length of the beacon's ring, snapped at both ends.
   function drawArcPiece(h){
+    if(biomes?.signalArc(ctx,h,settings.reducedMotion))return;
     const r=h.r,still=settings.reducedMotion,spark=still?.6:.5+.5*Math.sin(h.phase*9+h.seed);
     ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot);ctx.translate(0,r*1.25);ctx.lineCap='butt';
     const arc=(radius,wide,color,from=-2.35,to=-.79)=>{ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.arc(0,0,radius,from,to);ctx.stroke()};

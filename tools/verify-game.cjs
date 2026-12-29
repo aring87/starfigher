@@ -1745,6 +1745,69 @@ test('Helios Scar scenery shows the union of safe lanes in every display mode', 
   }
 });
 
+test('Last Signal scenery crosses both seams, lights only the called row and releases its art',()=>{
+  const {sandbox}=createGame(),ctx=context2d(),stage=sandbox.STARFIGHTER_STAGES[9];
+  const bio=sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const art=name=>'assets/field/signal/'+name+'-v328.webp',fleet='assets/story/tether/ships.webp';
+  assert.equal(stage.art,art('cover'));
+  bio.prepare(stage);
+  const paint=(zone,t,row=-1,clear=false,open=0)=>{
+    ctx.trace=[];
+    const view={ctx,stage,zone,t,scroll:90*t,post:t-56,heroX:144,heroY:230,calm:clear,clear,
+      score:{open,hush:0,wave:-1,row,level:row===-1?0:1},fight:!!open,out:0};
+    bio.far(view);bio.middle(view);if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args);
+  };
+  const contains=(calls,name)=>calls.some(a=>a[0]===art(name));
+  const first=paint(0,3);
+  assert.ok(contains(first,'turned')&&contains(first,'mechanism'));
+  assert.ok(first.some(a=>a[0]==='assets/story/tether/kite-v327.webp'));
+  const awake=calls=>calls.filter(a=>a[0]===fleet&&a[2]===126);
+  assert.equal(awake(first).length,0);
+  for(const row of [0,1,2])assert.equal(awake(paint(0,4+row,row)).length,18);
+  assert.ok(!contains(paint(0,9,-1,true),'mechanism'));
+  paint(1,19);const cross=paint(1,21);
+  assert.ok(contains(cross,'turned')&&contains(cross,'quiet'));
+  const vault=paint(1,31);assert.ok(!contains(vault,'turned')&&contains(vault,'quiet'));
+  paint(2,56);const second=paint(2,58);
+  assert.ok(contains(second,'quiet')&&contains(second,'inside'));
+  const last=paint(2,72);assert.ok(contains(last,'inside')&&!contains(last,'quiet'));
+  assert.equal(last.filter(a=>a[0]===art('mechanism')&&a[1]===504&&a[2]===0).length,9);
+  const debris=Object.freeze({x:340,y:112,r:27,phase:.3,seed:71,rot:.94});
+  assert.ok(bio.signalArc(ctx,debris,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[8]);assert.ok(!bio.signalArc(ctx,debris,false));
+});
+
+test('Last Signal scenery opens the iris without moving its light or altering hazards in any display mode',()=>{
+  const {sandbox,api:a}=createGame({ruleset:'streamlined-v1'}),stage=sandbox.STARFIGHTER_STAGES[9];
+  const ctx=a.drawingContext,bio=sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  a.startLevelLab(9);a.draw();bio.prepare(stage);
+  const asset='assets/field/signal/mechanism-v328.webp',matrix=()=>{const {a,b,c,d,e,f}=ctx.getTransform();return [a,b,c,d,e,f]},before=matrix();
+  for(const calm of [false,true])for(const clear of [false,true]){
+    const gaps=[];
+    for(const open of [0,.5,1]){
+      ctx.trace=[];
+      const score=Object.freeze({open,hush:0,wave:-1,row:-1,level:0});
+      const view={ctx,stage,zone:2,heroX:190,heroY:270,post:34,t:95,scroll:8700,fight:true,calm,clear,score};
+      bio.far(view);bio.middle(view);if(!clear)bio.near(view);
+      const blades=ctx.trace.filter(e=>e.op==='drawImage'&&e.args[0]===asset&&e.args[1]===504&&e.args[2]===0);
+      assert.equal(blades.length,9);
+      gaps.push(Math.hypot(blades[0].origin.x-960*.72,blades[0].origin.y-540*.42));
+      assert.deepEqual(matrix(),before)
+    }
+    assert.ok(gaps[0]<gaps[1]&&gaps[1]<gaps[2],String(gaps));
+    Object.assign(a.settings,{reducedMotion:calm,clearCombat:clear});
+    a.stageHazards.length=0;
+    a.stageHazards.push({type:'debris',variant:'arc',x:310,y:237,r:27,rot:2,phase:1,seed:7,hp:3});
+    const saved=JSON.stringify(a.stageHazards);
+    ctx.trace=[];a.drawStageHazards();
+    assert.ok(ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===asset&&e.args[1]===0&&e.args[2]===504));
+    assert.equal(JSON.stringify(a.stageHazards),saved);assert.deepEqual(matrix(),before);
+    ctx.trace=null
+  }
+});
+
 test('Eventide scenery and hazards follow the zone, clear mode and mission lifetime', () => {
   const {sandbox} = createGame(), ctx = context2d();
   const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
