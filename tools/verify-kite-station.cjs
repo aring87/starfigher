@@ -79,6 +79,48 @@ test('the Dev Lab can start it, skip through it and come back, without touching 
 test('its inside number 113 is never written on the screen',()=>{
   const {a,sandbox}=home();a.pause();assert.doesNotMatch(sandbox.document.querySelector('#pause-sector').textContent,/113/);assert.match(sandbox.document.querySelector('#pause-sector').textContent,/ 13 /);
 });
+test('station art loads once and the search follows the new footprints',()=>{
+  const {a,assetRequests}=home(2),art=a.story.art;
+  art.prepare();art.prepare();
+  const requests=assetRequests.filter(f=>f.includes('story/kite/')&&f.endsWith('-v326.webp'));
+  assert.equal(new Set(requests).size,6);
+  for(const name of ['shelter','radio','garden','nursery','ascent']){
+    assert.equal(requests.filter(f=>f.endsWith('/'+name+'-v326.webp')).length,1)
+  }
+  assert.equal(art.clues().find(f=>f.id==='boots').x,1622);
+  assert.equal(art.clues().find(f=>f.id==='steps').y,519);
+});
+test('the greenhouse keeps five bays, damaged glass and warning marks in every display mode',()=>{
+  const {a}=home(4),story=a.story,art=story.art,ctx=a.drawingContext;
+  art.prepare();story.zone=3;story.phase='watch';story.now=87;story.dawn=.45;
+  story.panes[1]=86.7;story.risk[3]=.81;story.pulls=[{y:130,side:-1,power:.94}];
+  const before=JSON.stringify([story.panes,story.risk,story.pulls]),matrix=ctx.getTransform();
+  for(const calm of [true,false])for(const clear of [true,false]){
+    const view={story,ctx,stage:story.stage,zone:3,calm,clear,heroX:190,heroY:311,edge:-200};
+    ctx.trace=[];art.far(view,story.stage.zones[3]);art.glow(view,{lit:()=>1});art.panel(ctx,story,calm);
+    const painted=ctx.trace;ctx.trace=null;
+    const planters=painted.filter(e=>e.op==='drawImage'&&String(e.args[0]).endsWith('nursery-v326.webp')&&e.args[2]===0);
+    assert.equal(planters.length,10);
+    assert.ok(painted.some(e=>e.op==='strokeRect'&&e.args[0]===591&&e.args[1]===403));
+    assert.ok(painted.some(e=>e.op==='fillText'&&e.args[0]==='PULLED'));
+    const after=ctx.getTransform();for(const k of ['a','b','c','d','e','f'])assert.equal(after[k],matrix[k]);
+    assert.equal(JSON.stringify([story.panes,story.risk,story.pulls]),before)
+  }
+});
+test('the ascent and fallback images remain available if a station sheet fails',()=>{
+  const {pack,a,sandbox}=home(6),ctx=a.drawingContext,s=a.story;
+  s.zone=3;s.climb=860;s.dawn=1;s.rush=420;
+  ctx.trace=[];s.art.far({ctx,story:s},s.stage.zones[3]);
+  assert.ok(ctx.trace.some(e=>e.op==='drawImage'&&String(e.args[0]).endsWith('ascent-v326.webp')));
+  const Image=sandbox.Image;
+  try{
+    sandbox.Image=class {
+      set src(path){this.complete=true;this.naturalWidth=path.includes('-v326')?0:960;if(!this.naturalWidth)this.onerror?.()}
+    };
+    const fallback=pack.create({W:960,H:540});fallback.prepare();
+    assert.ok(fallback.ready);assert.equal(fallback.clues(),pack.finds)
+  }finally{sandbox.Image=Image;ctx.trace=null}
+});
 test('the pictures and the script are on the page',()=>{
   for(const f of ['home.jpg','lamp.webp','radio.jpg','shelter.jpg','garden.jpg','sky.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/kite',f)).size>1000,f);
   const html=read('index.html');assert.ok(html.indexOf('kite-station.js')>0&&html.indexOf('kite-station.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'kite-station\.js'/);
