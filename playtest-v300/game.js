@@ -2949,7 +2949,7 @@
   function updateShelterFinds(dt){
     const s=storyLevel,beam=headlightBeam();if(!beam||!biomes||stageCue?.time>0)return;
     const pan=kiteArt.panOf(biomeView(),'shelter'),top=kiteArt.place(biomeView()).y;
-    for(const find of kitePack.finds){
+    for(const find of kiteArt.clues?.()||kitePack.finds){
       if(s.found.has(find.id))continue;const x=find.x-pan,y=find.y+top;if(x<70||x>900)continue;
       s.seen[find.id]=biomes.lit(beam,x,y)>.3?(s.seen[find.id]||0)+dt:0;
       if(s.seen[find.id]>.28){s.found.add(find.id);setStageCue(find.name,find.note,3.4);return}

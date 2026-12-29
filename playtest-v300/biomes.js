@@ -3543,11 +3543,14 @@
       }else if(id==='kite'){
         key=i===3?'#ffbb65':'#fcc78c';
         if(i===3){
-          wash(c,key,256,303,310,260,.24*(s.dawn||0));
+          wash(c,key,357,271,310,260,.19*(s.dawn||0));
           const dawn=s.dawn||0;
-          spill(c,key,229,335,462,165,dawn*.53);
-          skylight(c,key,244,326,208,378,-2.72,dawn*.63)
-        }else if(i===0)spill(c,key,760,54,427,216,.35*s.lamp);
+          spill(c,key,357,271,394,124,dawn*.27);
+          skylight(c,key,357,271,205,319,-2.72,dawn*.39)
+        }else if(i===0){
+          const station=s.art;
+          if(station?.panOf)spill(c,key,1063-station.panOf(view,'home'),350+station.place(view).y,248,106,.25*s.lamp)
+        }
         else{
           const x=710-(s.pans?.[zone.id]||0)*410;
           louvers(c,key,x,.25,.62);
