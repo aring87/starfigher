@@ -649,7 +649,7 @@
   // ---- A black hole, and the clockwork somebody built to watch it ----------
   // Every pixel of the bright disk remembers which ring it is on and where on that ring.
   // A frame only turns the rings, the inner ones faster, so the light really flows.
-  const HOLE={r:46,w:352,h:226},BANDS=40,AROUND=256,BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const HOLE={r:69,w:528,h:340},BANDS=40,AROUND=256;
   function buildHole(look,seed){
     const {r,w,h}=HOLE,canvas=canvasOf(w,h),brush=canvas.getContext('2d'),image=brush?.createImageData?.(w,h);if(!image?.data?.length)return null;
     const flow=new Float32Array(BANDS*AROUND),at=[],band=[],turn=[],gain=[],lean=look.lean??-.2,c=Math.cos(lean),n=Math.sin(lean),flat=.19;
@@ -668,16 +668,19 @@
       if(power>.02){at.push(i);band.push(ring);turn.push(Math.floor((way/6.28318+1)*AROUND)%AROUND);gain.push(power)}
       else if(d<1){image.data[i*4]=2;image.data[i*4+1]=1;image.data[i*4+2]=5;image.data[i*4+3]=255}
     }
-    return{canvas,brush,image,flow,at:Int32Array.from(at),band:Uint8Array.from(band),turn:Uint8Array.from(turn),gain:Float32Array.from(gain),ramp:look.colors.map(rgb),drawn:null}
+    return{canvas,brush,image,flow,at:Int32Array.from(at),band:Uint8Array.from(band),turn:Uint8Array.from(turn),gain:Float32Array.from(gain),ramp:look.colors.map(rgb),shift:new Float32Array(BANDS),drawn:null}
   }
   function turnHole(hole,time){
-    const now=Math.floor(time*9);if(hole.drawn===now)return;hole.drawn=now;
-    const {image:{data},flow,at,band,turn,gain,ramp}=hole,top=ramp.length,shift=new Int32Array(BANDS);
-    for(let b=0;b<BANDS;b++)shift[b]=Math.floor(now/9*34*Math.pow(1+b/BANDS*1.7,-1.5));
+    const now=Math.floor(time*24);if(hole.drawn===now)return;hole.drawn=now;
+    const {image:{data},flow,at,band,turn,gain,ramp,shift}=hole,top=ramp.length-1;
+    for(let b=0;b<BANDS;b++)shift[b]=now/24*34*Math.pow(1+b/BANDS*1.7,-1.5);
     for(let k=0;k<at.length;k++){
-      const i=at[k],v=gain[k]*(.36+.92*flow[band[k]*AROUND+((turn[k]-shift[band[k]])&255)]),x=i%HOLE.w,y=(i-x)/HOLE.w,step=Math.min(top,Math.floor(v*(top+.6)+(BAYER[(y&3)*4+(x&3)]/16-.5)*.9)),o=i*4;
-      if(step<1){const dark=Math.hypot(x-HOLE.w/2,y-HOLE.h/2)<HOLE.r*.99;data[o]=2;data[o+1]=1;data[o+2]=5;data[o+3]=dark?255:0;continue}
-      const c=ramp[step-1];data[o]=c[0];data[o+1]=c[1];data[o+2]=c[2];data[o+3]=255
+      const i=at[k],o=i*4,b=band[k],u=turn[k]-shift[b],p=Math.floor(u),a=flow[b*AROUND+(p&255)];
+      const signal=a+(flow[b*AROUND+((p+1)&255)]-a)*(u-p);
+      const v=gain[k]*(.38+.94*signal),shade=clamp(v*(top+1)-.54,0,top),lo=Math.floor(shade);
+      const cold=ramp[lo],hot=ramp[Math.min(lo+1,top)],f=shade-lo;
+      for(let j=0;j<3;j++)data[o+j]=cold[j]+(hot[j]-cold[j])*f;
+      data[o+3]=Math.min(255,v*1050)
     }
     hole.brush.putImageData(hole.image,0,0)
   }
@@ -3060,6 +3063,193 @@
       spill(c,'#bd98ff',0,span-size*.42,size*.48,size*.42,.63);
       c.restore();return true
     }
+    // Eventide Engine. One cover and two plates, with two sheets shared by
+    // the scenery and hazards. Each zone can fall back independently.
+    let eventide=null;
+    function loadEventide(active){
+      if(eventide)eventide.disposed=true;
+      const kit=eventide=active?{}:null;if(!kit)return;
+      for(const name of ['clockwork','slow','edge','orrery','relics']){
+        const path='assets/field/eventide/'+name+'-v325.webp',cover=name==='clockwork'&&image?.(path);
+        if(cover){kit.cover=cover;cover.preload?.()}
+        else loadPlate(kit,path,pic=>{kit[name]=pic})
+      }
+    }
+    function eventideArt(zone){
+      if(!zone?.clock||!eventide)return null;
+      return zone.id==='clockwork'&&eventide.cover?.ready?eventide.cover:eventide[zone.id]
+    }
+    function dialPart(c,i,x,y,w,h=w){
+      c.drawImage(eventide.orrery,i%2*372,(i>>1)*372,372,372,x-w/2,y-h/2,w,h)
+    }
+    function relic(c,i,x,y,w,h){
+      c.drawImage(eventide.relics,i%2*384,(i>>1)*300,384,300,x-w/2,y-h/2,w,h)
+    }
+    function eventideSky(view,zone){
+      const c=view.ctx,pic=eventideArt(zone),t=view.calm?0:view.t;
+      const h=H*1.045,w=Math.max(W,h*pic.naturalWidth/pic.naturalHeight);
+      const pan=zone.gears?.04+.92*smooth((t-18)/30):zone.swarm?.04+.31*smooth((view.post||0)/34):.015+.57*smooth(t/19);
+      const x=(W-w)*pan,y=(H-h)*.5-(view.calm?0:clamp(view.heroY/H-.5,-.5,.5)*20);
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';c.drawImage(pic,x,y,w,h);
+      if(zone.gears){
+        const light=view.night?.race||0;
+        for(const [a,b] of [[.138,.21],[.872,.25]]){
+          spill(c,'#ffb152',x+w*a,y+h*b,52,64,.38+.15*Math.sin(t*2+a*5)+.35*light);
+          if(!view.clear)skylight(c,'#b6a5ff',x+w*(a<.5?.174:.834),y+32,155,H,a<.5?-.57:.57,.19+.1*light)
+        }
+        spill(c,'#947bff',W*.49,H,W*.54,H*.37,.14+.13*light)
+      }else{
+        if(!zone.swarm)spill(c,'#69baff',x+w*.44,y+h*.837,186,42,.19);
+        paintHole(view,zone);
+        if(zone.swarm){
+          // Keep Sunfang's silhouette distinct from the background disc.
+          if(view.fight){c.fillStyle='#0c0417';c.globalAlpha=.49*(1-(view.night?.parted||0));c.fillRect(0,0,W,H);c.globalAlpha=1}
+          paintSwarm(view,zone)
+        }
+      }
+      c.restore()
+    }
+    function armillary(c,d,x,y,t){
+      const a=t*.19+d.x*13,r=d.r,broken=d.broken&&eventide.relics;
+      c.save();c.translate(x,y);c.rotate(d.x*5+.18*Math.sin(a));
+      // A pair of brass hoops rotating about different axes. Draw the
+      // shaded return edge first and let the inner moon cross the plane.
+      for(let j=0;j<2;j++){
+        const phase=a+j*1.67,turn=Math.cos(phase),width=.16+.84*Math.abs(turn);
+        c.save();c.rotate(j*1.08);c.scale(width,1);c.rotate(phase*.37);
+        const size=r*(j?1.46:2);
+        if(broken&&!j)relic(c,0,-size*.155,0,size*.72,size);
+        else dialPart(c,0,0,0,size);
+        c.restore()
+      }
+      const angle=a*1.27,z=Math.sin(angle),moon=r*(.14+.05*z);
+      dialPart(c,3,0,0,r*.29);
+      dialPart(c,2,Math.cos(angle)*r*.82,z*r*.23,moon);
+      spill(c,'#ffb35c',0,0,r*.54,r*.45,.3);
+      c.restore()
+    }
+    function eventidePass(view,zone){
+      if(!eventideArt(zone))return false;
+      if(view.clear)return true;
+      const c=view.ctx,t=view.calm?0:view.t,scroll=view.calm?0:view.scroll,lift=view.calm?0:.5-view.heroY/H;
+      const wrap=(f,s)=>((f*STRIP-scroll*s+235)%STRIP+STRIP)%STRIP-235;
+      c.save();c.imageSmoothingEnabled=true;
+      for(const layer of zone.layers){
+        if(layer.rings&&eventide.orrery)for(const d of layer.rings){
+          const x=wrap(d.x,layer.speed);if(x<-d.r||x>W+d.r)continue;
+          c.globalAlpha=d.broken?.63:.28;
+          armillary(c,d,x,H*d.y+lift*layer.lift,t)
+        }
+        if(layer.wrecks&&eventide.relics)for(const d of layer.wrecks){
+          const x=wrap(d.x,layer.speed);if(x<-d.long||x>W+d.long)continue;
+          const p=view.night?.parted||0;
+          c.save();c.translate(x,d.y*H+lift*layer.lift);c.rotate(d.lean);
+          c.globalAlpha=(1-p)*(view.fight?.18:.43);
+          relic(c,3,0,0,d.long,d.h*2.1);
+          spill(c,'#ff7a2a',d.long*.38,0,77,13,.38+.12*Math.sin(t*2+d.x*12));c.restore()
+        }
+      }
+      if(zone.gears&&eventide.orrery){
+        const cycle=t/TICK,step=Math.floor(cycle),turn=step+smooth((cycle-step)/.63);
+        for(const g of zone.gears.wheels){
+          const x=wrap(g.x,zone.gears.speed);if(x<-g.r||x>W+g.r)continue;
+          c.save();c.translate(x,g.y*H+lift*12);c.rotate(g.way*turn*6.283/g.teeth);
+          c.globalAlpha=view.pressure?.24:.43;dialPart(c,1,0,0,g.r*2);
+          c.rotate(-g.way*turn*.57);dialPart(c,0,0,0,g.r*1.32);c.restore()
+        }
+      }
+      c.restore();return true
+    }
+    function eventideFront(view,zone){
+      if(!eventideArt(zone))return false;
+      const c=view.ctx,s=view.calm?0:view.scroll;
+      if(eventide.relics&&!view.clear){
+        c.save();c.imageSmoothingEnabled=true;
+        c.globalAlpha=zone.swarm?.52*(1-(view.night?.parted||0)):.76;
+        for(let i=0;i<3;i++){
+          const x=((i*566-s*.91+210)%1698+1698)%1698-210;
+          if(x>W+210)continue;
+          c.save();c.translate(x,i===1?-69:H+65);c.rotate(zone.swarm?-.12:i===1?-Math.PI/2:Math.PI/2);
+          if(zone.swarm)relic(c,3,0,i===1?46:-46,273,86);
+          else relic(c,0,0,0,212,294);
+          c.restore()
+        }
+        c.restore()
+      }
+      if(zone.motes)paintMotes(view,zone.motes);return true
+    }
+    function eventideJoin(view,x){
+      const c=view.ctx;c.save();c.imageSmoothingEnabled=true;c.translate(x,H*.5);
+      const shade=c.createLinearGradient(-106,0,106,0);
+      for(const [p,color] of [[0,'#09051800'],[.34,'#090518'],[.66,'#090518'],[1,'#09051800']])shade.addColorStop(p,color);
+      c.fillStyle=shade;c.fillRect(-106,-H/2,212,H);c.rotate(Math.PI/2);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);relic(c,3,-180,0,352,127);c.restore()
+      }
+      c.rotate(view.calm?0:view.t*.55);dialPart(c,1,0,0,195);dialPart(c,3,0,0,90);
+      spill(c,'#649cff',0,0,72,72,.44);c.restore()
+    }
+    function watchGlass(c,h,held,still){
+      if(!eventide?.orrery||!eventide.relics)return false;
+      c.save();c.imageSmoothingEnabled=true;
+      const t=still?0:h.phase,angle=h.seed+t*.16;
+      c.globalAlpha=.91;dialPart(c,0,0,0,h.r*2.04);
+      for(const [a,len] of [[angle,.75],[angle/12+1,.53]]){
+        c.save();c.rotate(a-Math.PI/2);relic(c,2,len*h.r*.39,0,len*h.r*1.22,26);c.restore()
+      }
+      dialPart(c,3,0,0,22);
+      spill(c,'#a0caff',0,0,h.r,h.r,held?.29:.08);
+      c.restore();return true
+    }
+    function clockWheel(c,r){
+      if(!eventide?.orrery)return false;
+      c.save();c.imageSmoothingEnabled=true;
+      // The spaces between the spokes are solid to ships and shots.
+      c.beginPath();c.arc(0,0,r-5,0,Math.PI*2);c.fillStyle='#130c20';c.fill();
+      dialPart(c,1,0,0,r*2.04);dialPart(c,3,0,0,r*.52);
+      c.lineWidth=2.5;c.strokeStyle='#ffe9a2';c.stroke();
+      spill(c,'#84a2ff',0,0,r*.41,r*.41,.56);c.restore();return true
+    }
+    function crackedMoon(c,h,still){
+      if(!eventide?.orrery)return false;
+      c.save();c.imageSmoothingEnabled=true;c.translate(h.x,h.y);c.rotate(still?0:h.rot);
+      dialPart(c,2,0,0,h.r*2.05);
+      c.beginPath();c.arc(0,0,h.r,0,Math.PI*2);c.strokeStyle='#fce1ff';c.lineWidth=1.3;c.stroke();
+      spill(c,'#ff9345',-h.r*.7,0,h.r,h.r,1-h.hp/4);c.restore();return true
+    }
+    function looseWreck(c,h){
+      if(!eventide?.relics)return false;
+      c.save();c.imageSmoothingEnabled=true;
+      // Keep the dense end on the hit circle. The trailing struts are dim.
+      c.globalAlpha=.71;relic(c,3,-35,0,103,h.r*2.15);
+      if(eventide.orrery)dialPart(c,3,0,0,h.r*1.62);
+      c.globalAlpha=1;c.beginPath();c.arc(0,0,h.r*.8,0,Math.PI*2);
+      c.lineWidth=2;c.strokeStyle='#c4f6ff';c.stroke();
+      spill(c,'#92dbff',4,0,h.r,h.r,.65);c.restore();return true
+    }
+    // Mask the low resolution inner edge with two smooth arcs. The near
+    // half of the orbit crosses the aperture, so leave that strip untouched.
+    function photonRing(view,x,y,r){
+      if(r<15)return;
+      const c=view.ctx;c.save();c.translate(x,y);c.rotate(-.2);
+      for(const [a,b] of [[Math.PI-.2,Math.PI*2+.2],[.64,Math.PI-.64]]){
+        c.beginPath();c.arc(0,0,r,a,b);
+        c.fillStyle='#030107';c.fill();
+        c.globalCompositeOperation='lighter';c.strokeStyle='#ff7531';c.globalAlpha=.32;c.lineWidth=r*.09;c.stroke();
+        c.globalCompositeOperation='source-over';c.globalAlpha=.94;
+        c.strokeStyle='#ffedb8';c.lineWidth=Math.max(1,r*.034);c.stroke()
+      }
+      if(!view.clear){
+        c.globalCompositeOperation='lighter';
+        for(let i=0;i<9;i++){
+          const a=.27+i*.023,phase=view.calm?0:view.t*.53;
+          c.globalAlpha=.08+.07*Math.sin(i*3+phase);
+          c.strokeStyle=i%2?'#ff9840':'#fff2b4';c.lineWidth=.6+i%3*.42;
+          c.beginPath();c.ellipse(0,0,r*a/.16,r*a,0,.36,Math.PI-.31);c.stroke()
+        }
+      }
+      c.restore()
+    }
     function dressZone(kit,zone){
       if(!fieldZones.has(zone.id))return;
       const wall=zone.layers?.[0],panel=kit.strips[0];
@@ -3163,7 +3353,7 @@
     function loadRelief(stage){
       const id=stage.story?0:stage.id;
       if(sector===id)return;
-      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);loadHollow(id===6);loadRelay(id===7);loadHelios(id===8);
+      sector=id;relief=null;loadMeridian(id===1);loadCinder(id===2);loadSea(id===3);loadVesper(id===4);loadOrchard(id===5);loadHollow(id===6);loadRelay(id===7);loadHelios(id===8);loadEventide(id===9);
       if(id>=1&&id<=10&&root.Image){
         relief=new root.Image();relief.decoding='async';
         relief.src='assets/field/depth-'+id+'-v312.webp'
@@ -3476,6 +3666,7 @@
     }
     function paintFar(view,zone){
       if(view.story&&story?.far(view,zone))return;
+      if(eventideArt(zone)){eventideSky(view,zone);return}
       if(heliosArt(zone)){heliosSky(view,zone);return}
       if(relayArt(zone)){relaySky(view,zone);return}
       if(hollowArt(zone)){hollowSky(view,zone);return}
@@ -3755,7 +3946,7 @@
     function paintHole(view,zone){
       const {ctx}=view,look=zone.hole,hole=stripsOf(view.stage,zone).hole;if(!hole)return;
       const night=view.night||{parted:0},clock=view.post>=0?view.post:view.t,grown=view.calm?.6:smooth((clock-(look.from||0))/look.over),r=(look.r[0]+(look.r[1]-look.r[0])*grown)*(1-.5*smooth((night.parted-.22)/.7)),size=r/HOLE.r,lift=view.calm?0:-clamp((view.heroY-H/2)/H,-.5,.5)*(6+r*.05),x=look.x*W-(look.x*W+r*1.6)*smooth((night.parted-.22)/.72),y=look.y*H+lift,glow=dot(look.glow);
-      turnHole(hole,view.calm?3:view.t);ctx.save();ctx.imageSmoothingEnabled=true;
+      turnHole(hole,view.calm?3:view.t);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
       if(glow){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=view.clear?.3:.62;const g=r*4.1;ctx.drawImage(glow,x-g,y-g*.72,g*2,g*1.44);ctx.globalCompositeOperation='source-over'}
       if(look.drain){
         // Dust and light on their way down, faster the nearer they are.
@@ -3765,7 +3956,7 @@
           ctx.globalAlpha=(.12+.5*u)*Math.min(1,(1-u)*8);ctx.lineWidth=.9+1.1*hash(i,6);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()
         }
       }
-      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore();accretion(view,x,y,r)
+      ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(hole.canvas,x-HOLE.w*size/2,y-HOLE.h*size/2,HOLE.w*size,HOLE.h*size);ctx.restore();photonRing(view,x,y,r);accretion(view,x,y,r)
     }
     // The swarm. It closes in from both sides until there is no way left. Then every ship turns at once.
     function paintSwarm(view,zone){
@@ -3786,7 +3977,8 @@
         // A few come all the way in and shut the middle.
         const hold=block?(hash(i,4)-.5)*120:side*(118+150*depth),from=side*(330+60*depth),out=side*(150+165*depth),y=mid+(from+(hold-from)*late)*(1-open)+out*open+(view.calm?0:5*Math.sin(view.t*.9+i));
         if(late<.02&&!open||block&&x<W*.36&&!open)continue;
-        const wide=SWARM.w*size*face,tall=SWARM.h*size;ctx.globalAlpha=(.62+.38*depth)*late*(view.fight&&!open?.8:1);ctx.save();ctx.translate(x,y);ctx.rotate(side*-.5*open*(1-open)*4*.3);if(Math.abs(wide)>.8){ctx.scale(Math.sign(wide),1);ctx.drawImage(sprite,-Math.abs(wide)/2,-tall/2,Math.abs(wide),tall)}ctx.restore()
+        const wide=SWARM.w*size*face,tall=SWARM.h*size;ctx.globalAlpha=(.62+.38*depth)*late*(view.fight&&!open?.8:1);ctx.save();ctx.translate(x,y);ctx.rotate(side*-.5*open*(1-open)*4*.3);if(Math.abs(wide)>.8){ctx.scale(Math.sign(wide),1);if(eventide?.relics)relic(ctx,1,0,0,Math.abs(wide),tall);
+          else ctx.drawImage(sprite,-Math.abs(wide)/2,-tall/2,Math.abs(wide),tall)}ctx.restore()
       }
       ctx.restore()
     }
@@ -3881,7 +4073,7 @@
     function middle(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone)||hollowPass(view,zone)||relayPass(view,zone)||heliosPass(view,zone))return;
+        if(meridianPass(view,zone)||cinderMiddle(view,zone)||seaPass(view,zone)||vesperPass(view,zone)||orchardPass(view,zone)||hollowPass(view,zone)||relayPass(view,zone)||heliosPass(view,zone)||eventidePass(view,zone))return;
         const {strips}=stripsOf(view.stage,zone);if(zone.rays)paintRays(view,zone.rays);if(zone.gears)paintGears(view,zone);for(let i=0;i<strips.length-1;i++){if(zone.fog&&i===strips.length-2)paintFog(view,zone.fog);paintStrip(view,strips[i])}reliefPass(view,zone)});
       // Lower the scenery contrast behind the ship and ordnance only.
       if(!view.story&&fieldZones.has(current.id)){
@@ -3942,7 +4134,7 @@
     function near(view){
       if(!current?.layers)return false;
       regions(view,zone=>{
-        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone)||hollowLedge(view,zone)||relayFront(view,zone)||heliosFront(view,zone))return;
+        if(reefEdge(view,zone)||vesperLedge(view,zone)||orchardLedge(view,zone)||hollowLedge(view,zone)||relayFront(view,zone)||heliosFront(view,zone)||eventideFront(view,zone))return;
         if(zone.id==='feeding'&&meridian?.briar){brambles(view);return}
         if(zone.melt)paintMelt(view,zone.melt,stripsOf(view.stage,zone).meltArt);const {strips}=stripsOf(view.stage,zone);if(strips.length)paintStrip(view,strips[strips.length-1],zone.swell&&!view.calm?zone.swell*(1-pulseOf(zone,view)):0);if(zone.bubbles)paintBubbles(view,zone.bubbles);if(zone.motes)paintMotes(view,zone.motes);if(zone.rain)paintRain(view,zone.rain)});
       paintJoin(view);
@@ -3967,6 +4159,7 @@
     }
     function paintJoin(view){
       if(!previous)return;
+      if(eventide?.orrery&&eventide.relics&&eventideArt(current)){eventideJoin(view,seam(view));return}
       if(helios?.panels&&heliosArt(current)){heliosJoin(view,seam(view));return}
       if(relayKit?.array&&relayKit.hardware&&relayArt(current)){relayJoin(view,seam(view));return}
       if(hollow?.jaws&&hollow.relics&&hollowArt(current)){hollowJoin(view,seam(view));return}
@@ -4003,7 +4196,7 @@
       for(const zone of [previous,current]){
         if(!zone)continue;
         const beat=pulseOf(zone,view);
-        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone)||hollowArt(zone)||relayArt(zone)||heliosArt(zone))continue;
+        if(seaPlate(zone)||vesperArt(zone)||orchardArt(zone)||hollowArt(zone)||relayArt(zone)||heliosArt(zone)||eventideArt(zone))continue;
         const layers=stripsOf(view.stage,zone).strips;
         for(const strip of layers){
           if(cinderSky(zone)&&cinder.foundry&&cinder['rolling-stock']&&strip!==layers[layers.length-1])continue;
@@ -4189,7 +4382,7 @@
       try{someone=raster(76,136,(data,w,h)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const who=sleeper((x-w/2)/2.1,(y-h/2)/2.1);if(who<0)continue;const at=(y*w+x)*4,c=[[42,24,34],[70,104,128],[124,166,182],[255,222,184]][who];data[at]=c[0];data[at+1]=c[1];data[at+2]=c[2];data[at+3]=255}})}catch{someone=null}
       return someone
     }
-    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,orbitalWreck,bite,clawScales,engineEgg,antibody,senseSpine,acidLight,receiver,arrayMast,relayGate,relayIce,relayBeacon,wavelets,solarFoil,solarShield,solarWeight,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
+    return{prepare,work:workArt,salvage,crusher,ladle,seaDebris,seaDoor,caveTooth,vesperFall,vesperSpear,prismLine,cableBloom,millLeg,millCarriage,millBlade,seedCase,orbitalWreck,bite,clawScales,engineEgg,antibody,senseSpine,acidLight,receiver,arrayMast,relayGate,relayIce,relayBeacon,wavelets,solarFoil,solarShield,solarWeight,crackedMoon,clockWheel,watchGlass,looseWreck,boulder,machine,pulse,asleep,far,middle,near,grade,light,darkness,lit,pillar,get moving(){return !!previous}}
   }
   root.StarfighterBiomes={create}
 })(window);

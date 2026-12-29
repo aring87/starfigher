@@ -1745,6 +1745,60 @@ test('Helios Scar scenery shows the union of safe lanes in every display mode', 
   }
 });
 
+test('Eventide scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[8];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, fight = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,fight,night:{parted:0,race:.4},t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/eventide/'+name+'-v325.webp';
+  const start=paint(0,2);
+  for(const item of ['clockwork','orrery','relics'])assert.ok(start.includes(art(item)),item);
+  assert.ok(!paint(0,5,true).includes(art('orrery')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['clockwork','slow','relics'])assert.ok(crossing.includes(art(name)),name);
+  const middle=paint(1,28);
+  assert.ok(middle.includes(art('slow'))&&!middle.includes(art('clockwork')));
+  paint(2,56);
+  const last=paint(2,85,false,true);
+  assert.ok(last.includes(art('edge'))&&last.includes(art('relics'))&&!last.includes(art('slow')));
+  const h={x:351,y:211,r:17,hp:4,phase:1,seed:14,rot:2},saved={...h};
+  assert.ok(bio.crackedMoon(ctx,h,false)&&bio.clockWheel(ctx,150)&&bio.watchGlass(ctx,h,true,true)&&bio.looseWreck(ctx,h));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[7]);
+  assert.ok(!bio.crackedMoon(ctx,h,true)&&!bio.clockWheel(ctx,150)&&!bio.watchGlass(ctx,h,true,false)&&!bio.looseWreck(ctx,h));
+});
+
+test('Eventide scenery marks the pull, contact, horizon and actual swarm clearance in every display mode',()=>{
+  const {api:a}=createGame({ruleset:'streamlined-v1'}),ctx=a.drawingContext;
+  a.startLevelLab(8);a.draw();
+  const ship=a.player,baseline=ctx.getTransform();
+  for(const reducedMotion of [false,true])for(const clearCombat of [false,true])for(const warn of [1,0]){
+    Object.assign(a.settings,{reducedMotion,clearCombat});
+    Object.assign(ship,{x:warn?622:183,y:270});
+    const ships=[{y:189,hp:2},{y:351,hp:2}];
+    a.stageHazards.length=0;
+    a.stageHazards.push({type:'herd',warn:1,phase:.6,active:4,gap:270,reach:372,x:-60,ships},
+      {type:'horizon',warn:.8,full:1.7,active:3.3,phase:.9,reach:500},
+      {type:'well',phase:.8,x:409,y:276,r:30},
+      {type:'horizon',warn,full:1.7,active:1.6,phase:2.1,reach:500});
+    const before=JSON.stringify(a.stageHazards);ctx.trace=[];a.drawStageHazards();
+    const log=ctx.trace;ctx.trace=null;
+    assert.equal(JSON.stringify(a.stageHazards),before);
+    const after=ctx.getTransform();for(const k of ['a','b','c','d','e','f'])assert.equal(after[k],baseline[k]);
+    assert.ok(log.some(e=>e.op==='fillRect'&&e.args[1]===237&&e.args[3]===66));
+    assert.ok(log.some(e=>e.op==='fillText'&&e.args[0]===(warn?'MOVE LEFT':'STAY LEFT')));
+    for(const r of [30,30+ship.r,290])assert.ok(log.some(e=>e.op==='arc'&&e.args[2]===r));
+  }
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

@@ -7045,6 +7045,9 @@
       ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='bold 12px monospace';
       ctx.fillStyle='#fff3bc';ctx.fillText('GRAVITY WELL',-7,0);
       ctx.fillStyle='#ff9154';ctx.fillRect(-119*remaining,12,119*remaining,2);
+      for(const side of [-1,1]){
+        ctx.fillStyle='#ffb15b';ctx.fillRect(-19,side*(r+player.r)-1,19,2)
+      }
       ctx.strokeStyle='#ffb16c';ctx.lineWidth=2.5;ctx.beginPath();
       ctx.moveTo(-103,-7);ctx.lineTo(-111,0);ctx.lineTo(-103,7);ctx.stroke();
       return
@@ -7054,15 +7057,25 @@
     // rim is still the contact hazard. No reliance on a pulse or color alone.
     ctx.save();
     const sector=Math.atan2(player.y-h.y,player.x-h.x),reach=GRAVITY_PULL_RANGE;
-    ctx.rotate(sector);ctx.lineWidth=1.5;ctx.strokeStyle='#89e8ff98';
+    const pulling=Math.hypot(player.x-h.x,player.y-h.y)<reach;
+    ctx.rotate(sector);
+    ctx.setLineDash([5,14]);ctx.lineWidth=1.4;ctx.strokeStyle=pulling?'#89e8ff8c':'#89e8ff52';
+    ctx.beginPath();ctx.arc(0,0,reach,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    ctx.lineWidth=2.2;ctx.strokeStyle=pulling?'#bcffff':'#89e8ff98';
     ctx.beginPath();ctx.arc(0,0,reach,-.34,.34);ctx.stroke();
-    if(Math.hypot(player.x-h.x,player.y-h.y)<reach)for(const a of [-.31,0,.31]){
+    if(pulling)for(const a of [-.31,0,.31]){
       ctx.save();ctx.rotate(a);ctx.beginPath();
       ctx.moveTo(reach+4,-4);ctx.lineTo(reach-3,0);ctx.lineTo(reach+4,4);
       ctx.lineWidth=4;ctx.strokeStyle='#050d21';ctx.stroke();
       ctx.lineWidth=2;ctx.strokeStyle='#a7faff';ctx.stroke();ctx.restore()
     }
     ctx.restore();
+    // The shaded center-contact band includes the fighter radius. The pale
+    // segments outside it are visible even when all motion is disabled.
+    const danger=r+player.r;
+    ctx.beginPath();ctx.arc(0,0,danger,0,Math.PI*2);ctx.fillStyle='#b6213266';ctx.fill();
+    ctx.lineWidth=2.2;ctx.strokeStyle=pulling?'#ffe0a2':'#ff9854';
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.arc(0,0,danger,a+.09,a+.61);ctx.stroke()}
     const glow=ctx.createRadialGradient(0,0,r,0,0,r*2.7);
     glow.addColorStop(0,'#ff814adc');glow.addColorStop(.26,'#ec466c68');
     glow.addColorStop(.64,'#8e49e933');glow.addColorStop(1,'#5029bf00');
@@ -7923,9 +7936,11 @@
     const still=settings.reducedMotion,clear=settings.clearCombat,held=inPocket(h,player);ctx.save();ctx.translate(h.x,h.y);
     const glass=ctx.createRadialGradient(0,0,h.r*.2,0,0,h.r);glass.addColorStop(0,'#fff0c800');glass.addColorStop(.72,'#e8c88a22');glass.addColorStop(1,'#ffdf9a66');ctx.globalAlpha=clear?.5:1;ctx.fillStyle=glass;ctx.beginPath();ctx.arc(0,0,h.r,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=1;for(const [wide,color] of [[6,'#0a0818aa'],[held?3:2,held?'#ffffff':'#ffe6b0']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();ctx.arc(0,0,h.r,0,Math.PI*2);ctx.stroke()}
-    // The face of a clock, and hands that hardly move.
-    ctx.globalAlpha=.75;ctx.strokeStyle='#ffe6b0';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<60;i++){const a=i/60*Math.PI*2,long=i%5?5:13;ctx.moveTo(Math.cos(a)*(h.r-6),Math.sin(a)*(h.r-6));ctx.lineTo(Math.cos(a)*(h.r-6-long),Math.sin(a)*(h.r-6-long))}ctx.stroke();
-    const turn=h.seed+(still?0:h.phase*.16);ctx.globalAlpha=.34;ctx.lineCap='round';for(const [a,long,wide] of [[turn,.74,3],[turn/12+1,.48,5]]){ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(-Math.sin(a)*12,Math.cos(a)*12);ctx.lineTo(Math.sin(a)*h.r*long,-Math.cos(a)*h.r*long);ctx.stroke()}
+    if(!biomes?.watchGlass?.(ctx,h,held,still)){
+      // The face of a clock, and hands that hardly move.
+      ctx.globalAlpha=.75;ctx.strokeStyle='#ffe6b0';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<60;i++){const a=i/60*Math.PI*2,long=i%5?5:13;ctx.moveTo(Math.cos(a)*(h.r-6),Math.sin(a)*(h.r-6));ctx.lineTo(Math.cos(a)*(h.r-6-long),Math.sin(a)*(h.r-6-long))}ctx.stroke();
+      const turn=h.seed+(still?0:h.phase*.16);ctx.globalAlpha=.34;ctx.lineCap='round';for(const [a,long,wide] of [[turn,.74,3],[turn/12+1,.48,5]]){ctx.lineWidth=wide;ctx.beginPath();ctx.moveTo(-Math.sin(a)*12,Math.cos(a)*12);ctx.lineTo(Math.sin(a)*h.r*long,-Math.cos(a)*h.r*long);ctx.stroke()}
+    }
     ctx.globalAlpha=.9;ctx.font='700 11px Oxanium, sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#0a0818';ctx.strokeText('SLOW TIME',0,h.r-30);ctx.fillStyle='#fff0c8';ctx.fillText('SLOW TIME',0,h.r-30);ctx.restore()
   }
   function handShape(long){
@@ -7944,8 +7959,11 @@
         ctx.save();ctx.rotate(goal);handShape(h.long);ctx.globalAlpha=.9*pulse;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.8;ctx.setLineDash([7,6]);ctx.stroke();ctx.setLineDash([]);ctx.restore()
       }
     }
+    // A raised rib catches the light as the hand snaps to its next tick.
     ctx.rotate(here);ctx.globalAlpha=ready?1:.4+.5*near;handShape(h.long);ctx.strokeStyle='#120a04';ctx.lineWidth=7;ctx.stroke();
     const brass=ctx.createLinearGradient(-14,0,14,0);brass.addColorStop(0,'#fff2c4');brass.addColorStop(.42,'#e0aa4a');brass.addColorStop(1,'#6a4014');ctx.fillStyle=brass;ctx.fill();ctx.strokeStyle='#fff6dc';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.fillStyle='#5d331a';ctx.fillRect(-2,-h.long*.6,4,h.long*.6);
+    ctx.fillStyle='#fff5d1';ctx.fillRect(-2,-h.long*.6,1.4,h.long*.6);
     ctx.fillStyle='#1a1024';ctx.beginPath();ctx.ellipse(0,-h.long*.725,6,h.long*.045,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()
   }
   function drawInfall(h){
@@ -7960,6 +7978,7 @@
       // A torn piece of a ship. The end nearer the hole falls faster, so it is pulled out like thread.
       const r=h.r,long=60+h.run*.1,noise=i=>{const n=Math.sin((i+1)*12.9898+h.seed*4.1)*43758.5453;return n-Math.floor(n)};ctx.translate(h.x,h.y);if(!calm)ctx.rotate(.05*Math.sin(h.phase*5+h.seed));
       const tail=ctx.createLinearGradient(-190,0,-20,0);tail.addColorStop(0,h.color+'00');tail.addColorStop(1,h.color);ctx.globalAlpha=.5;ctx.fillStyle=tail;ctx.beginPath();ctx.moveTo(-20,-r*.7);ctx.lineTo(-190,-3);ctx.lineTo(-190,3);ctx.lineTo(-20,r*.7);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+      if(biomes?.looseWreck?.(ctx,h)){ctx.restore();return}
       const half=x=>x<6?r*(.86+.14*Math.min(1,(x+36)/12)):Math.max(1.2,r*Math.pow(1-(x-6)/long,1.9)),hull=()=>{ctx.beginPath();for(let i=0;i<=6;i++)ctx.lineTo(-36+9*noise(i)*(i%2?1:-.6),-r*.86+i/6*r*1.72);for(let i=0;i<=16;i++){const x=-30+i/16*(36+long);ctx.lineTo(x,half(x)*(i%4===2?.74:1))}for(let i=16;i>=0;i--){const x=-30+i/16*(36+long);ctx.lineTo(x,-half(x)*(i%5===3?.78:1))}ctx.closePath()};
       hull();ctx.strokeStyle='#05060f';ctx.lineWidth=6;ctx.stroke();const metal=ctx.createLinearGradient(0,-r,0,r);metal.addColorStop(0,'#b9c8ea');metal.addColorStop(.24,'#5d6996');metal.addColorStop(.6,'#2b3156');metal.addColorStop(1,'#12142c');ctx.fillStyle=metal;ctx.fill();ctx.strokeStyle='#eef6ff';ctx.lineWidth=1.8;ctx.stroke();
       ctx.strokeStyle='#0b0d20';ctx.lineWidth=1.5;ctx.beginPath();for(const x of [-20,-6,9,25]){ctx.moveTo(x,-half(x)*.86);ctx.lineTo(x+3,half(x)*.86)}ctx.moveTo(-32,-r*.2);ctx.lineTo(18,-r*.12);ctx.stroke();
@@ -7972,7 +7991,7 @@
   function drawMoon(h){
     const w=h.host;
     if(h.first&&!w.dead){ctx.save();for(const [wide,color,dash] of [[5,'#07051aaa',[]],[1.8,'#e6dcff',[9,8]]]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash(dash);ctx.beginPath();ctx.arc(w.x,w.y,MOON_REACH,0,Math.PI*2);ctx.stroke()}ctx.restore()}
-    drawFallingRock(h)
+    if(!biomes?.crackedMoon?.(ctx,h,settings.reducedMotion))drawFallingRock(h)
   }
   function drawGear(h){
     const teeth=18,r=h.r,calm=settings.reducedMotion;ctx.save();ctx.lineJoin='round';
@@ -7984,6 +8003,7 @@
     }
     if(h.x<W+r+20){
       ctx.globalAlpha=1;ctx.translate(h.x,h.y);ctx.rotate(calm?0:h.turn);
+      if(biomes?.clockWheel?.(ctx,r)){ctx.restore();return}
       const cog=()=>{ctx.beginPath();for(let i=0;i<teeth;i++){const a=i/teeth*Math.PI*2,step=Math.PI*2/teeth;for(const [k,q] of [[0,.9],[.24,.9],[.32,1],[.68,1],[.76,.9]])ctx.lineTo(Math.cos(a+step*k)*r*q,Math.sin(a+step*k)*r*q)}ctx.closePath()};
       cog();ctx.strokeStyle='#120a04';ctx.lineWidth=8;ctx.stroke();const brass=ctx.createRadialGradient(0,0,r*.2,0,0,r);brass.addColorStop(0,'#3a2410');brass.addColorStop(.7,'#7a4f1c');brass.addColorStop(.9,'#c08a38');brass.addColorStop(1,'#f0c468');ctx.fillStyle=brass;ctx.fill();ctx.strokeStyle='#fff0c0';ctx.lineWidth=2;ctx.stroke();
       // Windows between the spokes.
@@ -8004,15 +8024,61 @@
       line(swell);ctx.lineTo(W+30,H+10);ctx.lineTo(W+30,-10);ctx.closePath();ctx.globalAlpha=1;ctx.fillStyle='#020105';ctx.fill();
       ctx.globalCompositeOperation='lighter';for(const [wide,color,a] of [[46,'#ff6a1c',.13],[24,'#ff8a2c',.22],[11,'#ffb85a',.5]]){ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=wide;line(swell);ctx.stroke()}ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.strokeStyle='#fff4d6';ctx.lineWidth=3;line(swell);ctx.stroke()
     }
+    // Hot filaments follow the moving rim and stay inside the lost region.
+    if(!settings.clearCombat&&swell>.1){
+      ctx.save();ctx.lineCap='round';
+      for(let i=0;i<19;i++){
+        const a=(i*79+(calm?0:h.phase*(81+i*4)))%(H+94)-60,d=9+(i*17)%50;
+        ctx.strokeStyle=i%3?'#d84a31':'#ffb964';ctx.globalAlpha=swell*(.68-d*.009);
+        ctx.lineWidth=1+i%3;ctx.beginPath();
+        for(let k=0;k<=5;k++){const y=a+9*k;ctx.lineTo(horizonAt(h,y,swell)+d+k*.7,y)}
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
     // Everything loose slides the same way.
     const pull=h.warn>0?.4:swell;ctx.strokeStyle='#ffe0b0';ctx.lineCap='round';for(let i=0;i<(settings.clearCombat?10:26);i++){const run=W+160,x=((i*91+(calm?0:h.phase*(170+(i*37)%160)))%run)-80,y=52+(i*157.3)%(H-90),long=(34+(i*17)%46)*(.5+pull*.6);if(x>horizonAt(h,y,swell))continue;ctx.globalAlpha=(.2+.4*((i*29)%10)/10)*pull;ctx.lineWidth=1.2+(i%3)*.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+long,y+(H/2-y)*.06);ctx.stroke()}
-    ctx.globalAlpha=.9*pull;ctx.strokeStyle='#fff6ee';ctx.lineWidth=2.6;for(let i=0;i<3;i++){const x=player.x+40+i*10;ctx.beginPath();ctx.moveTo(x,player.y-9);ctx.lineTo(x+7,player.y);ctx.lineTo(x,player.y+9);ctx.stroke()}
+    // Show the furthest reach at the pilot's altitude. The current sweeps
+    // right, but the way out is left. Do not put a right arrow on the ship.
+    const warning=h.warn>0||h.active>HORIZON_TIME-1.35;
+    const boundary=warning?1:swell;
+    if(warning||swell>.05){
+      ctx.globalAlpha=warning?1:smoothStep(swell*5);
+      ctx.lineJoin='round';ctx.beginPath();
+      for(let y=30;y<H;y+=48){
+        const x=horizonAt(h,y,boundary)-player.r*.5;
+        ctx.moveTo(x-7,y-6);ctx.lineTo(x-15,y);ctx.lineTo(x-7,y+6)
+      }
+      ctx.lineWidth=5;ctx.strokeStyle='#071225';ctx.stroke();
+      ctx.lineWidth=2.4;ctx.strokeStyle='#87ffdc';ctx.stroke();
+      if(warning){
+        const y=clamp(player.y,86,H-62),x=horizonAt(h,y,1)+24;
+        ctx.font='bold 14px Oxanium, sans-serif';ctx.textAlign='left';ctx.lineWidth=5;ctx.strokeStyle='#110715';
+        const cue=player.x+player.r*.5>horizonAt(h,player.y,1)?'MOVE LEFT':'STAY LEFT';
+        ctx.strokeText(cue,x,y+5);ctx.fillStyle='#d2fff2';ctx.fillText(cue,x,y+5)
+      }
+    }
     ctx.restore()
   }
   function drawHerd(h){
     const calm=settings.reducedMotion,near=clamp(1-h.warn/HERD_WARN,0,1),pulse=calm?.85:.6+.4*Math.sin(h.phase*(8+near*8));ctx.save();ctx.lineJoin='round';
     if(h.gap>0&&h.active>HERD_OUT){
-      const passed=h.x>player.x+36?.35:1;ctx.globalAlpha=.16*passed;ctx.fillStyle='#8dffcf';ctx.fillRect(0,h.gap-42,h.reach+40,84);ctx.globalAlpha=.95*passed;for(const [wide,color] of [[4.6,'#04140f'],[2,'#8dffcf']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash([12,9]);ctx.beginPath();for(const side of [-1,1]){ctx.moveTo(0,h.gap+side*42);ctx.lineTo(h.reach+40,h.gap+side*42)}ctx.stroke()}ctx.setLineDash([]);
+      let top=0,bottom=H;
+      for(const ship of h.ships){
+        if(ship.hp<=0)continue;
+        const y=ship.at??ship.y;
+        if(ship.y<h.gap)top=Math.max(top,y+48);
+        else bottom=Math.min(bottom,y-48)
+      }
+      const passed=h.x>player.x+36?.35:1;
+      ctx.globalAlpha=.16*passed;ctx.fillStyle='#8dffcf';ctx.fillRect(0,top,h.reach+40,bottom-top);
+      ctx.globalAlpha=.95*passed;
+      for(const [wide,color] of [[4.6,'#04140f'],[2,'#8dffcf']]){
+        ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash([12,9]);ctx.beginPath();
+        for(const y of [top,bottom]){ctx.moveTo(0,y);ctx.lineTo(h.reach+40,y)}
+        ctx.stroke()
+      }
+      ctx.setLineDash([]);
       ctx.font='700 11px Oxanium, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#04140f';ctx.strokeText('GAP',34,h.gap+4);ctx.fillStyle='#c9ffe9';ctx.fillText('GAP',34,h.gap+4)
     }
     if(h.warn>0){ctx.globalAlpha=(.55+.45*near)*pulse;for(const ship of h.ships){for(const [wide,color] of [[6,'#140a04'],[2.8,'#ffcf8a']]){ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();for(const x of [12,24]){ctx.moveTo(x,ship.y-9);ctx.lineTo(x+9,ship.y);ctx.lineTo(x,ship.y+9)}ctx.stroke()}}}
