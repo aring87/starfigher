@@ -353,7 +353,7 @@
     },
     {
       speaker:'visor',dispatch:'One clear shot. Keep recording, Sen.',
-      id:10,name:'LAST SIGNAL',sector:'BEACON ZERO',art:'assets/levels/level-10-last-signal.png',
+      id:10,name:'LAST SIGNAL',sector:'BEACON ZERO',art:'assets/field/signal/cover-v328.webp',
       lanes:[.37,.58,.5,.65,.42,.5],formation:[-60,38,-22,59],
       briefing:'Slip through the gate, break the debris and dodge the locked beam.',hazard:'collapse',hazardLabel:'CORE COLLAPSE',
       sky:['#02040b','#10295a','#641d65'],accent:'#efffff',accent2:'#ff4fbd',silhouette:'#02040a',enemyStyle:'apex',scroll:1.04,
@@ -361,7 +361,7 @@
         {id:'turned',name:'THE TURNED SKY',note:'EVERY SHIP THERE IS HAS TURNED TO LOOK.',hazard:'collapse',wild:['cue','arcs'],conducted:true,
           space:{sky:['#030414','#0c1238','#2a1c5a'],stars:210},
           world:{x:.36,r:1150,rise:118,dawn:[.1,.3],over:18,colors:['#04060f','#0d1a34','#24406a'],air:'#5f8fe0',sun:'#ffb066'},
-          tether:{from:[.3,.93],to:[1.02,.2],line:'#7a6aa8',color:'#ff9ae0'},
+          tether:{from:[.24,1.04],to:[1.02,.2],line:'#a34883',color:'#ff9ae0'},
           watchers:{from:.4,count:54,size:.86,alpha:1,eye:'#fff0d8',colors:['#0a0718','#211a3e','#40356e','#8f7ccc']},motes:{count:26,color:'#cfd0ff'},
           beats:[{at:5.2,kind:'strings',count:5},{at:9.6,kind:'choir',count:4},{at:13.4,kind:'procession',y:0.46,count:7}],
           layers:[
@@ -380,7 +380,7 @@
         {id:'inside',name:'THE LIGHT INSIDE',note:'SOMEBODY IN THERE IS STILL AWAKE.',hazard:'collapse',wild:['cue','arcs','blackout'],conducted:true,night:'#03010b',
           space:{sky:['#05031a','#1a1244','#4a2352'],stars:170},
           world:{x:.4,r:1150,rise:112,dawn:[.2,.62],over:36,fight:.7,colors:['#05070f','#13223e','#2f4c74'],air:'#7fa6ea',sun:'#ffb066'},
-          tether:{from:[.3,.92],to:[.72,.44],line:'#8f7cbc',color:'#ffb87a'},
+          tether:{from:[.18,1.04],to:[.72,.42],line:'#b45188',color:'#ffb87a'},
           lantern:{x:.72,y:.42,size:[.62,.98],light:'#ffd08a',warm:'#ff8a34',halo:'#c04ab0',edge:'#e85fc0',colors:['#07050f','#151024','#2a2142','#54457c','#a890d8']},
           watchers:{from:.34,count:42,size:.78,eye:'#fff0d8',colors:['#0a0716','#1f1836','#3c2f60','#8a74b8']},
           beats:[{at:1.6,kind:'choir',count:4},{at:4.4,kind:'taps'},{at:7.2,kind:'strings',count:5},{at:18.4,kind:'cue'},{at:22.6,kind:'choir',count:4,flip:true},{at:25.4,kind:'taps'},{at:28.2,kind:'procession',y:0.5,count:7}],
