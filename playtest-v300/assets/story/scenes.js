@@ -38,11 +38,11 @@
       farewell:[
         shot('herself','Mara','I am now. Not for long, though. So make it a good story.',6.8,'','home',{voice:'5.11'}),
         shot('tumble',kira,'Okay. Okay. So there I am, upside down, both engines out…',8.6,'','home',{voice:'5.12',flight:'fall'}),
-        shot('tumble','The test ship','[ Wind ]',14,'','hush',{flight:'glide'}),
+        shot('tumble','The test ship','[ Wind ]',3,'','hush',{flight:'glide'}),
         shot('laugh','Mara','It was one engine, Kira.',3,'','home',{voice:'5.13',flight:'joke'}),
         shot('tumble','The test ship','[ One engine coughs, and lights ]',1.6,'','hush',{flight:'spark'}),
         shot('smile',kira,'Hey. Who’s telling this story?',4.8,'','home',{voice:'5.14',flight:'up'}),
-        shot('tumble','The test ship','[ One engine, humming ]',23,'','hush',{flight:'sun'}),
+        shot('tumble','The test ship','[ One engine, humming ]',11,'','hush',{flight:'sun'}),
         shot('alone',kira,'Mara? Mara.',3.5,'','hush',{voice:'5.15'}),
         shot('alone','Peregrine  /  Open channel','[ Three taps ]',2.6,'three','hush'),
         shot('still','No answer','[ Silence ]',3.2,'','hush'),
