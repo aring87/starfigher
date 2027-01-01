@@ -301,6 +301,42 @@
       },
       "bytes": 211724,
       "sha256": "048a2753368edac0245e280ea7b615645915a59d75e19d6c2fe98d1d7a4b4940"
+    },
+    "gore-small": {
+      "source": "artifacts/story-sounds/final/deaths/small-enemy-pops.mp3",
+      "output": "assets/audio/sfx/gore-small.mp3",
+      "bytes": 17891,
+      "sha256": "44b1e0cc5e571a9d181c5815b9dd028d0c0a20042a4440cf8ab9301f84fa658a"
+    },
+    "gore-medium": {
+      "source": "artifacts/story-sounds/final/deaths/medium-enemy-bursts.mp3",
+      "output": "assets/audio/sfx/gore-medium.mp3",
+      "bytes": 22535,
+      "sha256": "421aef9cb79e312e33e1604ef29f4d5a96cdf65bd305b14f578cedf3d9cae865"
+    },
+    "gore-large": {
+      "source": "artifacts/story-sounds/final/deaths/big-enemy-torn-open-quicker.mp3",
+      "output": "assets/audio/sfx/gore-large-002.mp3",
+      "bytes": 35169,
+      "sha256": "73bc38bc32ca231c18d1212eff1503822655c3781ff77d2cca747a4263306467"
+    },
+    "gore-boss": {
+      "source": "artifacts/story-sounds/final/deaths/boss-blows-apart-quicker.mp3",
+      "output": "assets/audio/sfx/gore-boss-002.mp3",
+      "bytes": 56410,
+      "sha256": "c3d14e1f5100a01135b5bd964f1f423fd8b2ee35daaae0e96635ffe9bd2582aa"
+    },
+    "gore-shriek": {
+      "source": "artifacts/story-sounds/final/deaths/enemys-last-shriek.mp3",
+      "output": "assets/audio/sfx/gore-shriek.mp3",
+      "bytes": 26409,
+      "sha256": "44be82b602957f03fbdc22cc219416ba3242b2a44278ed5449f2194000c0011e"
+    },
+    "gore-armor": {
+      "source": "artifacts/story-sounds/final/deaths/armor-ripped-off.mp3",
+      "output": "assets/audio/sfx/gore-armor.mp3",
+      "bytes": 46759,
+      "sha256": "7fa58b18ef6bd1f1e916c102443d26a25c722f1ddedd962995945993c680ed3d"
     }
   },
   "storyAssets": {

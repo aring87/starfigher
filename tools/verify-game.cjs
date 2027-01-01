@@ -1887,7 +1887,7 @@ test('every Bloodstar socket is centered on native material in both four-pose ph
   assert.equal(empty.length,0,`${empty.length}/64 Bloodstar anchors sampled empty space:\n${empty.join('\n')}`);
 });
 
-test('Bloodstar sockets belong to each native body frame before blending and remain registered during transitions',()=>{
+test('Bloodstar sockets stay registered to the stable hull through both phases of tentacle motion',()=>{
   const isolated=createGame(),{api:art}=isolated,ctx=art.drawingContext,scratch=art.bloodstarContext,materials=art.materialContext;art.startBossLab(0);
   const enemy=art.boss;enemy.x=710;enemy.y=263;enemy.intro=0;enemy.hitFlash=0;enemy.weakOpen=true;enemy.weakTimer=0;enemy.queuedAttack=null;
   for(const phase of[1,2]){
@@ -1896,11 +1896,11 @@ test('Bloodstar sockets belong to each native body frame before blending and rem
     for(let frame=0;frame<4;frame++)for(const fraction of[.2,.9]){
       enemy.clock=(frame+fraction)/rate;ctx.trace=[];scratch.trace=[];materials.trace=[];ctx.resetTransform();art.setShake(0);art.draw();
       const passes=bloodstarBodyPasses(art,ctx.trace,scratch.trace),masks=materials.trace.filter(record=>record.op==='drawImage'&&record.composite==='destination-in');
-      assert.equal(passes.length,fraction<.8?1:2,'A transition must blend its two completed native body frames');
+      assert.equal(passes.length,1,'Motion must never crossfade two sets of sockets');
       assert.equal(masks.length,passes.length*nodes.length);
       assert.equal(ctx.trace.filter(record=>record.op==='drawImage'&&record.image===art.materialBuffer).length,0,'No separate socket patch may follow the assembled Bloodstar body');
       for(let pass=0;pass<passes.length;pass++)for(let index=0;index<nodes.length;index++){
-        const pose=(frame+pass)%4,[x,y]=art.bloodstarPoints[phase-1][pose][index],mask=masks[pass*nodes.length+index];
+        const pose=0,[x,y]=art.bloodstarPoints[phase-1][pose][index],mask=masks[pass*nodes.length+index];
         assert.equal(mask.args[1]+mask.args[3]/2,pose%2*627+x);assert.equal(mask.args[2]+mask.args[4]/2,Math.floor(pose/2)*627+y);
         const mark=passes[pass].marks[index],[,dx,dy,dw,dh]=mark.args,[a,b,c,d,e,f]=mark.matrix,px=dx+dw/2,py=dy+dh/2;
         assert.ok(Math.abs(a*px+c*py+e-x/627*art.bloodstarScratch.width)<1e-8&&Math.abs(b*px+d*py+f-y/627*art.bloodstarScratch.height)<1e-8,'The recolored source patch must land on the same native pixel inside its own body frame');
@@ -1908,7 +1908,7 @@ test('Bloodstar sockets belong to each native body frame before blending and rem
       const weight=passes.reduce((sum,pass)=>sum+pass.body.alpha,0);
       nodes.forEach((node,index)=>{
         const actual={x:passes.reduce((sum,pass)=>sum+pass.centers[index].x*pass.body.alpha,0)/weight,y:passes.reduce((sum,pass)=>sum+pass.centers[index].y*pass.body.alpha,0)/weight},target=art.worldWeakNode(enemy,node);
-        assert.ok(Math.hypot(actual.x-target.x,actual.y-target.y)<1e-7,'The body transition and collision must follow the same interpolated socket center');
+        assert.ok(Math.hypot(actual.x-target.x,actual.y-target.y)<1e-7,'Flexing tentacles and collision must share the same socket center');
       });
     }
   }

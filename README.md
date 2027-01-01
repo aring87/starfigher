@@ -257,12 +257,12 @@ To practice without changing your campaign, open **Dev Lab → Level Approaches*
 
 ### Backbite · Mission 3, Cinder Rail
 
-Two starter shots can stop the first Backbite before it fires. If it slips past you, watch for three dashes at its nose. It fires twice down that line, so stay off it until the second spike passes.
+Two starter shots can stop the first Backbite before it fires. If it slips past you, watch for a flash at its nose. Change height and stay clear until the second spike passes.
 
 | Solo Pass · Mission 3 | Same-Row Pair · Mission 5 |
 | --- | --- |
-| ![Pink brackets above the fighter mark where the Backbite's curved shots will cross](docs/screenshots/v208/hook-volley.jpg) | ![The fighter fires a red Force shot at the Backbite behind it and a cannon shot at the escort ahead](docs/screenshots/v208/wake-jackal.jpg) |
-| Move out of the pink brackets as soon as they appear. The two curved bolts cross at your old position. | Stay between the two ships. With a red Force Pod, press **V** to switch to the rear mount. Tap Fire to hit both ships. |
+| Watch both hooks for a pink flash. | ![The fighter fires a red Force shot at the Backbite behind it and a cannon shot at the escort ahead](docs/screenshots/v208/wake-jackal.jpg) |
+| Change height as soon as the hooks light up. The two curved bolts cross at your old position. | Stay between the two ships. With a red Force Pod, press **V** to switch to the rear mount. Tap Fire to hit both ships. |
 
 ### Angler · Mission 4, Pelagic Trench
 
@@ -284,18 +284,18 @@ The Echoshell rewards a charged shot. One quick hit on the stationary Stitchwing
 
 ### Razorgill · Mission 4 boss, Pelagic Trench
 
-The **Refraction Lance** locks its aim when the dashed line appears. It can fire diagonally. Move clear of the line during the **1.35-second warning** and stay clear for the **1.25-second blast**. The strip beneath the fight shows the attack, phase and remaining boss health.
+The **Refraction Lance** locks its aim as the muzzle starts to glow. It can fire diagonally. Change height during the **1.35-second charge** and stay clear for the **1.25-second blast**. The strip beneath the fight shows the attack, phase and remaining boss health.
 
-| Warning | Refraction Lance |
+| Charge | Refraction Lance |
 | --- | --- |
-| ![Razorgill aims a dashed line through the fighter](docs/screenshots/v213/lance-warning.jpg) | ![The fighter has moved above the beam, which follows the original dashed line](docs/screenshots/v213/refraction-lance.jpg) |
+| Watch the muzzle flash and the boss status strip. | ![The fighter has moved above the live beam](docs/screenshots/v213/refraction-lance.jpg) |
 
 ### Deathknell and gravity wells
 
 | Deathknell · Mission 11, Helios Scar | Gravity wells · Mission 12, Eventide Engine |
 | --- | --- |
 | ![Pink and white arrows mark the next falling shots while the fighter slips between two drops](docs/screenshots/v213/deathknell.jpg) | ![Blue arrows point toward the black hole and its bright orange rim](docs/screenshots/v209/gravity-well.jpg) |
-| Even the back edge gets rain. Slide sideways between the marked lanes. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. It travels all the way past the left edge. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
+| Even the back edge gets rain. Slide sideways between the falling shots. Watch for waves from either side and a second beat that fills the gaps. Break the chain weights to clear lanes. | The right edge warns you where a well will enter. It travels all the way past the left edge. Steer against the blue arrows to resist the pull. Keep your hull clear of the bright circular rim. The thin outer disk is safe to cross. |
 
 ## Guns, pods and hulls
 

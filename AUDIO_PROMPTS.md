@@ -538,7 +538,7 @@ Instrumental retro-futurist title theme, 108 BPM, D major with a shadow of B min
 
 ## Sector music
 
-The 17 level tracks shuffle. These names are writing ideas inspired by the sectors, not fixed mission assignments. Use [Against the Retreat](#against-the-retreat) for `music/level1.mp3`. Ten more slots follow. The six newest songs, `music/level11.ogg` to `music/level16.ogg`, are finished and have no prompt here. See [music files](SOUND_ASSETS.md#music).
+The 23 level tracks shuffle. These names are writing ideas inspired by the sectors, not fixed mission assignments. Use [Against the Retreat](#against-the-retreat) for `music/level1.mp3`. Ten more slots follow. The six songs `music/level11.ogg` to `music/level16.ogg` and the six added on January 1, 2027 are finished and have no prompt here. See [music files](SOUND_ASSETS.md#music).
 
 ### Cinder Rail
 

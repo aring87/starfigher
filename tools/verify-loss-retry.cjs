@@ -103,7 +103,7 @@ check('native gate collision, boss beam and ritual toxin retain distinct loss ex
     Object.assign(api.boss,{intro:0,x:770,y:beam.y,cool:999,refractionLance:beam});
     api.player.hp=1;api.player.inv=0;api.updateBossFight(api.boss,step);
     assert.equal(api.state,'gameover');lossIs(api,{kind:'beam',refraction:true});
-    assert.match(api.lastCombatLoss.tip,/dashed line/);
+    assert.match(api.lastCombatLoss.tip,/lance charges/);
   }
   {
     const {api}=game();api.setWave(9);api.makeBoss();Object.assign(api.boss,{intro:0,phase:2,x:710,y:270,cool:999,laser:{y:api.player.y,t:.65}});

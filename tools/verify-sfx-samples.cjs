@@ -35,7 +35,7 @@ let passed=0;
 async function test(name,work){await work();passed++;console.log('PASS '+name)}
 (async()=>{
   await test('manifest is fixed, local and available in the browser without AudioContext',async()=>{
-    assert.equal(keys.length,33);
+    assert.equal(keys.length,39);
     const filenames={'hull-hit':'player-hull-damage','shield-hit':'player-shield-hit','armor-hit':'armor-hit-heavy-slate','core-open':'core-open-rotary-gate','core-hit':'core-hit-clear-quartz','delta-activation':'delta-activation-depth-charge',
       'pod-detach':'pod-detach-deadbolt','pod-recall':'pod-recall-deadbolt','pod-attach':'pod-attach-deadbolt',
       'primary-cannon':'primary-cannon-flux-pulse','enemy-shot':'enemy-shot-static-sting',

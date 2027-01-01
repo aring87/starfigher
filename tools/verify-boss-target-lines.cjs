@@ -38,8 +38,37 @@ test('Hydra damage begins only in the active beam and remains bounded to its fir
   const{api:a,e}=encounter('main');Object.assign(e,{phase:2,r:0,intro:0,cool:999,moveTimer:999});Object.assign(a.player,{hp:3,maxHp:3,shield:0,inv:0,evade:0,secondChance:false,secondChanceReady:false,x:145,y:187.125});a.player.pod.owned=false;a.player.bits=0;e.laser={y:a.player.y,t:1.3};a.updateBossFight(e,.1);assert.equal(a.player.hp,3,'Emitter charge is not an invisible damaging beam');e.laser.t=.73;a.updateBossFight(e,.005);assert.equal(a.player.hp,3,'Damage may not start above the active threshold');e.laser.t=.71;a.updateBossFight(e,.01);assert.equal(a.player.hp,2,'Visible active beam still deals the authored one hit');for(const mode of['outside-lane','behind-emitter']){a.player.inv=0;a.player.hp=3;a.player.y=mode==='outside-lane'?e.laser.y+30:e.laser.y;a.player.x=mode==='behind-emitter'?e.x+100:145;e.laser.t=.71;a.updateBossFight(e,.01);assert.equal(a.player.hp,3,mode+' must stay safe')}a.player.y=e.laser.y+50;e.laser.t=.005;a.updateBossFight(e,.01);assert.equal(e.laser,null,'Expired attack clears normally');return{activeDamage:1,safeCases:4};
 });
 
-test('regular-enemy aiming guides and stage or wall beam warnings retain their existing tells',()=>{
-  const{api:a}=encounter('main'),regular={x:600,y:220,targetX:145,targetY:170,warn:.4,warnMax:.65,owner:{type:'drone',hp:4}},trace=paint(a,()=>a.drawHostileWarning(regular));assert.ok(segmentLengths(trace).some(length=>length>400),'Regular enemy still shows its long aiming guide');assert.ok(trace.some(t=>t.op==='setLineDash'&&t.args[0]===8&&t.args[1]===7),'Regular guide keeps its dashed rendering');a.enemyShots.push({wall:true,warn:.8,gapY:270,gapHalf:70});assert.ok(paint(a,()=>a.drawWallWarnings()).some(t=>t.op==='strokeRect'),'Wall safe-gap marker remains visible');const hazard={type:'beam',warn:1,x:700,y:210,angle:.15,color:'#88ddff'};a.stageHazards.push(hazard);const warning=paint(a,()=>a.drawStageHazards());assert.ok(warning.some(t=>t.op==='setLineDash'&&t.args[0]===14&&t.args[1]===12),'Stage beam warning remains dashed');hazard.warn=0;const active=paint(a,()=>a.drawStageHazards());assert.ok(active.some(t=>t.op==='stroke'&&t.lineWidth===22),'Active stage hazard beam remains visible');return{unmodifiedWarningFamilies:3};
+test('environment warnings keep local cues without projected lanes or swing paths',()=>{
+  const {api:a}=encounter('main');
+  const types=['fall','runner','spear','claw','strike','saw','ring','mast','loop','hand','infall','gear','horizon','tide'];
+  for(const type of types){
+    const h={type,x:500,y:250,ox:900,oy:150,bx:540,by:210,ux:-1,uy:0,rx:110,ry:160,
+      r:25,width:46,gap:80,side:1,top:true,long:225,swing:.65,reach:170,lean:30,phase:.25,
+      seed:3,rot:0,turn:0,art:0,floor:540,spin:0,first:true,warn:.5,full:1.4,active:1,color:'#ffaabb'};
+    a.stageHazards.push(h);
+    const trace=paint(a,()=>a.drawStageHazards());
+    a.stageHazards.pop();
+    assert.ok(trace.length,type+' should still render');
+    assert.ok(!trace.some(t=>t.op==='setLineDash'&&t.args.length),type+' must not project a dashed path');
+    assert.ok(!trace.some(t=>t.op==='fillRect'&&(t.args[2]>=900||t.args[3]>=530)),type+' must not shade a future lane');
+  }
+  return {types};
 });
 
-const report={date:new Date().toISOString(),scope:'Focused production pressure-lance and Solar Hydra warning geometry, windup/target ownership, active beam damage and unchanged regular/stage/wall tells.',passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};fs.writeFileSync(path.join(root,'artifacts/boss-target-lines-audit.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.passed} focused checks passed, ${report.failed} failed`);if(report.failed)process.exitCode=1;
+test('ordinary shots and environmental beams charge at the source and show only live paths',()=>{
+  const {api:a}=encounter('main');
+  const regular={x:600,y:220,targetX:145,targetY:170,warn:.4,warnMax:.65,owner:{type:'drone',hp:4}};
+  localFlash(paint(a,()=>a.drawHostileWarning(regular)),regular.x,regular.y);
+  a.enemyShots.push({wall:true,warn:.8,gapY:270,gapHalf:70});
+  assert.ok(paint(a,()=>a.drawWallWarnings()).some(t=>t.op==='strokeRect'),'Wall safe-gap marker remains visible');
+  const hazard={type:'beam',warn:1,x:700,y:210,angle:.15,color:'#88ddff'};
+  a.stageHazards.push(hazard);
+  localFlash(paint(a,()=>a.drawStageHazards()),hazard.x,hazard.y);
+  hazard.warn=0;
+  const active=paint(a,()=>a.drawStageHazards());
+  assert.ok(active.some(t=>t.op==='stroke'&&t.lineWidth===22),'Active stage hazard beam remains visible');
+  assert.ok(segmentLengths(active).some(length=>length>1000),'Live beam crosses the playfield');
+  return {localWarnings:2,wallGaps:1,liveBeams:1};
+});
+
+const report={date:new Date().toISOString(),scope:'Focused production pressure-lance and Solar Hydra warning geometry, windup/target ownership, active beam damage and regular shots, stage beams and wall safe gaps.',passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,results};fs.writeFileSync(path.join(root,'artifacts/boss-target-lines-audit.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.passed} focused checks passed, ${report.failed} failed`);if(report.failed)process.exitCode=1;

@@ -196,7 +196,7 @@
       ctx.restore()
     }
     function glow(view){
-      const {ctx,story,calm}=view;drawCrowd(view);cable(view);chair(view);
+      const {ctx,story,calm}=view;drawCrowd(view);cable(view);if(!story.tow)chair(view);
       // The quiet closes in while the ship is held.
       const grip=story.hold?clamp(story.hold.age/1.4,0,1):story.lean*.5;
       if(grip>0){ctx.save();const g=ctx.createRadialGradient(W*.6,H*.5,170,W*.55,H*.5,640);g.addColorStop(0,'#14020c00');g.addColorStop(1,'#14020ce0');ctx.globalAlpha=grip*(view.clear?.5:.85);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
@@ -217,9 +217,9 @@
       ctx.globalAlpha=.85*pull;ctx.strokeStyle='#07040c';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hero.x,hero.y,r,0,Math.PI*2);ctx.stroke();
       ctx.globalAlpha=hot&&!calm&&Math.sin(story.now*16)<-.3?.45:1;ctx.strokeStyle=hot?'#ff4f6e':'#ffc98a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hero.x,hero.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*left);ctx.stroke();
       // The words come with the taps, always in the same place.
-      const say=clamp((hold.age-.7)/.35,0,1);if(say>0){
+      const say=story.tow?Number(hold.faint===3):clamp((hold.age-.7)/.35,0,1);if(say>0){
         const x=W/2-60,y=104;ctx.globalAlpha=.86*say;ctx.fillStyle='#04040cf0';ctx.fillRect(x-176,y-34,352,84);ctx.fillStyle='#ffc98a';ctx.fillRect(x-176,y-34,352,2);
-        ctx.globalAlpha=say;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='700 25px Oxanium, sans-serif';ctx.fillStyle='#ffffff';ctx.fillText('KNOCK BACK',x,y-4);
+        ctx.globalAlpha=say;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='700 25px Oxanium, sans-serif';ctx.fillStyle='#ffffff';ctx.fillText(story.tow?'KICK THE WINCH':'KNOCK BACK',x,y-4);
         ctx.font='700 12px Oxanium, sans-serif';const word=label.toUpperCase(),wide=Math.max(54,ctx.measureText(word).width+26),next=hold.count;
         ctx.textAlign='left';ctx.fillStyle='#c9d6e8';ctx.font='600 11px Oxanium, sans-serif';const lead='TAP TWICE',lw=ctx.measureText(lead).width,total=lw+14+wide*2+10;let at=x-total/2;ctx.fillText(lead,at,y+30);at+=lw+14;ctx.textAlign='center';ctx.font='700 12px Oxanium, sans-serif';
         for(let i=0;i<2;i++){const done=i<next,ping=!done&&i===next&&!calm?.5+.5*Math.sin(story.now*9):1;ctx.fillStyle=done?'#8ff4ff':'#1a1626';ctx.fillRect(at,y+13,wide,26);ctx.globalAlpha=say*(done?1:.45+.55*ping);ctx.strokeStyle=done?'#e8feff':'#ffc98a';ctx.lineWidth=2;ctx.strokeRect(at+1,y+14,wide-2,24);ctx.globalAlpha=say;ctx.fillStyle=done?'#06222a':'#ffffff';ctx.fillText(word,at+wide/2,y+30.5);at+=wide+10}
@@ -233,12 +233,7 @@
       if(h.variant==='satellite')satellite(ctx,h,calm);
       else if(h.variant==='cableice')ice(ctx,h);
       else if(h.type==='whip'){
-        const near=clamp(1-h.warn/h.full,0,1),end=heartAt(story.now).x,flat={now:story.now};
-        if(h.warn>0||h.x>120){ // the space the wave will use
-          const line=k=>{for(let i=0;i<=40;i++){const x=-10+(end+10)*i/40;ctx.lineTo(x,cableY(flat,x,true)+h.amp*k)}},fade=h.warn>0?.65+.35*near:.6;
-          ctx.globalAlpha=.4*fade;ctx.fillStyle='#0a0210';ctx.beginPath();line(0);for(let i=40;i>=0;i--){const x=-10+(end+10)*i/40;ctx.lineTo(x,cableY(flat,x,true)+h.amp)}ctx.closePath();ctx.fill();
-          for(const [wide,color] of [[5.4,'#0a0410'],[2.6,'#fff3d6']]){ctx.globalAlpha=.9*fade;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash([12,10]);ctx.beginPath();line(1);ctx.stroke()}ctx.setLineDash([])
-        }
+        const near=clamp(1-h.warn/h.full,0,1),end=heartAt(story.now).x;
         ctx.globalCompositeOperation='lighter';
         if(h.warn>0)spark(ctx,'#ffd0ea',end-20,cableY(story,end-20,calm),34+30*near,.6+.4*near);
         else{ctx.strokeStyle='#ffe6f4';for(const [wide,a] of [[13,.22],[4,.9]]){ctx.globalAlpha=a;ctx.lineWidth=wide;ctx.beginPath();for(let i=-14;i<=14;i++){const x=h.x+i*9;ctx.lineTo(x,cableY(story,x,calm))}ctx.stroke()}spark(ctx,'#ffb0d8',h.x,cableY(story,h.x,calm),46,.9)}
@@ -246,13 +241,12 @@
       else if(h.type==='static'){
         const image=picture('ships.webp');if(ready(image)){ctx.globalAlpha=1;for(const [y,kind] of [[h.y1,0],[h.y2,2]]){const k=92/SHIPS[kind].w;ctx.drawImage(image,kind*CELL.w,0,CELL.w,CELL.h,h.x-CELL.w*k/2-14,y-CELL.h*k/2,CELL.w*k,CELL.h*k)}}
         ctx.globalCompositeOperation='lighter';const seed=calm?3:Math.floor(h.phase*22);
-        if(h.arming>0){ctx.globalAlpha=.65*h.arming;ctx.strokeStyle='#d6c4ff';ctx.lineWidth=1.8;ctx.setLineDash([4,9]);ctx.beginPath();ctx.moveTo(h.x,h.y1);ctx.lineTo(h.x,h.y2);ctx.stroke();ctx.setLineDash([])}
         const lit=Math.max(h.arming*.8,h.live?1:0);for(const y of [h.y1,h.y2])spark(ctx,'#b8a0ff',h.x,y,14+24*lit,.35+.6*lit);
         if(h.live)for(const [wide,color,alpha,rough] of [[14,'#7a4fff',.28,1],[5,'#c3a8ff',.65,1],[2,'#ffffff',1,1],[1,'#e2d4ff',.7,2.1]]){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();for(let i=0;i<=20;i++){const u=i/20;ctx.lineTo(h.x+(hash(i,seed)-.5)*20*rough*Math.sin(u*Math.PI),mix(h.y1,h.y2,u))}ctx.stroke()}
       }
       else if(h.type==='reach'&&h.delay<=0){
         const near=clamp(1-h.warn/h.full,0,1),long=h.warn>0?1:clamp((h.full2-h.active)/.12,0,1),tip=k=>[h.ox+(h.ex-h.ox)*k,h.oy+(h.ey-h.oy)*k];
-        if(h.warn>0){for(const [wide,color,a] of [[34,'#0a0210',.4],[5.4,'#0a0410',.9],[2.8,'#fff3d6',1]]){ctx.globalAlpha=a*(.6+.4*near);ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.setLineDash(wide<10?[13,10]:[]);ctx.beginPath();ctx.moveTo(h.ox,h.oy);ctx.lineTo(...tip(1));ctx.stroke()}ctx.setLineDash([]);ctx.globalCompositeOperation='lighter';spark(ctx,'#ff8fc4',h.ox,h.oy,30+40*near,.7)}
+        if(h.warn>0){ctx.globalCompositeOperation='lighter';spark(ctx,'#ff8fc4',h.ox,h.oy,30+40*near,.7)}
         else{
           const fade=clamp(h.active/.16,0,1),[x,y]=tip(long),nx=-(h.ey-h.oy),ny=h.ex-h.ox,n=Math.hypot(nx,ny)||1;ctx.globalCompositeOperation='lighter';
           for(let s=0;s<4;s++)for(const [wide,color,a] of s?[[2.2,'#ff7ab8',.8]]:[[20,'#ff2f86',.3],[9,'#ff7ab8',.6],[3.4,'#fff0f7',1]]){ctx.globalAlpha=a*fade;ctx.strokeStyle=color;ctx.lineWidth=wide;ctx.beginPath();for(let i=0;i<=22;i++){const u=i/22,w=s?Math.sin(u*Math.PI*3+s*2+(calm?0:h.phase*30))*11*Math.sin(u*Math.PI):0;ctx.lineTo(mix(h.ox,x,u)+nx/n*w,mix(h.oy,y,u)+ny/n*w)}ctx.stroke()}

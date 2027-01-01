@@ -98,7 +98,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
 
 (async()=>{
   await test('all shipped samples match the asset report and prefetch defers device/decode work',async()=>{
-    assert.equal(keys.length,33);assert.equal(Object.keys(assetReport.assets).length,keys.length);
+    assert.equal(keys.length,39);assert.equal(Object.keys(assetReport.assets).length,keys.length);
     for(const key of keys){
       const bytes=files.get(key),record=assetReport.assets[key],decoded=decodeWav(bytes);
       assert.equal(record.output,Samples.manifest[key]);assert.equal(record.bytes,bytes.length);
@@ -248,6 +248,36 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     assert.equal(sampleNodes(missing.c).length,0);
     assert.equal(oscillators(missing.c).length,2);
     missing.shot(0);assert.equal(sampleNodes(missing.c)[0].buffer.key,'primary-cannon');
+  });
+
+  await test('bloody deaths play under the explosion, vary in pitch, stay bounded and make room for speech',async()=>{
+    const {sfx}=await ready(),c=sfx.c,gore=()=>sampleNodes(c).filter(n=>n.buffer.key.startsWith('gore-'));
+    for(const [i,kind] of ['small','medium','large','boss','armor'].entries()){
+      c.currentTime=i*10;sfx.enemyBreak(kind==='large'||kind==='boss');sfx.gore(kind);
+      const node=gore().find(n=>n.buffer.key==='gore-'+kind);assert.ok(node,kind);
+      assert.equal(outputOf(node),sfx.speech,'Radio lines still lower it');
+      assert.ok(node.connections[0].gain.value>.1&&node.connections[0].gain.value<.2);
+      assert.ok(node.playbackRate.value>=.92&&node.playbackRate.value<=1.08);
+      assert.equal(sfx.cueOutput,null);
+    }
+    const from=gore().length;c.currentTime=100;for(let i=0;i<40;i++){c.currentTime=100+i*.05;sfx.gore('small')}
+    const swarm=gore().slice(from),small=swarm.filter(n=>n.buffer.key==='gore-small'),cries=swarm.filter(n=>n.buffer.key==='gore-shriek');
+    assert.ok(small.length<=18,'A swarm cannot stack one on every frame');assert.equal(cries.length,1,'Shrieks stay rare');
+    assert.ok(activeSamples(c).filter(n=>n.buffer.key==='gore-small').length<=3);
+    assert.ok(new Set(small.map(n=>n.playbackRate.value)).size>10,'Repeated kills differ');
+    const {sfx:missing}=makeFixture(url=>url.includes('/gore-')?{ok:false}:response(url));
+    missing.init();await missing.samples.prepare(missing.c);missing.enemyBreak(false);missing.gore('small');
+    assert.deepEqual(Array.from(sampleNodes(missing.c),n=>n.buffer.key),['enemy-break'],'The normal explosion never depends on them');
+  });
+
+  await test('each bloody sound follows the blood on screen and the Combat Blood switch',async()=>{
+    const game=fs.readFileSync(path.join(root,'game.js'),'utf8'),head=game.match(/function bloodBurst\([^\n]+\{\r?\n[^\n]+\n[^\n]+\n/)[0];
+    const run=(args,more={})=>{const heard=[];vm.runInNewContext(head+'}\nbloodBurst(...args)',{args,settings:{},trainingSession:null,artInspection:null,sfx:{gore:k=>heard.push(k)},...more});return heard.join()};
+    for(const [scale,kind] of [[.84,'small'],[1,'medium'],[1.24,'medium'],[1.38,'large'],[1.8,'large'],[1.9,'large'],[2.6,'boss'],[2.65,'boss'],[3.25,'boss']])assert.equal(run([0,0,scale,{}]),kind);
+    assert.equal(run([0,0,1.28,{},1]),'armor','A part comes off');
+    for(const scale of [.36,.62,.72])assert.equal(run([0,0,scale,{},1]),'','A wound is not a death');
+    assert.equal(run([0,0,1.34,{},null,null,'armor']),'armor');assert.equal(run([0,0,2.35,{},null,null,false]),'');
+    for(const more of [{settings:{combatBlood:false}},{trainingSession:{}},{artInspection:{}}])assert.equal(run([0,0,1,{}],more),'');
   });
 
   await test('Shell Burst respects the small-enemy cooldown, preserves tails and falls back independently',async()=>{
@@ -500,20 +530,23 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     }
   });
 
-  await test('A destroyed boss plays its destruction sound and any gear pickup, with no victory jingle',async()=>{
+  await test('A destroyed boss plays its bloody and destruction sounds and any gear pickup, with no victory jingle',async()=>{
     const listen=api=>{const heard=[];api.sfx.sample=key=>{heard.push(key);return true};api.sfx.voice=()=>{heard.push('synth note')};return heard};
     {
       const {api}=createNativeGame({ruleset:'streamlined-v1'});
       api.startMiniBossLab(0);api.miniBoss.intro=0;api.miniBoss.hp=0;
       const heard=listen(api);api.update(1/120);
-      assert.equal(api.miniBoss,null);assert.deepEqual(heard,['boss-destruction'],'Miniboss');
+      assert.equal(api.miniBoss,null);assert.deepEqual(heard,['gore-large','core-break'],'Scrapper tears open first');
+      for(let i=0;i<120;i++)api.update(1/120);
+      assert.deepEqual(heard.filter(key=>/gore|break|destruction/.test(key)),['gore-large','core-break','boss-destruction'],'Then its drive explodes, with no second bloody sound');
     }
     for(const mode of ['story','rush']){
       const {api}=createNativeGame();
       api.start(mode);if(mode==='story')api.makeBoss();else api.flushBossArrival();
-      const heard=listen(api);api.handleBossDefeat(api.boss);
+      const heard=listen(api);api.boss.hp=0;api.handleBossDefeat(api.boss);
       // The boss also drops gear, which keeps its own pickup sound.
-      assert.equal(api.boss,null);assert.deepEqual(heard,['boss-destruction','pickup-confirm'],mode+' boss');
+      // Redlash tears open first and its reactor explodes a moment later; the other bosses explode at once.
+      assert.equal(api.boss,null);assert.deepEqual(heard,['gore-boss',heard.includes('core-break')?'core-break':'boss-destruction','pickup-confirm'],mode+' boss');
       heard.length=0;api.completeRun();
       assert.deepEqual(heard,mode==='story'?['last-signal']:[],mode+' run complete');
     }
@@ -657,7 +690,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
       field.shots.push({x:200,y:100,r:3,vx:10000,vy:0,d:1,pierce:0});
       field.update(.02);
       assert.equal(field.kills,lethal?1:0);
-      assert.deepEqual(cues,lethal?['field-impact','enemy-break']:['field-impact'],'Only a killing shot adds Shell Burst');
+      assert.deepEqual(cues,lethal?['field-impact','gore-small','enemy-break']:['field-impact'],'Only a killing shot adds Shell Burst and its bloody half');
     }
     const iris=createNativeGame().api,openCues=[];
     iris.sfx.sample=key=>{openCues.push(key);return true};
@@ -698,7 +731,7 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     api.damageWeakNode(enemy,node,0);assert.deepEqual(heard,[],'Zero damage has no core-hit sample');
     api.damageWeakNode(enemy,node,1);assert.deepEqual(heard,['core-hit']);heard.length=0;
     assert.equal(api.damageBossArmor(enemy,{y:enemy.y,d:1}),true);assert.deepEqual(heard,['armor-hit']);heard.length=0;
-    api.damageWeakNode(enemy,node,node.hp+1);assert.deepEqual(heard,['core-break'],'Lethal core damage emits one break, without core-hit');heard.length=0;
+    api.damageWeakNode(enemy,node,node.hp+1);assert.deepEqual(heard,['gore-armor','core-break'],'Lethal core damage emits one break, without core-hit');heard.length=0;
     api.player.inv=0;api.player.shield=1;const hp=api.player.hp;api.damage(1);
     assert.equal(api.player.hp,hp);assert.deepEqual(heard,['shield-hit']);heard.length=0;
     api.player.inv=0;api.damage(1);assert.equal(api.player.hp,hp-1);assert.deepEqual(heard,['hull-hit']);heard.length=0;
@@ -707,16 +740,16 @@ async function test(name,work){await work();passed++;console.log('PASS '+name)}
     api.player.charge=.1;api.releaseCharge();
     assert.deepEqual(heard,[],'Rejected shots do not fire the cannon');
     api.player.charge=.24;api.releaseCharge();assert.deepEqual(heard,['charged-cannon-discharge']);heard.length=0;
-    enemy.hp=0;api.update(1/120);
-    assert.equal(heard.filter(k=>k==='boss-destruction').length,1,'Elite defeat plays once');heard.length=0;
+    enemy.hp=0;api.update(1/120);for(let i=0;i<120;i++)api.update(1/120); // Scrapper explodes a moment after it tears open.
+    assert.equal(heard.filter(k=>k==='boss-destruction').length,1,'Elite defeat plays once');assert.equal(heard.filter(k=>k==='gore-large').length,1);heard.length=0;
     api.beginApexArrival();assert.deepEqual(heard,[],'Apex arrival adds no alarm sample');assert.equal(api.bossAudioFade.phase,'out');
     assert.equal(JSON.stringify([...storage]),privateStorage,'Read-only lab events leave private profile storage unchanged');
     for(const mode of ['story','rush']){
       const run=createNativeGame().api;
       run.sfx.sample=key=>{heard.push(key);return true};run.start(mode);
       if(mode==='story')run.makeBoss();else run.flushBossArrival();
-      heard.length=0;run.handleBossDefeat(run.boss);
-      assert.equal(heard.filter(k=>k==='boss-destruction').length,1,'Apex defeat plays once');
+      heard.length=0;run.boss.hp=0;run.handleBossDefeat(run.boss);
+      assert.equal(heard.filter(k=>k==='gore-boss').length,1,'Apex defeat plays once');assert.equal(heard.filter(k=>k==='boss-destruction'||k==='core-break').length,1);
       heard.length=0;run.completeRun();run.completeRun();
       assert.equal(heard.filter(k=>k==='last-signal').length,mode==='story'?1:0,'Radio exchange is exclusive to Story completion');
     }

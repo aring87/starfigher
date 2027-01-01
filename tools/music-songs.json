@@ -139,6 +139,138 @@
     }
    }
   },
+  "starfighter-chase-1": {
+   "kind": "level",
+   "original": "Starfighter Chase.wav",
+   "file": "music/starfighter-chase-1.ogg",
+   "made": {
+    "bytes": 1482728,
+    "sha256": "448f81ec48fdebc78a8f16ce7cb8f6274dd3d3d9f341907c632465edf38d22af",
+    "seconds": 91.56,
+    "channels": 2,
+    "gain": 1.81,
+    "loudness": -13.59,
+    "peak": -1.89,
+    "match": 0.9893,
+    "kbps": 130,
+    "master": {
+     "seconds": 91.56,
+     "channels": 2,
+     "loudness": -15.41,
+     "peak": -3.93
+    }
+   }
+  },
+  "starfighter-chase-2": {
+   "kind": "level",
+   "original": "Starfighter Chase (1).wav",
+   "file": "music/starfighter-chase-2.ogg",
+   "made": {
+    "bytes": 1345549,
+    "sha256": "052867774379010cdb2ef3b56e341294e8bad47b4405c0446d60d5135fdea971",
+    "seconds": 83.08,
+    "channels": 2,
+    "gain": 1.27,
+    "loudness": -13.59,
+    "peak": -2.72,
+    "match": 0.9918,
+    "kbps": 130,
+    "master": {
+     "seconds": 83.08,
+     "channels": 2,
+     "loudness": -14.87,
+     "peak": -4.09
+    }
+   }
+  },
+  "starfighter-chase-3": {
+   "kind": "level",
+   "original": "Starfighter Chase (2).wav",
+   "file": "music/starfighter-chase-3.ogg",
+   "made": {
+    "bytes": 1548096,
+    "sha256": "839db450d18781f54ce55e0b4861f82da206b250f6c677a2a2f50dc25e215b7e",
+    "seconds": 95.6,
+    "channels": 2,
+    "gain": 1.51,
+    "loudness": -13.6,
+    "peak": -2.23,
+    "match": 0.9875,
+    "kbps": 130,
+    "master": {
+     "seconds": 95.6,
+     "channels": 2,
+     "loudness": -15.11,
+     "peak": -4.08
+    }
+   }
+  },
+  "hyperspace-dash-1": {
+   "kind": "level",
+   "original": "Hyperspace Dash.wav",
+   "file": "music/hyperspace-dash-1.ogg",
+   "made": {
+    "bytes": 2266043,
+    "sha256": "7e3d8efbb1ff82f3caf1fbe9e9b677bf3ed738c4d91c2cc5302dad0969718d61",
+    "seconds": 139.96,
+    "channels": 2,
+    "gain": 1.48,
+    "loudness": -13.59,
+    "peak": -2.26,
+    "match": 0.9907,
+    "kbps": 130,
+    "master": {
+     "seconds": 139.96,
+     "channels": 2,
+     "loudness": -15.08,
+     "peak": -4.55
+    }
+   }
+  },
+  "hyperspace-dash-2": {
+   "kind": "level",
+   "original": "Hyperspace Dash (1).wav",
+   "file": "music/hyperspace-dash-2.ogg",
+   "made": {
+    "bytes": 1071678,
+    "sha256": "9b5e7e2461933df123d79737005d8a300af70db31a21e18213227745f9042650",
+    "seconds": 66.16,
+    "channels": 2,
+    "gain": 1.93,
+    "loudness": -13.59,
+    "peak": -2.52,
+    "match": 0.99,
+    "kbps": 130,
+    "master": {
+     "seconds": 66.16,
+     "channels": 2,
+     "loudness": -15.53,
+     "peak": -4.41
+    }
+   }
+  },
+  "hyperspace-dash-3": {
+   "kind": "level",
+   "original": "Hyperspace Dash (2).wav",
+   "file": "music/hyperspace-dash-3.ogg",
+   "made": {
+    "bytes": 1326743,
+    "sha256": "285bd25a2b8669fec43216d8db2cd504fb65f62631e2d7a4611d12ee4becbe42",
+    "seconds": 81.92,
+    "channels": 2,
+    "gain": 1.83,
+    "loudness": -13.59,
+    "peak": -1.75,
+    "match": 0.9876,
+    "kbps": 130,
+    "master": {
+     "seconds": 81.92,
+     "channels": 2,
+     "loudness": -15.43,
+     "peak": -4.18
+    }
+   }
+  },
   "boss15": {
    "kind": "boss",
    "original": "boss.wav",

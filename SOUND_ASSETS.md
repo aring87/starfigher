@@ -32,6 +32,12 @@ The [sample bank](sfx-samples.js) loads seven MP3s and twenty-six WAVs. The main
 | Prism Beam · Gravity Well (F) | sustained-beam-gravity-well.wav |
 | Beam overheat · Boiler Vent (F) | beam-overheat-boiler-vent.wav |
 | Elite, Apex or epic boss destroyed | boss-destruction-004.mp3 |
+| Small enemy dies, under its explosion · Small enemy pops | gore-small.mp3 |
+| Medium enemy dies, under its explosion · Medium enemy bursts | gore-medium.mp3 |
+| Elite or guardian dies, under its explosion · Big enemy torn open, guts brought forward | gore-large-002.mp3 |
+| Boss dies, under its explosion · Boss blows apart, guts brought forward | gore-boss-002.mp3 |
+| Now and then with a small or medium kill · Enemy’s last shriek | gore-shriek.mp3 |
+| A bleeding part comes off an enemy or boss · Armor ripped off | gore-armor.mp3 |
 | Story completion after the ending | last-signal-003.mp3 |
 | Gear received | pickup-confirm.wav |
 | Combat powerup · Bit Rush (D) | combat-powerup-bit-rush.wav |
@@ -125,11 +131,22 @@ The game shuffles three separate lists. Every song in a list plays once before a
 
 | List | Songs | Files |
 | --- | ---: | --- |
-| Levels | 17 | `music/level1.mp3` to `level10.mp3`, `level11.ogg` to `level16.ogg` and `galaxy-groove.ogg` |
+| Levels | 23 | `music/level1.mp3` to `level10.mp3`, `level11.ogg` to `level16.ogg`, `galaxy-groove.ogg`, `starfighter-chase-1.ogg` to `starfighter-chase-3.ogg` and `hyperspace-dash-1.ogg` to `hyperspace-dash-3.ogg` |
 | Bosses | 14 | `music/bosses/`: `boss1.mp3`, `boss3.mp3`, `boss4.mp3`, `boss11.mp3` to `boss14.mp3`, `boss15.ogg` to `boss19.ogg`, `deep-space-808.ogg` and `galactic-house.ogg` |
 | Secret bosses | 6 | `music/epic/`: `epic1.mp3`, `epic2.mp3`, `epic4.mp3` to `epic6.mp3` and `epic7.ogg` |
 
 `epic3.mp3` was the same recording as `epic1.mp3`, so it was deleted. The other songs keep their numbers.
+
+### Songs added on January 1, 2027
+
+| Supplied file | Game file | Length | Volume change |
+| --- | --- | ---: | ---: |
+| Starfighter Chase.wav | music/starfighter-chase-1.ogg | 1:32 | +1.8 dB |
+| Starfighter Chase (1).wav | music/starfighter-chase-2.ogg | 1:23 | +1.3 dB |
+| Starfighter Chase (2).wav | music/starfighter-chase-3.ogg | 1:36 | +1.5 dB |
+| Hyperspace Dash.wav | music/hyperspace-dash-1.ogg | 2:20 | +1.5 dB |
+| Hyperspace Dash (1).wav | music/hyperspace-dash-2.ogg | 1:06 | +1.9 dB |
+| Hyperspace Dash (2).wav | music/hyperspace-dash-3.ogg | 1:22 | +1.8 dB |
 
 ### Songs added on December 24, 2026
 

@@ -10,6 +10,7 @@
   const preferences = window.STARFIGHTER_SETTINGS = {
     reducedMotion: read('starfighterReducedMotion', window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false),
     clearCombat: read('starfighterClearCombat', false),
+    combatBlood: read('starfighterCombatBlood', true),
     collisionGuide: read('starfighterCollisionGuide', false)
   };
   const dialog = document.querySelector('#flight-deck');
@@ -20,6 +21,7 @@
   for (const [id, key, storage] of [
     ['reduced-motion', 'reducedMotion', 'starfighterReducedMotion'],
     ['clear-combat', 'clearCombat', 'starfighterClearCombat'],
+    ['combat-blood', 'combatBlood', 'starfighterCombatBlood'],
     ['collision-guide', 'collisionGuide', 'starfighterCollisionGuide']
   ]) {
     const input = document.getElementById(id);

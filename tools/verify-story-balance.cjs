@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const file=path.join(__dirname,'verify-game.cjs');let support=fs.readFileSync(file,'utf8');support=support.slice(0,support.indexOf('\ntest('));
 support=support.replace('spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,',`spawnLevelOneBeat, levelOneTimeline, levelOnePostMiniTimeline,
-    combatProgressionCaps,enforceCombatProgression,fireForceLaser,updateForceFireCadence,queuePressureLance,updateHostileShot,fireWall,bossAttack,finishEncounterAttack,drawHostileShot,drawWallWarnings,
+    combatProgressionCaps,enforceCombatProgression,fireForceLaser,updateForceFireCadence,queuePressureLance,updateHostileShot,fireWall,bossAttack,finishEncounterAttack,drawHostileShot,drawHostileWarning,drawWallWarnings,
     get retrofits(){return tacticalRetrofits},get settings(){return settings},
     // Authored post-elite arrivals bypass the ordinary spawn timer. Isolate the requested attacker.
     quietStory(level=2){wave=level;bossLab=false;miniBoss=boss=null;enemies=[];shots=[];enemyShots=[];pickups=[];stageHazards=[];miniBossSpawned=true;stageIntro=0;stagePostEliteClock=0;stageEncounterCursor=1;stageApexIntro=-1;stageHazardClock=999;spawn=999;t=0;player.inv=0;},
@@ -55,6 +55,6 @@ check('wall attack announces a fixed broad gap away from the parked fighter and 
   const{api}=fresh(4);kit(api);api.fireWall(api.player.y,210);const wall=api.enemyShots[0];assert.ok(Math.abs(wall.gapY-api.player.y)>=105);assert.equal(wall.gapHalf,70);assert.ok(api.enemyShots.every(b=>b.wall&&b.piercing&&b.warn===.8));const gap=wall.gapY;api.keys.add('ArrowUp');step(api,.4);api.keys.clear();assert.equal(wall.gapY,gap);assert.equal(wall.x,api.logicalSize[0]+12);assert.ok(wall.warn>0);assert.equal(api.player.hp,3);api.draw()
 });
 check('amber render paths remain drawable with Reduced Motion and Clear Combat',()=>{
-  const{api}=fresh();kit(api);api.settings.reducedMotion=true;api.settings.clearCombat=true;const e=caster(api);api.queuePressureLance(e);api.drawingContext.trace=[];api.draw();assert.ok(api.drawingContext.trace.some(r=>r.op==='setLineDash')||api.drawingContext.trace.some(r=>r.op==='lineTo'&&r.args[0]===api.player.x));step(api,.7);api.draw();assert.ok(api.enemyShots.some(b=>b.pressureLance&&b.warn===0))
+  const{api}=fresh();kit(api);api.settings.reducedMotion=true;api.settings.clearCombat=true;const e=caster(api);api.queuePressureLance(e);api.drawingContext.trace=[];api.drawHostileWarning(api.enemyShots.at(-1));assert.ok(api.drawingContext.trace.some(r=>r.op==='fillRect'));assert.ok(!api.drawingContext.trace.some(r=>r.op==='lineTo'));api.draw();step(api,.7);api.draw();assert.ok(api.enemyShots.some(b=>b.pressureLance&&b.warn===0))
 });
 const report=results.map(name=>'PASS '+name).join('\n')+`\n\n${results.length} checks passed, 0 failures.\n`;fs.writeFileSync(path.join(__dirname,'..','artifacts','story-balance-verification.txt'),report);console.log(report.split('\n').at(-2));

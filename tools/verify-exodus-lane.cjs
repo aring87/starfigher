@@ -46,6 +46,10 @@ test('the evacuation art loads and Redlash draws finite geometry from the first 
       art.glow(view)
     }
   }
+  for(const calm of [false,true])for(const burst of [0,.4,.23,.01]){
+    art.hazard(ctx,{type:'drum',x:400,y:200,rot:.9,full:.75,fuse:.23,flash:0,burst,reach:98},{now:4},{},{calm,clear:calm});
+  }
+  assert.ok(seen.has('assets/story/exodus/propellant.png'));
   assert.equal(loads.size,count,'no unprepared art during flight');
   for(const name of loads)assert.ok(fs.statSync(path.join(root,name)).size>800,name);
   for(const name of loads)if(name.endsWith('-v314.webp'))assert.ok(seen.has(name),name);
@@ -74,6 +78,29 @@ test('lifepods follow her like a string, a hit lets them go, and they can be pic
   const gather=()=>{for(const q of s.pods){run(a,()=>q.state==='held',()=>{p.inv=1;p.x=q.x;p.y=q.y;calm()},6);assert.equal(q.state,'held')}};gather();
   p.x=400;p.y=270;run(a,()=>false,()=>{p.inv=1;calm()},2);for(const q of s.pods)assert.ok(Math.hypot(q.x-p.x,q.y-p.y)<150,'It keeps up');
   p.shield=0;p.hp-=1;run(a,()=>false,calm,.1);assert.equal(s.pods.filter(q=>q.state==='drift').length,4);run(a,()=>false,()=>{p.inv=1;p.x=60;p.y=60;calm()},3);for(const q of s.pods)assert.ok(q.x>30&&q.x<960&&q.y>30&&q.y<510,'It stays in reach');gather();assert.equal(s.pods.length,4,'None is ever lost');
+});
+test('tow spacing survives a turn at the edge and a drop resets the pickup size',()=>{
+  const {a}=lab(53),s=still(a),p=a.player;
+  p.x=402;p.y=241;
+  a.addPod(4);
+  const [sx,sy]=s.art.ferryGap(s.now,p.y,a.settings.reducedMotion);
+  for(const pod of s.pods){
+    assert.ok(Math.abs(pod.x-sx)<=14&&Math.abs(pod.y-sy)<=14,'Launch follows the moving fracture without a draw');
+    Object.assign(pod,{x:p.x,y:p.y,wait:0,vx:0,vy:0})
+  }
+  const move=()=>{p.inv=1;a.stageHazards.length=a.enemies.length=a.enemyShots.length=0};
+  const check=()=>{
+    let prev=p;
+    for(const pod of s.pods){
+      assert.equal(pod.state,'held');
+      assert.ok(Math.hypot(pod.x-prev.x,pod.y-prev.y)>=(prev===p?53:22));
+      assert.ok(pod.x>0&&pod.y>0&&pod.y<540&&pod.link===1);prev=pod
+    }
+  };
+  run(a,()=>false,move,1);check();
+  p.x=40;run(a,()=>false,move,1);check();
+  p.shield=0;p.hp--;run(a,()=>false,move,.4);
+  assert.ok(s.pods.every(pod=>pod.state==='drift'&&!pod.link))
 });
 test('a shuttle takes the pods she leads to it, and the last one takes everybody else',()=>{
   const {a}=lab(50),s=still(a),p=a.player;a.addPod(3);const calm=()=>{a.stageHazards.length=a.enemies.length=a.enemyShots.length=0;p.inv=1};for(const q of s.pods)run(a,()=>q.state==='held',()=>{p.x=q.x;p.y=q.y;calm()},6);
