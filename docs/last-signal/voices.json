@@ -1,0 +1,5592 @@
+[
+ {
+  "line": 1,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Deck crew",
+  "text": "Get it off me!",
+  "file": "voices/001.ogg",
+  "version": "1B",
+  "seconds": 1.08,
+  "sha256": "18357109c9f970e922fd973306fdb641eb615b43dd4e466acc8a235c61336a90"
+ },
+ {
+  "line": 2,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Deck crew",
+  "text": "Go! The big one just swallowed Kite Station!",
+  "file": "voices/002.ogg",
+  "version": "1A",
+  "seconds": 3.12,
+  "sha256": "0f2587c0a431a554d08b4dd230a127f8bb687ee58b2cc52d8bc5e897bf4fe320"
+ },
+ {
+  "line": 3,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "My sister’s on Kite!",
+  "file": "voices/003.ogg",
+  "version": "1A",
+  "seconds": 1.53,
+  "sha256": "b6bf7d931dcb0dbe0d65f7cb15275b0859a34929beaba47ceb139e215e891b40"
+ },
+ {
+  "line": 4,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Flight Control",
+  "text": "Kite Station’s gone, Peregrine. There’s nobody alive in there.",
+  "file": "voices/004.ogg",
+  "version": "1A",
+  "seconds": 3.55,
+  "sha256": "25e4a75b6c85ba0422fd4284b6cc1c9e53675a29e8960f1b80f6081098096cde"
+ },
+ {
+  "line": 5,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Flight Control",
+  "text": "All ships, keep running! Nobody stops! Nobody turns back!",
+  "file": "voices/005.ogg",
+  "version": "1A",
+  "seconds": 4.01,
+  "sha256": "4b5dd662e4be6bb7fd5e39694a7277d124ff2a5ff0f0016f910255d57a89f57b"
+ },
+ {
+  "line": 6,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Peregrine. Turning back.",
+  "file": "voices/006.ogg",
+  "version": "1A",
+  "seconds": 1.74,
+  "sha256": "c5d9f91cbc2d46472d803ef34ba8672b166db74d773a95fce58f5348e52cf2eb"
+ },
+ {
+  "line": 7,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Dr. Sen",
+  "text": "This is Dr. Sen! That ship’s a prototype! It isn’t finished!",
+  "file": "voices/007.ogg",
+  "version": "1A",
+  "seconds": 4.09,
+  "sha256": "a2d621e40790f8812dc32cb6ad52cf7afc7ebd4ec7fb77d32242c1e5a3cf8176"
+ },
+ {
+  "line": 8,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Do the guns work?",
+  "file": "voices/008.ogg",
+  "version": "1A",
+  "seconds": 0.91,
+  "sha256": "e5ea733a591fb6308fe7847d787850146dd19081402f66567821daff6095bdb2"
+ },
+ {
+  "line": 9,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Dr. Sen",
+  "text": "Yes!",
+  "file": "voices/009.ogg",
+  "version": "1A",
+  "seconds": 0.77,
+  "sha256": "c8aa80f72460f323d751c6ebb382059ff5b6b2e5fefbed7f75bd5d575765fae5"
+ },
+ {
+  "line": 10,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Then it’s finished.",
+  "file": "voices/010.ogg",
+  "version": "1A",
+  "seconds": 1.21,
+  "sha256": "91bc3952f465664e0a759225df79e57c71145ecdbf7f8795e9edfff6179fe551"
+ },
+ {
+  "line": 11,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Flight Control",
+  "text": "They’re on the passenger windows! Shoot them off the glass!",
+  "file": "voices/011.ogg",
+  "version": "1A",
+  "seconds": 2.88,
+  "sha256": "2f459590c316d9d5dc02a5acb260b03678b8e804df71b696314ba37686d68e50"
+ },
+ {
+  "line": 12,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "I’ve got survivors in tow. Shuttles, show me a green ring!",
+  "file": "voices/012.ogg",
+  "version": "1A",
+  "seconds": 3.7,
+  "sha256": "f1a800f9b7793a4ddbdce0aaef867968d7cf1092912f875939c16bef295f2dd4"
+ },
+ {
+  "line": 13,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Dr. Sen",
+  "text": "Something huge just went under the convoy! It’s after the hospital ship!",
+  "file": "voices/013.ogg",
+  "version": "1A",
+  "seconds": 3.62,
+  "sha256": "bd109eb4c687a08d44995c5d4c37ebb2868f9ecd6e08d20a7848ca06c99c2c96"
+ },
+ {
+  "line": 14,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Mercy Four",
+  "text": "This is Mercy Four! Four hundred patients aboard, and it’s got us by the tail!",
+  "file": "voices/014.ogg",
+  "version": "1A",
+  "seconds": 4.5,
+  "sha256": "56fd6a12f46dcb485df252cb91c8b8d819cf6babc8d2e5d4b57378c9312282f6"
+ },
+ {
+  "line": 15,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Hold steady, Mercy Four. I’m cutting that arm off.",
+  "file": "voices/015.ogg",
+  "version": "1A",
+  "seconds": 3.15,
+  "sha256": "990790f804a7b1a930532f32bd3be1db88d0b8753e81592f0edfb60619450adc"
+ },
+ {
+  "line": 16,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Mercy Four. Follow my lights.",
+  "file": "voices/016.ogg",
+  "version": "1A",
+  "seconds": 2.06,
+  "sha256": "77b1503d1e08bb3b60ad21a172d759a7d58437696b98f6c64286bcc7dcdb1600"
+ },
+ {
+  "line": 17,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Mercy Four",
+  "text": "Right behind you, Peregrine.",
+  "file": "voices/017.ogg",
+  "version": "1A",
+  "seconds": 1.64,
+  "sha256": "0444b911177c108ed564f4d4f85e54c8a83ff41c647b125eb5eee524b3f165c7"
+ },
+ {
+  "line": 18,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "The big one just killed its own warship!",
+  "file": "voices/018.ogg",
+  "version": "1B",
+  "seconds": 2.35,
+  "sha256": "70f1ab10f2ff5dfa0af615a751323e966204c54a1639616a5003830a251ac334"
+ },
+ {
+  "line": 19,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Mara",
+  "text": "Kira, don’t shoot the big one! I’m in it!",
+  "file": "voices/019.ogg",
+  "version": "1A",
+  "seconds": 2.52,
+  "sha256": "d5a0457b0532262a424909388047c7cd370dad47f31c0cb0394e7db8545efd23"
+ },
+ {
+  "line": 20,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Mara? You’re alive?",
+  "file": "voices/020.ogg",
+  "version": "1A",
+  "seconds": 2.08,
+  "sha256": "a2c30b55a6e9723c0ebbbd2f621b0e031f6aca319e42559fe46e09abd0e3b232"
+ },
+ {
+  "line": 21,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Mara",
+  "text": "I climbed up into its head! I’m hitting everything with a wrench!",
+  "file": "voices/021.ogg",
+  "version": "1B",
+  "seconds": 3.47,
+  "sha256": "5d14949a2ca06148718e003c941ca9f3169e638717aab14834a830474e2edfd8"
+ },
+ {
+  "line": 22,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Conductor",
+  "text": "Carrier Nine, you are confused. Come back to us.",
+  "file": "voices/022.ogg",
+  "version": "1B",
+  "seconds": 3.54,
+  "sha256": "4c20fb0a44185e51a49697c8f2e66e1540779e0e373b5212c35276b2ba6b58fb"
+ },
+ {
+  "line": 23,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Mara",
+  "text": "It’s turning! Kira, I can’t stop it!",
+  "file": "voices/023.ogg",
+  "version": "1B",
+  "seconds": 2.92,
+  "sha256": "a413b1c66f36a9b13910ae7f54e8cd8ae754441c1e098d4ffbe29ffd2834ce76"
+ },
+ {
+  "line": 24,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Dr. Sen",
+  "text": "That voice is the Conductor. It gives the orders to every monster they have.",
+  "file": "voices/024.ogg",
+  "version": "1A",
+  "seconds": 3.86,
+  "sha256": "87d71584cf9d2ed9d6af79903bfe2190610883494f95c679f0ec33902d6ec901"
+ },
+ {
+  "line": 25,
+  "mission": "Mission 1: Exodus Lane",
+  "who": "Kira",
+  "text": "Hang on, Mara. I’m coming to get you.",
+  "file": "voices/025.ogg",
+  "version": "1A",
+  "seconds": 2.31,
+  "sha256": "91fd86d097bfaefd00beefb5027d81faa9f867eed63339a0bf9310754b8bf02e"
+ },
+ {
+  "line": 26,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "It’s sewing its arm back on!",
+  "file": "voices/026.ogg",
+  "version": "1B",
+  "seconds": 1.94,
+  "sha256": "cf547870fb26d4a2582a590338c6d5282e22348da2dfdd5aa6997424f745f62e"
+ },
+ {
+  "line": 27,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "With pieces of the crew. Stop it!",
+  "file": "voices/027.ogg",
+  "version": "1B",
+  "seconds": 2.21,
+  "sha256": "6f42b43de07ae2b666e144ba85fe23d9064e9d9973000a3c6e07dcd1d5863fd5"
+ },
+ {
+  "line": 28,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "Gladly.",
+  "file": "voices/028.ogg",
+  "version": "1B",
+  "seconds": 0.91,
+  "sha256": "da90aacb6d701d5b9fe2c9bed0b5788c2ffdc348798b274f9a77fd2dc833556e"
+ },
+ {
+  "line": 29,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Mara",
+  "text": "Kira, I’m in the station greenhouse. It’s jammed right behind its eye.",
+  "file": "voices/029.ogg",
+  "version": "1B",
+  "seconds": 4.1,
+  "sha256": "c73d0e55f55cb9b1d1ce8a5abcf121dfb901072cccc9a4215ff818206da5dbbd"
+ },
+ {
+  "line": 30,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "Are you hurt?",
+  "file": "voices/030.ogg",
+  "version": "1A",
+  "seconds": 0.73,
+  "sha256": "d8381c3043b1a4a93079d26eb7ff8ece020841d24d8d859907e06b090ceba444"
+ },
+ {
+  "line": 31,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Mara",
+  "text": "No. And I’ve got your gun camera on my screen. I can see what you see.",
+  "file": "voices/031.ogg",
+  "version": "1B",
+  "seconds": 4.18,
+  "sha256": "626615db7d4fbe1742a1029efc94dd9d167ce914cd152b1f19ff03615829d650"
+ },
+ {
+  "line": 32,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "So this is where our fleet went.",
+  "file": "voices/032.ogg",
+  "version": "1A",
+  "seconds": 2.37,
+  "sha256": "2032057a97f39f08f21355aa7ba18716c2ce30354d0648b889ceb818c69fc017"
+ },
+ {
+  "line": 33,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "The Meridian was the best ship we had. It lasted nine minutes.",
+  "file": "voices/033.ogg",
+  "version": "1A",
+  "seconds": 3.71,
+  "sha256": "33bbd5144876763941883278a1b6e6abb18ae3f85f756feb9a911677e4c22e65"
+ },
+ {
+  "line": 34,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "What do they want with whole cities?",
+  "file": "voices/034.ogg",
+  "version": "1A",
+  "seconds": 1.94,
+  "sha256": "a4bfa4c3ca9854e2f9de22740521ae23de45269b16cd3eafe87a7771bf28c4c3"
+ },
+ {
+  "line": 35,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "Nobody knows. Those carriers have swallowed more than a hundred.",
+  "file": "voices/035.ogg",
+  "version": "1A",
+  "seconds": 3.35,
+  "sha256": "7f6d4af24bc68c01e2eb176ddee3cc3ba25278e0d4384ed8d2a76ee31c5f69fd"
+ },
+ {
+  "line": 36,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "Has anybody ever come back out?",
+  "file": "voices/036.ogg",
+  "version": "1A",
+  "seconds": 1.81,
+  "sha256": "b8e5e36b3fc266d0cb06fac7d788c5bb1c2bc76de670315c713d2c6c0a154d77"
+ },
+ {
+  "line": 37,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "Your sister’s the first one who ever called.",
+  "file": "voices/037.ogg",
+  "version": "1A",
+  "seconds": 2.15,
+  "sha256": "f826f14e4f5cf1b24907f26166b37ec2e11332508da7be306fce9ad127462397"
+ },
+ {
+  "line": 38,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "I still have the codes to that blast door. Shoot the two yellow bolts!",
+  "file": "voices/038.ogg",
+  "version": "1A",
+  "seconds": 3.35,
+  "sha256": "26be7378353d116d179798ba3b9d736dadd077d078aa3bb79fe86a775fba2c88"
+ },
+ {
+  "line": 39,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "Not yet! Wait until its arm is in the doorway!",
+  "file": "voices/039.ogg",
+  "version": "1A",
+  "seconds": 2.43,
+  "sha256": "5f9f7ec991b5463308aa4359da3255e4947a7bdd990d8a2e210ebc9780de3e8e"
+ },
+ {
+  "line": 40,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "Got you!",
+  "file": "voices/040.ogg",
+  "version": "1A",
+  "seconds": 0.69,
+  "sha256": "c0c9f36c768accb9444036b088d6e50db08533e75db7770d9b0b6d563a8f24c0"
+ },
+ {
+  "line": 41,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "Its heart’s wide open! Hit it!",
+  "file": "voices/041.ogg",
+  "version": "1A",
+  "seconds": 1.86,
+  "sha256": "e76f12ffeed7641a9e23c6ac791c1c6e684f1449b843e050245fdc84cf0c2651"
+ },
+ {
+  "line": 42,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "There’s an iron spike in here. It’s longer than my ship!",
+  "file": "voices/042.ogg",
+  "version": "1A",
+  "seconds": 3.55,
+  "sha256": "dd74f5f66b63ad1f5e0fcac6ee572cf2735ad20b91f0e238e96f634a44a5f6f6"
+ },
+ {
+  "line": 43,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "That’s part of a collar. The spike goes through the skull, into the brain.",
+  "file": "voices/043.ogg",
+  "version": "1A",
+  "seconds": 3.98,
+  "sha256": "12162230e09ea68571c35171ab7627948c03eceb2ee636c3492dc4eab02fcb5e"
+ },
+ {
+  "line": 44,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Kira",
+  "text": "So that’s how the Conductor makes them obey.",
+  "file": "voices/044.ogg",
+  "version": "1A",
+  "seconds": 2.48,
+  "sha256": "9817c04b5651bac2f25550eb83a572c424a6530f2274c5333d6964a1846f107b"
+ },
+ {
+  "line": 45,
+  "mission": "Mission 2: Shattered Meridian",
+  "who": "Dr. Sen",
+  "text": "There’s a delivery tag on it. They come in by train. Cinder Rail.",
+  "file": "voices/045.ogg",
+  "version": "1A",
+  "seconds": 3.31,
+  "sha256": "171d4d7ec746d9438e495d46df5a59a2779044f0ad5447837172485ed352bb4a"
+ },
+ {
+  "line": 46,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "That train delivers the collars.",
+  "file": "voices/046.ogg",
+  "version": "1A",
+  "seconds": 1.86,
+  "sha256": "8e81b9d70a9e7624f069b6c321bac1977ae1f904078e0d08c24fd316124338a9"
+ },
+ {
+  "line": 47,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Mara",
+  "text": "Kira, are you robbing a train?",
+  "file": "voices/047.ogg",
+  "version": "1B",
+  "seconds": 2.21,
+  "sha256": "9ff1ac6fc76493e5e577fff8785f306f1b54f8284cd29bf673b9b763362250d9"
+ },
+ {
+  "line": 48,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "Only the last car.",
+  "file": "voices/048.ogg",
+  "version": "1B",
+  "seconds": 1.5,
+  "sha256": "cfdc8d441e2a6a97051636eb2dd2c7bc02fe14e3092322d353290fe5995c3a2b"
+ },
+ {
+  "line": 49,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "Every guard on that train is watching the last car. I want to know why.",
+  "file": "voices/049.ogg",
+  "version": "1A",
+  "seconds": 3.88,
+  "sha256": "6d09e57ebac4e7cb4a6b556d9bf132463974cbfe9fb5a5e7105f4970ab179229"
+ },
+ {
+  "line": 50,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "These tracks run straight into the sea!",
+  "file": "voices/050.ogg",
+  "version": "1A",
+  "seconds": 2.18,
+  "sha256": "7143119db82e5256296da5e605d8bfd823e506e1c2661733294638cf3e50f379"
+ },
+ {
+  "line": 51,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Mara",
+  "text": "Four of them on the roof! They’re coming for you!",
+  "file": "voices/051.ogg",
+  "version": "1A",
+  "seconds": 2.32,
+  "sha256": "35c88d3bbf60ddafa7c28125563ff875a52cb2ae2ee6e54f68870893d7f0d132"
+ },
+ {
+  "line": 52,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "Sen, what’s in those buckets?",
+  "file": "voices/052.ogg",
+  "version": "1A",
+  "seconds": 1.86,
+  "sha256": "3171c8ce7104f85a0b2cee5f9cd0100ff28d6729e552e0babe2de862a8351285"
+ },
+ {
+  "line": 53,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "Molten glass. Shoot the chain and drop one on them!",
+  "file": "voices/053.ogg",
+  "version": "1A",
+  "seconds": 2.94,
+  "sha256": "39db108bc703bb5397bcfac99b730ae09d163d17b8b4751c745f22ab59c97616"
+ },
+ {
+  "line": 54,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "Four heartbeats. Still going.",
+  "file": "voices/054.ogg",
+  "version": "1A",
+  "seconds": 2.1,
+  "sha256": "387df7b31a36c15cee9ea6c853b106704ecd170115ca6890213b69ac2dc5c228"
+ },
+ {
+  "line": 55,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "Count again.",
+  "file": "voices/055.ogg",
+  "version": "1A",
+  "seconds": 1.08,
+  "sha256": "6dbfa832196ec6f6c6a47a3709a63e973c4bc93bf165f5342972ecd906b69e21"
+ },
+ {
+  "line": 56,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "That last car is far too heavy for spare parts.",
+  "file": "voices/056.ogg",
+  "version": "1B",
+  "seconds": 2.91,
+  "sha256": "6c698cbf1c3c4c9041999c33a5b4bbc8e41debb0a4fb19a2a58627e9bac1d291"
+ },
+ {
+  "line": 57,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "It’s breathing. There’s something alive in there!",
+  "file": "voices/057.ogg",
+  "version": "1A",
+  "seconds": 2.85,
+  "sha256": "45b02db1c83295d8905281786950b3ad475c7e91fadbfce1676843cace5e953c"
+ },
+ {
+  "line": 58,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "Spindle wants that car! Break its crown!",
+  "file": "voices/058.ogg",
+  "version": "1A",
+  "seconds": 2.48,
+  "sha256": "31802cf5af769bb54a20daefb4adcd3b5e5d28b51578c73612d1cfee4adf235f"
+ },
+ {
+  "line": 59,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Mara",
+  "text": "The bridge is out! Kira, that train’s going in the water!",
+  "file": "voices/059.ogg",
+  "version": "1A",
+  "seconds": 3.04,
+  "sha256": "beb953aae8297e56fd23611d8213768c4a812b6b781f81168c8511f84665c8a6"
+ },
+ {
+  "line": 60,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Mara",
+  "text": "Light it up!",
+  "file": "voices/060.ogg",
+  "version": "1A",
+  "seconds": 0.88,
+  "sha256": "1e1a94a5b25ee5ee44b230a749aceb517f6fd95e21e6aac7828d83ee7471ec82"
+ },
+ {
+  "line": 61,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Dr. Sen",
+  "text": "A baby carrier! They were taking him to get his first collar.",
+  "file": "voices/061.ogg",
+  "version": "1A",
+  "seconds": 3.45,
+  "sha256": "4b257c5a2cd9347a77d2f007f9562ababf33fa5dfc47b860fd1048ca2c18d5b3"
+ },
+ {
+  "line": 62,
+  "mission": "Mission 3: Cinder Rail",
+  "who": "Kira",
+  "text": "Not today. Come on, little one!",
+  "file": "voices/062.ogg",
+  "version": "1B",
+  "seconds": 2.35,
+  "sha256": "ea08e333310f09f71fda05954182d3c8963d1c767550da1a57ea8c2e951394c6"
+ },
+ {
+  "line": 63,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "Sen, how deep can this ship go?",
+  "file": "voices/063.ogg",
+  "version": "1A",
+  "seconds": 2.18,
+  "sha256": "92d6d4f4248bee6914d2118f2cb5df7618ff25582d3b28ffed382b788b2f3c99"
+ },
+ {
+  "line": 64,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "It’s a starfighter! Not a submarine!",
+  "file": "voices/064.ogg",
+  "version": "1B",
+  "seconds": 2.33,
+  "sha256": "57dd39add4ca76c3a0ec00a3e4e0e266834359019d5d270334a21f0706091365"
+ },
+ {
+  "line": 65,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "It is now.",
+  "file": "voices/065.ogg",
+  "version": "1A",
+  "seconds": 1.16,
+  "sha256": "772681fc1d9a4b7a848129b91945f1308ce838a960171d7e7edc2f90d0c6356d"
+ },
+ {
+  "line": 66,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "You’re risking my ship for a monster?",
+  "file": "voices/066.ogg",
+  "version": "1A",
+  "seconds": 2.33,
+  "sha256": "aae96be4fa0d4978b021048ffe2cc370f2702e0feeb530ffeab1a917edd2ffd0"
+ },
+ {
+  "line": 67,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "He’s a baby, Sen.",
+  "file": "voices/067.ogg",
+  "version": "1A",
+  "seconds": 1.4,
+  "sha256": "d4cecc2a672e9365b0228ae49313d363223eb6c4989dc287b50073919a908e28"
+ },
+ {
+  "line": 68,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "They were all peaceful once. Then the Conductor put collars on them.",
+  "file": "voices/068.ogg",
+  "version": "1A",
+  "seconds": 3.97,
+  "sha256": "ad15a7e81c0affc85213f49338fbd70c29993a1c6fcb4b4dc3d6f1379d8cbc8d"
+ },
+ {
+  "line": 69,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "He’s sinking fast. Punch a hole through those mines!",
+  "file": "voices/069.ogg",
+  "version": "1A",
+  "seconds": 2.98,
+  "sha256": "700561a89f60af77d721498d8eb5ef3a5bb48d17af7b555bc30051499b3fa828"
+ },
+ {
+  "line": 70,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "No light down there. Steer by your sonar.",
+  "file": "voices/070.ogg",
+  "version": "1B",
+  "seconds": 2.4,
+  "sha256": "2a53adeedb2d3b289935796c5f671a2715634cb8edfc44069bcc271e101b817a"
+ },
+ {
+  "line": 71,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "Something big on sonar. And it isn’t drifting.",
+  "file": "voices/071.ogg",
+  "version": "1B",
+  "seconds": 3.1,
+  "sha256": "0b6cc559dc00e9ba97d57f9e6ab8620cf4536e913af4a2ef40e6769d19e728f5"
+ },
+ {
+  "line": 72,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "That’s a Hound! Kill it before it smells him!",
+  "file": "voices/072.ogg",
+  "version": "1A",
+  "seconds": 2.47,
+  "sha256": "40bbcbb4ffde9f8732d7ac24ca9229e49fd2633f1fcb3e536e4ef31b87c0e5b8"
+ },
+ {
+  "line": 73,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "That’s the Ambassador’s ship. She went to make peace with them.",
+  "file": "voices/073.ogg",
+  "version": "1A",
+  "seconds": 3.54,
+  "sha256": "5896a003697dc90eef2fc5d8e5bcbff756db2d45e96fc13cc868c9417eda9d34"
+ },
+ {
+  "line": 74,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "Her escape launch is missing. She could still be alive.",
+  "file": "voices/074.ogg",
+  "version": "1B",
+  "seconds": 2.93,
+  "sha256": "54dc8ec43055c5f8ef87f5d8209e1e08717ed43804c695b7911989789a6d8882"
+ },
+ {
+  "line": 75,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "Razorgill’s got the car! It’s going to crush him!",
+  "file": "voices/075.ogg",
+  "version": "1A",
+  "seconds": 2.67,
+  "sha256": "3ab5173f815acbcf71951362db37f1f2ea141dcc99544399667a36a39f872e30"
+ },
+ {
+  "line": 76,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "Make it shoot the latch for you! Line up, then dodge!",
+  "file": "voices/076.ogg",
+  "version": "1A",
+  "seconds": 2.62,
+  "sha256": "6babd4cb43eeb9674d126fa69ca54e72fc2504e6376e3d8f8b2eddcea6da116e"
+ },
+ {
+  "line": 77,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "He’s out! Now let’s break those blades.",
+  "file": "voices/077.ogg",
+  "version": "1A",
+  "seconds": 2.71,
+  "sha256": "055614a7557f20e610c050089e743992599a871a1737b3530a776a5fdb918eae"
+ },
+ {
+  "line": 78,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "Blade! Behind you!",
+  "file": "voices/078.ogg",
+  "version": "1A",
+  "seconds": 1.45,
+  "sha256": "6bb89627f52e7d020bd80e51ffa253254e55665b71dfde16a073dd5bb74d80dd"
+ },
+ {
+  "line": 79,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "Right through the gills.",
+  "file": "voices/079.ogg",
+  "version": "1A",
+  "seconds": 1.55,
+  "sha256": "69f4e5fd25ee140d563f097c90cc9008113ee9d67cebb9f09e870afba5d848b3"
+ },
+ {
+  "line": 80,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "Easy, little one. I’ve got you.",
+  "file": "voices/080.ogg",
+  "version": "1A",
+  "seconds": 2.22,
+  "sha256": "010654c09c948a1787e1c893a43ad620f24912eda2a10b2f2d7b5e2e77e6ebc8"
+ },
+ {
+  "line": 81,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "Kira, what did you do?",
+  "file": "voices/081.ogg",
+  "version": "1A",
+  "seconds": 1.75,
+  "sha256": "f14dd0051c508d17a39a0b38655ee147aac20b917abdb90242c2c73ec3c8c62b"
+ },
+ {
+  "line": 82,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "Nothing! He’s just crying!",
+  "file": "voices/082.ogg",
+  "version": "1A",
+  "seconds": 1.95,
+  "sha256": "5e9e435edfa12de652ca0d44b0d25785be86bf403ee8053837b37652df17e38f"
+ },
+ {
+  "line": 83,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "She heard that. Kira, he’s hers!",
+  "file": "voices/083.ogg",
+  "version": "1B",
+  "seconds": 2.67,
+  "sha256": "3f46e45ef80cf2e3dc675fd955d1422702ae5a2c5880d64e99733622daec12d2"
+ },
+ {
+  "line": 84,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Dr. Sen",
+  "text": "That’s how they got her. They took her baby.",
+  "file": "voices/084.ogg",
+  "version": "1A",
+  "seconds": 2.73,
+  "sha256": "bf13861834422445d902688d68609fd4fa77a51933bd6e2ab27e9b6c65d17abf"
+ },
+ {
+  "line": 85,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Mara",
+  "text": "Then she’s not with them.",
+  "file": "voices/085.ogg",
+  "version": "1A",
+  "seconds": 1.34,
+  "sha256": "43e71f45b8991c4e1e2c87deb1eb45be38a53122c142bc7ce7e62995a2e49a79"
+ },
+ {
+  "line": 86,
+  "mission": "Mission 4: Pelagic Trench",
+  "who": "Kira",
+  "text": "And now they don’t have him.",
+  "file": "voices/086.ogg",
+  "version": "1A",
+  "seconds": 1.75,
+  "sha256": "f412448eeb5006638a4e98dde4b7670feda709381a3029522be33508e69de039"
+ },
+ {
+  "line": 87,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "How does the Conductor talk to all of them at once?",
+  "file": "voices/087.ogg",
+  "version": "1A",
+  "seconds": 2.67,
+  "sha256": "501941582a191cd8b79be363c6e68e7fd257edb733b1a089c0db7afa89169fbe"
+ },
+ {
+  "line": 88,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "Through these crystals. We call it the Signal. Every collar hears it.",
+  "file": "voices/088.ogg",
+  "version": "1A",
+  "seconds": 3.85,
+  "sha256": "daba96546303cf855d15904a5252f257b1e82c8a7b2c1805cc9fb0c4c546218e"
+ },
+ {
+  "line": 89,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "So I break the crystal, and Nine stops hearing it.",
+  "file": "voices/089.ogg",
+  "version": "1A",
+  "seconds": 2.99,
+  "sha256": "fbb238eacdcdf81eef5c9011e15617dab223bd99f252b7c8d9cd1fcf520c329c"
+ },
+ {
+  "line": 90,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "I think so. Nobody’s ever tried it.",
+  "file": "voices/090.ogg",
+  "version": "1A",
+  "seconds": 2.4,
+  "sha256": "58f636366e628259cd6b3fef9e1b22570fb3c26609c087109daa2f962e906af6"
+ },
+ {
+  "line": 91,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "He can hear it. Show me, little one.",
+  "file": "voices/091.ogg",
+  "version": "1A",
+  "seconds": 2.34,
+  "sha256": "99d3eae7a74d00a3b9c1164fa7ade8f68ce8571d3d4b838a898985360ffc9514"
+ },
+ {
+  "line": 92,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "There he goes! Follow him!",
+  "file": "voices/092.ogg",
+  "version": "1A",
+  "seconds": 1.66,
+  "sha256": "2ef111c7721ae7bdcfd48f321b3eb0d88ebed0b5a456c850e4f8a29297cff502"
+ },
+ {
+  "line": 93,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Conductor",
+  "text": "All carriers. Keep moving. You are doing very well.",
+  "file": "voices/093.ogg",
+  "version": "1B",
+  "seconds": 3.58,
+  "sha256": "fcb33d03920b57329c465deb1d342e5ddbad1645d72504a7fea4bdb39d42a995"
+ },
+ {
+  "line": 94,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "Every time it talks, Nine swims faster! Hurry, Kira!",
+  "file": "voices/094.ogg",
+  "version": "1B",
+  "seconds": 3.57,
+  "sha256": "4be64572dc3a0e281c8f0215177e2f1ee3304cb5ae220e40095350bec660fea1"
+ },
+ {
+  "line": 95,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "Stay out of those beams! The Signal will cut you in half!",
+  "file": "voices/095.ogg",
+  "version": "1B",
+  "seconds": 2.95,
+  "sha256": "ae7ce1c4d5b7e9d85e9f144d2aa38f25cf9fc6e73586fb406e2cabdda4fbf1f5"
+ },
+ {
+  "line": 96,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "I’ve lost your camera. Can you see anything?",
+  "file": "voices/096.ogg",
+  "version": "1A",
+  "seconds": 2.35,
+  "sha256": "682b30e5e0cd5bb0f7b8d183997dec43c8755dd33a358434d346480bba1d4f11"
+ },
+ {
+  "line": 97,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "Two gold eyes and a tail. I’ll follow those.",
+  "file": "voices/097.ogg",
+  "version": "1A",
+  "seconds": 3.22,
+  "sha256": "5f5f8a3cc748891d498731041a2598545e4955bba7d1e88e3257ef1503e25fa6"
+ },
+ {
+  "line": 98,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "Splinter’s blocking the way out! And three more are after the baby!",
+  "file": "voices/098.ogg",
+  "version": "1A",
+  "seconds": 3.19,
+  "sha256": "5a519f6614a087b19333e5722a7fb029c7535ad9a1f0e25c46a7cc2a5043c2d5"
+ },
+ {
+  "line": 99,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "Three on his tail!",
+  "file": "voices/099.ogg",
+  "version": "1B",
+  "seconds": 1.17,
+  "sha256": "c11839eca3ee571b9ab43ea90c88bce42d68b5d43af7686af542a32ebad48ac3"
+ },
+ {
+  "line": 100,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "Six, now.",
+  "file": "voices/100.ogg",
+  "version": "1A",
+  "seconds": 1.36,
+  "sha256": "ef38b6172cd4cf101a053425d8929d017e3c1d079b3fd24c370edfe59c280425"
+ },
+ {
+  "line": 101,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "Cut in half by their own radio.",
+  "file": "voices/101.ogg",
+  "version": "1A",
+  "seconds": 2.38,
+  "sha256": "d635e0bf6263fd24dd8e5b267b459d6d474dee941a71849db300534b75765e64"
+ },
+ {
+  "line": 102,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "There’s another one right next to us. Carrier Forty.",
+  "file": "voices/102.ogg",
+  "version": "1A",
+  "seconds": 3.14,
+  "sha256": "9cab9129d61a7092f8eae30343e9f2a065ffcd0c2a985d920b78593275592208"
+ },
+ {
+  "line": 103,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "Is there anybody in it?",
+  "file": "voices/103.ogg",
+  "version": "1A",
+  "seconds": 1.23,
+  "sha256": "83c6468ee945b8a8b4aafcf77d758b70ccd94814f178b520afd1f2b87d978cf4"
+ },
+ {
+  "line": 104,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "There’s a whole city in it. The lights are still on.",
+  "file": "voices/104.ogg",
+  "version": "1A",
+  "seconds": 3.03,
+  "sha256": "a07534edff636f5fb2f23bd3ae26cba07a717fbeb548619ff9acad7679b8b70c"
+ },
+ {
+  "line": 105,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "Thornwheel! Break all three locks on that ring!",
+  "file": "voices/105.ogg",
+  "version": "1A",
+  "seconds": 2.79,
+  "sha256": "d35865fde8f412a7a713ebe5e2671d437739e37c379618c82a45afcb24ce10f2"
+ },
+ {
+  "line": 106,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "I can see the main crystal! Hold on, Mara!",
+  "file": "voices/106.ogg",
+  "version": "1B",
+  "seconds": 2.51,
+  "sha256": "a29a68f28f234feaa06866b0391ef0b5f6f9d6a6ffde1256b0d79b8e0c78a586"
+ },
+ {
+  "line": 107,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "I can still hear it. It’s still talking to us.",
+  "file": "voices/107.ogg",
+  "version": "1B",
+  "seconds": 2.92,
+  "sha256": "cf1f3200d25ca88ee6ae385b8b239a59fc02f41d509d27728d4dfdc82dba5844"
+ },
+ {
+  "line": 108,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "Then who did I cut off?",
+  "file": "voices/108.ogg",
+  "version": "1A",
+  "seconds": 1.64,
+  "sha256": "629baf6219c5f4b787a0bf8159aec2ed7b3d181538c4d82d398bd01a1d9ec2e6"
+ },
+ {
+  "line": 109,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "It’s Forty! The collar just went through its head!",
+  "file": "voices/109.ogg",
+  "version": "1B",
+  "seconds": 2.81,
+  "sha256": "c9c78968dc867281a10c4a5ed6970d7ded40b2d532a29da3287259510d37bf4c"
+ },
+ {
+  "line": 110,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Mara",
+  "text": "Kira, the lights are going out.",
+  "file": "voices/110.ogg",
+  "version": "1A",
+  "seconds": 1.94,
+  "sha256": "9a28aeb3a935f069356d98c28f19cde2ab7065f8d44acefc96d49b7763d24598"
+ },
+ {
+  "line": 111,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "If the Signal stops, the collars fire.",
+  "file": "voices/111.ogg",
+  "version": "1A",
+  "seconds": 2.46,
+  "sha256": "54fb781999380068fa80acc4b098b85c980afe815179fdc07660e6e9e875474d"
+ },
+ {
+  "line": 112,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "All of them?",
+  "file": "voices/112.ogg",
+  "version": "1B",
+  "seconds": 0.89,
+  "sha256": "8f7744994ce5c74eaad43675c2d15bca3de1a4aa951d4afb0acbf9c9fc4e1bd1"
+ },
+ {
+  "line": 113,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "All of them.",
+  "file": "voices/113.ogg",
+  "version": "1A",
+  "seconds": 0.73,
+  "sha256": "215b19c4fd24ff169751288481425514d0e70877ef6d2d814caacb742202c009"
+ },
+ {
+  "line": 114,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Dr. Sen",
+  "text": "There were a hundred and one cities, not counting yours.",
+  "file": "voices/114.ogg",
+  "version": "1A",
+  "seconds": 2.92,
+  "sha256": "a9a8d321bd62dfd10a259d61bcaca7cc46298f605332ffb3b2df47dc3612a198"
+ },
+ {
+  "line": 115,
+  "mission": "Mission 5: Crystal Vesper",
+  "who": "Kira",
+  "text": "And now there are a hundred.",
+  "file": "voices/115.ogg",
+  "version": "1A",
+  "seconds": 1.8,
+  "sha256": "3544755e5a39bbf674acdcd3767f1cf0cb1252d2cec355912b48a4db812ddc8e"
+ },
+ {
+  "line": 116,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "What is this place?",
+  "file": "voices/116.ogg",
+  "version": "1A",
+  "seconds": 1.57,
+  "sha256": "e5165823d1eec913cf3d401c942f3a412e8b402c26526b581021ce88aa9ac701"
+ },
+ {
+  "line": 117,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "The end of the line. They take the steel first. Then the people.",
+  "file": "voices/117.ogg",
+  "version": "1B",
+  "seconds": 3.58,
+  "sha256": "c95813402cecb61eed5180542aae63f6692b01dbd1c64fcd970b49a1a230401a"
+ },
+ {
+  "line": 118,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "Pilot! You planning to shoot that crane?",
+  "file": "voices/118.ogg",
+  "version": "1A",
+  "seconds": 2.48,
+  "sha256": "727649be91a4630d549da759d7835e39c4694a05299af4a1b8fb6bd9878c6a8e"
+ },
+ {
+  "line": 119,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "That was the idea.",
+  "file": "voices/119.ogg",
+  "version": "1A",
+  "seconds": 1.24,
+  "sha256": "015a3e9e836efc5c1e6f28690264d52cbd356d9aeea30477e7917fbc42bdc025"
+ },
+ {
+  "line": 120,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "I’m hanging from it! Shoot the locks!",
+  "file": "voices/120.ogg",
+  "version": "1A",
+  "seconds": 2.37,
+  "sha256": "097d50da54869db9a7413fb20eb77d8451cc3f7f9adb295bf0688e09df786553"
+ },
+ {
+  "line": 121,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Mara",
+  "text": "That’s our dock crew! Kira, those are our people!",
+  "file": "voices/121.ogg",
+  "version": "1A",
+  "seconds": 3.4,
+  "sha256": "1971181d6f69eb5446e6d33fe8d273f79d13f9e1a5043d967f6243d4c3ebc388"
+ },
+ {
+  "line": 122,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Five pods, five locks. Heads down, everybody!",
+  "file": "voices/122.ogg",
+  "version": "1A",
+  "seconds": 3.15,
+  "sha256": "f3777cf48f2877929f4a273f64a9f828714699ca6a097222299e0c49204207dc"
+ },
+ {
+  "line": 123,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "If you miss one, it comes around again. Keep shooting!",
+  "file": "voices/123.ogg",
+  "version": "1A",
+  "seconds": 2.79,
+  "sha256": "a1b407fec5775ef213944fc19a8da4716f61e7f121bd11db4b7935c2499ca23b"
+ },
+ {
+  "line": 124,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Sen, what are they making out of them?",
+  "file": "voices/124.ogg",
+  "version": "1A",
+  "seconds": 2.25,
+  "sha256": "c147630541ed38bc82d16e63f1d19ca29b31e0c30d9feaa0dce7f52719416a3b"
+ },
+ {
+  "line": 125,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "Look under its armor. That’s a human hand.",
+  "file": "voices/125.ogg",
+  "version": "1A",
+  "seconds": 2.53,
+  "sha256": "773c0f457c2e010a944aeaa2679fb00218230ddf24305bef4288e96974e87781"
+ },
+ {
+  "line": 126,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "These machines used to be people?",
+  "file": "voices/126.ogg",
+  "version": "1A",
+  "seconds": 2.05,
+  "sha256": "2b3af196ea34f678bffd6d0cb151e05bf83ca02a26b6f69603de3eee9e92e3b7"
+ },
+ {
+  "line": 127,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "There’s nobody left in them, Peregrine. Keep shooting.",
+  "file": "voices/127.ogg",
+  "version": "1A",
+  "seconds": 2.76,
+  "sha256": "24e12d590e5bf281066228819b7d351771a9c5fac1155f3c8b495dd8a9a2fce2"
+ },
+ {
+  "line": 128,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Mara",
+  "text": "That walking machine is ours! They stole it from Kite!",
+  "file": "voices/128.ogg",
+  "version": "1A",
+  "seconds": 3.35,
+  "sha256": "a4d1118df83462f5bd0eef6baa4de9cc6e33fb6df35d56736081fd24ba7a763b"
+ },
+ {
+  "line": 129,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Tell me somebody here can drive it.",
+  "file": "voices/129.ogg",
+  "version": "1A",
+  "seconds": 1.99,
+  "sha256": "8900761956fbceeb6eb00982f6b0e3387a62224313f9eeefb9a787b3809eb766"
+ },
+ {
+  "line": 130,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Mara",
+  "text": "The foreman can. But Briar’s sitting on it!",
+  "file": "voices/130.ogg",
+  "version": "1B",
+  "seconds": 2.72,
+  "sha256": "94401d12f7a5779c64a8650829c1258d6e3f4a6a9267ea5974d84efcfc2dbe1c"
+ },
+ {
+  "line": 131,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "Everybody off the belt!",
+  "file": "voices/131.ogg",
+  "version": "1A",
+  "seconds": 1.38,
+  "sha256": "34a3c995d59f37627f0bd0daed5bebf35ffcbfb4bf98ed1e39999d07a199d852"
+ },
+ {
+  "line": 132,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "You know how to drive that thing?",
+  "file": "voices/132.ogg",
+  "version": "1A",
+  "seconds": 1.51,
+  "sha256": "0b23660bfdc7d851d6213b04f3f70a1891b202f68036e8f322f6f50233aedb61"
+ },
+ {
+  "line": 133,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "I built it.",
+  "file": "voices/133.ogg",
+  "version": "1B",
+  "seconds": 0.91,
+  "sha256": "13d0c6537f6ec56b356c05d53b00e8309b97bca83f928f4512367d9cce2c20bd"
+ },
+ {
+  "line": 134,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Five pods open. Is that everybody?",
+  "file": "voices/134.ogg",
+  "version": "1A",
+  "seconds": 2.15,
+  "sha256": "b265c1e0f3c5b1da047548fd9856d732ad9c347c32f8d3391a16a6580cf06b34"
+ },
+ {
+  "line": 135,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "That’s everybody who’s left.",
+  "file": "voices/135.ogg",
+  "version": "1A",
+  "seconds": 2.06,
+  "sha256": "e3db651cff239d286ec497674fbf046a194e49d4cf2c376ed45a2bd7ff6fd662"
+ },
+ {
+  "line": 136,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Mara",
+  "text": "Send them up Nine’s ramp! I can’t run this monster alone.",
+  "file": "voices/136.ogg",
+  "version": "1A",
+  "seconds": 3.2,
+  "sha256": "bc61ce9214c33198ddd6d27a072889d8025d47b706fbe38ba1179dc334192b20"
+ },
+ {
+  "line": 137,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "Splitjaw’s blocking the ramp! Break its hinges!",
+  "file": "voices/137.ogg",
+  "version": "1A",
+  "seconds": 2.67,
+  "sha256": "a6822e1c6af45062ae99c590e42221fe682553c331e3a44e2b9c7cd97685a4d1"
+ },
+ {
+  "line": 138,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Foreman, start those rollers! I’ll bring it to you.",
+  "file": "voices/138.ogg",
+  "version": "1B",
+  "seconds": 2.64,
+  "sha256": "26a381a80c10be11c1364d8a422520c6b6afb7dc880bd0a89aed3ee09bd4f35e"
+ },
+ {
+  "line": 139,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "I’ve got its head!",
+  "file": "voices/139.ogg",
+  "version": "1A",
+  "seconds": 1.24,
+  "sha256": "22727276140d9aade5e324ebf04b5596f72b0d6118a5613fd3d4e6d8e19a8fe1"
+ },
+ {
+  "line": 140,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "Hit the switch!",
+  "file": "voices/140.ogg",
+  "version": "1A",
+  "seconds": 1.04,
+  "sha256": "691f6b5023b39e7c09ae8d1470fcd7c32688f5e3bb0b5cfbc9c6403fe56ce94d"
+ },
+ {
+  "line": 141,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "It’s raining teeth!",
+  "file": "voices/141.ogg",
+  "version": "1A",
+  "seconds": 1.54,
+  "sha256": "1fe2507df1cb59fc85a1e61ce5b2e2bdbfcbfb4c683a0ed8ad5d4c47971c9ec0"
+ },
+ {
+  "line": 142,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Foreman! Your arm!",
+  "file": "voices/142.ogg",
+  "version": "1A",
+  "seconds": 1.62,
+  "sha256": "f400497b0b66b0e3c037ac5ea7dc9128722caecee51f4eec1f323425e73ee5f1"
+ },
+ {
+  "line": 143,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Foreman",
+  "text": "I’ve got another one. Who’s driving this monster?",
+  "file": "voices/143.ogg",
+  "version": "1A",
+  "seconds": 3.07,
+  "sha256": "6a8bbdcac0791976f228d954c00e7c153f6f0f63e5356141b7d2450876716c63"
+ },
+ {
+  "line": 144,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Mara",
+  "text": "Me. Sort of.",
+  "file": "voices/144.ogg",
+  "version": "1B",
+  "seconds": 1.66,
+  "sha256": "704251ba65c7d2a7a8750533444db4eda616f5995558c5f70a63d62f79f935b0"
+ },
+ {
+  "line": 145,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "Sen, how do I get that collar off her?",
+  "file": "voices/145.ogg",
+  "version": "1A",
+  "seconds": 2.15,
+  "sha256": "98bc2cb35ae7c705995685efccf37a2c594aa6260636161b3acca4c5755bfcdf"
+ },
+ {
+  "line": 146,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "From the inside. There’s a parasite on her brain, holding it on.",
+  "file": "voices/146.ogg",
+  "version": "1A",
+  "seconds": 3.54,
+  "sha256": "11863dfd0ab6693357544fd75a2b7ba5c12a07e79c0aabcfb074758de4fb5c9b"
+ },
+ {
+  "line": 147,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Kira",
+  "text": "How do I get to her brain?",
+  "file": "voices/147.ogg",
+  "version": "1A",
+  "seconds": 1.58,
+  "sha256": "2859af5599b9e95e4e06fe0cfc86b7e064c8cbe6fb6da324334b1f64d4380f34"
+ },
+ {
+  "line": 148,
+  "mission": "Mission 6: Iron Orchard",
+  "who": "Dr. Sen",
+  "text": "Through the mouth.",
+  "file": "voices/148.ogg",
+  "version": "1B",
+  "seconds": 1.24,
+  "sha256": "2c06437dc7adb3906ca593a3fb203d521f33cd4e6bbdf5dc026074f85ac75e72"
+ },
+ {
+  "line": 149,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Foreman",
+  "text": "Ramp’s full! You can’t fly in here!",
+  "file": "voices/149.ogg",
+  "version": "1B",
+  "seconds": 2.31,
+  "sha256": "deb4648ac9e7ec5f8f1417a3c88d34b4e1703bad76d2d69539ba80bc80555e4c"
+ },
+ {
+  "line": 150,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "I’m not using the ramp.",
+  "file": "voices/150.ogg",
+  "version": "1A",
+  "seconds": 1.53,
+  "sha256": "d7b710757c1406b10054c9888301cc4395faa5448f3d7e88f2f07d642e8aaa5c"
+ },
+ {
+  "line": 151,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "Please tell me your wings are folded.",
+  "file": "voices/151.ogg",
+  "version": "1B",
+  "seconds": 1.91,
+  "sha256": "feff8cc8c2db4da6fc5a6ff6ea0c29e9eaa7fb7b6efd7a31d98594315210b01f"
+ },
+ {
+  "line": 152,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "Kira, that’s not the ramp. Kira, that’s her mouth!",
+  "file": "voices/152.ogg",
+  "version": "1A",
+  "seconds": 4.05,
+  "sha256": "dcbf1d21929703554c61855dd29bbd68a47e1681b587ee6514e352215aa7e294"
+ },
+ {
+  "line": 153,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "I know. Tell her to say ah.",
+  "file": "voices/153.ogg",
+  "version": "1A",
+  "seconds": 2.31,
+  "sha256": "e28b0c7a713e071adb636ad9fde079333c83e9e7c3af08460930486cf6434bad"
+ },
+ {
+  "line": 154,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "When that green line lights up, climb! The acid’s rising!",
+  "file": "voices/154.ogg",
+  "version": "1A",
+  "seconds": 3.23,
+  "sha256": "5a5c09dd5828870d0c1b9eccf97bc0af8f47cc7d09898ede49edb1bfb63edf0a"
+ },
+ {
+  "line": 155,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Sen, this throat is getting smaller!",
+  "file": "voices/155.ogg",
+  "version": "1A",
+  "seconds": 2.29,
+  "sha256": "ac0b552a1cd8c7959372398e1b05d93e5f2d9ef53df5c320e8e4e1cc17d26db9"
+ },
+ {
+  "line": 156,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "She’s swallowing. Fly faster!",
+  "file": "voices/156.ogg",
+  "version": "1A",
+  "seconds": 1.99,
+  "sha256": "5b1fa5cf0b44a9ab50ea1e6f843aa554aed8546321fbd9d270d8f232adfce292"
+ },
+ {
+  "line": 157,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "I can see your engines from the greenhouse! Keep coming!",
+  "file": "voices/157.ogg",
+  "version": "1A",
+  "seconds": 3.1,
+  "sha256": "93d7653ed42253a4e7d3adad6e59f9d777f05cca7befa4cb14d6f6082a56a9b7"
+ },
+ {
+  "line": 158,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "Follow the green nerve. It runs straight to her brain.",
+  "file": "voices/158.ogg",
+  "version": "1A",
+  "seconds": 2.87,
+  "sha256": "9200d4fb176011115bdfae81e1f79fb4e659e0b56acdb4a7b5d8e7684ccf6cbc"
+ },
+ {
+  "line": 159,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "There’s something hooked into it. That’s what’s holding the collar on!",
+  "file": "voices/159.ogg",
+  "version": "1A",
+  "seconds": 3.53,
+  "sha256": "da1f2457061f882a2f141f34dcc2a584afeadf59b0a70044ae1d5847e6d4172c"
+ },
+ {
+  "line": 160,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "There you are. Get out of her head!",
+  "file": "voices/160.ogg",
+  "version": "1A",
+  "seconds": 2.17,
+  "sha256": "65c2398592d50e3d28e674a627e160c8147559a9752eb9c4ad415943cf29c669"
+ },
+ {
+  "line": 161,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "Cut all three clamps, then get out of its way!",
+  "file": "voices/161.ogg",
+  "version": "1A",
+  "seconds": 2.5,
+  "sha256": "3018ceddb200b8ff668b99d7eb4bf4c340b48972cd41b83fed3db35f3c1a0451"
+ },
+ {
+  "line": 162,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "The collar’s firing! Just like Forty!",
+  "file": "voices/162.ogg",
+  "version": "1A",
+  "seconds": 2.3,
+  "sha256": "94eef0ca3b872a21b23e897dd6d84f79a60b235d793410f61e1748d777474ee8"
+ },
+ {
+  "line": 163,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Mara, jam it! What have you got left?",
+  "file": "voices/163.ogg",
+  "version": "1A",
+  "seconds": 2.42,
+  "sha256": "c48950f14f6d909d953e43eb0a6165002d23213c78152c8b3b3edaaf878842de"
+ },
+ {
+  "line": 164,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "My hand.",
+  "file": "voices/164.ogg",
+  "version": "1B",
+  "seconds": 0.89,
+  "sha256": "ea87e5a0f92b1f9cca35de97e59ee0cc2a2521eeb1e688bec069a3fc07a3372a"
+ },
+ {
+  "line": 165,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "I can feel her! Nine, I’m here! Stay with me!",
+  "file": "voices/165.ogg",
+  "version": "1A",
+  "seconds": 4.12,
+  "sha256": "f096ad754160efcc833e996521e8117a6aaa1ede6c4b82ee9df843e90307aaeb"
+ },
+ {
+  "line": 166,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Little one! Call your mom!",
+  "file": "voices/166.ogg",
+  "version": "1A",
+  "seconds": 1.76,
+  "sha256": "7d98053b824c1bed52738b25d2854cfe81a7ed7254895e82718e941830f67935"
+ },
+ {
+  "line": 167,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "She’s breaking it! She’s breaking it herself!",
+  "file": "voices/167.ogg",
+  "version": "1A",
+  "seconds": 2.75,
+  "sha256": "ee4d0c0fec01e3500d3eaee9f41c5fdeb2a715c3fb01789968ec7415e442e84a"
+ },
+ {
+  "line": 168,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Dr. Sen",
+  "text": "That spike went halfway in. She won’t be able to steer.",
+  "file": "voices/168.ogg",
+  "version": "1A",
+  "seconds": 2.91,
+  "sha256": "d2be230f1805a21ea4dc1defc050d52e79c1db33c8e7d089e0bb0aed73ee94d1"
+ },
+ {
+  "line": 169,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "She can if I hold on.",
+  "file": "voices/169.ogg",
+  "version": "1A",
+  "seconds": 1.84,
+  "sha256": "194724630b2fe224573ba4fddb789f5cc7eafe2bf7bcffc4dcfdfe486c425bc8"
+ },
+ {
+  "line": 170,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Mara?",
+  "file": "voices/170.ogg",
+  "version": "1A",
+  "seconds": 0.57,
+  "sha256": "06ce27ef5db5ee1384e11e761912d9617d73314945b0e9e4d65ab5ddc706af0f"
+ },
+ {
+  "line": 171,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "We just stole a warship!",
+  "file": "voices/171.ogg",
+  "version": "1A",
+  "seconds": 2.15,
+  "sha256": "d892ee4db76e55db4e56b9e820fb2acbe20c847c4556c8f1c6e832a50a7b87dd"
+ },
+ {
+  "line": 172,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Wait. There are lights in that carrier.",
+  "file": "voices/172.ogg",
+  "version": "1A",
+  "seconds": 2.33,
+  "sha256": "5961be6492954ecb473f7988f4c3ffc7fe7f38d1fafa35bb2b3f8abd7845828a"
+ },
+ {
+  "line": 173,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "Three flashes. Every station kid knows that one. “Are you there?”",
+  "file": "voices/173.ogg",
+  "version": "1A",
+  "seconds": 4.41,
+  "sha256": "5433c2ce3af25a651bf22510254578d995cd5e3b103b41a5459a62de6d67d1f3"
+ },
+ {
+  "line": 174,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "And two means “I’m here.”",
+  "file": "voices/174.ogg",
+  "version": "1A",
+  "seconds": 1.95,
+  "sha256": "5d5d77cf61aa76061e98c196602736d7cce2c15a7cfbf89938671cf564d858f7"
+ },
+ {
+  "line": 175,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "They’re answering! Kira, all of them!",
+  "file": "voices/175.ogg",
+  "version": "1B",
+  "seconds": 2.77,
+  "sha256": "bc57fa84209789986e0ecf53b56dd53bdf10d0844bb3f6a080865f3b05753a35"
+ },
+ {
+  "line": 176,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "A hundred cities. And they’re awake in there.",
+  "file": "voices/176.ogg",
+  "version": "1A",
+  "seconds": 3.15,
+  "sha256": "cbd5c3f50cd36dd3f1b9220979d616deedb23051be35c433aa789eb4329dafe7"
+ },
+ {
+  "line": 177,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Mara",
+  "text": "We could still go home.",
+  "file": "voices/177.ogg",
+  "version": "1A",
+  "seconds": 1.43,
+  "sha256": "ee757713a6e867329bbb87f63b7fb760467c39ffca8629d4db26c9f38694b027"
+ },
+ {
+  "line": 178,
+  "mission": "Mission 7: Hollow Engine",
+  "who": "Kira",
+  "text": "Turn her around.",
+  "file": "voices/178.ogg",
+  "version": "1A",
+  "seconds": 1.08,
+  "sha256": "01a2057b55321bf9ee8f137a9ee607f322297534b3720554cb1b5ad87f721dc8"
+ },
+ {
+  "line": 179,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Conductor",
+  "text": "Carrier Nine has hurt herself. Please bring her home.",
+  "file": "voices/179.ogg",
+  "version": "1A",
+  "seconds": 3.29,
+  "sha256": "0c8bff684a541e136b27f09205c0297116e908d4723ba26a743139871f385791"
+ },
+ {
+  "line": 180,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "They’ve spotted us. All of them.",
+  "file": "voices/180.ogg",
+  "version": "1A",
+  "seconds": 2.12,
+  "sha256": "dcd64fbcb84e17cea1ffa18ef387559ba138d785774712e846c6ee83643b080c"
+ },
+ {
+  "line": 181,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Sen, I need to hide a monster.",
+  "file": "voices/181.ogg",
+  "version": "1B",
+  "seconds": 2.06,
+  "sha256": "ad1d95a70fa044ed3a10c125541989a1caaa65be7a506487cc9a5b7507b48921"
+ },
+ {
+  "line": 182,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "There’s a ship graveyard close by. The old radio dishes still work.",
+  "file": "voices/182.ogg",
+  "version": "1A",
+  "seconds": 3.27,
+  "sha256": "b1f04b9d8f0c942cf8bf2f0c97abf4e58ff07b52793ea2c415ec969fb6c72f4a"
+ },
+ {
+  "line": 183,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Switch those dishes on! The noise will hide Nine.",
+  "file": "voices/183.ogg",
+  "version": "1B",
+  "seconds": 2.5,
+  "sha256": "9dd8198146b623f9ac2654799dc6516b17c122753d6ff152aa0615bba9c150ef"
+ },
+ {
+  "line": 184,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "We’re right behind you. Be quick. Nine’s not built for hiding.",
+  "file": "voices/184.ogg",
+  "version": "1A",
+  "seconds": 3.67,
+  "sha256": "51b98663b136959376ae2e8bb36a09a2f36f35d2d5e51076290794ce01700bd1"
+ },
+ {
+  "line": 185,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Any three will do. Shoot the gold centers!",
+  "file": "voices/185.ogg",
+  "version": "1A",
+  "seconds": 2.21,
+  "sha256": "fbbc47bfdde3ec993f171a136ff2667b37064804a5f0741a163d3d9a06ed6011"
+ },
+ {
+  "line": 186,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Sen, these things are talking.",
+  "file": "voices/186.ogg",
+  "version": "1B",
+  "seconds": 2.16,
+  "sha256": "6b0fdc8cb4d6df96b280534aebb3738b3c73728610845bf61a547838b477b39e"
+ },
+ {
+  "line": 187,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "They play the last calls they heard. Some are two hundred years old.",
+  "file": "voices/187.ogg",
+  "version": "1B",
+  "seconds": 3.58,
+  "sha256": "209db3c93ef57d5004f8b52520c034d684aa60720547919b774f5f2dc7532fcb"
+ },
+ {
+  "line": 188,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Nightingale",
+  "text": "This is Nightingale, on Mercy One. I’ve got four hundred patients aboard.",
+  "file": "voices/188.ogg",
+  "version": "1A",
+  "seconds": 4.32,
+  "sha256": "32100dc6c5882c3e904efe1d02231666d01a4834d4b18d0593d16e8eac8989d0"
+ },
+ {
+  "line": 189,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Nightingale",
+  "text": "I’m not leaving any of them. Just one more trip.",
+  "file": "voices/189.ogg",
+  "version": "1B",
+  "seconds": 3.06,
+  "sha256": "dda448447fcbfa566773034f445c01f8676bd6bdfaa78745f3766c84e5183083"
+ },
+ {
+  "line": 190,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Mara, did you hear that?",
+  "file": "voices/190.ogg",
+  "version": "1A",
+  "seconds": 1.62,
+  "sha256": "b54a3ec2c9b174dae07862e8a5971fff3a4772ef9132b3c881f1f26d9675bb8c"
+ },
+ {
+  "line": 191,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "Hear what?",
+  "file": "voices/191.ogg",
+  "version": "1B",
+  "seconds": 0.98,
+  "sha256": "4b9496bbb258323ea65843a98b65697c6d46186bf53ced90aa8114c3b2ff0359"
+ },
+ {
+  "line": 192,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Every dish you light clears the sky around you. Use it!",
+  "file": "voices/192.ogg",
+  "version": "1A",
+  "seconds": 3.09,
+  "sha256": "5694b6fcfbcfaa74880df9a9219504f1d967fbe33cf79258efc5a5b89de3e453"
+ },
+ {
+  "line": 193,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "What’s that purple ship? It flies like me.",
+  "file": "voices/193.ogg",
+  "version": "1B",
+  "seconds": 3.0,
+  "sha256": "eb57c661bac7b1c61c7fc32a37b8bf44218fec6f67d0c3fe54736425526cacd6"
+ },
+ {
+  "line": 194,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Conductor",
+  "text": "Please keep flying, Peregrine. We are learning so much.",
+  "file": "voices/194.ogg",
+  "version": "1A",
+  "seconds": 3.52,
+  "sha256": "ff881659935c0bc1a1705b5263c07387edbf8e2b0177085331bc986ebc4b9793"
+ },
+ {
+  "line": 195,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "Static’s jamming the last dishes! Take it out!",
+  "file": "voices/195.ogg",
+  "version": "1B",
+  "seconds": 2.59,
+  "sha256": "e15fa4d6601b8847d7bbce6c24e2d2a17ef58af780dfe68e90b8339328ff7172"
+ },
+ {
+  "line": 196,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "Crew’s aboard! Dockers on the engines, cooks on the guns!",
+  "file": "voices/196.ogg",
+  "version": "1A",
+  "seconds": 3.45,
+  "sha256": "52c9248bce53baec1a6ecce03ec58225a1cd592ad72a86a953b608dd34a95401"
+ },
+ {
+  "line": 197,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "You gave the cooks guns?",
+  "file": "voices/197.ogg",
+  "version": "1A",
+  "seconds": 1.86,
+  "sha256": "eb003f665ffb98dddcc79a895a1c7990a9cc2be359a317810badf9be7ab4e67c"
+ },
+ {
+  "line": 198,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "They’ve survived Friday nights. They’ll be fine.",
+  "file": "voices/198.ogg",
+  "version": "1A",
+  "seconds": 2.31,
+  "sha256": "7f1f32ac06c0d07913741accf11a05a8be5d81ccdecb5c424ccfd9462ff7e5a1"
+ },
+ {
+  "line": 199,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Foreman",
+  "text": "Mara’s had her hand in that nerve for an hour. Is that normal?",
+  "file": "voices/199.ogg",
+  "version": "1B",
+  "seconds": 3.7,
+  "sha256": "0a909852549cb3504a67dd9c2e1abdc343f5c6180cae93b5b6c181f6cc6f364e"
+ },
+ {
+  "line": 200,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Nobody has ever done it before. Nothing about it is normal.",
+  "file": "voices/200.ogg",
+  "version": "1A",
+  "seconds": 3.26,
+  "sha256": "bb2410083ceec57175b6978e99a66add301125603a37135de91e069e231b33cc"
+ },
+ {
+  "line": 201,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Shatterwing’s pulling the towers down on you! Stay high!",
+  "file": "voices/201.ogg",
+  "version": "1A",
+  "seconds": 2.84,
+  "sha256": "3a8b46c08a477aaa9e75838c9c63a629ac14d165afe23c00e5a4a3932b8a0ffb"
+ },
+ {
+  "line": 202,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "That last dish isn’t ours. What’s it sending?",
+  "file": "voices/202.ogg",
+  "version": "1A",
+  "seconds": 2.9,
+  "sha256": "66d0392637ccd65bcc46f9ecccff23c079a918b3bfafab5cceb1853fa1b6244c"
+ },
+ {
+  "line": 203,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "We’re hidden! Kira, why are there two of you?",
+  "file": "voices/203.ogg",
+  "version": "1A",
+  "seconds": 2.88,
+  "sha256": "0890202a20f33839357d7ed8ae574eabccad58fa8bdd92cf4307f5f17a5dfe14"
+ },
+ {
+  "line": 204,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Sen, that thing’s wearing my paint!",
+  "file": "voices/204.ogg",
+  "version": "1A",
+  "seconds": 2.09,
+  "sha256": "c2c001056951a374abd62c55950c1bd94b59122b5614184876517faf4571f538"
+ },
+ {
+  "line": 205,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "It copies everything you do!",
+  "file": "voices/205.ogg",
+  "version": "1A",
+  "seconds": 1.89,
+  "sha256": "a1baf7273160107e35effed6e0a66a9e12770add3b4c854ac956e046cf41eca5"
+ },
+ {
+  "line": 206,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "A second and a half later. Keep moving!",
+  "file": "voices/206.ogg",
+  "version": "1B",
+  "seconds": 2.2,
+  "sha256": "31e5eaa181058d9f2567e5eec8c4529c5a47a5b8bcd00215137f11b716c5bb9b"
+ },
+ {
+  "line": 207,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "Now! Straight through the cockpit!",
+  "file": "voices/207.ogg",
+  "version": "1A",
+  "seconds": 1.81,
+  "sha256": "4d14750d2e73a76d0edebe01c51c0b3f9643cd6bda97a7e3f6a256369b3eba52"
+ },
+ {
+  "line": 208,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Goodbye, Echo.",
+  "file": "voices/208.ogg",
+  "version": "1A",
+  "seconds": 1.17,
+  "sha256": "2d861a8cc211c371428c955a409c6e15a40246c9c75d224c711f02482cba6983"
+ },
+ {
+  "line": 209,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "Then who just took off from dish twelve?",
+  "file": "voices/209.ogg",
+  "version": "1A",
+  "seconds": 2.36,
+  "sha256": "7d6db8bd600c0d4ccbc8152e0aaf0190037eb1d4b32fc983ce72783e7a406ed2"
+ },
+ {
+  "line": 210,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Dr. Sen",
+  "text": "It’s growing copies of you. As many as it likes.",
+  "file": "voices/210.ogg",
+  "version": "1A",
+  "seconds": 2.75,
+  "sha256": "f3028ea3ef4e571757ea3d1bcc191c5737c56b3cc2b0bbcd5ad5b763df37f679"
+ },
+ {
+  "line": 211,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Kira",
+  "text": "Where?",
+  "file": "voices/211.ogg",
+  "version": "1A",
+  "seconds": 0.51,
+  "sha256": "832454c233a71cd091d30d49fe683a1c794e3b96e2ba3e8ca46492feed4760db"
+ },
+ {
+  "line": 212,
+  "mission": "Mission 8: Necropolis Relay",
+  "who": "Mara",
+  "text": "There’s a lab called Long Vigil. I’ll drop you on the roof.",
+  "file": "voices/212.ogg",
+  "version": "1A",
+  "seconds": 2.79,
+  "sha256": "04be5e1bf2da9923bf656d6ccd8314b03b3f832d34619b586ff2372a9d5f65bd"
+ },
+ {
+  "line": 213,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Echo",
+  "text": "This is Peregrine! Follow my lights!",
+  "file": "voices/213.ogg",
+  "version": "1B",
+  "seconds": 2.5,
+  "sha256": "9cc6c326adb89a10e6d4b0bd6d596544a0d4919aef63b23a3c725d00c38b5de9"
+ },
+ {
+  "line": 214,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "I never said that.",
+  "file": "voices/214.ogg",
+  "version": "1A",
+  "seconds": 1.15,
+  "sha256": "ee27c753e6656c5f96bb0d0e03587e0f00c7c9b1af7e0ffba613d755769b943f"
+ },
+ {
+  "line": 215,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "They did.",
+  "file": "voices/215.ogg",
+  "version": "1A",
+  "seconds": 0.77,
+  "sha256": "2332dcfbb888bf3c2a7950aa384fd355a2db78d0184e8fcc33c6395bab21a9b5"
+ },
+ {
+  "line": 216,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "Then I’m shutting this place down.",
+  "file": "voices/216.ogg",
+  "version": "1A",
+  "seconds": 1.77,
+  "sha256": "9a53888be4674d5d7e47389a12f8866c207812d746f54db0671d621d4971a3bb"
+ },
+ {
+  "line": 217,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Mara",
+  "text": "You’re on the roof! Stay out of the searchlights!",
+  "file": "voices/217.ogg",
+  "version": "1A",
+  "seconds": 2.37,
+  "sha256": "56f2c51e776611837004acbfe27da5063513a1bf97dd23688b1fc019603bada0"
+ },
+ {
+  "line": 218,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "Mouths in jars. And they all sound like me.",
+  "file": "voices/218.ogg",
+  "version": "1B",
+  "seconds": 3.18,
+  "sha256": "bb37366a02fd3ee332e6b389f000e187ca372dddfa0169f7efcae28e4d9c179f"
+ },
+ {
+  "line": 219,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "They cut those out of people.",
+  "file": "voices/219.ogg",
+  "version": "1A",
+  "seconds": 1.58,
+  "sha256": "d823c4e165f5c869bd20d77f170e0b6121b62fb4875e2bd6f3e5b61f38af6bdd"
+ },
+ {
+  "line": 220,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "Every ship you saved trusts your voice. That’s why they want it.",
+  "file": "voices/220.ogg",
+  "version": "1A",
+  "seconds": 3.58,
+  "sha256": "91ab1e5cca47e09e91fca35c323a958524c652cced8f190357ea3511c84132f2"
+ },
+ {
+  "line": 221,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "I don’t laugh like that.",
+  "file": "voices/221.ogg",
+  "version": "1A",
+  "seconds": 1.44,
+  "sha256": "27fb99782b8c9b9d35150759ee3d97c7de40f3decad8505fefa2e2fa5880a4e7"
+ },
+ {
+  "line": 222,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Mara",
+  "text": "You really do.",
+  "file": "voices/222.ogg",
+  "version": "1A",
+  "seconds": 1.56,
+  "sha256": "0863e6fb2bcdfa63cfa238fd8a2def757d0db1e47b13e1fd8828f9f2f3f5fc87"
+ },
+ {
+  "line": 223,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "Shoot the speaker! They’ll chase your voice straight into the beam!",
+  "file": "voices/223.ogg",
+  "version": "1A",
+  "seconds": 2.96,
+  "sha256": "b9050b6e278e4fefbb494d4caf84fd5ee934e172bf21f8463914bce7c776df74"
+ },
+ {
+  "line": 224,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Lab computer",
+  "text": "Cleaning incomplete.",
+  "file": "voices/224.ogg",
+  "version": "1A",
+  "seconds": 1.42,
+  "sha256": "68128c23dc6d31d0cd6c4ece5cec164ff8c107f54c5816dc6d97d825d3223852"
+ },
+ {
+  "line": 225,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "You missed one.",
+  "file": "voices/225.ogg",
+  "version": "1A",
+  "seconds": 0.83,
+  "sha256": "83565dee6b7d051892738814f39962d43583f4b54394cccfa834abcbb994d5c5"
+ },
+ {
+  "line": 226,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Lab computer",
+  "text": "Second beam online.",
+  "file": "voices/226.ogg",
+  "version": "1B",
+  "seconds": 1.54,
+  "sha256": "92a0f986319ace4e211b5236fc1128ee299700556732971d1f5d86547df7193b"
+ },
+ {
+  "line": 227,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "Second beam’s warming up. Let’s do that again.",
+  "file": "voices/227.ogg",
+  "version": "1A",
+  "seconds": 2.66,
+  "sha256": "0180f85f7808fcf241f83249ff4ffc3c779240495dc4fe317fba2c5cd65fcbde"
+ },
+ {
+  "line": 228,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Mara",
+  "text": "Those pods are eggs! Shoot them before they hatch!",
+  "file": "voices/228.ogg",
+  "version": "1A",
+  "seconds": 2.79,
+  "sha256": "eb9a2a2f3f00d5e4f2b7b90fe463b9b25c6975ac53f1a409f838534d4418f615"
+ },
+ {
+  "line": 229,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "I’ve found the Conductor’s file. There’s a living pilot wired inside it!",
+  "file": "voices/229.ogg",
+  "version": "1A",
+  "seconds": 3.89,
+  "sha256": "6cdd568e558fa7c0eabcc9f6406cabdc069d4354d339d4d17be93598d54f5b1b"
+ },
+ {
+  "line": 230,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "Alive? Who?",
+  "file": "voices/230.ogg",
+  "version": "1A",
+  "seconds": 1.54,
+  "sha256": "3639e42d6776c5141dec96fa32a3a801e6e294377b7f2784f9c90402e2df2147"
+ },
+ {
+  "line": 231,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "It doesn’t say. She’s been in there for two hundred years.",
+  "file": "voices/231.ogg",
+  "version": "1B",
+  "seconds": 3.98,
+  "sha256": "dc6b1f76b58517c393ed28b1f9a919540c5d49a139a350a1e87530070ef827c8"
+ },
+ {
+  "line": 232,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "Every order it gives comes out of her. And she’s wearing out.",
+  "file": "voices/232.ogg",
+  "version": "1A",
+  "seconds": 3.82,
+  "sha256": "66b85dc71518a3809812ade3b5f5dd461eb72a173509fea919be0889523c1e96"
+ },
+ {
+  "line": 233,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "So that’s what Echo’s for. They’re growing a new pilot.",
+  "file": "voices/233.ogg",
+  "version": "1A",
+  "seconds": 3.51,
+  "sha256": "b7717b4b428c93ac996b8730a7c2b158f7da2566003b234a3f15c42a6b91fd85"
+ },
+ {
+  "line": 234,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "There’s a note on your page. It says, “This one turns back.”",
+  "file": "voices/234.ogg",
+  "version": "1A",
+  "seconds": 3.81,
+  "sha256": "bfbda4b1e3e3bfdc415ca9d69c0d447acce3f37c213fb0fe9d03372f5f768ec6"
+ },
+ {
+  "line": 235,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Conductor",
+  "text": "Your pulse is high, Peregrine. Are you hurt?",
+  "file": "voices/235.ogg",
+  "version": "1B",
+  "seconds": 2.81,
+  "sha256": "e0f0edee5cbaacb7b03cfd27199eb25d05d148e2008d2ca3dc8c3e717a8aa95b"
+ },
+ {
+  "line": 236,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "How does it know my pulse?",
+  "file": "voices/236.ogg",
+  "version": "1A",
+  "seconds": 1.61,
+  "sha256": "80efe66706acce5fda8ed1f852a6ba099f3f276d53227fa07723094ad1067985"
+ },
+ {
+  "line": 237,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "Lure the guardian away with the speaker, then hit the green sacs!",
+  "file": "voices/237.ogg",
+  "version": "1A",
+  "seconds": 2.94,
+  "sha256": "64d30998542d005fb71c9e9b9dc93a2734ac74b1d0684172be4582fa8daebd01"
+ },
+ {
+  "line": 238,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "So you’re the teacher. Class dismissed.",
+  "file": "voices/238.ogg",
+  "version": "1A",
+  "seconds": 3.01,
+  "sha256": "ef42fc2463a53a534a364e8034e5c8527fc33d504b63cdf6c5a7659c98dd0879"
+ },
+ {
+  "line": 239,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Mara",
+  "text": "One of them’s still talking.",
+  "file": "voices/239.ogg",
+  "version": "1B",
+  "seconds": 1.73,
+  "sha256": "8c24c54dd1666253ece0bb09ae098f31ade1a3e77895698df025240fbac51c34"
+ },
+ {
+  "line": 240,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Echo",
+  "text": "(Kira’s laugh, perfect)",
+  "file": "voices/240.ogg",
+  "version": "1A",
+  "seconds": 1.59,
+  "sha256": "359bbf761e7b14e988a26360754d2ce6c47b8062dd4a18a23d055bb4c6caecc5"
+ },
+ {
+  "line": 241,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "That one’s perfect. Who’s it calling?",
+  "file": "voices/241.ogg",
+  "version": "1B",
+  "seconds": 2.58,
+  "sha256": "1c86f6d41188e1024e8ccecb80a9af1cb6ec05bc6e98e72f67fd7ab92b6629f0"
+ },
+ {
+  "line": 242,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Dr. Sen",
+  "text": "Trace it!",
+  "file": "voices/242.ogg",
+  "version": "1A",
+  "seconds": 0.71,
+  "sha256": "59d7b6b106e7ea208b72123df715b6e9c73c6f8a08c48cc4f76670f19a1758b8"
+ },
+ {
+  "line": 243,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Echo",
+  "text": "(the same laugh, far away)",
+  "file": "voices/243.ogg",
+  "version": "1A",
+  "seconds": 1.59,
+  "sha256": "5b87581f538d817113c9d20b00e777a8be4f9451dd6e1a034c85fae43841b212"
+ },
+ {
+  "line": 244,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Mara",
+  "text": "The Silent Embassy. That’s a whole war fleet.",
+  "file": "voices/244.ogg",
+  "version": "1B",
+  "seconds": 2.94,
+  "sha256": "f0aa330e961aaea5df5d36e54002a67c0f6c7a394dacd37cfecfc92c260e6a29"
+ },
+ {
+  "line": 245,
+  "mission": "Mission 9: Long Vigil",
+  "who": "Kira",
+  "text": "And something in it just answered as me.",
+  "file": "voices/245.ogg",
+  "version": "1A",
+  "seconds": 2.44,
+  "sha256": "3f777cf46d2c37bec146c6d20e8277d3998a81680fbd66982e6241b9e22f8cd5"
+ },
+ {
+  "line": 246,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Dr. Sen",
+  "text": "Echo’s back! It just passed you!",
+  "file": "voices/246.ogg",
+  "version": "1A",
+  "seconds": 1.84,
+  "sha256": "ae13ef6625d8b3bbebd1557e29b35583d0db52bb5f1cd7de7edb676628caac85"
+ },
+ {
+  "line": 247,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Good. I want to drop something on it.",
+  "file": "voices/247.ogg",
+  "version": "1B",
+  "seconds": 2.45,
+  "sha256": "aa1e55f2aae7bca120f83f031a91cb4fb3106832c01e6b5d80bb165a8b9ff871"
+ },
+ {
+  "line": 248,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Dr. Sen",
+  "text": "Climb under that wreck. It’ll follow you up!",
+  "file": "voices/248.ogg",
+  "version": "1B",
+  "seconds": 2.01,
+  "sha256": "b46193ea5e65c86bc09c070c8da2adb63d0f719e5619754e8298636cd46b4480"
+ },
+ {
+  "line": 249,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Now I dive. You stay there.",
+  "file": "voices/249.ogg",
+  "version": "1A",
+  "seconds": 1.97,
+  "sha256": "5cbff0abfa9ab1e4590d646b459ad93ef9bbd01d9741e20f12cf6b765e08a8a8"
+ },
+ {
+  "line": 250,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "Shhh. They’re asleep.",
+  "file": "voices/250.ogg",
+  "version": "1B",
+  "seconds": 2.02,
+  "sha256": "d1d463db91c6ef574593f878fd0631ad3bea959d9b097cf19e1ef331ec6197a8"
+ },
+ {
+  "line": 251,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "I kept them asleep for eleven hours!",
+  "file": "voices/251.ogg",
+  "version": "1A",
+  "seconds": 2.62,
+  "sha256": "c12383ea4c597c6a1ffa053c7c14ff1e8f28a811f3dbc026d6c483c1173ba66e"
+ },
+ {
+  "line": 252,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "They only get one shot each! Make the big one waste it!",
+  "file": "voices/252.ogg",
+  "version": "1B",
+  "seconds": 3.06,
+  "sha256": "8518172c02012ce3efcf7c92166d8073bbc8c1b16c7cf1fdb87292cd954ff4b5"
+ },
+ {
+  "line": 253,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Then hide behind it. I like you, Ambassador.",
+  "file": "voices/253.ogg",
+  "version": "1B",
+  "seconds": 3.0,
+  "sha256": "0798a14b6f8440ffc5119b16ece44d724739f1e30af017aadd8527b10868aa85"
+ },
+ {
+  "line": 254,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "See those pink cables? They’re all that’s holding that cruiser up.",
+  "file": "voices/254.ogg",
+  "version": "1A",
+  "seconds": 3.6,
+  "sha256": "1b9fae08c451dc774ba29ee9f0ac4a78767fd54514d4c8e76d267543655ad1d7"
+ },
+ {
+  "line": 255,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "What happened at the peace talks?",
+  "file": "voices/255.ogg",
+  "version": "1A",
+  "seconds": 1.57,
+  "sha256": "6e2936070871e9fc64ec95d2f65a328d19b3c85b78cf6eb4e898f56d158644af"
+ },
+ {
+  "line": 256,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "It asked for my name, my age and my blood type.",
+  "file": "voices/256.ogg",
+  "version": "1B",
+  "seconds": 3.81,
+  "sha256": "6f1d058c6dc0568b44012b841d9f10f9425bf20b990ccab80f9ee8cc94cac93b"
+ },
+ {
+  "line": 257,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Your blood type?",
+  "file": "voices/257.ogg",
+  "version": "1A",
+  "seconds": 1.14,
+  "sha256": "d0cd6a80ae68be7651ae408685a151d8f56f4a3688711748c97922520da09151"
+ },
+ {
+  "line": 258,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "It doesn’t think this is a war. It thinks it’s a hospital.",
+  "file": "voices/258.ogg",
+  "version": "1A",
+  "seconds": 3.63,
+  "sha256": "0da2deb4072e32ae9da6b28a6df02636e079e9088059fe8c79b17d9a128df771"
+ },
+ {
+  "line": 259,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "People die, and machines don’t. So it’s fixing us.",
+  "file": "voices/259.ogg",
+  "version": "1A",
+  "seconds": 3.98,
+  "sha256": "21e18094e6b883e8d6676e2ad6427df05d8a658216681f98ba4da7404f0b9057"
+ },
+ {
+  "line": 260,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "That was my honor guard. They look so healthy now.",
+  "file": "voices/260.ogg",
+  "version": "1A",
+  "seconds": 3.5,
+  "sha256": "491190483a2055e383846043c0360a6642be4df6ba998b164a3cd661d7c5989f"
+ },
+ {
+  "line": 261,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "I’ve said my goodbyes. Drop that cruiser on them!",
+  "file": "voices/261.ogg",
+  "version": "1A",
+  "seconds": 2.92,
+  "sha256": "407d6c1f1f114e40422a665a902c0359bcaafc9ccb9764f52b374d7366902b48"
+ },
+ {
+  "line": 262,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Too much?",
+  "file": "voices/262.ogg",
+  "version": "1B",
+  "seconds": 0.69,
+  "sha256": "d2c509096e7f42d2931264e0dac834aa22e0e1e72302958b048124f86cac01b1"
+ },
+ {
+  "line": 263,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "Best meeting I’ve had all year.",
+  "file": "voices/263.ogg",
+  "version": "1B",
+  "seconds": 1.94,
+  "sha256": "b8291ceb93eec40335b506f9108a52875fde83f50ac222a479dde5b7aebd2903"
+ },
+ {
+  "line": 264,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "It’s speared my ship! Cut me loose and I’ll pull!",
+  "file": "voices/264.ogg",
+  "version": "1B",
+  "seconds": 2.8,
+  "sha256": "aa13fc7455e125db33bdc44413ef994eb778cb4347b2ba4e46384a91dc1fa102"
+ },
+ {
+  "line": 265,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Dr. Sen",
+  "text": "Requiem hides behind its guards. Flip your Force for the ones behind you!",
+  "file": "voices/265.ogg",
+  "version": "1A",
+  "seconds": 3.45,
+  "sha256": "3c2eb96179950200978bf1cb3da5db8104bd787034cc586ce86628e973dab7e8"
+ },
+ {
+  "line": 266,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "I’m pulling! Shoot the root!",
+  "file": "voices/266.ogg",
+  "version": "1B",
+  "seconds": 1.85,
+  "sha256": "d2e9666ba820c1b63d18b4307325789c782fd5e3cd51a7d588dc2050e3d210db"
+ },
+ {
+  "line": 267,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "Listen! At sunrise, the Conductor opens a gate above our home world!",
+  "file": "voices/267.ogg",
+  "version": "1A",
+  "seconds": 3.91,
+  "sha256": "1f7f986a75d094d8911bbb333271ba37b74635247dc1304ae9cd932812d20c62"
+ },
+ {
+  "line": 268,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Home? That’s where I sent the convoy!",
+  "file": "voices/268.ogg",
+  "version": "1B",
+  "seconds": 2.53,
+  "sha256": "c07dc2d42789ec9a2617adf326b1885e9465b92589d8dc5a74ab18dd0d6f76ba"
+ },
+ {
+  "line": 269,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "You ordered them to turn around an hour ago.",
+  "file": "voices/269.ogg",
+  "version": "1B",
+  "seconds": 2.41,
+  "sha256": "e54d92e22a1454ab6d7ada12fc9c12f5f30ac0dd0e1b0acbdeab304e7b7cb7af"
+ },
+ {
+  "line": 270,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "That wasn’t me.",
+  "file": "voices/270.ogg",
+  "version": "1B",
+  "seconds": 1.02,
+  "sha256": "1a424bace02277fa73f22a2238e7a360c661b65a8c812930225c81df370d3603"
+ },
+ {
+  "line": 271,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Echo",
+  "text": "Mercy Four. Follow my lights.",
+  "file": "voices/271.ogg",
+  "version": "1A",
+  "seconds": 2.12,
+  "sha256": "d9c2e1d90aa975d9c0db1af5a70f5952b18adb974b580aae16a64f28f42667ad"
+ },
+ {
+  "line": 272,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Mercy Four",
+  "text": "Right behind you, Peregrine.",
+  "file": "voices/272.ogg",
+  "version": "1A",
+  "seconds": 1.6,
+  "sha256": "e93c41e48c2cad8af0276d13e958e5c257fd5b90a240ee45862c786bbf6b3d9a"
+ },
+ {
+  "line": 273,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Sen, kill my mic.",
+  "file": "voices/273.ogg",
+  "version": "1A",
+  "seconds": 1.33,
+  "sha256": "73d0a56703a6c2b5bd7fb75b7b5eb80dafb5f1626c5deaf3bb4c6f4cb0376d74"
+ },
+ {
+  "line": 274,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Dr. Sen",
+  "text": "It’s off.",
+  "file": "voices/274.ogg",
+  "version": "1B",
+  "seconds": 0.76,
+  "sha256": "a292421357edbea1a8c1a7853e06db0f1665728bb4c2f786c2a2de40dc1298f6"
+ },
+ {
+  "line": 275,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Echo",
+  "text": "(Kira’s laugh, cut off)",
+  "file": "voices/275.ogg",
+  "version": "1A",
+  "seconds": 1.54,
+  "sha256": "d3a83ff2ffd5301bdf3703bb6e0ca0d2bbff1534b0a4febb93d65c352ca215f9"
+ },
+ {
+  "line": 276,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Echo",
+  "text": "(the laugh goes on)",
+  "file": "voices/276.ogg",
+  "version": "1A",
+  "seconds": 1.91,
+  "sha256": "1288f90329bca454e664f12c456bb5445ee5c25b805dd70d9b1bceb0a3c272f1"
+ },
+ {
+  "line": 277,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Mercy Four",
+  "text": "All ships, follow the Peregrine!",
+  "file": "voices/277.ogg",
+  "version": "1A",
+  "seconds": 2.0,
+  "sha256": "2c2847270e02cba4f612618c2ca3ccba7a393d0e4633324257010a4d8c3e05e9"
+ },
+ {
+  "line": 278,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "Mercy Four, break off! That is not me!",
+  "file": "voices/278.ogg",
+  "version": "1B",
+  "seconds": 2.64,
+  "sha256": "523af6627a238479e338454ab50a53e31f4e854a7b09b5650612753392e13b3f"
+ },
+ {
+  "line": 279,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "It’s taking them to the Throne. That’s the Conductor’s fortress.",
+  "file": "voices/279.ogg",
+  "version": "1B",
+  "seconds": 3.52,
+  "sha256": "3c0fcab63f549b7c3431311ae4caefe8305e40cce23a5fd93fbe1f0ce5d141af"
+ },
+ {
+  "line": 280,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Kira",
+  "text": "What happens to people there?",
+  "file": "voices/280.ogg",
+  "version": "1B",
+  "seconds": 1.58,
+  "sha256": "6c5af83876bf51f45097395d68fbcce4c1a266173b57698800381c15edee643a"
+ },
+ {
+  "line": 281,
+  "mission": "Mission 10: Silent Embassy",
+  "who": "Ambassador",
+  "text": "They get fixed.",
+  "file": "voices/281.ogg",
+  "version": "1B",
+  "seconds": 1.15,
+  "sha256": "ab2f6f97555a949885ac226d1ef026af8a757928cc010dd1c8781799b11cd5c1"
+ },
+ {
+  "line": 282,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mercy Four",
+  "text": "We’ve got your lights, Peregrine.",
+  "file": "voices/282.ogg",
+  "version": "1A",
+  "seconds": 1.51,
+  "sha256": "7865df439fc265247b976bbd8eed9a8331a73daefe7f0c777a34e08fdf830f95"
+ },
+ {
+  "line": 283,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "Sen, my lights are off.",
+  "file": "voices/283.ogg",
+  "version": "1A",
+  "seconds": 1.5,
+  "sha256": "01935fc4f9bd58c909fd1c7f427dd51b76692e31cd73777b3ab99e3132e29d12"
+ },
+ {
+  "line": 284,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "Then catch that copy!",
+  "file": "voices/284.ogg",
+  "version": "1B",
+  "seconds": 1.27,
+  "sha256": "e85b7359157845ccfb7bef74b59e465aba8615d295c20afa5085cb2e3119bcf5"
+ },
+ {
+  "line": 285,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "Mercy Four, you’re following a fake! Turn back!",
+  "file": "voices/285.ogg",
+  "version": "1A",
+  "seconds": 2.87,
+  "sha256": "a15332b9a253dff807019faeb2790e749a2260f4415fda24089bec15e566f8ac"
+ },
+ {
+  "line": 286,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Echo",
+  "text": "Ignore that, captains. It’s only an echo. Stay on my lights.",
+  "file": "voices/286.ogg",
+  "version": "1A",
+  "seconds": 4.28,
+  "sha256": "6b12bef603991dc4067ca37c10072545b20f89615feb29c672335dfa1cd8c3a5"
+ },
+ {
+  "line": 287,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "I built your ship to listen to the Signal. I think it can talk back.",
+  "file": "voices/287.ogg",
+  "version": "1A",
+  "seconds": 3.64,
+  "sha256": "a5b18f4a8bda18f6988db219e232227a2e1b7a69fd38323386a6082e6104a594"
+ },
+ {
+  "line": 288,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "What does it need?",
+  "file": "voices/288.ogg",
+  "version": "1A",
+  "seconds": 0.97,
+  "sha256": "2b63200909740a4a79f99077d3750c4816a0615a2f7c1715ba80e162c5be66bd"
+ },
+ {
+  "line": 289,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "More power than we’ve got. About one sun.",
+  "file": "voices/289.ogg",
+  "version": "1B",
+  "seconds": 2.58,
+  "sha256": "6607c5d18a6adb6cb1a9601b1ac6a5a08bb2a5bfad4ce08b84c3ff2d46e5f1c2"
+ },
+ {
+  "line": 290,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "Fly through the gold sunlight! It charges your transmitter!",
+  "file": "voices/290.ogg",
+  "version": "1A",
+  "seconds": 2.93,
+  "sha256": "c80308532bd4ba7ce30bfb50d913889d2ad29b5fb57d8c5c2373303dfd88f371"
+ },
+ {
+  "line": 291,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mara",
+  "text": "There are two of you again. Which one do I shoot?",
+  "file": "voices/291.ogg",
+  "version": "1B",
+  "seconds": 2.7,
+  "sha256": "b9be31175a00b1ec2a1656c1616a15bbad1cced8f9b5ddb8759b237084a5ea42"
+ },
+ {
+  "line": 292,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "The one giving sensible orders.",
+  "file": "voices/292.ogg",
+  "version": "1A",
+  "seconds": 2.06,
+  "sha256": "e0a9ece500b652750837476b0b1f6973d6d8a172978f7bacae0df94603a2c677"
+ },
+ {
+  "line": 293,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "Solar flare! Get into the shadow!",
+  "file": "voices/293.ogg",
+  "version": "1A",
+  "seconds": 2.09,
+  "sha256": "a15b39d457d1a21cb3ecb8e6eb46284a56d8fb6bf379bc412a75a2a989473fe7"
+ },
+ {
+  "line": 294,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Conductor",
+  "text": "You look tired, Peregrine. Let the other one fly.",
+  "file": "voices/294.ogg",
+  "version": "1A",
+  "seconds": 3.08,
+  "sha256": "a902ee271315958852709331e49b80d5a74fbb9f55c003c3f8d820d0cf962046"
+ },
+ {
+  "line": 295,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mara",
+  "text": "That’s Torch! Hit it before it cooks you!",
+  "file": "voices/295.ogg",
+  "version": "1A",
+  "seconds": 2.23,
+  "sha256": "16013cade5986685ae298e080156524984a9e31ed7049d4bfa964b17e3f5c336"
+ },
+ {
+  "line": 296,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "The bell’s the opposite! When it rings, get into the light!",
+  "file": "voices/296.ogg",
+  "version": "1B",
+  "seconds": 2.79,
+  "sha256": "10a421359819b25c823510d7ba3a3206fbc0b922806b7c211eba7019d4ba1da3"
+ },
+ {
+  "line": 297,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "How many ships are following that copy?",
+  "file": "voices/297.ogg",
+  "version": "1A",
+  "seconds": 2.12,
+  "sha256": "52f013be96ca7b599702c0d097df598474d1fc06441466b0bca36c516a7ad941"
+ },
+ {
+  "line": 298,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "All of them. Everyone you saved.",
+  "file": "voices/298.ogg",
+  "version": "1A",
+  "seconds": 2.23,
+  "sha256": "2d62f2ba8debdb3c0015c4173caaa38d86de8ff4d048e539835c4f8c2f0ae55f"
+ },
+ {
+  "line": 299,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mara",
+  "text": "I’m bringing Nine in to cover you. Go!",
+  "file": "voices/299.ogg",
+  "version": "1A",
+  "seconds": 2.1,
+  "sha256": "4661e0bd085f9e3a6bae6c8ba15698dc52c3d7aae3a4cda9265c7c57ef66aa80"
+ },
+ {
+  "line": 300,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mara",
+  "text": "Ow! Something just bit Nine. Why did I feel that?",
+  "file": "voices/300.ogg",
+  "version": "1B",
+  "seconds": 3.46,
+  "sha256": "8070ef765b69c65969325c304ccf0f33d5de00962618441feedba137fd47da4b"
+ },
+ {
+  "line": 301,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "Deathknell! Stay in the light and shoot the weights off its chains!",
+  "file": "voices/301.ogg",
+  "version": "1B",
+  "seconds": 3.29,
+  "sha256": "a0ac590cf4bd3597e7458edc95cff8131538acf2becdc5f3521e0282a859f501"
+ },
+ {
+  "line": 302,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "I can see the sun through it. Keep hitting!",
+  "file": "voices/302.ogg",
+  "version": "1B",
+  "seconds": 2.5,
+  "sha256": "fd4f521955a6ec3fb5c859c991c1bbebdcce7930a2c8e2b5e49943952d84adf0"
+ },
+ {
+  "line": 303,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "You’ve got enough for one small burst. Give that carrier an order.",
+  "file": "voices/303.ogg",
+  "version": "1A",
+  "seconds": 3.24,
+  "sha256": "44039b6f1cf2fb13ac79eee7fa2f28ca431f9844f84a867c25037f1d35cd077c"
+ },
+ {
+  "line": 304,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "Carrier Twelve, stop!",
+  "file": "voices/304.ogg",
+  "version": "1A",
+  "seconds": 1.68,
+  "sha256": "57f69e755ac05d30922137756e5d0784c032cb5b92d7f94f1c959611bd598caa"
+ },
+ {
+  "line": 305,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Mara",
+  "text": "It worked! Kira, it’s listening to you!",
+  "file": "voices/305.ogg",
+  "version": "1A",
+  "seconds": 2.87,
+  "sha256": "f5777491583c1898d6eaefc74e97cba32ff4d8f776e0ac2aef28248f7843c453"
+ },
+ {
+  "line": 306,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Conductor",
+  "text": "Carrier Twelve. That was not my voice.",
+  "file": "voices/306.ogg",
+  "version": "1B",
+  "seconds": 2.81,
+  "sha256": "9900507f06d9e5515b59bb4cbdde3225180dd2676d3ee4a16b0ab892f54c6b01"
+ },
+ {
+  "line": 307,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "It took it back. How do I reach all of them at once?",
+  "file": "voices/307.ogg",
+  "version": "1B",
+  "seconds": 3.35,
+  "sha256": "6ac0bd8cd41b07f29f819ecb3616230bb958a643c709680ae0f2b01c0b053f52"
+ },
+ {
+  "line": 308,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "The order has to come out of the Conductor. And it’ll take one full shot.",
+  "file": "voices/308.ogg",
+  "version": "1A",
+  "seconds": 3.74,
+  "sha256": "d27f0391225ab51b8713b999bf94cf61baf8cb760036216f6e2858170087e783"
+ },
+ {
+  "line": 309,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "A full shot will burn out your engines.",
+  "file": "voices/309.ogg",
+  "version": "1B",
+  "seconds": 2.17,
+  "sha256": "0d64ae3b2ba7a7747754becc22db79952be474dbd742c5279309fa69b654f97b"
+ },
+ {
+  "line": 310,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Kira",
+  "text": "Both?",
+  "file": "voices/310.ogg",
+  "version": "1A",
+  "seconds": 0.62,
+  "sha256": "372a293d09c8b5deab31dfed398fc4f75d891fbc50e8ccd740987edcb5b17dcf"
+ },
+ {
+  "line": 311,
+  "mission": "Mission 11: Helios Scar",
+  "who": "Dr. Sen",
+  "text": "I checked.",
+  "file": "voices/311.ogg",
+  "version": "1A",
+  "seconds": 0.94,
+  "sha256": "c0804fe39b10dac3a030d1b0f3e05c1d494823a0e907581ec0f493d570e57388"
+ },
+ {
+  "line": 312,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "Peregrine, is that a black hole?",
+  "file": "voices/312.ogg",
+  "version": "1A",
+  "seconds": 2.21,
+  "sha256": "764d694e154bbd0f70c24f4bdfd0e25045db5a2cdb5ba16aa2e3c312a91f482f"
+ },
+ {
+  "line": 313,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Yes! Turn away! Now!",
+  "file": "voices/313.ogg",
+  "version": "1A",
+  "seconds": 1.92,
+  "sha256": "911f512f7a81576422cb4f6eed04fb973986eb71531d6ffd8e1bc916896eeb96"
+ },
+ {
+  "line": 314,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Echo",
+  "text": "No. It’s a shortcut. Follow my lights.",
+  "file": "voices/314.ogg",
+  "version": "1A",
+  "seconds": 3.23,
+  "sha256": "b0e0078f95a5691cdfa486d57427ce07dd554dd1e64949bbae3cf7a3c7fc46d9"
+ },
+ {
+  "line": 315,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Left engine’s back. Right one’s thinking about it.",
+  "file": "voices/315.ogg",
+  "version": "1B",
+  "seconds": 3.07,
+  "sha256": "0d728cba2df62b9af39a2e88d9f22d440c23ef32fba9ec8ad6593a4ae0300b20"
+ },
+ {
+  "line": 316,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Dr. Sen",
+  "text": "They’ve built a wall of ships. Shoot yourself a door!",
+  "file": "voices/316.ogg",
+  "version": "1B",
+  "seconds": 2.69,
+  "sha256": "41e24b77de73e32347f9720b3713897ebeeeacd3257eb725569ec41418e35cba"
+ },
+ {
+  "line": 317,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Dr. Sen",
+  "text": "Time crawls in those gold pockets. Don’t get stuck in one!",
+  "file": "voices/317.ogg",
+  "version": "1A",
+  "seconds": 3.1,
+  "sha256": "80057a737943ee83bf67c22fffe6e9342b0b2d6f39578a5030262cf5b89a6e65"
+ },
+ {
+  "line": 318,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Does Echo know that?",
+  "file": "voices/318.ogg",
+  "version": "1B",
+  "seconds": 1.34,
+  "sha256": "39f8353d5eb3858fe0f15e2fb5a0b7ae6eae81eaf90146d316e2231283c2e40a"
+ },
+ {
+  "line": 319,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Dr. Sen",
+  "text": "Echo only knows where you’ve been.",
+  "file": "voices/319.ogg",
+  "version": "1A",
+  "seconds": 1.83,
+  "sha256": "fc0731dd0d0756cb7d259d86dde18f461e69f0f57b4fe2d6c90d8c62534190eb"
+ },
+ {
+  "line": 320,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mara",
+  "text": "Slingshot! Coming around the rim!",
+  "file": "voices/320.ogg",
+  "version": "1A",
+  "seconds": 1.82,
+  "sha256": "0813434576d6eb7affe289ac86808d3340e7f3fb8a73262c6483d636055108e1"
+ },
+ {
+  "line": 321,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "I’ve got two Peregrines and no idea which one’s real!",
+  "file": "voices/321.ogg",
+  "version": "1A",
+  "seconds": 2.94,
+  "sha256": "54748f3a644e57cce49281e67f66d897e4a4f16c66eb74d4655ea12868253acd"
+ },
+ {
+  "line": 322,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Dr. Sen",
+  "text": "Sunfang! When the middle mouth fires, shoot down its throat!",
+  "file": "voices/322.ogg",
+  "version": "1A",
+  "seconds": 3.29,
+  "sha256": "46ab37fa5232d65c049e39964751fe67bc9c67ed49f0bcf625fdff22b812ca92"
+ },
+ {
+  "line": 323,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Dr. Sen",
+  "text": "Two mouths left.",
+  "file": "voices/323.ogg",
+  "version": "1A",
+  "seconds": 1.16,
+  "sha256": "bbeea8beaaa7d8c1c395466c75ad03aca900dbe0b70e1009370dc75eaaa0fbae"
+ },
+ {
+  "line": 324,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "We’ve lost an engine! We’re falling in!",
+  "file": "voices/324.ogg",
+  "version": "1A",
+  "seconds": 2.27,
+  "sha256": "e07570ec6b8bceb5ef0201bca8aeb6595ac3af95faf1582f4f8364b605544eba"
+ },
+ {
+  "line": 325,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Echo",
+  "text": "Leave them. All ships, keep moving.",
+  "file": "voices/325.ogg",
+  "version": "1A",
+  "seconds": 2.74,
+  "sha256": "cbeb287ddd348b94386a9df720c82ba8d316c4f1dff537b304dd68ad3da536be"
+ },
+ {
+  "line": 326,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Peregrine. Turning back.",
+  "file": "voices/326.ogg",
+  "version": "1A",
+  "seconds": 1.74,
+  "sha256": "78437639dfd14ecceacbcf1acc427a281dbe828401bb4fd2dd1db19dfb7423b3"
+ },
+ {
+  "line": 327,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "That’s her! All ships, follow that one!",
+  "file": "voices/327.ogg",
+  "version": "1B",
+  "seconds": 2.54,
+  "sha256": "1288d51adcf092c85edd35007d0fe498a8691d1176c1cfc1d8c3bbc0c07ddd59"
+ },
+ {
+  "line": 328,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Captain, watch that gold pocket. The fake gets stuck. I don’t.",
+  "file": "voices/328.ogg",
+  "version": "1A",
+  "seconds": 4.31,
+  "sha256": "8d449d0b742a0e200fbc4b4457512cca92be9b7a9b771258e413cb37d971f348"
+ },
+ {
+  "line": 329,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Echo",
+  "text": "(Kira’s laugh, stretching until it breaks)",
+  "file": "voices/329.ogg",
+  "version": "1A",
+  "seconds": 17.26,
+  "sha256": "28821afd1b41a74902ab7d81170bd318808e5397bc77613d05277a8cee835e6d"
+ },
+ {
+  "line": 330,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Mercy Four, load your tow gun!",
+  "file": "voices/330.ogg",
+  "version": "1A",
+  "seconds": 2.04,
+  "sha256": "fca5160e9ed5830f4a4829b65819580443d0b1abf7529bcfbf51a7087d5403fc"
+ },
+ {
+  "line": 331,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "You can’t tow us! You weigh less than my anchor!",
+  "file": "voices/331.ogg",
+  "version": "1A",
+  "seconds": 2.78,
+  "sha256": "3042af47b945431415fcf74dd7383413d3e4742325095bc738f66c21b41d6f3c"
+ },
+ {
+  "line": 332,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "I’m not towing you. I’m swinging you.",
+  "file": "voices/332.ogg",
+  "version": "1A",
+  "seconds": 2.65,
+  "sha256": "db8eaed9a0ca744ced10dadd405472301f1e13dccbcfec00680ffd5258e96cf6"
+ },
+ {
+  "line": 333,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Around the post! Reel in when I say!",
+  "file": "voices/333.ogg",
+  "version": "1A",
+  "seconds": 2.19,
+  "sha256": "ea9d78e1b60f90b34a5bfc12a99670febc5c0725f09fad5fb6fcf01e1f49b7b8"
+ },
+ {
+  "line": 334,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "Reeling! Hang on to something!",
+  "file": "voices/334.ogg",
+  "version": "1A",
+  "seconds": 1.96,
+  "sha256": "87635cbe0fe58390584cdc654b1dfd59d12bdab50934e10ade0ac131b0ce6478"
+ },
+ {
+  "line": 335,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "We’re out! The shuttles are still in there!",
+  "file": "voices/335.ogg",
+  "version": "1A",
+  "seconds": 2.35,
+  "sha256": "5261793eb6ed238164dd2e475cc22df722a7abc403185f99b21b1a90c21b2f6d"
+ },
+ {
+  "line": 336,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Light them up, Captain. They trust you.",
+  "file": "voices/336.ogg",
+  "version": "1A",
+  "seconds": 2.31,
+  "sha256": "5775b9c1a41732dfff99e7b56fb62f83906a7550fec981e6779904c9d29c271d"
+ },
+ {
+  "line": 337,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "All ships, on my lights! I’m taking you home!",
+  "file": "voices/337.ogg",
+  "version": "1A",
+  "seconds": 3.11,
+  "sha256": "e990766589109d4f18d4eaa176f1cf72ed6ed26e9e811245c5c8b4bdec1e204c"
+ },
+ {
+  "line": 338,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mercy Four",
+  "text": "Peregrine, those hundred cities. One of them’s mine.",
+  "file": "voices/338.ogg",
+  "version": "1A",
+  "seconds": 3.69,
+  "sha256": "92120a7acdff60515d04eda935f4bf08d8bc61f11e50878d49290e5a0717a071"
+ },
+ {
+  "line": 339,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Kira",
+  "text": "Then I’ll bring it back.",
+  "file": "voices/339.ogg",
+  "version": "1A",
+  "seconds": 1.56,
+  "sha256": "fd246b3b5ca47d5bec629c12521ad7b1e8cff23c23fe70396490a4cc152f33d6"
+ },
+ {
+  "line": 340,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Conductor",
+  "text": "The copy left somebody behind. It cannot be my pilot.",
+  "file": "voices/340.ogg",
+  "version": "1A",
+  "seconds": 3.87,
+  "sha256": "fbec8f736102fe761e3b5ab5923973d3e21f2a58c0dae7c6ae63e997df82b6d0"
+ },
+ {
+  "line": 341,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Conductor",
+  "text": "Carrier Nine. Who is flying you?",
+  "file": "voices/341.ogg",
+  "version": "1A",
+  "seconds": 2.26,
+  "sha256": "cf256af42953700ef72878dc62d520e406bb0db87b475072b8b295c79003a834"
+ },
+ {
+  "line": 342,
+  "mission": "Mission 12: Eventide Engine",
+  "who": "Mara",
+  "text": "Kira? It’s talking to me.",
+  "file": "voices/342.ogg",
+  "version": "1A",
+  "seconds": 2.38,
+  "sha256": "dcb7aab8a4fd33a48f813af5e5a1542d7245855937872fb07f99e1797c0cd220"
+ },
+ {
+  "line": 343,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "One cable moved that whole ship.",
+  "file": "voices/343.ogg",
+  "version": "1A",
+  "seconds": 2.29,
+  "sha256": "4e4b537b237bd60bfa09a1b108255279802c08d23df1d6e5ce2d9d7903c1d8d4"
+ },
+ {
+  "line": 344,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Mara, what are you thinking?",
+  "file": "voices/344.ogg",
+  "version": "1A",
+  "seconds": 1.94,
+  "sha256": "356046df019be12e889131c658a823484666fbe0315aa873b69d1e3d37c48c40"
+ },
+ {
+  "line": 345,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "If we kill the Conductor, a hundred cities die with it.",
+  "file": "voices/345.ogg",
+  "version": "1A",
+  "seconds": 3.56,
+  "sha256": "c47f70823625370d762a9d8b5d4311cab87c1e4d742d98a72dd3619080eb5188"
+ },
+ {
+  "line": 346,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "So we’re not going to kill it. We’re going to steal it.",
+  "file": "voices/346.ogg",
+  "version": "1A",
+  "seconds": 3.26,
+  "sha256": "456d6aac66c199b1bd826b8a7c47218a7fb1fd15662187d5a37276810d4b7b80"
+ },
+ {
+  "line": 347,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "We hook it. Nine drags it out. Then you fire your shot right through it.",
+  "file": "voices/347.ogg",
+  "version": "1A",
+  "seconds": 4.01,
+  "sha256": "5723a24ea7145db57ab4d42673816e4cb43adc188e57a263bb83c9a429c36f4b"
+ },
+ {
+  "line": 348,
+  "mission": "Mission 13: Kite Station",
+  "who": "Dr. Sen",
+  "text": "Through the pilot inside. That’s where every order comes from.",
+  "file": "voices/348.ogg",
+  "version": "1B",
+  "seconds": 3.26,
+  "sha256": "f4cedba918acd240aecc32a38cd53b18ff8d88a9d86e5bc1497f4f45e3ef4c45"
+ },
+ {
+  "line": 349,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "And every collar opens at once.",
+  "file": "voices/349.ogg",
+  "version": "1A",
+  "seconds": 2.05,
+  "sha256": "e4e8c7f88cb6a92db24a3deee4a1e781a623d33a0c5b030555effd98423e1f44"
+ },
+ {
+  "line": 350,
+  "mission": "Mission 13: Kite Station",
+  "who": "Dr. Sen",
+  "text": "It’ll burn up what’s left of her. I think her mind died long ago.",
+  "file": "voices/350.ogg",
+  "version": "1A",
+  "seconds": 4.41,
+  "sha256": "c9aa46b94a6da008a322babc5115b5c4a79bd24d4dfc6cf49ef1660e2c88e36e"
+ },
+ {
+  "line": 351,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "You think?",
+  "file": "voices/351.ogg",
+  "version": "1A",
+  "seconds": 0.85,
+  "sha256": "958ae5e3a9a0c12c87af9b18dd864c6135250b5a2a93409cb4c3eeb3f52ca1ac"
+ },
+ {
+  "line": 352,
+  "mission": "Mission 13: Kite Station",
+  "who": "Dr. Sen",
+  "text": "After two hundred years, I hope so.",
+  "file": "voices/352.ogg",
+  "version": "1B",
+  "seconds": 2.59,
+  "sha256": "a6b829fbe87baccf7baa4d5a099c938c40f0c56f93936897584999027efc382c"
+ },
+ {
+  "line": 353,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Why’s the space elevator on a train?",
+  "file": "voices/353.ogg",
+  "version": "1B",
+  "seconds": 2.48,
+  "sha256": "34d3f983191d873076aced36e8782168976f238ec64400920384a59fca0fd72a"
+ },
+ {
+  "line": 354,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "I need the cable! Keep those hounds off it!",
+  "file": "voices/354.ogg",
+  "version": "1B",
+  "seconds": 2.4,
+  "sha256": "dfa19c26985b44225b3d21b3e577ce58d57d727294701b18d3fc89fb0fdf29cc"
+ },
+ {
+  "line": 355,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "They’re on the roofs! Don’t let them reach the engine!",
+  "file": "voices/355.ogg",
+  "version": "1B",
+  "seconds": 2.54,
+  "sha256": "5aaba91cfc423a2e9b10d38fa7e67adb68467482a2f7f16cbd73a52fb68a833e"
+ },
+ {
+  "line": 356,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "They’ve cut the power on Main Street!",
+  "file": "voices/356.ogg",
+  "version": "1A",
+  "seconds": 1.73,
+  "sha256": "8d9e3b6838a61d6be44ffaf8df7d4ace4045b423d65751dd0ae5c80bf538b876"
+ },
+ {
+  "line": 357,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Put your headlights on the track switch. I’ll throw it from here!",
+  "file": "voices/357.ogg",
+  "version": "1A",
+  "seconds": 2.9,
+  "sha256": "a7688d312b06b61d2d4952a77b943a02825a4df2836fcda04fbee8acae996a73"
+ },
+ {
+  "line": 358,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Last corner! Get to the greenhouse!",
+  "file": "voices/358.ogg",
+  "version": "1A",
+  "seconds": 2.24,
+  "sha256": "98b90e409a8818037390e03b04abd05baabb68e140af117341a124ac5ef040d6"
+ },
+ {
+  "line": 359,
+  "mission": "Mission 13: Kite Station",
+  "who": "Conductor",
+  "text": "We only want to see the pilot. Please open the window.",
+  "file": "voices/359.ogg",
+  "version": "1A",
+  "seconds": 3.4,
+  "sha256": "b6c152322a7609202320d1338a6c03f1c8a5e268124ab20da5e52c8de82779d6"
+ },
+ {
+  "line": 360,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Not a chance! Guard the glass, Kira! If they get me, nobody flies Nine!",
+  "file": "voices/360.ogg",
+  "version": "1A",
+  "seconds": 4.79,
+  "sha256": "0521da5494eb120c5b43b4a1e3f04ccf1931cef1e4c2a362d6fd9134b266027a"
+ },
+ {
+  "line": 361,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Remember how many of these windows you broke?",
+  "file": "voices/361.ogg",
+  "version": "1A",
+  "seconds": 2.32,
+  "sha256": "817794133da0fc897347c4131a87c35d561d85d39cd55b6152fad49b35f5073f"
+ },
+ {
+  "line": 362,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Four.",
+  "file": "voices/362.ogg",
+  "version": "1A",
+  "seconds": 0.6,
+  "sha256": "30b8255dced10cc6803e92bc04119a58897748bdfdca410b1347ee1bc3ada93c"
+ },
+ {
+  "line": 363,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Five, Kira.",
+  "file": "voices/363.ogg",
+  "version": "1A",
+  "seconds": 1.26,
+  "sha256": "3d24ffa69df0b0d34168ec7477cf1a5f9787562a3905bbf4dfa6b44006e5f3fb"
+ },
+ {
+  "line": 364,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "They’re climbing the cable!",
+  "file": "voices/364.ogg",
+  "version": "1B",
+  "seconds": 1.28,
+  "sha256": "f656179db1d7d5b98fd0075f78e217419867b56b191a9c72c59e918bffd3a8b0"
+ },
+ {
+  "line": 365,
+  "mission": "Mission 13: Kite Station",
+  "who": "Dr. Sen",
+  "text": "They’re not after the cable, Peregrine. They’re after Mara!",
+  "file": "voices/365.ogg",
+  "version": "1A",
+  "seconds": 3.02,
+  "sha256": "fe5bb49c79767ea469a0474f074c04d424d1d84d6d59f604afe0aca3b6c04503"
+ },
+ {
+  "line": 366,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Why Mara?",
+  "file": "voices/366.ogg",
+  "version": "1A",
+  "seconds": 1.0,
+  "sha256": "605d39c6b5e9afdd507d3a815a94e83b3682fd47936ce19d5f438ad4f024e556"
+ },
+ {
+  "line": 367,
+  "mission": "Mission 13: Kite Station",
+  "who": "Dr. Sen",
+  "text": "It needs a pilot who won’t let go. She’s already flying one monster.",
+  "file": "voices/367.ogg",
+  "version": "1A",
+  "seconds": 3.9,
+  "sha256": "01f918ae7c72e9bbfbc7dc1f5e96fdab79acd3612a4d089d7a24e97a62016f8b"
+ },
+ {
+  "line": 368,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "The winch is turning! Keep them off it!",
+  "file": "voices/368.ogg",
+  "version": "1A",
+  "seconds": 2.29,
+  "sha256": "ca6d508cbf4235960d930130e2565717cee66536b814b3532163fab651835fed"
+ },
+ {
+  "line": 369,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Spool’s feeding Glasswing’s shield! Hit the little one first!",
+  "file": "voices/369.ogg",
+  "version": "1A",
+  "seconds": 3.26,
+  "sha256": "124947e7874277df555c65ed54a6a7e7ee498845c6e3e673119c24b7e36e06e8"
+ },
+ {
+  "line": 370,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Shield’s down! My turn.",
+  "file": "voices/370.ogg",
+  "version": "1A",
+  "seconds": 1.85,
+  "sha256": "006db7fb73a4317822889db9d91f1d8d755359ec23a62683d330318a5c9002f1"
+ },
+ {
+  "line": 371,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Get off my winch!",
+  "file": "voices/371.ogg",
+  "version": "1B",
+  "seconds": 1.62,
+  "sha256": "951d944d8cdd31ad1e1f55604d05ddd0f111e50349408c47e3cd4390951bf0e9"
+ },
+ {
+  "line": 372,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Is that your blood?",
+  "file": "voices/372.ogg",
+  "version": "1A",
+  "seconds": 1.04,
+  "sha256": "18ab95e6c899985d5c60a3b97906f1640fb8da0d7c51f47da79f30e01c2ca99a"
+ },
+ {
+  "line": 373,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "No. Well, some of it.",
+  "file": "voices/373.ogg",
+  "version": "1A",
+  "seconds": 1.84,
+  "sha256": "a8496d9a4376045071682345aedac2d7313094af48e49c85f8bb9c81a241ba3a"
+ },
+ {
+  "line": 374,
+  "mission": "Mission 13: Kite Station",
+  "who": "Foreman",
+  "text": "Hook’s loading. Mara, let go of that nerve for five minutes. Go and eat.",
+  "file": "voices/374.ogg",
+  "version": "1A",
+  "seconds": 4.21,
+  "sha256": "181388c36ae317ca1858e2baf049683f9799114ef445448ee279d230d8b6f8a8"
+ },
+ {
+  "line": 375,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Kira? I’m in somebody’s kitchen.",
+  "file": "voices/375.ogg",
+  "version": "1A",
+  "seconds": 2.5,
+  "sha256": "dcf91ec153837ac4148f8ec3f3d945d2753c11a9d00ef5f48ff02d7027cb70a9"
+ },
+ {
+  "line": 376,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "There are two cups on the table. Whose place is this?",
+  "file": "voices/376.ogg",
+  "version": "1A",
+  "seconds": 3.03,
+  "sha256": "fec56a5b5a174f65237df941340863ed7613681abc9238541863174e6e6804d9"
+ },
+ {
+  "line": 377,
+  "mission": "Mission 13: Kite Station",
+  "who": "Kira",
+  "text": "Ours, Mara.",
+  "file": "voices/377.ogg",
+  "version": "1B",
+  "seconds": 1.23,
+  "sha256": "606d0a6a2cf89fb9fe24788ec1118ad5657ecd050115e7909ab34e698d04e816"
+ },
+ {
+  "line": 378,
+  "mission": "Mission 13: Kite Station",
+  "who": "Mara",
+  "text": "Right. Of course it is.",
+  "file": "voices/378.ogg",
+  "version": "1B",
+  "seconds": 1.64,
+  "sha256": "17918dd58c81c0d354efd3efa19983ebd623f6e88024a88970ba0f88cf582039"
+ },
+ {
+  "line": 379,
+  "mission": "Mission 14: Tether Line",
+  "who": "Foreman",
+  "text": "Cable’s tied into her nerve. She can pull with everything she’s got!",
+  "file": "voices/379.ogg",
+  "version": "1A",
+  "seconds": 3.87,
+  "sha256": "5b99210fd4227a4f8b4c6db3540da183f8f961f81fa931531341e88d28a4a45a"
+ },
+ {
+  "line": 380,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Fire the hook!",
+  "file": "voices/380.ogg",
+  "version": "1A",
+  "seconds": 0.9,
+  "sha256": "6fde331a43368d33ab8cdaeafa8c70264d1af7bb721582f557364317b1e6623a"
+ },
+ {
+  "line": 381,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Hook away!",
+  "file": "voices/381.ogg",
+  "version": "1A",
+  "seconds": 0.83,
+  "sha256": "0800c011f3537c302fe9f54a5ef8a801eff3f268a4376cf74c5b9425ee0b985c"
+ },
+ {
+  "line": 382,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Mara, your hook’s faster than me!",
+  "file": "voices/382.ogg",
+  "version": "1A",
+  "seconds": 2.29,
+  "sha256": "2f05f0d9184e7742e4e6363a9d2a0282b3926125b75ea9e86be959eda88c7146"
+ },
+ {
+  "line": 383,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Then fly faster!",
+  "file": "voices/383.ogg",
+  "version": "1B",
+  "seconds": 1.41,
+  "sha256": "0d1a4b1a4fbdf711a239134c0915262f5979458de584b1b37ab35d1744139aea"
+ },
+ {
+  "line": 384,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Guard that hook! All the way up!",
+  "file": "voices/384.ogg",
+  "version": "1A",
+  "seconds": 1.98,
+  "sha256": "d58158fc3f03ac9dccd3091d93ff099b13e410889869e72e610d12e1a95d3ead"
+ },
+ {
+  "line": 385,
+  "mission": "Mission 14: Tether Line",
+  "who": "Conductor",
+  "text": "Peregrine, you will hurt yourself. Please let go of the line.",
+  "file": "voices/385.ogg",
+  "version": "1B",
+  "seconds": 3.77,
+  "sha256": "ecb3ddc78a3587fca8421e5d1ab7cc19ead45bc7ebd24e1b1031a1f34b609327"
+ },
+ {
+  "line": 386,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "When that cable whips, get out of its way!",
+  "file": "voices/386.ogg",
+  "version": "1A",
+  "seconds": 2.63,
+  "sha256": "525739492ec312170e33c7763ff1ae9e1fe40cf89b817dc44779527b11f8e276"
+ },
+ {
+  "line": 387,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Lightning. I’ll go between the flashes.",
+  "file": "voices/387.ogg",
+  "version": "1A",
+  "seconds": 2.38,
+  "sha256": "11e3a274f154787e24e2aad8c3ea4e0af8d96922828505fb4f29394189fab1d3"
+ },
+ {
+  "line": 388,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Lampreys! They’re eating the line!",
+  "file": "voices/388.ogg",
+  "version": "1A",
+  "seconds": 2.36,
+  "sha256": "f7e66438ed5f66dee0ddb0482a4cfcc37305ce2857b05b1514faf12e6ebae3f8"
+ },
+ {
+  "line": 389,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "If we lose radio, I’ll knock three times. Knock twice and I’ll pull!",
+  "file": "voices/389.ogg",
+  "version": "1B",
+  "seconds": 3.96,
+  "sha256": "88c4acfdbe2d176c45d3b041c14e2e69b41c0286fad9a31e2d433f54377f6f48"
+ },
+ {
+  "line": 390,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "It cut them in half! All four!",
+  "file": "voices/390.ogg",
+  "version": "1B",
+  "seconds": 2.31,
+  "sha256": "e78d63dd44e087d6932eefe1ae0fb05faefa995b85e1ee27b37a15e9f465e39e"
+ },
+ {
+  "line": 391,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Line’s clear. How much cable is left?",
+  "file": "voices/391.ogg",
+  "version": "1A",
+  "seconds": 2.27,
+  "sha256": "6bfac8d5a9ae36474dc70a6b1ada9bf048e64c5b7397e2f2557315edc5c0eb60"
+ },
+ {
+  "line": 392,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "See the red paint on it?",
+  "file": "voices/392.ogg",
+  "version": "1B",
+  "seconds": 1.29,
+  "sha256": "fbeaa7bb0523a797ce0505e013e4563ff1b7515647449a32758eff1a781fbd1e"
+ },
+ {
+  "line": 393,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Yeah.",
+  "file": "voices/393.ogg",
+  "version": "1A",
+  "seconds": 0.49,
+  "sha256": "ef80e231a70858425d8e946e14f10cb95f749aeb93773ed57b14956bb290ab50"
+ },
+ {
+  "line": 394,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "That was the end.",
+  "file": "voices/394.ogg",
+  "version": "1A",
+  "seconds": 1.11,
+  "sha256": "632024c66ebd03123b6bb21b599c80cb7e05346cf2f2e1ed22bda754f851731b"
+ },
+ {
+  "line": 395,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "There’s the Throne. We’re hungry. Let’s go.",
+  "file": "voices/395.ogg",
+  "version": "1A",
+  "seconds": 2.82,
+  "sha256": "7f05a547083b80d36fe2ad66de0ef68b234e65c6aa984ebd3ec4e9e4546429d5"
+ },
+ {
+  "line": 396,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "We?",
+  "file": "voices/396.ogg",
+  "version": "1A",
+  "seconds": 0.72,
+  "sha256": "ab0e49c2fc2860c18a9564fae7f8467b34e5cefe8413391b3537dd435c1b27e7"
+ },
+ {
+  "line": 397,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Nine. Nine’s hungry.",
+  "file": "voices/397.ogg",
+  "version": "1A",
+  "seconds": 1.49,
+  "sha256": "d9bb75ff067524e18661b8d63766a9677ddffa2e1b128611464dcd1073d9952e"
+ },
+ {
+  "line": 398,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "We’re lined up! Listen for the knock!",
+  "file": "voices/398.ogg",
+  "version": "1A",
+  "seconds": 2.03,
+  "sha256": "917100f18b6cde9ad47f3d0fa7b9de58d5c438f88e9fea1ba108f42002fd3860"
+ },
+ {
+  "line": 399,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Did we hit it?",
+  "file": "voices/399.ogg",
+  "version": "1A",
+  "seconds": 0.83,
+  "sha256": "c95bc3480f92c6773977692ab9cae429f66e5ae2a623e3d3415c8ceacffd2a8e"
+ },
+ {
+  "line": 400,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Right in the back!",
+  "file": "voices/400.ogg",
+  "version": "1B",
+  "seconds": 1.06,
+  "sha256": "d1a80435e80ba40af3b2dc25c081275cc6eca37e2f64bf88fabcd5224b631672"
+ },
+ {
+  "line": 401,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "Why isn’t it cutting the line?",
+  "file": "voices/401.ogg",
+  "version": "1A",
+  "seconds": 1.62,
+  "sha256": "cbfa8b7498623c0cd51fc647a3c29a7f7d2c2c38542ea1ead7ddda7f22c82ce3"
+ },
+ {
+  "line": 402,
+  "mission": "Mission 14: Tether Line",
+  "who": "Dr. Sen",
+  "text": "It wants us closer.",
+  "file": "voices/402.ogg",
+  "version": "1B",
+  "seconds": 1.35,
+  "sha256": "29a3dd321a148c5805469203bbc64faca757b142768c66cfd918b4f72ebd3ac1"
+ },
+ {
+  "line": 403,
+  "mission": "Mission 14: Tether Line",
+  "who": "Conductor",
+  "text": "Hello, Mara.",
+  "file": "voices/403.ogg",
+  "version": "1B",
+  "seconds": 0.97,
+  "sha256": "57f5f0036097e3d7ff3693d88044bcc80eac55a5451897d03916648da8525803"
+ },
+ {
+  "line": 404,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "Coil’s dragging you into the guns! Take it out!",
+  "file": "voices/404.ogg",
+  "version": "1A",
+  "seconds": 2.89,
+  "sha256": "01f4c9bc123f1de8cfe784d01a879a366f4427d56854cb07952a5ae47c2b09c6"
+ },
+ {
+  "line": 405,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "I’m loose! You’re next, Lodestar.",
+  "file": "voices/405.ogg",
+  "version": "1A",
+  "seconds": 2.43,
+  "sha256": "254f57dad4b12f0ec569a1f041a56fc54cfea6b20ba2a3969d49885fef87902e"
+ },
+ {
+  "line": 406,
+  "mission": "Mission 14: Tether Line",
+  "who": "Kira",
+  "text": "The cable’s coming apart!",
+  "file": "voices/406.ogg",
+  "version": "1B",
+  "seconds": 1.42,
+  "sha256": "392c2240910b9758f78d3c30bed969a23745123ec05e36a86f375139e78a7fac"
+ },
+ {
+  "line": 407,
+  "mission": "Mission 14: Tether Line",
+  "who": "Mara",
+  "text": "It only has to hold once!",
+  "file": "voices/407.ogg",
+  "version": "1A",
+  "seconds": 1.89,
+  "sha256": "4cfa75c30c972119aea8d4e0caf652b8a1527c6f3be5e442f07c9c8d292312cd"
+ },
+ {
+  "line": 408,
+  "mission": "Mission 15: Deadweight",
+  "who": "Kira",
+  "text": "They’re chaining dead ships to our cable!",
+  "file": "voices/408.ogg",
+  "version": "1B",
+  "seconds": 2.38,
+  "sha256": "4c0a6c7f63411742b7e1c98bf03d36288fd10e4b8e5dd3897c7975338d305698"
+ },
+ {
+  "line": 409,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "Shoot the clamps! I’ll bring the crane!",
+  "file": "voices/409.ogg",
+  "version": "1A",
+  "seconds": 2.04,
+  "sha256": "ceb2a7a7ef74acbbc79bf0bcf3bc3c86898e2b059f59a9ddc48de4d59edc6a00"
+ },
+ {
+  "line": 410,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "Hit the orange motors before they lock on!",
+  "file": "voices/410.ogg",
+  "version": "1A",
+  "seconds": 2.16,
+  "sha256": "50fd291ea9b81f1b161d6011fbd29b3c56de48e297b6586f21fa04733ba23d11"
+ },
+ {
+  "line": 411,
+  "mission": "Mission 15: Deadweight",
+  "who": "Kira",
+  "text": "That one’s a battleship! How much can this line hold?",
+  "file": "voices/411.ogg",
+  "version": "1A",
+  "seconds": 3.23,
+  "sha256": "ce63b66cb95fa3c5e8d701499d0891918d7af1b53a2e2a042301486f82076c43"
+ },
+ {
+  "line": 412,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "Ask me again in a minute!",
+  "file": "voices/412.ogg",
+  "version": "1A",
+  "seconds": 1.59,
+  "sha256": "7abaa6715dd9db470a6140d5c56b8089b653f031cfc52d177c4d70c5dfc4c7de"
+ },
+ {
+  "line": 413,
+  "mission": "Mission 15: Deadweight",
+  "who": "Mara",
+  "text": "She’s bleeding, Kira. I can taste it.",
+  "file": "voices/413.ogg",
+  "version": "1A",
+  "seconds": 2.84,
+  "sha256": "377e0649dceff5a7aa7c01ac80d3b62858fd0119feeaf3e9b74ecc2ea6726cc9"
+ },
+ {
+  "line": 414,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "Mara! Your arm’s turned to steel!",
+  "file": "voices/414.ogg",
+  "version": "1B",
+  "seconds": 2.32,
+  "sha256": "c6152d18e6854c4968d66712480f8f1c96c4ed2e33a7f9fa7bae28242b477814"
+ },
+ {
+  "line": 415,
+  "mission": "Mission 15: Deadweight",
+  "who": "Mara",
+  "text": "Only up to the elbow.",
+  "file": "voices/415.ogg",
+  "version": "1B",
+  "seconds": 1.32,
+  "sha256": "85417edef62714ccba8a340f04a050bbf900400ec6c5f927c111d13083286761"
+ },
+ {
+  "line": 416,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "I’ve got a saw. I lost mine. You get used to it.",
+  "file": "voices/416.ogg",
+  "version": "1A",
+  "seconds": 3.21,
+  "sha256": "30c6683973ea37687b434bff86a8e5a6979c98ad4a3f626b59b1162c16b385ac"
+ },
+ {
+  "line": 417,
+  "mission": "Mission 15: Deadweight",
+  "who": "Mara",
+  "text": "No. If I lose this hand, Nine can’t steer.",
+  "file": "voices/417.ogg",
+  "version": "1A",
+  "seconds": 3.13,
+  "sha256": "b12c23203cf52d30adc31455ea54eddb8b3068cffd06517e75eac82a18f40f7f"
+ },
+ {
+  "line": 418,
+  "mission": "Mission 15: Deadweight",
+  "who": "Dr. Sen",
+  "text": "Peregrine’s one shot could burn the machine out of her.",
+  "file": "voices/418.ogg",
+  "version": "1B",
+  "seconds": 2.73,
+  "sha256": "04ed770dd9edeedd2742685ff1e8f6c932c70b0c6b485a13fb318bb73694d141"
+ },
+ {
+  "line": 419,
+  "mission": "Mission 15: Deadweight",
+  "who": "Kira",
+  "text": "Then that’s what it’s for.",
+  "file": "voices/419.ogg",
+  "version": "1B",
+  "seconds": 1.43,
+  "sha256": "cb07d9b3dd5828349eddcdf858bd17e3cca93a320cba4b214976531eec1c43bd"
+ },
+ {
+  "line": 420,
+  "mission": "Mission 15: Deadweight",
+  "who": "Mara",
+  "text": "No! That shot’s for the cities, Kira!",
+  "file": "voices/420.ogg",
+  "version": "1A",
+  "seconds": 2.66,
+  "sha256": "eaa4509634bbdccf9a603eeb8f434b079099755bc5d27045a304f8735aa7ba62"
+ },
+ {
+  "line": 421,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "Last two! Leave the big one to me!",
+  "file": "voices/421.ogg",
+  "version": "1B",
+  "seconds": 2.3,
+  "sha256": "ac006dee9ae854b316cebdadd419f04e3f50051dfe5ced8288abe60521d4d75d"
+ },
+ {
+  "line": 422,
+  "mission": "Mission 15: Deadweight",
+  "who": "Kira",
+  "text": "That one was still moving.",
+  "file": "voices/422.ogg",
+  "version": "1A",
+  "seconds": 1.78,
+  "sha256": "cfedfc518fb200cce23c9eba480d1f6a053524915b663a838f07762fd43a7eec"
+ },
+ {
+  "line": 423,
+  "mission": "Mission 15: Deadweight",
+  "who": "Foreman",
+  "text": "It won’t be when it comes out.",
+  "file": "voices/423.ogg",
+  "version": "1A",
+  "seconds": 1.76,
+  "sha256": "672ae725e43d53401472a2f611e51ff4109da1d995ead5ec61ba9a03deb6ea9d"
+ },
+ {
+  "line": 424,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "Echo’s back. A second and a half behind me.",
+  "file": "voices/424.ogg",
+  "version": "1B",
+  "seconds": 2.97,
+  "sha256": "ac6f0a13e6559c596156c1b9f4be751e7baadcd9ea789d4bc0bc7909059573a5"
+ },
+ {
+  "line": 425,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "Good! That’s how slow the mines are!",
+  "file": "voices/425.ogg",
+  "version": "1A",
+  "seconds": 2.27,
+  "sha256": "12ef16e80fd3c63f31fb68f56191b8b121b8affa69efc123b0da841c4f645a90"
+ },
+ {
+  "line": 426,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "Wake up a mine, then get out of there! Echo will fly right into it!",
+  "file": "voices/426.ogg",
+  "version": "1B",
+  "seconds": 3.91,
+  "sha256": "090418c99bb6f71e8739b54fa715918b5f87344c816c802ffe1a59d051392bed"
+ },
+ {
+  "line": 427,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "It’s even copying the wobble in my left wing!",
+  "file": "voices/427.ogg",
+  "version": "1A",
+  "seconds": 2.61,
+  "sha256": "b3ae3c732a7c31f1fae0af05ca9659823e02aaf7707146f9d8e4b876ac20bc39"
+ },
+ {
+  "line": 428,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "You’ve had that since flight school.",
+  "file": "voices/428.ogg",
+  "version": "1A",
+  "seconds": 2.06,
+  "sha256": "c54721e10bf090e2805cf13c2af99a02f3a7ef2f0ae1cd229abe840ddfe740d0"
+ },
+ {
+  "line": 429,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Dr. Sen",
+  "text": "Peregrine, this is just for you. I know who’s inside the Conductor.",
+  "file": "voices/429.ogg",
+  "version": "1A",
+  "seconds": 4.05,
+  "sha256": "69d13b4296bdba7c8d9ccc4202b6fc8e7a99e12ae5b057667bfb708e67b7d68f"
+ },
+ {
+  "line": 430,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Dr. Sen",
+  "text": "A rescue pilot. Her name was Nightingale.",
+  "file": "voices/430.ogg",
+  "version": "1A",
+  "seconds": 2.77,
+  "sha256": "0e77949324a7214d2e46f3de9110a33d750ebecf292fcd39428e7f44b64e5f96"
+ },
+ {
+  "line": 431,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "I heard her. In the graveyard. She had four hundred patients.",
+  "file": "voices/431.ogg",
+  "version": "1A",
+  "seconds": 4.28,
+  "sha256": "6c49cdddfc32927a03e568b55d87ffc4688ffdabea2f3054ad9af6c9cbd0ca27"
+ },
+ {
+  "line": 432,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Dr. Sen",
+  "text": "She saved them all. She was the first one who ever flew a monster by hand.",
+  "file": "voices/432.ogg",
+  "version": "1A",
+  "seconds": 4.21,
+  "sha256": "c0c865aa26807f832819a83b1839c08585158fbeb5298f85176a9574cc68a962"
+ },
+ {
+  "line": 433,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Dr. Sen",
+  "text": "Then she went back for more people. And more. She never let go.",
+  "file": "voices/433.ogg",
+  "version": "1A",
+  "seconds": 3.96,
+  "sha256": "1bfdad84307d8a319ba40ec018cdf6e42ff866416021939717654bcec070193f"
+ },
+ {
+  "line": 434,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "And the machine grew around her.",
+  "file": "voices/434.ogg",
+  "version": "1A",
+  "seconds": 2.13,
+  "sha256": "103cdfc8618fa26230e6bf4225e4df9736b181033868b3ef497494526901d986"
+ },
+ {
+  "line": 435,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Dr. Sen",
+  "text": "If Mara lets go right now, I think she’ll be all right.",
+  "file": "voices/435.ogg",
+  "version": "1A",
+  "seconds": 3.0,
+  "sha256": "991d7638432d7884fc49c1c87fca6a62af2086d7c08e3e386a9758f82b317815"
+ },
+ {
+  "line": 436,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "Mara, let go of Nine. Please.",
+  "file": "voices/436.ogg",
+  "version": "1A",
+  "seconds": 2.98,
+  "sha256": "25a9fe4fba5b7697d9c19c70ad95d405cad249827c9b4d0364b00eaf68774179"
+ },
+ {
+  "line": 437,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "We’re nearly there, Kira. Just one more trip.",
+  "file": "voices/437.ogg",
+  "version": "1A",
+  "seconds": 2.98,
+  "sha256": "e6c85d329aa3c78aad534cb44ff13ff011ff4ab5bb12281d4b159a61a24878c1"
+ },
+ {
+  "line": 438,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "What did you say?",
+  "file": "voices/438.ogg",
+  "version": "1B",
+  "seconds": 1.17,
+  "sha256": "7be8d3fc484fca9a2e0b23e398d337ba70615c5e540ca031cb4630065322e7b2"
+ },
+ {
+  "line": 439,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "Last mine! Let Echo have it!",
+  "file": "voices/439.ogg",
+  "version": "1A",
+  "seconds": 2.16,
+  "sha256": "eb9380ba38772e612c529b925222151206c61ef0ca65d7da17ac18f314083cc3"
+ },
+ {
+  "line": 440,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Kira",
+  "text": "Echo just cleared the minefield for us.",
+  "file": "voices/440.ogg",
+  "version": "1A",
+  "seconds": 2.46,
+  "sha256": "9fe3d3d802f2f9c10a617e30839257afd392f5da3a3a9e252f8ae2ecaf356fbf"
+ },
+ {
+  "line": 441,
+  "mission": "Mission 16: Mirror Reef",
+  "who": "Mara",
+  "text": "Remind me to thank it.",
+  "file": "voices/441.ogg",
+  "version": "1A",
+  "seconds": 1.74,
+  "sha256": "df5bed4ee8e8e3c19e4679f87ced774730e855b00f0d7a27acf684ddd6cbc6c8"
+ },
+ {
+  "line": 442,
+  "mission": "Mission 17: The Bite",
+  "who": "Kira",
+  "text": "You said this was a service hatch!",
+  "file": "voices/442.ogg",
+  "version": "1A",
+  "seconds": 2.15,
+  "sha256": "c1005c336125d7d17d904abff84f8b5c598791835f25b01331d45f9349bfb5c1"
+ },
+ {
+  "line": 443,
+  "mission": "Mission 17: The Bite",
+  "who": "Mara",
+  "text": "It was! Then it grew teeth!",
+  "file": "voices/443.ogg",
+  "version": "1A",
+  "seconds": 2.16,
+  "sha256": "97bb954761c649fe11f774f989349f0cee9011118f3f79dc7d3ff56f9154b979"
+ },
+ {
+  "line": 444,
+  "mission": "Mission 17: The Bite",
+  "who": "Mara",
+  "text": "Shoot the glowing root, then fly through the gap!",
+  "file": "voices/444.ogg",
+  "version": "1A",
+  "seconds": 2.38,
+  "sha256": "ad0b2d7e63638afcb860e38cba471a11ab5179819d3f90033594bd0b4c4dafb3"
+ },
+ {
+  "line": 445,
+  "mission": "Mission 17: The Bite",
+  "who": "Kira",
+  "text": "It just took a bite out of my wing!",
+  "file": "voices/445.ogg",
+  "version": "1A",
+  "seconds": 2.0,
+  "sha256": "14d59000a6b5ebf6a1d8d9e9c44bb520d9b3d5258f2cb1fa72e36c4dc52b9013"
+ },
+ {
+  "line": 446,
+  "mission": "Mission 17: The Bite",
+  "who": "Mara",
+  "text": "Bring me back a tooth!",
+  "file": "voices/446.ogg",
+  "version": "1A",
+  "seconds": 1.31,
+  "sha256": "4291a910925f9ca91b0bdb96c01b03816fe29067bc1364487b4675e4c6e92190"
+ },
+ {
+  "line": 447,
+  "mission": "Mission 17: The Bite",
+  "who": "Conductor",
+  "text": "Please hold still, Peregrine. This will only hurt for a moment.",
+  "file": "voices/447.ogg",
+  "version": "1A",
+  "seconds": 3.58,
+  "sha256": "000c8b1db0ce8a118380bb5e8ce180b11cc8fa5953e3caad8a96448058402c30"
+ },
+ {
+  "line": 448,
+  "mission": "Mission 17: The Bite",
+  "who": "Mara",
+  "text": "Last set! Go, go, go!",
+  "file": "voices/448.ogg",
+  "version": "1B",
+  "seconds": 1.83,
+  "sha256": "fddd1727d8d149b5762681b4256ef03dac3d580b48873e59c3359feb86def57b"
+ },
+ {
+  "line": 449,
+  "mission": "Mission 17: The Bite",
+  "who": "Kira",
+  "text": "I got you two!",
+  "file": "voices/449.ogg",
+  "version": "1A",
+  "seconds": 1.31,
+  "sha256": "3c5433f1997ae57c947dcf7322b2b82f24192476cf7a01abb260777a7919e622"
+ },
+ {
+  "line": 450,
+  "mission": "Mission 17: The Bite",
+  "who": "Mara",
+  "text": "Thank you, Peregrine.",
+  "file": "voices/450.ogg",
+  "version": "1A",
+  "seconds": 1.14,
+  "sha256": "3765e38b4e3e1fa6aec86d2db10a774c50bbec672fe7553ade07c5456209f026"
+ },
+ {
+  "line": 451,
+  "mission": "Mission 17: The Bite",
+  "who": "Kira",
+  "text": "What did you just call me?",
+  "file": "voices/451.ogg",
+  "version": "1A",
+  "seconds": 1.38,
+  "sha256": "072558fdd21e7956525009f33b1698f4f1329540fb43bd9f095194554676f49c"
+ },
+ {
+  "line": 452,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "There it is. Where are our locks?",
+  "file": "voices/452.ogg",
+  "version": "1A",
+  "seconds": 2.31,
+  "sha256": "053afb906bc39f7bb2bad2e5471a2740580ebd9c31b892813abd18295d89edf2"
+ },
+ {
+  "line": 453,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "Under the gold covers! Hold still while I scan!",
+  "file": "voices/453.ogg",
+  "version": "1A",
+  "seconds": 2.67,
+  "sha256": "794d0d7fa039b134599bbaa028e860622cf4298d53d86f18dc0a1e13b097f9e5"
+ },
+ {
+  "line": 454,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "Mara. What’s my name?",
+  "file": "voices/454.ogg",
+  "version": "1B",
+  "seconds": 1.71,
+  "sha256": "d57b189cc8a35773a6c5391e0ee85a76f92699ea75c3a2594bc69437ffcd615f"
+ },
+ {
+  "line": 455,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "Kira! It’s Kira. Just hurry.",
+  "file": "voices/455.ogg",
+  "version": "1A",
+  "seconds": 2.62,
+  "sha256": "b1b1c9b5f4701e1e7310ae574a351b08cda43f683e500c4a1ce091efd1eea583"
+ },
+ {
+  "line": 456,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "If that searchlight turns orange, move!",
+  "file": "voices/456.ogg",
+  "version": "1A",
+  "seconds": 2.36,
+  "sha256": "0a95774843190638164e65303905aa427289ea4ad985cab1043bc57eb8887f3e"
+ },
+ {
+  "line": 457,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "Every gun on this tower is looking at me!",
+  "file": "voices/457.ogg",
+  "version": "1A",
+  "seconds": 2.33,
+  "sha256": "082c1f0d6442aa73df89c62238f810645b7a2184c7c1851e62de943158b72796"
+ },
+ {
+  "line": 458,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "Good! Then nobody’s looking at me!",
+  "file": "voices/458.ogg",
+  "version": "1B",
+  "seconds": 2.04,
+  "sha256": "4d9517de44ac0cfc217bb2a5ba8ff95576710f5886486906a575a62e27e1c403"
+ },
+ {
+  "line": 459,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Conductor",
+  "text": "We are, Mara.",
+  "file": "voices/459.ogg",
+  "version": "1A",
+  "seconds": 1.15,
+  "sha256": "f75fa71e78dfd73d7f574c1a1bc10386aba5420a94bfdaac72f0b314546a941e"
+ },
+ {
+  "line": 460,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "Four locks. That’s all of them.",
+  "file": "voices/460.ogg",
+  "version": "1B",
+  "seconds": 1.88,
+  "sha256": "3181195cdf6fdbae7435d65883445ca50aa8875f0255fab689fecd76bb71d914"
+ },
+ {
+  "line": 461,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "Five, Kira. Look around the back.",
+  "file": "voices/461.ogg",
+  "version": "1B",
+  "seconds": 2.07,
+  "sha256": "d0cd86114a2bb9cadfdcf8e592af47fb1eecd25e6c3bbbd63fb1939f6a0fd3f4"
+ },
+ {
+  "line": 462,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "That’s all five locks! I’ve got… oh no.",
+  "file": "voices/462.ogg",
+  "version": "1A",
+  "seconds": 3.15,
+  "sha256": "6976e3d6c5d3e5b5a4ceab85b28029f3405a41cfab7f1123e167b905027cf08f"
+ },
+ {
+  "line": 463,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Dr. Sen",
+  "text": "Mara, don’t. If you go any deeper…",
+  "file": "voices/463.ogg",
+  "version": "1A",
+  "seconds": 2.51,
+  "sha256": "cccbb2356823933fec1f7f33ccb70286c5e878cff84f46aa3a3e3f7d67a29230"
+ },
+ {
+  "line": 464,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "How many guns?",
+  "file": "voices/464.ogg",
+  "version": "1A",
+  "seconds": 1.04,
+  "sha256": "51bc38b5888508239dd5b6bad03fe67cd21f72ae03a450dea0eff3beb3305e91"
+ },
+ {
+  "line": 465,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Dr. Sen",
+  "text": "All of them.",
+  "file": "voices/465.ogg",
+  "version": "1A",
+  "seconds": 1.2,
+  "sha256": "f6104560be4d451f060a400bd2996781b1b883d2537c44c75cffd2e24d7fd421"
+ },
+ {
+  "line": 466,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "Why aren’t they shooting?",
+  "file": "voices/466.ogg",
+  "version": "1A",
+  "seconds": 1.24,
+  "sha256": "96279848138d0e730c2bd80ff776f1e07d69a387e913eb843a9b1196b956abd5"
+ },
+ {
+  "line": 467,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "Because I said so. Fly, Kira!",
+  "file": "voices/467.ogg",
+  "version": "1B",
+  "seconds": 2.73,
+  "sha256": "a309bdbe6fff8616c71633ce16b7410a2f7851fe78c69278601b4527a7ec49c8"
+ },
+ {
+  "line": 468,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Foreman",
+  "text": "It’s reeling us in! Mara, let go!",
+  "file": "voices/468.ogg",
+  "version": "1A",
+  "seconds": 2.55,
+  "sha256": "4acf5a21d139d73011b1908b5cccb21b2a9705e7d335e000aaf9be04fd9c8c13"
+ },
+ {
+  "line": 469,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Mara",
+  "text": "I can’t find my hands.",
+  "file": "voices/469.ogg",
+  "version": "1A",
+  "seconds": 1.62,
+  "sha256": "8c6cdbfc88a3869b5101df6fb2dc575e3191f8f4b5b8034612a68732ced2d731"
+ },
+ {
+  "line": 470,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Foreman",
+  "text": "Mara!",
+  "file": "voices/470.ogg",
+  "version": "1A",
+  "seconds": 0.89,
+  "sha256": "ac030c4c897ad9873cf0d0e1c63e958539b5ce1213963a47cc96c6156c1dff7a"
+ },
+ {
+  "line": 471,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Dr. Sen",
+  "text": "That’s Nightingale. It’s let her go.",
+  "file": "voices/471.ogg",
+  "version": "1A",
+  "seconds": 2.56,
+  "sha256": "4f98ad14546c3ddaceac77b25b19c9b0fbbf67448deadcdfa92bd6a1dbbb77e0"
+ },
+ {
+  "line": 472,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Kira",
+  "text": "Mara?",
+  "file": "voices/472.ogg",
+  "version": "1A",
+  "seconds": 0.66,
+  "sha256": "ec92cef4eefa9a356648b994341e1b8264f8a35bf840f99a085ef10625d43ecc"
+ },
+ {
+  "line": 473,
+  "mission": "Mission 18: Blind Spot",
+  "who": "Conductor, in Mara’s voice",
+  "text": "Hello, Peregrine. Nobody has to be afraid now.",
+  "file": "voices/473.ogg",
+  "version": "1A",
+  "seconds": 3.55,
+  "sha256": "af7ce6d6a4beec935c358c8c6d29d554b6a2347157d21f9dbee55d2be304ee8c"
+ },
+ {
+  "line": 474,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "It’s sunrise! The gate’s opening!",
+  "file": "voices/474.ogg",
+  "version": "1A",
+  "seconds": 2.02,
+  "sha256": "676031d16390dedb004a019ff53d0a20479f42ab21641e5903ad9af14e620d29"
+ },
+ {
+  "line": 475,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "That’s home. I can see home through there.",
+  "file": "voices/475.ogg",
+  "version": "1A",
+  "seconds": 2.92,
+  "sha256": "bfc0fea60c0907591ed3c4ba109d40426186d2bef88337df621d899462a57611"
+ },
+ {
+  "line": 476,
+  "mission": "Mission 19: Last Signal",
+  "who": "Mercy Four",
+  "text": "Peregrine, there are monsters all over the sky!",
+  "file": "voices/476.ogg",
+  "version": "1A",
+  "seconds": 2.75,
+  "sha256": "bbccdefcd1eaebbd22fbfaed2cd2b2c99db9fe21ad31d6574b195ad8769bde10"
+ },
+ {
+  "line": 477,
+  "mission": "Mission 19: Last Signal",
+  "who": "Mercy Four",
+  "text": "They’ve got our cities inside them! We can’t shoot!",
+  "file": "voices/477.ogg",
+  "version": "1A",
+  "seconds": 2.71,
+  "sha256": "09b94bbcf23b6bd01c94bbfed96db6560e1d5ba0b8e99dab934cc722d1330583"
+ },
+ {
+  "line": 478,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Then we stick to the plan. We steal it.",
+  "file": "voices/478.ogg",
+  "version": "1A",
+  "seconds": 2.57,
+  "sha256": "b8f4d1ecbb99926768cf2714f27fcf6709181360b35bf1a206ffceaed598f830"
+ },
+ {
+  "line": 479,
+  "mission": "Mission 19: Last Signal",
+  "who": "Conductor, in Mara’s voice",
+  "text": "Turn off your guns, Peregrine. Nobody else has to bleed.",
+  "file": "voices/479.ogg",
+  "version": "1B",
+  "seconds": 3.93,
+  "sha256": "682d47a63fb936bd660477816dbb4d201d9f58e34ca36df6ae643a97ab20256b"
+ },
+ {
+  "line": 480,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Sen, is that another copy?",
+  "file": "voices/480.ogg",
+  "version": "1B",
+  "seconds": 1.91,
+  "sha256": "cbdcf32a6be3abcae8df8c3f0721c88d1b50e41f10a0a9e5cb35b8d8fa7dcb37"
+ },
+ {
+  "line": 481,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "No. That’s Mara. It’s wired her into its heart.",
+  "file": "voices/481.ogg",
+  "version": "1A",
+  "seconds": 3.73,
+  "sha256": "1390fc275a5d71857e6af5f9e5b70166e66f1720b00c169016e7bc8d0c58fb98"
+ },
+ {
+  "line": 482,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Can I cut her out?",
+  "file": "voices/482.ogg",
+  "version": "1A",
+  "seconds": 1.01,
+  "sha256": "c7be2bfe00c36310242edde089c9ac3706fe15810da51171d32553a43bf62f3d"
+ },
+ {
+  "line": 483,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "Not alive.",
+  "file": "voices/483.ogg",
+  "version": "1B",
+  "seconds": 1.1,
+  "sha256": "cd063eb4e85ae95f249554430ec197054c23f6d909608abfa2072724135ebb21"
+ },
+ {
+  "line": 484,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "It knows every trick I’ve got!",
+  "file": "voices/484.ogg",
+  "version": "1B",
+  "seconds": 1.97,
+  "sha256": "252d51de2d0ffaf3125f683e75c53fb2b79db7b85852767724958bdfcf45be67"
+ },
+ {
+  "line": 485,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "Because Mara does! Lead Echo into the guns, then get out!",
+  "file": "voices/485.ogg",
+  "version": "1A",
+  "seconds": 3.44,
+  "sha256": "57cb3a774bb0bf6587ec561edd3767c42f98e5dc5195d97c7be8515dd619e813"
+ },
+ {
+  "line": 486,
+  "mission": "Mission 19: Last Signal",
+  "who": "Conductor, in Mara’s voice",
+  "text": "Lane one. Fire.",
+  "file": "voices/486.ogg",
+  "version": "1B",
+  "seconds": 1.69,
+  "sha256": "a2cc7fabdfb89ef2f3b95cddd7a855ce6e98d7499e276774fb13e61ae5db116a"
+ },
+ {
+  "line": 487,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Why’s it telling me where it’ll shoot?",
+  "file": "voices/487.ogg",
+  "version": "1A",
+  "seconds": 1.91,
+  "sha256": "9724d8fb4187f0756d263c3f540b5f08292701bc900e1b0ffc99e73de600a860"
+ },
+ {
+  "line": 488,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "It isn’t. Mara is!",
+  "file": "voices/488.ogg",
+  "version": "1B",
+  "seconds": 1.91,
+  "sha256": "969507caee27dd24ba934ffa9a7ce12720bb5bb1f715d975059321492fe8ee91"
+ },
+ {
+  "line": 489,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "They shot their own copy! Do it again!",
+  "file": "voices/489.ogg",
+  "version": "1A",
+  "seconds": 2.13,
+  "sha256": "fba108084089266d1a88e1b6386a3fcc91b6758f7b191dcb24920ef8303a9ea7"
+ },
+ {
+  "line": 490,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Blackout! Get away from my sister!",
+  "file": "voices/490.ogg",
+  "version": "1A",
+  "seconds": 2.23,
+  "sha256": "7e0dac0b407749838b26c941039e10259b1f88822b0d8f2ffebce4c4d34a6544"
+ },
+ {
+  "line": 491,
+  "mission": "Mission 19: Last Signal",
+  "who": "Conductor, in Mara’s voice",
+  "text": "In two hundred years, I have never lost a patient.",
+  "file": "voices/491.ogg",
+  "version": "1A",
+  "seconds": 3.63,
+  "sha256": "9467b83d9bc1343aba85e92413825a116e67b77feba8a29fe77d186585367cc9"
+ },
+ {
+  "line": 492,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "You’ve never let one go.",
+  "file": "voices/492.ogg",
+  "version": "1A",
+  "seconds": 1.68,
+  "sha256": "c885e58b03f07515b6a404d2c7f2deb01433c91cf94cca112f8eb29b028e606c"
+ },
+ {
+  "line": 493,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "Break its crown! The locks are underneath!",
+  "file": "voices/493.ogg",
+  "version": "1A",
+  "seconds": 2.13,
+  "sha256": "a1b0e9b909cbd009c43267ed7fd1025eaa85d7f78d8ec316a9acb05d47c49376"
+ },
+ {
+  "line": 494,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "I can’t get near it! Captain, I need you to talk to somebody!",
+  "file": "voices/494.ogg",
+  "version": "1A",
+  "seconds": 3.71,
+  "sha256": "e1d703619a5a0214fbc328411eebebcab381fab2d08de130c655907b1c2f1545"
+ },
+ {
+  "line": 495,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Her name’s Nightingale. She flew Mercy One.",
+  "file": "voices/495.ogg",
+  "version": "1A",
+  "seconds": 2.96,
+  "sha256": "a267231cac32d357beae3d3c7b951e3c9f58ba59c286ef381c3bda1d8cb4f546"
+ },
+ {
+  "line": 496,
+  "mission": "Mission 19: Last Signal",
+  "who": "Mercy Four",
+  "text": "Mercy One? Every hospital ship is named after that one.",
+  "file": "voices/496.ogg",
+  "version": "1A",
+  "seconds": 3.42,
+  "sha256": "2bf5ca5729fb5eae3c29359950d7e2737a3938292381d2cb216ab85c1764824b"
+ },
+ {
+  "line": 497,
+  "mission": "Mission 19: Last Signal",
+  "who": "Mercy Four",
+  "text": "Nightingale, this is Mercy Four. Your patients all got home. You can rest.",
+  "file": "voices/497.ogg",
+  "version": "1A",
+  "seconds": 4.87,
+  "sha256": "d26bc19552c56ef217a5feabfb65828700d15a56c3070a9cc023ad3c7c14956b"
+ },
+ {
+  "line": 498,
+  "mission": "Mission 19: Last Signal",
+  "who": "Dr. Sen",
+  "text": "It’s listening! There’s still some of her in there! Go!",
+  "file": "voices/498.ogg",
+  "version": "1A",
+  "seconds": 2.96,
+  "sha256": "524107cc25cac7beefabc51d4368b51de0a557a12a039a3c3a61caa5aac81231"
+ },
+ {
+  "line": 499,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Five locks, wide open! I need something to pull it out!",
+  "file": "voices/499.ogg",
+  "version": "1A",
+  "seconds": 3.52,
+  "sha256": "e71ad2c1390b5ddacf6ce44f29a6cbf7840a73cbe5a1d515529b217bd58c4e42"
+ },
+ {
+  "line": 500,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "Foreman! Who’s flying her?",
+  "file": "voices/500.ogg",
+  "version": "1A",
+  "seconds": 1.92,
+  "sha256": "619a6a6af4f7acc141cf7444ea1ca4e89f12d049eef1f032c639322a9cabf057"
+ },
+ {
+  "line": 501,
+  "mission": "Mission 19: Last Signal",
+  "who": "Foreman",
+  "text": "Nobody!",
+  "file": "voices/501.ogg",
+  "version": "1A",
+  "seconds": 0.95,
+  "sha256": "b821a6af6890206ebe56e25d34b005a733fd51a1df83b1e8a02b916c32f85811"
+ },
+ {
+  "line": 502,
+  "mission": "Mission 19: Last Signal",
+  "who": "Foreman",
+  "text": "She’s come for Mara! Everybody, hang on!",
+  "file": "voices/502.ogg",
+  "version": "1A",
+  "seconds": 2.69,
+  "sha256": "a6086d0e47e18a19ad0229d68ed439dcc1fe57c692b6120e151db8ae09d62eb6"
+ },
+ {
+  "line": 503,
+  "mission": "Mission 19: Last Signal",
+  "who": "Conductor, in Mara’s voice",
+  "text": "Carrier Nine, you are confused. Come back to…",
+  "file": "voices/503.ogg",
+  "version": "1A",
+  "seconds": 3.44,
+  "sha256": "0193776ef7fc302129254653a049842c2ffb9c4a72d207400bd19a82493e13a5"
+ },
+ {
+  "line": 504,
+  "mission": "Mission 19: Last Signal",
+  "who": "Kira",
+  "text": "It’s out! Keep pulling! Take it home!",
+  "file": "voices/504.ogg",
+  "version": "1A",
+  "seconds": 2.83,
+  "sha256": "592704d6430294a34112c5100bc9ff3e65d1748fd2ead0a49bfe66b2cac02910"
+ },
+ {
+  "line": 505,
+  "mission": "Mission 19: Last Signal",
+  "who": "Foreman",
+  "text": "We’ve got it! We stole the damn thing!",
+  "file": "voices/505.ogg",
+  "version": "1A",
+  "seconds": 2.61,
+  "sha256": "be89ca9d5127e5eb5fc991524c22792e3b16bff7cc8e40a0984e1f3f14430d0d"
+ },
+ {
+  "line": 506,
+  "mission": "The choice",
+  "who": "Mara",
+  "text": "Kira? Is that you?",
+  "file": "voices/506.ogg",
+  "version": "1A",
+  "seconds": 2.21,
+  "sha256": "c44cb9d2da01347f778d074ee81061d0cd00cb404273825a3bb24c039fc926ba"
+ },
+ {
+  "line": 507,
+  "mission": "The choice",
+  "who": "Kira",
+  "text": "I’m here. I’m right here.",
+  "file": "voices/507.ogg",
+  "version": "1B",
+  "seconds": 2.35,
+  "sha256": "f3908ec873a80cdb9dfa6dc0a07fee38faa719f286fc7f04cca8753dddca7a5c"
+ },
+ {
+  "line": 508,
+  "mission": "The choice",
+  "who": "Dr. Sen",
+  "text": "Fire your shot through her, Peregrine. Then she can open every collar.",
+  "file": "voices/508.ogg",
+  "version": "1A",
+  "seconds": 3.53,
+  "sha256": "45afd64dba9a6e61fd1fabf048949759b776bae237dd58e91861d278088060a1"
+ },
+ {
+  "line": 509,
+  "mission": "The choice",
+  "who": "Kira",
+  "text": "That was for Nightingale! What does it do to Mara?",
+  "file": "voices/509.ogg",
+  "version": "1A",
+  "seconds": 2.99,
+  "sha256": "b9b5f4f92fa5f72ac70fb9220740af6942a8f6cb5138db00e9ec114e44e5152f"
+ },
+ {
+  "line": 510,
+  "mission": "The choice",
+  "who": "Dr. Sen",
+  "text": "It pours the whole machine into her. She becomes the Conductor.",
+  "file": "voices/510.ogg",
+  "version": "1B",
+  "seconds": 3.7,
+  "sha256": "c96a6c6a6ba4ac844f307a24784fdc9f1f45cf680c16c73e610d63c0b99f9b68"
+ },
+ {
+  "line": 511,
+  "mission": "The choice",
+  "who": "Kira",
+  "text": "You said it could burn the machine out of her.",
+  "file": "voices/511.ogg",
+  "version": "1A",
+  "seconds": 2.42,
+  "sha256": "4935ff11145f8c096423d6e11f85ee31c8f872f540944116a1f109534c553fb6"
+ },
+ {
+  "line": 512,
+  "mission": "The choice",
+  "who": "Dr. Sen",
+  "text": "It can. She’d live. But the Signal stops.",
+  "file": "voices/512.ogg",
+  "version": "1A",
+  "seconds": 3.19,
+  "sha256": "dddbf808d1d978ba5024c112a2f3c3cf52b5d6563bada9472181c2cb68494f48"
+ },
+ {
+  "line": 513,
+  "mission": "The choice",
+  "who": "Kira",
+  "text": "And every collar fires.",
+  "file": "voices/513.ogg",
+  "version": "1B",
+  "seconds": 1.97,
+  "sha256": "336e1b7440e2fb3880f91b024477e943ffd2193df039222b45be4fc3cfafdd13"
+ },
+ {
+  "line": 514,
+  "mission": "The choice",
+  "who": "Mara",
+  "text": "I trust you, Kira.",
+  "file": "voices/514.ogg",
+  "version": "1A",
+  "seconds": 1.46,
+  "sha256": "f7ba810c5afeceaa9b9e061ed34d966c5f7b52ae39812502d5b4530376d38499"
+ },
+ {
+  "line": 515,
+  "mission": "Mission 19, ending 1",
+  "who": "Kira",
+  "text": "Talk to them, Mara. They can all hear you.",
+  "file": "voices/515.ogg",
+  "version": "1A",
+  "seconds": 2.73,
+  "sha256": "d311f546fe80815b469e693c149ea211a4bab2308ad2e92d87bfe141936a1fca"
+ },
+ {
+  "line": 516,
+  "mission": "Mission 19, ending 1",
+  "who": "Mara",
+  "text": "All carriers, this is Mara. Collars off. Go home.",
+  "file": "voices/516.ogg",
+  "version": "1A",
+  "seconds": 4.62,
+  "sha256": "a925d489030a640847bedd51b4018613368c2ba158b30894e8824ac3556f4285"
+ },
+ {
+  "line": 517,
+  "mission": "Mission 19, ending 1",
+  "who": "Mercy Four",
+  "text": "The collars are coming off! All of them!",
+  "file": "voices/517.ogg",
+  "version": "1B",
+  "seconds": 2.46,
+  "sha256": "ba122496872ec4a8c0659b8946cba8e05cec5700402b438146bce8b7168245f5"
+ },
+ {
+  "line": 518,
+  "mission": "Mission 19, ending 1",
+  "who": "Foreman",
+  "text": "They’re tearing those machines to pieces!",
+  "file": "voices/518.ogg",
+  "version": "1B",
+  "seconds": 2.56,
+  "sha256": "0bb0a5ab4b643705a5235838ed9014194711f93ba6900b5b8786bb94daa38948"
+ },
+ {
+  "line": 519,
+  "mission": "Mission 19, ending 1",
+  "who": "Kira",
+  "text": "Mara, that’s it! You did it! Let go!",
+  "file": "voices/519.ogg",
+  "version": "1B",
+  "seconds": 3.25,
+  "sha256": "722e70e41add50ac06c9af1fae9764f39dd008fbed6559ecf5878ea900805afd"
+ },
+ {
+  "line": 520,
+  "mission": "Mission 19, ending 1",
+  "who": "Conductor, in Mara’s voice",
+  "text": "We do not let go.",
+  "file": "voices/520.ogg",
+  "version": "1A",
+  "seconds": 1.55,
+  "sha256": "22fde9e244b1310888db53cbf4a7559a3501c278e2b4dcfe9391eca88ad66798"
+ },
+ {
+  "line": 521,
+  "mission": "Mission 19, ending 1",
+  "who": "Foreman",
+  "text": "It’s off the hook! It’s going back through the gate!",
+  "file": "voices/521.ogg",
+  "version": "1B",
+  "seconds": 2.57,
+  "sha256": "820b344924410e34a525ac9c9af44e6fec109c31da364491101df32379aa2651"
+ },
+ {
+  "line": 522,
+  "mission": "Mission 19, ending 1",
+  "who": "Kira",
+  "text": "Mara!",
+  "file": "voices/522.ogg",
+  "version": "1A",
+  "seconds": 1.02,
+  "sha256": "e11c10eb04283c3ec190470baf3261fad17f00d8616ce95a20ea4dc533ca35da"
+ },
+ {
+  "line": 523,
+  "mission": "Mission 19, ending 1",
+  "who": "Kira",
+  "text": "Mercy Four? Both engines are gone.",
+  "file": "voices/523.ogg",
+  "version": "1B",
+  "seconds": 2.48,
+  "sha256": "f773f48895c8f3aef3bd9fd73adf6e50539d819e34eaf1dfc43ac72bdd1d1a55"
+ },
+ {
+  "line": 524,
+  "mission": "Mission 19, ending 1",
+  "who": "Kira",
+  "text": "I could use a tow.",
+  "file": "voices/524.ogg",
+  "version": "1A",
+  "seconds": 1.3,
+  "sha256": "3a08da06e5c39e5b78e0a51f56ac65960fce469b5282d8c5ab0f6c1214af3a7c"
+ },
+ {
+  "line": 525,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Flight Control",
+  "text": "All ships, stay clear! She’s coming down too fast!",
+  "file": "voices/525.ogg",
+  "version": "1B",
+  "seconds": 3.28,
+  "sha256": "470d5780b0ea3ede101fa788877f35fe1e3ac5b3cf9536a002f17c3cb69310e3"
+ },
+ {
+  "line": 526,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Mercy Four. Turning back.",
+  "file": "voices/526.ogg",
+  "version": "1A",
+  "seconds": 2.29,
+  "sha256": "3159a995732bbb5389241ede12844213d8b74faa07db5c8160e34ec283c71e86"
+ },
+ {
+  "line": 527,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Kira",
+  "text": "Its jaw’s biting through my window! Any time now, Captain!",
+  "file": "voices/527.ogg",
+  "version": "1B",
+  "seconds": 3.56,
+  "sha256": "63898d31f7f6b330e9a96552d725e2d56cae0cc29496f75f5788c634a2e51d2c"
+ },
+ {
+  "line": 528,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Kira",
+  "text": "You’ll never tow me at this speed!",
+  "file": "voices/528.ogg",
+  "version": "1A",
+  "seconds": 2.01,
+  "sha256": "f7e9e214c6c70f7944a050c153dbe5f0a37538206c8ba67f9846ab2095b366de"
+ },
+ {
+  "line": 529,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "I’m not towing you. I’m swinging you.",
+  "file": "voices/529.ogg",
+  "version": "1A",
+  "seconds": 2.85,
+  "sha256": "19d4778e656ab27dbbc35112fbf15e2601a36ca52e1505cb0c74f3c1d11fd0ec"
+ },
+ {
+  "line": 530,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Got you!",
+  "file": "voices/530.ogg",
+  "version": "1A",
+  "seconds": 0.71,
+  "sha256": "b4bb169b50d72de748eb7a01c756f4c2d03363a8b86cde57e504d345db7a4942"
+ },
+ {
+  "line": 531,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Kira",
+  "text": "One engine’s coming back!",
+  "file": "voices/531.ogg",
+  "version": "1B",
+  "seconds": 1.75,
+  "sha256": "f6623c78cca1243408fc6f1e24a4a8abdc473f6dab5b4b6f850013b0c6c24045"
+ },
+ {
+  "line": 532,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Look behind you, Peregrine.",
+  "file": "voices/532.ogg",
+  "version": "1B",
+  "seconds": 1.69,
+  "sha256": "95d9bc574d575928590226f272126ce87c620109190cb7d7c8f016f7bbcdfc99"
+ },
+ {
+  "line": 533,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "That one’s mine.",
+  "file": "voices/533.ogg",
+  "version": "1B",
+  "seconds": 1.2,
+  "sha256": "57d24e2751a2ed7b7e091f74b57a14b793b334a7aaba28caacef76c4fb93310e"
+ },
+ {
+  "line": 534,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Foreman",
+  "text": "Nine’s all right! She keeps looking back for Mara.",
+  "file": "voices/534.ogg",
+  "version": "1A",
+  "seconds": 3.0,
+  "sha256": "107a81a279227f22d4b7d6412809e343c4f05216dc00ba0f35e4c0cabd9b9bc4"
+ },
+ {
+  "line": 535,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Conductor, in Mara’s voice",
+  "text": "Hello, Peregrine. I know how you fly.",
+  "file": "voices/535.ogg",
+  "version": "1B",
+  "seconds": 2.89,
+  "sha256": "27ca8a448b6eceb431e0e9bfa39ce0945ee7b88b324df651b775b6f7015d4c42"
+ },
+ {
+  "line": 536,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Dr. Sen",
+  "text": "What was that?",
+  "file": "voices/536.ogg",
+  "version": "1A",
+  "seconds": 0.84,
+  "sha256": "186072020bf9bf0b371a0c0a1dc86c2c5d7d7ef2cdd5eef4437802da60f3c965"
+ },
+ {
+  "line": 537,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Kira",
+  "text": "That was Mara.",
+  "file": "voices/537.ogg",
+  "version": "1B",
+  "seconds": 1.02,
+  "sha256": "58f5f423d80d804db6633c8093bb5bb2cf5af329fdaf385cc4b505a91a608f4c"
+ },
+ {
+  "line": 538,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Flight Control",
+  "text": "Peregrine, you’ve got one engine! Where are you going?",
+  "file": "voices/538.ogg",
+  "version": "1A",
+  "seconds": 3.12,
+  "sha256": "8d63502f5a912bf2ded73fd47bf1744ec578e796981f8094c92ee76ae55b056f"
+ },
+ {
+  "line": 539,
+  "mission": "Mission 20, ending 1: Both Engines Out",
+  "who": "Kira",
+  "text": "Peregrine. Turning back.",
+  "file": "voices/539.ogg",
+  "version": "1A",
+  "seconds": 1.81,
+  "sha256": "3bb477a820e242713598d611a7c51365443d4541ee72d0dba1b4d2e543db7ec7"
+ },
+ {
+  "line": 540,
+  "mission": "Mission 19, ending 2",
+  "who": "Kira",
+  "text": "Close your eyes, Mara.",
+  "file": "voices/540.ogg",
+  "version": "1A",
+  "seconds": 1.64,
+  "sha256": "b6c75a02010c9371b211392fc7af011d5183b99761d1b53c3ea12a95a31f6c33"
+ },
+ {
+  "line": 541,
+  "mission": "Mission 19, ending 2",
+  "who": "Nightingale",
+  "text": "Is everybody home?",
+  "file": "voices/541.ogg",
+  "version": "1B",
+  "seconds": 1.29,
+  "sha256": "e8fe46aa38598f5480dd5760f97bd69f08689ae613bfc9f8a96d287c9528895e"
+ },
+ {
+  "line": 542,
+  "mission": "Mission 19, ending 2",
+  "who": "Dr. Sen",
+  "text": "They’ve stopped. All of them. The war’s over.",
+  "file": "voices/542.ogg",
+  "version": "1A",
+  "seconds": 3.19,
+  "sha256": "d3761f038e68132563680328a39c78478659fdc737f34043e23c3875fa840c1b"
+ },
+ {
+  "line": 543,
+  "mission": "Mission 19, ending 2",
+  "who": "Mercy Four",
+  "text": "Peregrine, the lights are going out.",
+  "file": "voices/543.ogg",
+  "version": "1A",
+  "seconds": 1.98,
+  "sha256": "f01b44f2f7554e24662e022ec799096ee36852d32c2f79b0f91bb1fd2adb823d"
+ },
+ {
+  "line": 544,
+  "mission": "Mission 19, ending 2",
+  "who": "Mercy Four",
+  "text": "That one’s mine.",
+  "file": "voices/544.ogg",
+  "version": "1A",
+  "seconds": 1.06,
+  "sha256": "a9c9683b0cfbff19ccb96e941e8cff53bfc5993c13144538c1eb9b4b5626f430"
+ },
+ {
+  "line": 545,
+  "mission": "Mission 19, ending 2",
+  "who": "Foreman",
+  "text": "Nine’s got Mara! Mara’s breathing!",
+  "file": "voices/545.ogg",
+  "version": "1A",
+  "seconds": 2.63,
+  "sha256": "3d664e4ba6389db31f8eacda8ed8dea45269a073014a1d02ac02223a6fab0720"
+ },
+ {
+  "line": 546,
+  "mission": "Mission 19, ending 2",
+  "who": "Kira",
+  "text": "Mercy Four? Both engines are gone.",
+  "file": "voices/546.ogg",
+  "version": "1A",
+  "seconds": 2.93,
+  "sha256": "5822d5a38d25050930a5eb03913f2d6c75f47b02629983f284babed2ed0ff8de"
+ },
+ {
+  "line": 547,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Flight Control",
+  "text": "All ships, stay clear! She’s coming down too fast!",
+  "file": "voices/547.ogg",
+  "version": "1A",
+  "seconds": 3.24,
+  "sha256": "892297c1c14e774534a385a091162fe4476a29622cc3c8c906c1c5c67b293822"
+ },
+ {
+  "line": 548,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "You don’t have to, Captain.",
+  "file": "voices/548.ogg",
+  "version": "1A",
+  "seconds": 1.55,
+  "sha256": "3e784f57761e7f405156fbea56a079333e4b2c506cd19689a36fd6b748151a15"
+ },
+ {
+  "line": 549,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Mercy Four. Turning back.",
+  "file": "voices/549.ogg",
+  "version": "1A",
+  "seconds": 2.26,
+  "sha256": "104f8cb20ce4b2a0dbe8413515a73e2ad13375b0c6c0ee5513d95fafb5b93c42"
+ },
+ {
+  "line": 550,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "I can’t shake this thing off! I’m too heavy!",
+  "file": "voices/550.ogg",
+  "version": "1A",
+  "seconds": 2.93,
+  "sha256": "cb258c8708d5ed490a8e6d89fccb510d708a275864f6f5355903c0c750e8d22e"
+ },
+ {
+  "line": 551,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Hold steady, Peregrine. I’m cutting it off.",
+  "file": "voices/551.ogg",
+  "version": "1A",
+  "seconds": 2.42,
+  "sha256": "caee150aba252d4e3e931754b7f126bf2d4b855ecb52845dc1b79f2725b0e5fa"
+ },
+ {
+  "line": 552,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Mercy Four",
+  "text": "Got you.",
+  "file": "voices/552.ogg",
+  "version": "1A",
+  "seconds": 0.71,
+  "sha256": "8e0e8dcb81c5c22fdbab922580b0624c756c048048ea14d3951a52bcdcdbc77f"
+ },
+ {
+  "line": 553,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "One engine’s coming back.",
+  "file": "voices/553.ogg",
+  "version": "1A",
+  "seconds": 1.58,
+  "sha256": "3119d9c3bd9ce86a0bffe92510a01e17f0de48388c42aaaa5f8bc0d822bdf4ee"
+ },
+ {
+  "line": 554,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "Mara? How many of those windows did I break?",
+  "file": "voices/554.ogg",
+  "version": "1A",
+  "seconds": 3.12,
+  "sha256": "3483281b6a298659e2edfcd36d3d4562b0764e849329932940fe817b75231058"
+ },
+ {
+  "line": 555,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Mara",
+  "text": "Five, Kira.",
+  "file": "voices/555.ogg",
+  "version": "1A",
+  "seconds": 1.6,
+  "sha256": "22fecce9b3a24d4db49b2682c1de7310e50a6e69e20a8f99d6a86e61dabc522d"
+ },
+ {
+  "line": 556,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Mara",
+  "text": "Where is everybody?",
+  "file": "voices/556.ogg",
+  "version": "1A",
+  "seconds": 1.49,
+  "sha256": "5842f4ec495fb74febdb35f16c90833b7ec2a1e5d1432ecc532ed3940942aafc"
+ },
+ {
+  "line": 557,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Flight Control",
+  "text": "Come home, Peregrine. There’s nobody alive in there.",
+  "file": "voices/557.ogg",
+  "version": "1A",
+  "seconds": 3.25,
+  "sha256": "5046fdc31e3e4e079d7f85fcb6bc56f4467e396b301b6caacf63af24997cf656"
+ },
+ {
+  "line": 558,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "That’s what you said about Kite.",
+  "file": "voices/558.ogg",
+  "version": "1A",
+  "seconds": 1.67,
+  "sha256": "1400deb2b5a7a77decc8c81534051260d11674388dcef79a6d1fe4ecbb670fe6"
+ },
+ {
+  "line": 559,
+  "mission": "Mission 20, ending 2: Both Engines Out",
+  "who": "Kira",
+  "text": "Peregrine. Turning back.",
+  "file": "voices/559.ogg",
+  "version": "1A",
+  "seconds": 2.04,
+  "sha256": "06bd73fa64fc337beb7cee0046e5a6a3fbbf7005ca2300cf259d82b97ba2ad59"
+ }
+]
