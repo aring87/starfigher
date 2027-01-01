@@ -39,11 +39,17 @@
     'sustained-beam':'assets/audio/sfx/sustained-beam-gravity-well.wav',
     'beam-overheat':'assets/audio/sfx/beam-overheat-boiler-vent.wav',
     'boss-destruction':'assets/audio/sfx/boss-destruction-004.mp3',
-    'last-signal':'assets/audio/sfx/last-signal-003.mp3'
+    'last-signal':'assets/audio/sfx/last-signal-003.mp3',
+    'gore-small':'assets/audio/sfx/gore-small.mp3',
+    'gore-medium':'assets/audio/sfx/gore-medium.mp3',
+    'gore-large':'assets/audio/sfx/gore-large-002.mp3',
+    'gore-boss':'assets/audio/sfx/gore-boss-002.mp3',
+    'gore-shriek':'assets/audio/sfx/gore-shriek.mp3',
+    'gore-armor':'assets/audio/sfx/gore-armor.mp3'
   });
   const keys=Object.keys(manifest);
   // At minimum spacing, up to four heavy shots (228/75 ms) or small breaks (212/55 ms) overlap.
-  const limits={'enemy-shot-heavy':4,'enemy-break':4,'core-break':3,'delta-activation':1,'last-signal':1,'miniboss-entrance':1,'boss-destruction':1,'cannon-charging':1};
+  const limits={'enemy-shot-heavy':4,'enemy-break':4,'core-break':3,'delta-activation':1,'last-signal':1,'miniboss-entrance':1,'boss-destruction':1,'cannon-charging':1,'gore-small':3,'gore-large':1,'gore-boss':1,'gore-shriek':1,'gore-armor':1};
   const voiceLimits=Object.freeze(Object.fromEntries(keys.map(key=>[key,limits[key]||2])));
   function disconnect(node){try{node?.disconnect?.()}catch(_){/* Already disconnected. */}}
   function usableContext(context){return !!context&&(typeof context==='object'||typeof context==='function')}
@@ -164,6 +170,7 @@
         const value=Math.min(level,2),now=Number.isFinite(context.currentTime)?context.currentTime:0;
         if(typeof gain.gain.setValueAtTime==='function')gain.gain.setValueAtTime(value,now);
         else gain.gain.value=value;
+        if(options.rate>0&&source.playbackRate)source.playbackRate.value=options.rate;
         source.connect(gain);
         gain.connect(output);
         const list=voices.get(key);

@@ -41,52 +41,67 @@
   }
 
   /* ---- Fingers to one controller-shaped frame. No page access, so it can be checked alone. ---- */
-  const CALM=.46,SLACK=.04,DEAD=.08;        // Inside the smaller ring the ship flies in precision mode.
-  const REACH=.6;                           // Full speed comes well before the drawn edge, so turning round takes a small thumb movement.
-  const CALM_SPEED=.45;                     // The game's own precision speed. Pushing past the ring carries on from it.
+  // Precision flight: actual displacement, no guessed movement or speed-dependent anchor shifts.
+  const CALM_SPEED=.45,STEERING_KEY='starfighter-touch-steering-v1';
+  const STEERING=Object.freeze({
+    fine:Object.freeze({reach:.85,dead:.035,calm:.62,curve:1.4,rolloff:.95}),
+    balanced:Object.freeze({reach:.70,dead:.025,calm:.55,curve:1,rolloff:.8}),
+    responsive:Object.freeze({reach:.56,dead:.02,calm:.49,curve:.94,rolloff:.5})
+  });
+  const validSteering=key=>Object.hasOwn(STEERING,key)?key:'balanced';
   const TAPS=['force','mount','delta','pause','tree'];
-  function createPad(){
-    const fingers=new Map(),taps=new Set();let calm=true,fireLatch=false;
+  function createPad(mode='balanced'){
+    const fingers=new Map(),taps=new Set();let fireLatch=false,profile=STEERING[validSteering(mode)];
     const steering=()=>[...fingers.values()].find(f=>f.control==='stick'&&!f.stale);
-    const keep=(f,x,y)=>{f.baseX=Math.max(f.room.left,x);f.baseY=clamp(y,f.room.top,f.room.bottom)};
-    // "room" keeps the whole ring on the screen, so there is always space to push toward every side.
-    function press(id,control,x=0,y=0,radius=56,room={}){
+    // The logical center starts exactly under the thumb. Only the drawn ring is kept on screen.
+    const keep=(f,x,y)=>{f.baseX=x;f.baseY=y;f.showX=Math.max(f.room.left,x);f.showY=clamp(y,f.room.top,f.room.bottom)};
+    function press(id,control,x=0,y=0,radius=56,room={},time=NaN){
       if(control==='stick'){
-        // One thumb steers. A second finger on the strip waits its turn.
         if([...fingers.values()].some(f=>f.control==='stick'))return false;
-        calm=true;
       }else if(control==='fire')fireLatch=true;
       else if(TAPS.includes(control))taps.add(control);
-      const f={control,x,y,radius,room:{left:-Infinity,top:-Infinity,bottom:Infinity,...room},stale:false};keep(f,x,y);fingers.set(id,f);return true;
+      const f={control,x,y,time,radius,room:{left:-Infinity,top:-Infinity,bottom:Infinity,...room},stale:false};keep(f,x,y);fingers.set(id,f);return true;
     }
-    function move(id,x,y){
-      const f=fingers.get(id);if(!f)return;f.x=x;f.y=y;
+    function move(id,x,y,time=NaN){
+      const f=fingers.get(id);if(!f||Number.isFinite(time)&&Number.isFinite(f.time)&&time<f.time)return;f.x=x;f.y=y;f.time=time;
       if(f.control!=='stick')return;
-      if(f.stale){f.stale=false;keep(f,x,y);calm=true;return}
-      // The ring follows a thumb that slides past its edge, so turning back answers at once.
+      if(f.stale){f.stale=false;keep(f,x,y);return}
+      // Follow only a real movement beyond the full-speed radius, never a flick within it.
       const dx=x-f.baseX,dy=y-f.baseY,far=Math.hypot(dx,dy);
       if(far>f.radius)keep(f,x-dx/far*f.radius,y-dy/far*f.radius);
     }
     function release(id){return fingers.delete(id)}
     // A cancelled finger (a system gesture, a screen change) must not fire the charge it was holding.
-    function clear(){taps.clear();fireLatch=false;calm=true;for(const[id,f]of fingers)if(f.control==='stick')f.stale=true;else fingers.delete(id)}
+    function clear(){taps.clear();fireLatch=false;for(const[id,f]of fingers)if(f.control==='stick')f.stale=true;else fingers.delete(id)}
     function reset(){clear();fingers.clear()}
-    function stick(){
+    function stick(now=NaN){
       const f=steering();if(!f)return{held:false,x:0,y:0,push:0,calm:true};
       const dx=(f.x-f.baseX)/f.radius,dy=(f.y-f.baseY)/f.radius,far=Math.hypot(dx,dy),push=Math.min(1,far);
-      if(calm?push>CALM+SLACK:push<CALM-SLACK)calm=!calm;
-      if(push<=DEAD)return{held:true,x:0,y:0,push,calm,finger:f};
-      const out=calm?Math.min(1,(push-DEAD)/(CALM-DEAD)):CALM_SPEED+(1-CALM_SPEED)*clamp((push-CALM)/(1-CALM),0,1);
-      return{held:true,x:dx/far*out,y:dy/far*out,push,calm,finger:f};
+      const calm=push<=profile.calm;
+      // Leave a correction band around a 2.5 CSS pixel stop.
+      // No inertia or time filter. The same position gives the same speed
+      // going out and coming back, even after the floating base has moved.
+      const stop=Math.max(profile.dead,Math.min(.13,2.5/f.radius));
+      if(push<=stop)return{held:true,x:0,y:0,push:0,calm,finger:f};
+      const end=Math.min(profile.calm,Math.max(stop+.07,10/f.radius));
+      const brake=push>=end?1:1-((end-push)/(end-stop))**3;
+      // The inner response is progressive, with room for tiny corrections. At CALM both
+      // branches give exactly 45% of flight speed, and the outer travel reaches 100%.
+      // Retain 45% at the precision boundary and 100% at the rim.
+      // A small pullback from full travel now sheds speed more quickly.
+      const outer=calm?0:(push-profile.calm)/(1-profile.calm);
+      const cruise=outer-profile.rolloff*outer*outer*(1-outer);
+      const out=calm?Math.pow((push-profile.dead)/(profile.calm-profile.dead),profile.curve):CALM_SPEED+(1-CALM_SPEED)*cruise;
+      return{held:true,x:dx/far*out*brake,y:dy/far*out*brake,push,calm,finger:f};
     }
-    function frame(){
-      const s=stick(),pressed={confirm:false,back:false,menuPause:false};
+    function frame(now){
+      const s=stick(now),pressed={confirm:false,back:false,menuPause:false};
       for(const action of TAPS)pressed[action]=taps.has(action);taps.clear();
       // A tap that starts and ends between two frames still counts as one shot.
       const fire=fireLatch||[...fingers.values()].some(f=>f.control==='fire');fireLatch=false;
       return{connected:true,touch:true,supported:true,index:null,id:'Touch screen',moveX:s.x,moveY:s.y,fire,precision:s.held&&s.calm,pressed,nav:{x:0,y:0},rawButtons:[]};
     }
-    return{press,move,release,clear,reset,frame,stick,has:id=>fingers.has(id),control:id=>fingers.get(id)?.control,holds:control=>[...fingers.values()].some(f=>f.control===control)};
+    return{press,move,release,clear,reset,frame,stick,get profile(){return profile},setProfile(key){profile=STEERING[validSteering(key)];reset()},has:id=>fingers.has(id),control:id=>fingers.get(id)?.control,holds:control=>[...fingers.values()].some(f=>f.control===control)};
   }
 
   /* ---- The device ---- */
@@ -143,10 +158,52 @@
       store.setItem('starfighterMovedIn',found[1]);win.location.reload();return true;
     }catch{return false}
   }
+  /* ---- The screen stays on ---- */
+  // Nobody touches a tablet during a story scene, so it would switch itself off. It still may, once a menu or a pause has been left alone for five minutes.
+  const LEFT_ALONE=5*60000;
+  function createAwake(win=root){
+    const doc=win.document,nav=win.navigator||{},now=()=>win.performance?.now?.()||0;
+    let lock=null,live=null,asking=false,wanted=false,seen=now(),next=0,retry=0;
+    // A plain private link has no such request. There the browser stays on while a live picture plays: this one is tiny, silent and never shown.
+    function picture(){
+      const dot=doc.createElement('canvas');if(!dot.captureStream)return null;
+      dot.width=dot.height=16;const pen=dot.getContext('2d'),film=doc.createElement('video');let turn=0;
+      film.muted=true;film.playsInline=true;film.srcObject=dot.captureStream();
+      return{film,draw(){pen.fillStyle=(turn^=1)?'#000':'#111';pen.fillRect(0,0,16,16)}};
+    }
+    async function hold(){
+      if(asking||lock||now()<retry)return;asking=true;
+      try{
+        if(nav.wakeLock){const got=await nav.wakeLock.request('screen');lock=got;got.addEventListener?.('release',()=>{if(lock===got)lock=null});if(!wanted)letGo()}
+        else{if(!live){live=picture();live?.draw()}if(live?.film.paused){await live.film.play();if(!wanted)letGo()}}
+      }catch{retry=now()+10000}
+      asking=false;
+    }
+    function letGo(){const held=lock;lock=null;try{held?.release?.()?.catch?.(()=>{})}catch{}if(live&&!live.film.paused)live.film.pause()}
+    return{
+      touched(){seen=now()},
+      // Asked on every picture, answered once a second.
+      tick(busy){
+        const at=now();if(at<next)return;next=at+1000;if(busy())seen=at;
+        wanted=!doc.hidden&&at-seen<LEFT_ALONE;if(!wanted)return letGo();
+        live?.draw();hold();                              // A slow start waits for the next picture, so there always is one.
+      },
+      get on(){return!!lock||!!live&&!live.film.paused}
+    };
+  }
   function create(options){
-    const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,pad=createPad(),real=options.gamepad;
+    const doc=options.document||root.document,win=options.window||root,html=doc.documentElement,real=options.gamepad;
+    let mode='balanced';try{mode=validSteering(win.localStorage.getItem(STEERING_KEY))}catch{}
+    const pad=createPad(mode),selector=doc.querySelector('#touch-steering');
     const tablet=primary(win),top=!win.STARFIGHTER_TRAINING_SANDBOX;
     let on=false,shown='',layout='',live=false,labKey='',layer=null,nodes={},drawn='',corner=null;
+    if(selector){selector.value=mode;selector.addEventListener('change',()=>{
+      mode=validSteering(selector.value);selector.value=mode;pad.setProfile(mode);
+      try{win.localStorage.setItem(STEERING_KEY,mode)}catch{}
+      if(nodes.precisionRing){nodes.precisionRing.style.inset=((1-pad.profile.calm)*50)+'%';drawn='';paint()}
+    })}
+    const awake=createAwake(win),busy=()=>!!options.status().busy;
+    for(const type of['pointerdown','keydown'])win.addEventListener(type,awake.touched,true);
     const el=(tag,cls,text)=>{const node=doc.createElement(tag);node.className=cls;if(text)node.textContent=text;return node};
     function button(control,text,cls='',spoken=text){
       const node=el('div','touch-button '+cls);node.dataset.control=control;node.setAttribute('role','button');node.setAttribute('aria-label',spoken);node.append(el('span','',text));return node;
@@ -155,7 +212,7 @@
       layer=el('div','touch-layer');layer.id='touch-controls';layer.hidden=true;
       nodes.steer=el('div','touch-zone touch-steer');nodes.steer.dataset.control='stick';
       nodes.guns=el('div','touch-zone touch-guns');nodes.guns.dataset.control='fire';
-      nodes.stick=el('div','touch-stick');nodes.stick.setAttribute('aria-hidden','true');nodes.knob=el('b','');nodes.stick.append(el('i',''),nodes.knob);
+      nodes.stick=el('div','touch-stick');nodes.stick.setAttribute('aria-hidden','true');nodes.knob=el('b','');nodes.precisionRing=el('i','');nodes.precisionRing.style.inset=((1-pad.profile.calm)*50)+'%';nodes.stick.append(nodes.precisionRing,nodes.knob);
       nodes.fire=button('fire','FIRE','touch-fire','Fire. Hold to charge.');
       nodes.force=button('force','POD','touch-pod','Throw or call back the pod');
       nodes.mount=button('mount','FLIP','touch-flip','Move the pod to the front or rear');
@@ -180,13 +237,21 @@
       if(control==='lab'){flash(node);options.lab?.(node.dataset.act);return}
       if(control==='stick'){
         const box=corner=layer.getBoundingClientRect(),size=nodes.stick.offsetWidth/2||56;
-        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size*REACH,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9}))paint();return;
+        if(pad.press(e.pointerId,'stick',e.clientX,e.clientY,size*pad.profile.reach,{left:box.left+size*.9,top:box.bottom-dock()+size*.35,bottom:box.bottom-size*.9},e.timeStamp))paint();return;
       }
       pad.press(e.pointerId,control);if(control!=='fire')flash(node);paint();
     }
+    // Consume delivered hardware samples without predicting a future position.
+    // When raw touch input is supported it can arrive before the next pointermove.
+    function steerSamples(e){
+      if(!isTouch(e)||pad.control(e.pointerId)!=='stick')return;
+      let samples;try{samples=e.getCoalescedEvents?.()}catch{}
+      for(const sample of samples?.length?samples:[e])pad.move(e.pointerId,sample.clientX,sample.clientY,sample.timeStamp);
+    }
     function moved(e){
       if(!isTouch(e)||!pad.has(e.pointerId))return;
-      pad.move(e.pointerId,e.clientX,e.clientY);
+      if(pad.control(e.pointerId)==='stick'){steerSamples(e);return}
+      pad.move(e.pointerId,e.clientX,e.clientY,e.timeStamp);
       // Sliding from FIRE onto POD throws the pod and keeps the charge.
       if(pad.control(e.pointerId)==='fire'&&!nodes.force.hidden){
         const r=nodes.force.getBoundingClientRect(),over=Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2)<r.width/2;
@@ -204,13 +269,13 @@
     function flash(node){node.classList.remove('hit');void node.offsetWidth;node.classList.add('hit')}
     const dock=()=>nodes.middle.offsetHeight||150;
     function paint(){
-      const s=pad.stick(),state=[s.held,Math.round(s.x*50),Math.round(s.y*50),Math.round(s.push*50),s.calm,pad.holds('fire'),s.finger?.baseX|0,s.finger?.baseY|0].join();
+      const s=pad.stick(win.performance?.now?.()),state=[s.held,Math.round(s.x*50),Math.round(s.y*50),Math.round(s.push*50),s.calm,pad.holds('fire'),s.finger?.baseX|0,s.finger?.baseY|0].join();
       if(state===drawn)return;drawn=state;
       nodes.stick.classList.toggle('held',s.held);nodes.stick.classList.toggle('calm',s.held&&s.calm);
       nodes.fire.classList.toggle('held',pad.holds('fire'));
       if(s.held){
-        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=Math.min(far,f.radius)/far/REACH;
-        nodes.stick.style.transform=`translate(${(f.baseX-box.left).toFixed(1)}px,${(f.baseY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
+        const box=corner||(corner=layer.getBoundingClientRect()),f=s.finger,far=Math.hypot(f.x-f.baseX,f.y-f.baseY)||1,reach=s.push*f.radius/far/pad.profile.reach;
+        nodes.stick.style.transform=`translate(${(f.showX-box.left).toFixed(1)}px,${(f.showY-box.top).toFixed(1)}px) translate(-50%,-50%)`;
         nodes.knob.style.transform=`translate(${((f.x-f.baseX)*reach).toFixed(1)}px,${((f.y-f.baseY)*reach).toFixed(1)}px)`;
       }else{nodes.stick.style.transform='';nodes.knob.style.transform=''}
     }
@@ -308,6 +373,7 @@
       const box=e.target;if(!on||!box.matches?.('input:not([type="checkbox"],[type="range"]),textarea'))return;
       if(tapped&&(box.contains(tapped)||tapped.closest?.('label')?.control===box))return;box.blur();
     });
+    if('onpointerrawupdate' in win)win.addEventListener('pointerrawupdate',steerSamples,{passive:true});
     win.addEventListener('pointermove',moved,{passive:true});win.addEventListener('pointerup',up);win.addEventListener('pointercancel',cancelled);
 
     function words(touch){
@@ -326,18 +392,18 @@
       words(on);pad.reset();if(layer)sync();
     }
     return Object.freeze({
-      setMode,sync,get active(){return on},
+      setMode,sync,get active(){return on},get awake(){return awake.on},
       // Stands where the controller stood. The controller itself is asked first and always wins while it is in use.
       poll(){
-        const frame=real.poll();if(!on)return frame;
+        const frame=real.poll();if(frame.rawButtons.length||frame.moveX||frame.moveY)awake.touched();awake.tick(busy);if(!on)return frame;
         sync();if(frame.rawButtons.length||frame.moveX||frame.moveY||frame.fire)return frame;
-        const mine=pad.frame();mine.pad=frame;return mine;
+        if(layer&&!layer.hidden)paint();const mine=pad.frame(win.performance?.now?.());mine.pad=frame;return mine;
       },
-      requireNeutral(){const frame=real.requireNeutral();pad.clear();if(on)sync();return frame}
+      requireNeutral(){const frame=real.requireNeutral();awake.tick(busy);pad.clear();if(on)sync();return frame}
     });
   }
   // How finely the picture is drawn. Pixels are the largest cost by far, so a tablet starts lighter than a computer.
-  const api={create,createPad,label,cap,lesson,primary,pullCloses,fromHome,packProgress,moveIn,startDevice,light:primary(),renderLimit:primary()?1.25:2};
+  const api={create,createPad,STEERING,label,cap,lesson,primary,createAwake,pullCloses,fromHome,packProgress,moveIn,startDevice,light:primary(),renderLimit:primary()?1.25:2};
   if(root)moveIn(root);                                 // Before the game reads its saves.
   return api;
 });

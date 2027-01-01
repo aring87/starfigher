@@ -1112,6 +1112,9 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .pause-advice {padding:1.6cqw 2.2cqw 1.85cqw}
 .pause-advice p {margin:.48cqw 0 0;font-size:1.2cqw;color:#d7e5ec;line-height:1.46;font-weight:500}
 #pause-contact {color:#ffcc89}
+#pause-threats {display:flex;justify-content:space-between;gap:.6cqw;margin:0 2.2cqw;padding:1.15cqw 0;border-top:1px solid #86b0c333;font:700 1cqw/1.2 'Oxanium',sans-serif;letter-spacing:.06em}
+#pause-threats span {display:flex;align-items:center;gap:.45cqw;color:#e0ebf2}
+#pause-threats span::before {content:'';width:.7cqw;height:.7cqw;border:.17cqw solid var(--tier);transform:rotate(45deg);margin-right:.2cqw}
 #pause [hidden] {display:none}
 @container (max-width:880px){
   #pause {grid-template-columns:30cqw 52cqw;gap:1cqw 4cqw}

@@ -17,7 +17,13 @@ html[data-touch-flight]{--touch-dock:clamp(92px,19dvh,168px)}
 html[data-touch-flight="run"] body{place-items:start center}
 html[data-touch-flight="run"] #game-shell{width:min(100vw,calc((100dvh - var(--touch-dock)) * 16 / 9));max-height:none}
 html[data-touch-flight="run"] #game-shell[data-first-flight]{--arena-width:min(100vw,calc((100dvh - var(--touch-dock) - var(--radio-height)) * 16 / 9));width:var(--arena-width)}
-html[data-touch-flight="run"] #game-shell[data-encounter-strip]{--flight-width:min(100vw,calc((100dvh - var(--touch-dock) - var(--radio-height,0px) - var(--strip-height)) * 16 / 9));width:var(--flight-width)}
+/* The boss bar has its place between the thumbs, always kept free, so the picture stays the same size when a boss arrives. */
+html[data-touch-flight="run"] #game-shell[data-encounter-strip]{--strip-height:calc(var(--touch-dock) * .4);--flight-width:min(100vw,calc((100dvh - var(--touch-dock) - var(--radio-height,0px)) * 16 / 9));--side:calc((100vw - var(--flight-width)) / 2);width:var(--flight-width);background:none;box-shadow:none}
+html[data-touch-flight="run"] #game-shell .encounter-strip{margin:0 calc(var(--touch-dock) * 3.18 - var(--side)) 0 calc(var(--touch-dock) * 1.45 - var(--side));padding:0;gap:calc(var(--touch-dock) * .012) 10px;grid-template-columns:minmax(0,1fr) auto;align-content:end;border:0;background:none;font-size:max(11px,calc(var(--touch-dock) * .088));white-space:nowrap}
+html[data-touch-flight="run"] #encounter-value{grid-area:1/2}
+html[data-touch-flight="run"] #encounter-track{grid-row:2;height:max(5px,calc(var(--touch-dock) * .045))}
+html[data-touch-flight="run"] #encounter-instruction{grid-row:3;grid-column:1/-1;text-align:center;overflow:hidden;text-overflow:ellipsis}
+html[data-touch-flight="run"][data-ui-text="large"] #game-shell .encounter-strip{font-size:max(12px,calc(var(--touch-dock) * .1))}
 html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
 
 .touch-layer{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:'Oxanium',system-ui,sans-serif;touch-action:none}
@@ -27,7 +33,7 @@ html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
 .touch-guns{right:0;width:34%}
 .touch-stick{--size:calc(var(--touch-dock) * .78);position:absolute;left:0;top:0;width:var(--size);height:var(--size);border-radius:50%;pointer-events:none;
   transform:translate(calc(var(--touch-dock) * .3),calc(100dvh - var(--touch-dock) * .89));border:2px solid #7fd8e666;background:radial-gradient(circle,#0d2a3a 0,#07131f 70%)}
-.touch-stick i{position:absolute;inset:25%;border-radius:50%;border:1px dashed #7fd8e655}
+.touch-stick i{position:absolute;inset:22.5%;border-radius:50%;border:1px dashed #7fd8e655}
 .touch-stick b{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#5fb9cc,#1f5a6d);border:1px solid #b5f3ff88}
 /* The graphics chip slides these; the page is not painted again for every thumb movement. */
 .touch-stick,.touch-stick b{will-change:transform}
@@ -48,7 +54,7 @@ html[data-touch-flight="run"] #game-shell::after{box-shadow:none}
 .touch-delta{right:calc(var(--touch-dock) * 1.86);bottom:calc(var(--touch-dock) * .23);border-color:#7b6a4680;color:#a89a7c}
 .touch-delta.ready{border-color:#ffd25e;background:radial-gradient(circle,#7a5510,#3a2708);color:#fff4cf;box-shadow:0 0 24px #ffc84a77}
 .touch-flip{right:calc(var(--touch-dock) * 2.55);bottom:calc(var(--touch-dock) * .23)}
-.touch-middle{position:absolute;left:calc(var(--touch-dock) * 1.2);right:calc(var(--touch-dock) * 3.18);bottom:0;height:var(--touch-dock);display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none}
+.touch-middle{position:absolute;left:calc(var(--touch-dock) * 1.2);right:calc(var(--touch-dock) * 3.18);bottom:0;height:var(--touch-dock);padding-bottom:calc(var(--touch-dock) * .08);display:flex;align-items:flex-end;justify-content:center;gap:9px;pointer-events:none}
 .touch-lab{display:flex;gap:9px}
 .touch-middle .touch-button{position:relative;width:auto;min-width:calc(var(--touch-dock) * .5);height:calc(var(--touch-dock) * .36);min-height:46px;padding:0 10px;border-radius:6px;font-size:max(12px,calc(var(--touch-dock) * .085));white-space:nowrap;border-color:#6fb8cb66}
 .touch-layer[data-film="true"] .touch-guns{width:30%}
@@ -64,6 +70,34 @@ html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-caption{bottom:var
 html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-controls{left:26%;right:26%;margin:0;bottom:0;height:var(--touch-dock);display:grid;place-items:center;opacity:1}
 html[data-touch-flight="film"] #ls-film[data-flight="on"] .ls-buttons{justify-content:center;gap:10px}
 html[data-touch-flight="film"] .touch-layer{z-index:3}
+
+/* A phone is much wider than the picture. The picture takes the full height, and the buttons stand in the empty space beside it. */
+@media (max-height:540px) and (min-aspect-ratio:19/10){
+  html[data-touch-flight="run"]{--touch-dock:clamp(84px,24dvh,124px);--picture:min(100vw,calc(100dvh * 16 / 9));--edge-left:max(8px,env(safe-area-inset-left));--edge-right:max(8px,env(safe-area-inset-right))}
+  html[data-touch-flight="run"] body{place-items:center}
+  html[data-touch-flight="run"] #game-shell{width:var(--picture)}
+  html[data-touch-flight="run"] #game-shell[data-first-flight]{--radio-height:clamp(64px,17dvh,84px);--arena-width:min(100vw,calc((100dvh - var(--radio-height)) * 16 / 9));width:var(--arena-width)}
+  html[data-touch-flight="run"] #game-shell[data-encounter-strip]{--strip-height:0px;--flight-width:min(100vw,calc((100dvh - var(--radio-height,0px)) * 16 / 9));width:var(--flight-width)}
+  html[data-touch-flight="run"] #game-shell[data-encounter-strip] .encounter-strip{grid-area:arena;align-self:end;z-index:3;margin:0 21% 5px;padding:3px 10px;pointer-events:none;background:#07111db3}
+  html[data-touch] .first-flight-radio{grid-template-columns:minmax(0,1fr) auto;padding:3px 10px 6px;gap:8px}
+  html[data-touch] .first-flight-station{display:none}
+  html[data-touch] .first-flight-message h2{font-size:14px}
+  html[data-touch] .first-flight-copy{font-size:13px;line-height:1.3}
+  html[data-touch] .first-flight-guide{padding:5px 8px;font-size:11px}
+  .touch-zone{height:72dvh}
+  .touch-steer{width:36%}
+  .touch-guns{width:26%}
+  .touch-stick{transform:translate(var(--edge-left,8px),calc(100dvh - var(--touch-dock) * 1.05))}
+  .touch-button{opacity:.9}
+  .touch-fire{--size:calc(var(--touch-dock) * .8);right:var(--edge-right,8px);bottom:calc(var(--touch-dock) * .2)}
+  .touch-pod,.touch-delta,.touch-flip{--size:calc(var(--touch-dock) * .56);right:calc(var(--edge-right,8px) + var(--touch-dock) * .12)}
+  .touch-pod{bottom:calc(var(--touch-dock) * 1.18)}
+  .touch-delta{bottom:calc(var(--touch-dock) * 1.86)}
+  .touch-flip{bottom:calc(var(--touch-dock) * 2.54)}
+  .touch-layer:not([data-film="true"]) .touch-middle{left:var(--edge-left,8px);right:auto;top:0;bottom:auto;height:100dvh;padding:10px 0 0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px}
+  .touch-lab{flex-direction:column;gap:6px;order:3}
+  .touch-middle .touch-button{min-height:42px}
+}
 
 @media (orientation:portrait){
   html[data-touch] .touch-turn{position:fixed;inset:0;z-index:5000;display:grid;place-content:center;gap:12px;padding:8vw;text-align:center;background:#050912;color:#eaf9ff;font-family:'Oxanium',system-ui,sans-serif}
@@ -103,3 +137,7 @@ html[data-touch] #home-screen-btn{padding:.55em 1em;border:1px solid #3aa9bd;col
 .touch-home-card li{margin:8px 0}
 .touch-home-card b{color:#fff}
 .touch-home-card button{width:100%;min-height:52px;font-size:18px}
+
+/* Steering sensitivity is only relevant on touch-capable play. */
+.touch-steering-option{display:none}
+html[data-touch-tablet] .touch-steering-option,html[data-touch] .touch-steering-option{display:flex}

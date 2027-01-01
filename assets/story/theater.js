@@ -1,5 +1,5 @@
 /* Story theater and in-run cinematics. The campaign supplies a single completion
-   callback. Replays never call campaign functions or read a pilot profile. */
+   callback. Only the playable flight can report a completed loop to the host. */
 (function(root){
   'use strict';
   const {chapters,frames,duration}=root.StarfighterStory;
@@ -21,7 +21,7 @@
     let view='',chapter=0,index=0,elapsed=0,paused=false,all=false,awaiting=false,muted=false;
     let callback=null,returnTo='',trigger=null,last=0,raf=0,held=null;
     // Both Engines Out: its picture, its controls, and the last shot of a flight opened on its own.
-    let pane=null,flight=null,stopAt=-1,pointer=null,stick=null,stickFire=false,loopNow=false,tapped=0;
+    let loopNotice=0,pane=null,flight=null,stopAt=-1,pointer=null,stick=null,stickFire=false,loopNow=false,tapped=0;
     const keysDown=new Map();
     const shot=()=>chapters[chapter].shots[index];
     const playing=()=>view==='film';
@@ -125,7 +125,13 @@
         pane=document.createElement('div');pane.className='ls-flight';
         pane.innerHTML='<canvas aria-hidden="true" width="1280" height="720"></canvas><div class="ls-sky-title" role="status" data-shown="false" data-engines="both"><span aria-hidden="true"><b class="both">BOTH</b><b class="one">ONE</b> ENGINE<b class="more">S</b> OUT</span></div><div class="ls-sky-hint" data-shown="false"></div>';
         find('.ls-image').appendChild(pane);
-        flight=root.StarfighterLastFlight.create(pane.querySelector('canvas'));flight.calm=options.calm();
+        loopNotice=0;
+        flight=root.StarfighterLastFlight.create(pane.querySelector('canvas'),()=>{
+          const name=options.loopComplete?.();
+          if(!name)return;
+          pane.querySelector('.ls-sky-hint').textContent='SKIN UNLOCKED  /  '+name.toUpperCase();
+          loopNotice=4
+        });flight.calm=options.calm();
         const go=e=>{
           const box=pane.getBoundingClientRect(),k=Math.max(box.width/960,box.height/540)||1;
           pointer=e.pointerType==='touch'||flightInput().mouse?[(e.clientX-box.left-box.width/2)/k+480,(e.clientY-box.top-box.height/2)/k+270]:null;
@@ -138,6 +144,8 @@
         });
         const i=flightInput();
         pane.querySelector('.ls-sky-hint').textContent=i.device==='touch'?'THUMB STICK  FLY   ·   LOOP BUTTON  LOOP':i.device==='controller'?'LEFT STICK  FLY   ·   '+i.keys('fire')+'  LOOP':['up','left','down','right'].map(i.label).join(' ')+'  FLY   ·   '+i.keys('fire')+'  LOOP';
+        const reward=options.loopGoal?.();
+        if(reward)pane.querySelector('.ls-sky-hint').textContent+='\nCOMPLETE A LOOP  /  '+reward.toUpperCase()+' SKIN';
         focus(dialog);
       }
       dialog.dataset.flight='on';flight.enter(s.flight);
@@ -154,6 +162,7 @@
       for(const acts of keysDown.values()){x+=acts.includes('right')-acts.includes('left');y+=acts.includes('down')-acts.includes('up')}
       x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
       if(stick){x+=stick.x;y+=stick.y}
+      loopNotice=Math.max(0,loopNotice-dt);
       flight.step(dt,{x,y,loop:loopNow,target:x||y?null:pointer});loopNow=false;stick=null;
     }
     // True when the key belongs to the flight. The film's own shortcuts wait until it is paused.
@@ -348,7 +357,7 @@
       flight.draw();
       const title=pane.querySelector('.ls-sky-title'),engines=flight.oneEngine?'one':'both';
       if(title.dataset.engines!==engines||!title.hasAttribute('aria-label')){title.dataset.engines=engines;title.setAttribute('aria-label',engines==='one'?'One engine out':'Both engines out')}
-      title.dataset.shown=String(flight.titled);pane.querySelector('.ls-sky-hint').dataset.shown=String(flight.hinted);
+      title.dataset.shown=String(flight.titled);pane.querySelector('.ls-sky-hint').dataset.shown=String(loopNotice>0||flight.hinted);
       dialog.dataset.quiet=String(!s.voice&&elapsed>4);
       if(paused||awaiting||muted||!playing())flight.silence();
       else try{flight.sound(options.audio(),!!s.voice)}catch{flight.silence()}

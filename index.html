@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060914" />
   <link rel="apple-touch-icon" href="assets/menu/home-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,14 +10,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>Starfighter: Last Signal</title>
   <link rel="preload" as="image" href="assets/menu/menu-key-art.png" />
-  <link rel="stylesheet" href="style.css?v=296" />
-  <link rel="stylesheet" href="field-guide.css?v=296" />
+  <link rel="stylesheet" href="style.css?v=301" />
+  <link rel="stylesheet" href="field-guide.css?v=300" />
   <link rel="stylesheet" href="controls-ui.css?v=187" />
-  <link rel="stylesheet" href="run-rewards-ui.css?v=296" />
+  <link rel="stylesheet" href="run-rewards-ui.css?v=300" />
   <link rel="stylesheet" href="ui-text.css?v=187" />
-  <link rel="stylesheet" href="touch-controls.css?v=296" />
+  <link rel="stylesheet" href="touch-controls.css?v=306" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
-  <link rel="stylesheet" href="assets/story/theater.css?v=296" />
+  <link rel="stylesheet" href="assets/story/theater.css?v=300" />
+  <link rel="stylesheet" href="assets/story/open-wide/open-wide.css?v=16" />
+  <link rel="stylesheet" href="ship-skins.css?v=300.13" />
 </head>
 <body>
   <div id="studio-intro" class="studio-intro" aria-hidden="true"></div>
@@ -26,17 +28,17 @@
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Starfighter: Last Signal game canvas. WASD to move, Z to fire, Shift for precision flight, Escape to pause."></canvas>
 
     <section id="menu" class="panel screen active">
-      <div class="menu-topline"><span class="signal-status">PLAYTEST v296<span id="release-number"></span></span><div class="menu-top-actions"><span id="menu-progress">0 / 16 MISSIONS CLEARED</span><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
+      <div class="menu-topline"><span class="signal-status">PLAYTEST <span id="release-number"></span></span><div class="menu-top-actions"><span id="menu-progress">0 / 20 MISSIONS CLEARED</span><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
       <div class="menu-command">
         <div class="menu-identity">
           <p class="eyebrow">ONE FIGHTER. ONE LAST TRANSMISSION.</p>
           <h1>STARFIGHTER<br><span>LAST SIGNAL</span></h1>
           <p class="tagline">The order was to retreat. You turned around.</p>
           <div class="mode-picker" role="group" aria-label="Choose a game mode">
-            <button id="story-mode-btn" class="mode-card story-mode-card" aria-pressed="true"><span class="mode-number" aria-hidden="true">01</span><b>STORY MODE</b><small>THE SIXTEEN-MISSION CAMPAIGN</small></button>
+            <button id="story-mode-btn" class="mode-card story-mode-card" aria-pressed="true"><span class="mode-number" aria-hidden="true">01</span><b>STORY MODE</b><small>WRONG WAY HOME · 20 MISSIONS</small></button>
             <button id="rush-mode-btn" class="mode-card rush-mode-card" aria-pressed="false"><span class="mode-number" aria-hidden="true">02</span><b>RUSH MODE</b><small>TEN APEX ENCOUNTERS</small></button>
           </div>
-          <p id="mode-summary" class="mode-summary">Fly the Peregrine through sixteen missions to sever the Dark Bestias’ command signal.</p>
+          <p id="mode-summary" class="mode-summary">Cut the convoy loose, steal a city and outrun Beacon Zero.</p>
           <div class="menu-launch-actions"><button id="start-btn" class="primary launch-command">NEW GAME <span aria-hidden="true">↗</span></button><button id="load-game-btn" class="load-command" disabled>LOAD GAME</button></div>
           <p id="continue-summary" class="continue-summary" aria-live="polite">No checkpoint saved. Start a new run.</p>
           <div class="menu-navigation">
@@ -46,9 +48,10 @@
           </div>
         </div>
       </div>
+
       <button id="theater-btn" class="ls-ticket" hidden>
         <span class="ls-photo" aria-hidden="true"><span class="ls-art"><img src="assets/story/kite.png" class="half-1" alt=""></span><i class="ls-play"></i></span>
-        <span><strong>STORY THEATER</strong><small>6 SCENES &nbsp; / &nbsp; STORYBOARDS</small></span>
+        <span><strong>ORIGINAL THEATER</strong><small>6 SCENES &nbsp; / &nbsp; STORYBOARDS</small></span>
       </button>
       <div class="menu-bottomline"><div class="menu-utilities"><div class="menu-intro"><button id="training-menu-btn" class="secondary" aria-describedby="intro-help">FLIGHT SCHOOL</button><span id="intro-help" class="intro-help" role="tooltip"><b>FLIGHT SCHOOL</b>Optional practice for flight, weapons, gear and builds. Your campaign save stays safe.</span></div><button class="secondary" data-flight-deck>FLIGHT MANUAL</button><button id="controls-menu-btn" class="secondary">CONTROLS</button><button class="secondary" data-field-guide="combat">ENCYCLOPEDIA</button><button id="loot-guide-menu-btn" class="secondary">LOOT GUIDE</button><button id="boss-lab-menu-btn" class="secondary dev-button">DEV LAB</button></div><p id="best-menu" class="best">BEST: 0</p></div>
     </section>
@@ -60,6 +63,7 @@
           <h2 id="briefing-title">SHATTERED MERIDIAN</h2>
           <p id="briefing-sector" class="briefing-sector">ORBITAL GRAVEYARD</p>
           <p id="briefing-copy" class="briefing-copy">Break up the wreckage with your cannon or ram it with the Force Pod.</p>
+          <div id="briefing-goal" class="skin-goal" hidden></div>
           <div class="briefing-hazard-readout"><span>PRIMARY HAZARD</span><b id="briefing-hazard">DRIFTING WRECKAGE</b></div>
           <dl class="briefing-encounters">
             <div class="briefing-encounter"><dt>ELITE SIGNATURE</dt><dd id="briefing-elite">SCRAPPER</dd></div>
@@ -71,7 +75,7 @@
           <div class="briefing-actions"><button id="briefing-depart-btn" class="primary">DEPART <span aria-hidden="true">↗</span></button><button id="briefing-log-btn" class="secondary" data-field-guide="story">READ STORY</button><button id="briefing-back-btn" class="secondary">BACK</button></div>
         </div>
         <aside class="mission-preview briefing-visual" aria-label="Mission departure card">
-          <div class="briefing-reel"><div id="briefing-art" class="mission-art" role="img" aria-label="Shattered Meridian mission artwork"><span id="briefing-card-label">MISSION 01 / 16</span></div>
+          <div class="briefing-reel"><div id="briefing-art" class="mission-art" role="img" aria-label="Shattered Meridian mission artwork"><span id="briefing-card-label">MISSION 01 / 20</span></div>
             <button id="briefing-film" hidden><i class="ls-play" aria-hidden="true"></i> WATCH PROLOGUE</button>
           </div>
           <div class="mission-brief">
@@ -85,7 +89,7 @@
     </section>
 
     <section id="mission-select" class="panel screen mission-select-screen">
-      <div class="mission-select-heading"><div><p class="eyebrow">FLIGHT ARCHIVE</p><h2>REPLAY A MISSION</h2></div><span id="mission-count" class="archive-mark" aria-label="Missions cleared">0 / 16</span></div>
+      <div class="mission-select-heading"><div><p class="eyebrow">FLIGHT ARCHIVE</p><h2>REPLAY A MISSION</h2></div><span id="mission-count" class="archive-mark" aria-label="Missions cleared">0 / 20</span></div>
       <p id="mission-select-status" class="mission-select-status">Missions open here when you beat them in the story.</p>
       <div id="mission-grid" class="mission-grid"></div>
       <button id="mission-back-btn" class="secondary archive-back">MAIN MENU</button>
@@ -221,7 +225,11 @@
           <div><dt>HULL</dt><dd id="pause-hull"></dd></div><div><dt>SHIELDS</dt><dd id="pause-shields"></dd></div>
           <div><dt>DELTA</dt><dd id="pause-delta"></dd></div><div><dt>FLIGHT TIME</dt><dd id="pause-time"></dd></div>
         </dl>
-        <div class="pause-advice"><strong id="pause-contact"></strong><p id="pause-guidance"></p></div>
+        <div class="pause-advice"><strong id="pause-contact"></strong><p id="pause-guidance"></p><div id="pause-goal" class="skin-goal" hidden></div></div>
+        <div id="pause-threats" hidden aria-label="Enemy outlines from light to boss">
+          <span data-tier="Wing">LIGHT</span><span data-tier="Drone">HEAVY</span>
+          <span data-tier="Scrapper">MINI-BOSS</span><span data-tier="Redlash">BOSS</span>
+        </div>
       </aside>
       <p id="pause-save-note" class="pause-save-note" role="status"></p>
       <div class="pause-actions">
@@ -284,6 +292,7 @@
         <section id="garage-part-card" class="garage-part-card" aria-label="Chosen part" tabindex="-1"></section>
       </div>
       <div class="garage-actions">
+        <button id="skin-btn" class="secondary">SHIP SKINS</button>
         <button id="garage-launch-btn" class="primary">LAUNCH</button>
         <button class="secondary" data-field-guide="gear">ENCYCLOPEDIA</button>
         <button id="garage-back-btn" class="secondary">MAIN MENU</button>
@@ -338,8 +347,21 @@
       <label><span>MUSIC <b id="music-volume-value">30%</b></span><input id="music-volume" type="range" min="0" max="100" step="1" value="30"></label>
       <label><span>SFX <b id="sfx-volume-value">82%</b></span><input id="sfx-volume" type="range" min="0" max="100" step="1" value="82"></label>
     </div>
+    <div id="skin-unlock" role="status" hidden></div>
     <div id="loot-toast" class="loot-toast" role="status" aria-live="polite"></div>
     <div id="controller-hint" class="controller-hint" hidden></div>
+    <dialog id="skin-shop" aria-labelledby="skin-title">
+      <header><h2 id="skin-title">SHIP SKINS</h2><span id="skin-count"></span><button id="skin-close" class="secondary">DONE</button></header>
+      <div class="skin-grid">
+        <section><canvas id="skin-preview" width="600" height="370" aria-label="Banking fighter preview"></canvas>
+          <h3 id="skin-label"></h3><p id="skin-help" aria-live="polite"></p></section>
+        <div><div class="paint-tabs" role="group" aria-label="Skin collection">
+          <button type="button" id="paint-tab-0">FLEET</button>
+          <button type="button" id="paint-tab-1">M 01–08</button>
+          <button type="button" id="paint-tab-2">M 09–14, 19–20</button>
+        </div><div id="skin-options" role="group" aria-label="Preview a finish"></div><button id="skin-equip" class="primary"></button></div>
+      </div>
+    </dialog>
     <dialog id="controls-dialog"></dialog>
     <dialog id="flight-deck" aria-labelledby="flight-deck-title">
       <div class="deck-header"><div><p class="eyebrow">PILOT OPERATIONS</p><h2 id="flight-deck-title">FLIGHT MANUAL</h2></div><button id="deck-close" class="deck-close" aria-label="Close flight manual">×</button></div>
@@ -373,7 +395,9 @@
           <h3><span>03</span> DISPLAY &amp; COMFORT</h3>
           <label class="option-row"><span><b>REDUCED MOTION</b><small>Remove camera shake and intense flashes.</small></span><input id="reduced-motion" type="checkbox"></label>
           <label class="option-row"><span><b>CLEAR COMBAT</b><small>Dim scenery and foreground. Outline hostile fire.</small></span><input id="clear-combat" type="checkbox"></label>
+          <label class="option-row"><span><b>COMBAT BLOOD</b><small>Show and hear blood when enemy ships and boss parts break apart.</small></span><input id="combat-blood" type="checkbox"></label>
           <label class="option-row"><span><b>COLLISION GUIDE</b><small>Always show the fighter's collision boundary.</small></span><input id="collision-guide" type="checkbox"></label>
+          <label class="option-row ui-text-option touch-steering-option" for="touch-steering"><span><b>TOUCH STEERING</b><small>Choose how quickly the ship responds to small thumb movements.</small></span><select id="touch-steering"><option value="fine">FINE</option><option value="balanced" selected>BALANCED</option><option value="responsive">FAST</option></select></label>
           <label class="option-row ui-text-option" for="ui-text-size"><span><b>TEXT SIZE</b><small>Menus, part details and HUD labels.</small></span><select id="ui-text-size"><option value="standard">STANDARD</option><option value="large">LARGE</option></select></label>
           <p id="ui-text-status" class="manual-note" role="status">Choose the size that is easiest to read.</p>
           <button id="fullscreen-btn" class="primary">ENTER FULLSCREEN</button>
@@ -384,44 +408,63 @@
       </div>
     </dialog>
   </main>
-  <script src="levels.js?v=296"></script>
-  <script src="biomes.js?v=296"></script>
-  <script src="kite-station.js?v=296"></script>
-  <script src="tether-line.js?v=296"></script>
-  <script src="long-vigil.js?v=296"></script>
-  <script src="silent-embassy.js?v=296"></script>
-  <script src="exodus-lane.js?v=296"></script>
-  <script src="systems.js?v=2"></script>
+  <script src="levels.js?v=328"></script>
+  <script src="biomes.js?v=328"></script>
+  <script src="kite-station.js?v=331"></script>
+  <script src="tether-line.js?v=331"></script>
+  <script src="long-vigil.js?v=331"></script>
+  <script src="silent-embassy.js?v=331"></script>
+  <script src="assets/story/open-wide/finale.js?v=3"></script>
+  <script src="assets/story/open-wide/approach.js?v=3"></script>
+  <script src="assets/story/open-wide/tether.js?v=2"></script>
+  <script src="assets/story/open-wide/kite.js?v=2"></script>
+  <script src="assets/story/open-wide/eventide.js?v=3"></script>
+  <script src="assets/story/open-wide/helios.js?v=2"></script>
+  <script src="assets/story/open-wide/embassy.js?v=2"></script>
+  <script src="assets/story/open-wide/vigil.js?v=3"></script>
+  <script src="assets/story/open-wide/necropolis.js?v=3"></script>
+  <script src="assets/story/open-wide/hollow.js?v=3"></script>
+  <script src="assets/story/open-wide/orchard.js?v=2"></script>
+  <script src="assets/story/open-wide/vesper.js?v=5"></script>
+  <script src="assets/story/open-wide/pelagic.js?v=5"></script>
+  <script src="assets/story/open-wide/cinder.js?v=5"></script>
+  <script src="assets/story/open-wide/meridian.js?v=3"></script>
+  <script src="assets/story/open-wide/open-wide.js?v=19"></script>
+  <script src="assets/enemies/exodus/joints.js?v=2"></script>
+  <script src="exodus-bestias.js?v=11"></script>
+  <script src="exodus-lane.js?v=330"></script>
+  <script src="systems.js?v=3"></script>
   <script src="assets/destruction/manifest.js?v=187"></script>
   <script src="assets/destruction/joint-caps.js?v=187"></script>
-  <script src="destruction.js?v=187"></script>
-  <script src="training.js?v=296"></script>
-  <script src="onboarding.js?v=296"></script>
+  <script src="destruction.js?v=300"></script>
+  <script src="training.js?v=300"></script>
+  <script src="onboarding.js?v=300"></script>
   <script src="input-bindings.js?v=187"></script>
   <script src="gamepad.js?v=187"></script>
-  <script src="touch-controls.js?v=296"></script>
+  <script src="touch-controls.js?v=310"></script>
   <script src="controls-ui.js?v=187"></script>
-  <script src="run-progression.js?v=296"></script>
-  <script src="run-rewards-ui.js?v=296"></script>
-  <script src="encounter-tactics.js?v=296"></script>
-  <script src="stage-rhythm.js?v=187"></script>
-  <script src="combat-loss.js?v=296"></script>
+  <script src="run-progression.js?v=300"></script>
+  <script src="run-rewards-ui.js?v=300"></script>
+  <script src="encounter-tactics.js?v=301"></script>
+  <script src="stage-rhythm.js?v=304"></script>
+  <script src="combat-loss.js?v=300.2"></script>
   <script src="ui-text.js?v=187"></script>
-  <script src="sfx-samples.js?v=296"></script>
-  <script src="diagnostics.js?v=296"></script>
+  <script src="sfx-samples.js?v=302"></script>
+  <script src="diagnostics.js?v=300"></script>
+  <script src="tablet-report-web.js?v=300-report1"></script>
   <script src="studio-intro.js?v=219"></script>
-  <script src="gun-parts.js?v=296"></script>
-  <script src="pod-parts.js?v=296"></script>
-  <script src="hull-parts.js?v=296"></script>
-  <script src="garage-parts.js?v=296"></script>
-  <script src="field-guide.js?v=296"></script>
+  <script src="gun-parts.js?v=300"></script>
+  <script src="pod-parts.js?v=300"></script>
+  <script src="hull-parts.js?v=300"></script>
+  <script src="garage-parts.js?v=300"></script>
+  <script src="field-guide.js?v=302"></script>
   <script src="core-exposure.js?v=187"></script>
   <script src="beam-weapon.js?v=187"></script>
-  <script src="assets/story/scenes.js?v=296"></script>
-  <script src="assets/story/score.js?v=296"></script>
-  <script src="assets/story/last-flight.js?v=296"></script>
-  <script src="assets/story/theater.js?v=296"></script>
-  <script src="flight-recorder.js?v=296"></script>
-  <script src="game.js?v=296"></script>
+  <script src="assets/story/scenes.js?v=329"></script>
+  <script src="assets/story/score.js?v=300"></script>
+  <script src="assets/story/last-flight.js?v=329"></script>
+  <script src="assets/story/theater.js?v=313"></script>
+  <script src="flight-recorder.js?v=300"></script>
+  <script src="game.js?v=300.67"></script>
 </body>
 </html>

@@ -1,24 +1,71 @@
 /* Both Engines Out. The story Kira started telling five years ago, flown by the player.
-   Nothing here can be lost, scored or saved. The film owns the clock, the captions and the voices. */
+   The host can recognize a finished loop. The film owns the clock, the captions and the voices. */
 (function(root){
   'use strict';
   const W=960,H=540,TAU=Math.PI*2,folder='assets/story/flight/';
-  const files={sky:'sky.jpg',far:'far.webp',mid:'mid.webp',near:'near.webp',gap:'gap.webp',ship:'ship.webp',puffs:'puffs.webp',gull:'gull.webp'};
-  // Where the five panes stand in gap.webp. They flash in the same rhythm as five taps on the glass.
-  const panes=[[717.6,268.6],[740.8,268.6],[764,268.6],[787.2,268.6],[810.4,268.6]],flashes=[.38,.7,1.13,1.48,2.19];
-  // The two engines, measured from the middle of the painted ship: the one that wakes up and the one that never will.
-  const good=[-325,36],bad=[70,-37],shipScale=.292;
+  const files={sky:'sky-v329.webp',far:'far.webp',mid:'mid-v329.webp',near:'near-v329.webp',
+    gap:'gap-v329.webp',ship:'roll-v329.webp',puffs:'puffs.webp',gull:'gull.webp'};
+  const legacy={sky:'sky.jpg',mid:'mid.webp',near:'near.webp',gap:'gap.webp',ship:'ship.webp'};
+  // Five taps on the glass. Both paintings use pane centers in local image pixels.
+  const panes=[[605,206],[625,206],[645,206],[665,206],[685,206]],flashes=[.38,.7,1.13,1.48,2.19];
+  const originalPanes=[[717.6,268.6],[740.8,268.6],[764,268.6],[787.2,268.6],[810.4,268.6]];
+  // Per-pose projections from the 3D test ship, in flight units about its pivot.
+  // Columns: working nozzle, damaged nozzle, left tip, right tip.
+  const sockets=[
+    [[-96.3,3.12],[-6.2,-30.87],[-152.24,13.91],[32.86,-55.92]],
+    [[-95.96,9.43],[-6.32,-37.13],[-151.98,26.99],[32.17,-68.64]],
+    [[-95.16,15.49],[-6.9,-42.89],[-150.78,39.51],[30.53,-80.43]],
+    [[-93.9,21.29],[-7.94,-48.13],[-148.64,51.4],[27.97,-91.22]],
+    [[-92.22,26.8],[-9.42,-52.83],[-145.59,62.61],[24.51,-100.97]],
+    [[-90.11,32.02],[-11.33,-56.96],[-141.65,73.13],[20.19,-109.66]],
+    [[-87.6,36.93],[-13.65,-60.53],[-136.88,82.93],[15.05,-117.29]],
+    [[-84.71,41.54],[-16.35,-63.53],[-131.31,92.0],[9.14,-123.85]],
+    [[-81.49,45.83],[-19.41,-65.97],[-125.01,100.35],[2.52,-129.36]],
+    [[-77.95,49.82],[-22.8,-67.86],[-118.04,107.95],[-4.74,-133.81]],
+    [[-74.14,53.49],[-26.49,-69.2],[-110.47,114.82],[-12.56,-137.25]],
+    [[-70.1,56.85],[-30.42,-70.01],[-102.38,120.94],[-20.86,-139.68]],
+    [[-65.86,59.87],[-34.57,-70.31],[-93.85,126.31],[-29.56,-141.13]],
+    [[-61.48,62.54],[-38.89,-70.11],[-84.97,130.91],[-38.57,-141.63]],
+    [[-56.98,64.86],[-43.34,-69.45],[-75.83,134.72],[-47.8,-141.21]],
+    [[-52.43,66.8],[-47.87,-68.34],[-66.52,137.73],[-57.15,-139.9]],
+    [[-47.87,68.34],[-52.43,-66.8],[-57.15,139.9],[-66.52,-137.73]],
+    [[-43.34,69.45],[-56.98,-64.86],[-47.8,141.21],[-75.83,-134.72]],
+    [[-38.89,70.11],[-61.48,-62.54],[-38.57,141.63],[-84.97,-130.91]],
+    [[-34.57,70.31],[-65.86,-59.87],[-29.56,141.13],[-93.85,-126.31]],
+    [[-30.42,70.01],[-70.1,-56.85],[-20.86,139.68],[-102.38,-120.94]],
+    [[-26.49,69.2],[-74.14,-53.49],[-12.56,137.25],[-110.47,-114.82]],
+    [[-22.8,67.86],[-77.95,-49.82],[-4.74,133.81],[-118.04,-107.95]],
+    [[-19.41,65.97],[-81.49,-45.83],[2.52,129.36],[-125.01,-100.34]],
+    [[-16.35,63.53],[-84.71,-41.54],[9.14,123.85],[-131.31,-92.0]],
+    [[-13.65,60.53],[-87.6,-36.93],[15.05,117.29],[-136.88,-82.93]],
+    [[-11.33,56.96],[-90.11,-32.01],[20.19,109.66],[-141.65,-73.13]],
+    [[-9.42,52.83],[-92.22,-26.8],[24.51,100.97],[-145.59,-62.61]],
+    [[-7.94,48.13],[-93.9,-21.29],[27.97,91.22],[-148.64,-51.39]],
+    [[-6.9,42.89],[-95.16,-15.49],[30.53,80.43],[-150.78,-39.51]],
+    [[-6.32,37.13],[-95.96,-9.43],[32.17,68.64],[-151.98,-26.99]],
+    [[-6.2,30.87],[-96.3,-3.12],[32.86,55.92],[-152.24,-13.91]]
+  ];
+  const good=0,bad=1,original=[[-325,36],[70,-37],[-334,84],[369,-64]],shipScale=.292;
   const order=['fall','glide','joke','spark','up','sun'];
-  const catches=.82,rollAt=.2,rollFor=.95,gapFrom=1,gapSpeed=100,gapScale=.52,glassAt=9.3,leave=18;
+  const catches=.82,rollAt=.2,rollFor=.95;
+  // The last eleven seconds include the station, the flock's departure and the fade.
+  const gapFrom=.15,gapSpeed=178,glassAt=4.1,leave=7.25,fadeAt=8.85,endAt=11;
   const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ease=(a,b,v)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)};
-  const pictures={};
+  const pictures={},fallback=new Set();
   function prepare(){
     if(!root.Image)return pictures;
-    for(const [key,file] of Object.entries(files))if(!pictures[key]){const im=new root.Image();im.src=folder+file;pictures[key]=im}
+    for(const [key,file] of Object.entries(files))if(!pictures[key]){
+      const im=pictures[key]=new root.Image();
+      im.decoding='async';
+      if(legacy[key])im.onerror=()=>{
+        im.onerror=null;fallback.add(key);im.src=folder+legacy[key]
+      };
+      im.src=folder+file
+    }
     return pictures;
   }
   const ready=im=>!!im&&im.complete&&im.naturalWidth>0;
-  function create(canvas){
+  function create(canvas,onLoop){
     const ctx=canvas.getContext?.('2d');prepare();
     let stage='',age=0,clock=0,scroll=0,ground=0,pace=1,climb=0,lit=0,calm=false,wantLoop=false,trailClock=0,kick=0,warm=0,last=-1;
     const ship={x:200,y:-90,vx:0,vy:0,roll:1,tilt:0,loop:0,turn:-1};
@@ -36,9 +83,14 @@
       ship.x=next?400:200;ship.y=next?230:-90;ship.roll=next>4?-1:1;ship.tilt=0;lit=next>3?1:0;climb=next>4?1:0;flock();
       if(next)for(const g of gulls)g.x-=420;
     }
-    // The picture is upside down until the ship rolls, so the engines swap sides with it.
-    function spot([x,y]){
-      const a=angle(),c=Math.cos(a),s=Math.sin(a),px=x*shipScale,py=y*shipScale*ship.roll,p=place();
+    // Sample the same pose for the hull, contrails, exhaust and smoke.
+    const pose=()=>Math.round(Math.acos(clamp(ship.roll,-1,1))*31/Math.PI);
+    function socket(i){
+      if(!fallback.has('ship'))return sockets[pose()][i];
+      const [x,y]=original[i];return [x*shipScale,y*shipScale*ship.roll]
+    }
+    function spot(i){
+      const [px,py]=socket(i),a=angle(),c=Math.cos(a),s=Math.sin(a),p=place();
       return [p[0]+px*c-py*s,p[1]+px*s+py*c];
     }
     const loopAngle=()=>ship.loop>0?ease(0,1,1-ship.loop)*TAU*ship.turn:0;
@@ -54,7 +106,13 @@
       for(let i=0;i<2;i++)spray.push({x:x-20+dice()*56,y:y+dice()*8,vx:-40-dice()*70,vy:-force*(.35+dice()*.8),r:9+dice()*15,age:0,life:.9+dice()*.7,k:dice()*8|0});
     }
     function step(dt,input={}){
-      dt=Math.min(.05,dt);age+=dt;clock+=dt;
+      // The theater advances up to 150 ms per tick. Keep the visual clock
+      // aligned on slow frames while preserving the 50 ms physics limit.
+      const n=Math.ceil(Math.min(.15,dt)/.05);
+      for(let i=0;i<n;i++)advance(Math.min(.15,dt)/n,input)
+    }
+    function advance(dt,input){
+      age+=dt;clock+=dt;
       const power=stage==='spark'&&age>=catches||reached('up');lit+=((power?1:0)-lit)*Math.min(1,dt*(power?9:20));
       climb+=((reached('sun')||stage==='up'&&age>.5?1:0)-climb)*Math.min(1,dt*.62);warm+=((reached('up')?1:0)-warm)*Math.min(1,dt*.8);
       // Kira is telling this part, so the ship falls in by itself and then hands itself over.
@@ -75,15 +133,18 @@
       }
       ship.tilt+=(clamp(ship.vy/560-ax*.03,-.42,.42)-ship.tilt)*Math.min(1,dt*4.2);
       if((input.loop||wantLoop)&&ship.loop<=0&&hands>=1&&!(stage==='up'&&age<rollAt+rollFor)){ship.loop=1;ship.turn=ship.y<250?1:-1}
-      wantLoop=false;ship.loop=Math.max(0,ship.loop-dt/1.55);
+      wantLoop=false;
+      const turning=ship.loop>0;
+      ship.loop=Math.max(0,ship.loop-dt/1.55);
+      if(turning&&!ship.loop)onLoop?.();
       if(stage==='up')ship.roll=ship.loop>0&&ship.roll===1&&age<rollAt?1:Math.cos(Math.PI*ease(rollAt,rollAt+rollFor,age));else ship.roll=reached('sun')?-1:1;
       const spin=ship.loop>0?Math.sin(Math.PI*(1-ship.loop)):0,hurry=1+clamp(ship.vx/900+ship.vy/900,-.3,.4)+lit*.45+kick;
       kick=Math.max(0,kick-dt*.8);pace+=((hurry*(1-.62*spin))-pace)*Math.min(1,dt*4);const air=178*pace*(calm?.6:1);
-      scroll+=air*dt;if(stage==='sun'&&age>gapFrom)ground+=gapSpeed*dt;
+      scroll+=air*dt;if(stage==='sun')ground=gapSpeed*Math.max(0,age-gapFrom);
       // Smoke from the engine that is truly gone. It keeps the shape of everything the player flies.
       trailClock+=dt;const gap=.034;
       while(trailClock>=gap){
-        trailClock-=gap;const [bx,by]=spot(bad),[gx,gy]=spot(good),gone=stage==='sun'?ease(2,8,age):0;
+        trailClock-=gap;const [bx,by]=spot(bad),[gx,gy]=spot(good),gone=stage==='sun'?ease(1,4.3,age):0;
         if(gone<1&&dice()>gone)trail.push({x:bx-4+dice()*8,y:by+dice()*8-4,r:mix(9,5,Math.max(lit*.4,gone)),age:0,life:mix(6.2,2.2,gone),dark:1,k:dice()*8|0,a:mix(.78,.42,Math.max(lit*.5,gone))});
         if(lit<.4&&dice()<.55)trail.push({x:gx,y:gy,r:5,age:0,life:3.2,dark:1,k:dice()*8|0,a:.4});
         if(lit>.6)trail.push({x:gx-12,y:gy,r:4.4,age:0,life:4.6,dark:0,k:dice()*8|0,a:.5});
@@ -126,17 +187,58 @@
       ctx.save();ctx.translate(g.x,g.y-f*2.4);ctx.rotate(clamp(g.vy/420,-.4,.4));ctx.scale(k,k);
       wing(2,glide?f*.92:.14+.86*Math.sin(g.beat-.24),.86,4);ctx.drawImage(im,0,0,144,142,-72,-100,144,142);wing(1,f,1,0);ctx.restore();
     }
+    // The sky painting has a fixed sun. Project its path onto the water
+    // before the three cloud layers. No particles or input state are changed.
+    function sunRoad(sway,rise){
+      const sunX=fallback.has('sky')?763:761,sunY=(fallback.has('sky')?279:283)+sway*.4+rise*6,horizon=sunY+(fallback.has('sky')?59:75);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      glow(sunX,sunY,100+warm*45,'255,176,76',.24);
+      ctx.save();ctx.translate(sunX,sunY);ctx.scale(1,.05);
+      glow(0,0,334,'255,194,106',.26+warm*.13);ctx.restore();
+      ctx.fillStyle='#ffe5ad';
+      for(let i=0;i<72;i++){
+        const phase=i*2.39996,t=calm?0:clock,depth=(i+.5)/72;
+        const z=.14+depth*depth*.86;
+        const y=horizon+z*190,x=sunX+Math.sin(phase+t*.39)*(14+z*95);
+        ctx.globalAlpha=(.15+.14*Math.sin(phase*4+t*2.6))*(1-depth*.73);
+        ctx.fillRect(x-z*15,y,3+z*(31+16*Math.cos(phase+t)),.5+z*1.5)
+      }
+      ctx.restore()
+    }
+    // Bank and engine pressure determine the visible length of each tip trail.
+    function wingMist(){
+      if(calm||stage==='fall'&&age<2.3)return;
+      const lift=clamp(.11+Math.abs(ship.vy)*.0025+kick*.62+lit*.14+ship.loop*.46);
+      const [x,y]=place(),length=120+160*lift;
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle());
+      ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      for(const side of [-1,1]){
+        const [sx,sy]=socket(side<0?2:3);
+        const haze=ctx.createLinearGradient(sx,sy,sx-length,sy);
+        haze.addColorStop(0,'#fff3d000');haze.addColorStop(.16,'#fff4dd');haze.addColorStop(1,'#fff4dd00');
+        ctx.strokeStyle=haze;
+        for(const broad of [true,false]){
+          ctx.globalAlpha=lift*(broad?.09:.39);ctx.lineWidth=broad?6:1.2;
+          ctx.beginPath();ctx.moveTo(sx,sy);
+          ctx.bezierCurveTo(sx-48,sy+3*side,sx-length*.74,sy+side*10,sx-length,sy+side*13+ship.vy*.09);
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+    }
     function drawShip(){
       const [x,y]=place(),im=pictures.ship,k=shipScale;ctx.save();ctx.translate(x,y);ctx.rotate(angle());
-      // Seen edge-on for a moment in the middle of the roll, never as a line.
-      const flat=Math.abs(ship.roll)<.24?.24*(ship.roll<0?-1:1):ship.roll;ctx.scale(1,flat);
-      if(ready(im)){
+      if(ready(im)&&!fallback.has('ship')){
+        const i=pose(),cell=im.naturalWidth/8,size=349.6;
+        ctx.drawImage(im,(i%8)*cell,(i>>3)*cell,cell,cell,-size/2,-size/2,size,size)
+      }else if(ready(im)){
+        const flat=Math.abs(ship.roll)<.24?.24*(ship.roll<0?-1:1):ship.roll;ctx.scale(1,flat);
         const w=im.naturalWidth,h=im.naturalHeight/2;ctx.drawImage(im,0,0,w,h,-w*k/2,-h*k/2,w*k,h*k);
         if(lit>.02){ctx.globalAlpha=lit;ctx.drawImage(im,0,h,w,h,-w*k/2,-h*k/2,w*k,h*k);ctx.globalAlpha=1}
       }else{ctx.fillStyle='#f0dcc4';ctx.beginPath();ctx.ellipse(0,0,120,30,0,0,TAU);ctx.fill()}
       ctx.restore();
       const [bx,by]=spot(bad),[gx,gy]=spot(good);ctx.save();ctx.globalCompositeOperation='lighter';
-      glow(bx,by,26,'255,122,40',(.3+.16*Math.sin(clock*23)*Math.sin(clock*9))*(stage==='sun'?1-ease(2,8,age):1));
+      glow(bx,by,26,'255,122,40',(.3+.16*Math.sin(clock*23)*Math.sin(clock*9))*(stage==='sun'?1-ease(1,4.3,age):1));
       if(lit>.02){
         const f=.86+.14*Math.sin(clock*41)*Math.sin(clock*17),a=angle(),len=(46+kick*70)*f*lit;ctx.save();ctx.translate(gx,gy);ctx.rotate(a);
         const g=ctx.createLinearGradient(0,0,-len,0);g.addColorStop(0,`rgba(214,246,255,${.95*lit})`);g.addColorStop(.25,`rgba(96,190,255,${.62*lit})`);g.addColorStop(1,'rgba(70,120,255,0)');
@@ -152,14 +254,16 @@
       ctx.setTransform(k,0,0,k,(bw-W*k)/2,(bh-H*k)/2);ctx.imageSmoothingQuality='high';
       const im=pictures,sway=calm?0:(ship.y-240)*-.022,rise=climb;
       if(ready(im.sky))ctx.drawImage(im.sky,-14,-8+sway*.4+rise*6,W+28,H+16);
+      sunRoad(sway,rise);
       strip(im.far,.575,292+rise*14+sway,scroll*.09);
-      strip(im.mid,.6,318+rise*30+sway*1.7,scroll*.36);
+      strip(im.mid,fallback.has('mid')?.6:.64,319+rise*30+sway*1.7,scroll*.36);
       if(stage==='sun'&&age>gapFrom){
         const x=W+16-ground,y=287+sway*1.7;
         if(ready(im.gap)&&x>-840){
+          const old=fallback.has('gap'),gapScale=old?.52:822/im.gap.naturalWidth;
           ctx.drawImage(im.gap,x,y,im.gap.naturalWidth*gapScale,im.gap.naturalHeight*gapScale);
           ctx.save();ctx.globalCompositeOperation='lighter';
-          panes.forEach(([px,py],i)=>{const d=age-glassAt-flashes[i],a=d<0?0:d<.07?d/.07:Math.max(0,1-(d-.07)/.75),cx=x+px*gapScale,cy=y+py*gapScale,soft=.12+.08*Math.sin(clock*2.1+i*1.9);
+          (old?originalPanes:panes).forEach(([px,py],i)=>{const d=age-glassAt-flashes[i],a=d<0?0:d<.07?d/.07:Math.max(0,1-(d-.07)/.75),cx=x+px*gapScale,cy=y+py*gapScale,soft=.12+.08*Math.sin(clock*2.1+i*1.9);
             glow(cx,cy,9+a*24,'255,240,196',soft+a*.85);if(a>.02){ctx.strokeStyle=`rgba(255,250,226,${a})`;ctx.lineWidth=1.1;const l=6+30*a;ctx.beginPath();ctx.moveTo(cx-l,cy);ctx.lineTo(cx+l,cy);ctx.moveTo(cx,cy-l*.8);ctx.lineTo(cx,cy+l*.8);ctx.stroke()}});
           ctx.restore();
         }
@@ -170,17 +274,17 @@
         const u=p.age/p.life,r=p.r*(1+u*(p.dark?2.9:1.5)),a=p.a*Math.min(1,p.age*9)*(1-u)*(p.dark?1:.8);ctx.globalAlpha=a;puff(p,r,!p.dark);
       }
       ctx.globalAlpha=1;for(const g of gulls)gull(g);
-      drawShip();
+      wingMist();drawShip();
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
       for(const p of sparks){const a=1-p.age/p.life;ctx.strokeStyle=p.blue?`rgba(150,218,255,${a})`:`rgba(255,${150+90*a|0},70,${a})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.035,p.y-p.vy*.035);ctx.stroke()}ctx.restore();
       for(const p of spray){const u=p.age/p.life,r=p.r*(1+u*1.4);ctx.globalAlpha=.75*(1-u);puff(p,r,true)}ctx.globalAlpha=1;
-      strip(im.near,.65,392+rise*62+sway*3,scroll);
+      strip(im.near,fallback.has('near')?.65:.75,392+rise*62+sway*3,scroll);
       if(ready(im.puffs))for(const w of wisps){ctx.globalAlpha=w.a;ctx.drawImage(im.puffs,w.k*128,128,128,128,w.x-w.r,w.y-w.r*.34,w.r*2,w.r*.68)}ctx.globalAlpha=1;
       if(!calm){ctx.strokeStyle='rgba(255,248,232,.2)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<9;i++){const s=2.7+i%4*.6,x=W+80-((scroll*s+i*331)%(W+260)),y=60+(i*97)%360;ctx.moveTo(x,y);ctx.lineTo(x+38+pace*26,y)}ctx.stroke()}
       if(warm>.01){ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(255,224,160,${warm*.3})`;ctx.fillRect(0,0,W,H);ctx.restore()}
       // out of the dark cockpit, through white cloud, into the air; and out again through too much sun
       if(stage==='fall'){const white=1-ease(.7,2.2,age),black=1-ease(0,.75,age);if(white>0){ctx.fillStyle=`rgba(255,244,232,${white})`;ctx.fillRect(0,0,W,H)}if(black>0){ctx.fillStyle=`rgba(5,7,14,${black})`;ctx.fillRect(0,0,W,H)}}
-      if(stage==='sun'){const over=ease(19.6,23,age);if(over>0){ctx.save();ctx.globalCompositeOperation='lighter';glow(750,281,900,'255,226,170',over*.75);ctx.restore();ctx.fillStyle=`rgba(255,243,218,${over*over})`;ctx.fillRect(0,0,W,H)}}
+      if(stage==='sun'){const over=ease(fadeAt,endAt,age);if(over>0){ctx.save();ctx.globalCompositeOperation='lighter';glow(750,281,900,'255,226,170',over*.75);ctx.restore();ctx.fillStyle=`rgba(255,243,218,${over*over})`;ctx.fillRect(0,0,W,H)}}
     }
     // ---- wind, one cough, one engine. Quiet, and always under the voices.
     let nodes=null;
@@ -200,7 +304,7 @@
         a.type='triangle';a.frequency.value=74;b.type='sawtooth';b.frequency.value=74.7;d.type='triangle';d.frequency.value=148.6;low.type='lowpass';low.frequency.value=330;humGain.gain.value=0;for(const o of [a,b,d])o.connect(low);low.connect(humGain);humGain.connect(out);out.connect(c.destination);
         for(const s of [wind,a,b,d])s.start(t);nodes={context:c,out,sources:[wind,a,b,d],wind:windGain,band,hum:humGain,low,pitch:[[a,74],[b,74.7],[d,148.6]],coughs:0};
       }
-      const n=nodes,end=stage==='sun'?1-ease(20.4,22.8,age):1,start=stage==='fall'?ease(.6,2.4,age):1;
+      const n=nodes,end=stage==='sun'?1-ease(fadeAt+.35,endAt-.12,age):1,start=stage==='fall'?ease(.6,2.4,age):1;
       n.out.gain.setTargetAtTime(fx*(spoken?.5:1)*end*start,t,.12);n.band.frequency.setTargetAtTime(330+190*pace+Math.sin(clock*.7)*60,t,.2);
       n.wind.gain.setTargetAtTime(mix(.35,.14,lit)*(.7+.3*pace),t,.2);n.hum.gain.setTargetAtTime(.05*lit,t,.12);n.low.frequency.setTargetAtTime(250+90*pace,t,.2);for(const [o,f] of n.pitch)o.frequency.setTargetAtTime(f*(.94+.06*pace),t,.25);
       if(stage==='spark'){
@@ -214,7 +318,7 @@
       set calm(v){calm=!!v},
       get oneEngine(){return stage==='spark'&&age>=catches||reached('up')},
       // The title comes up out of the cloud and leaves once the ship is in the sun.
-      get titled(){return stage==='fall'?age>2.1:stage==='sun'?age<3.4:true},
+      get titled(){return stage==='fall'?age>2.1:stage==='sun'?age<1.5:true},
       get hinted(){return stage==='fall'?age>3.2:stage==='glide'&&age<8},
       get state(){return {stage,age,ship:{...ship},at:place(),angle:angle(),lit,climb,pace,trail:trail.length,gulls:gulls.map(g=>[g.x,g.y])}}};
   }

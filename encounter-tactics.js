@@ -49,11 +49,11 @@
     'Use Force on aimed fire and break tentacles to open gaps in the rotating barrage.',
     'Silence one jaw to remove its fan and attack through that opening.',
     'Move through rotating gaps and break crown shells to remove their spokes.',
-    'Dodge the dashed Refraction Lance after it locks. Break crescent blades to open gaps in the volleys.',
+    'Dodge as the Refraction Lance charges. Break crescent blades to open gaps in the volleys.',
     'Hold a gap in the ring. Break the mandibles to widen that gap.',
     'Evade its lunge and break tails to weaken tracking fire and outer fan lanes.',
     'Read the rotating layers and break crystal fins to open their firing arcs.',
-    'Dodge marked drops. Break chain weights to clear lanes and the horn to weaken pursuit.',
+    'Watch for falling debris. Break chain weights to clear lanes and the horn to weaken pursuit.',
     'Sever a head to stop its fan. The middle head also powers the beam.',
     'Use Force on pink volleys and destroy tendrils to thin its changing patterns.'
   ];
