@@ -1444,6 +1444,424 @@ test('Shattered Meridian layers follow the zone, clear mode and mission lifetime
   assert.ok(!bio.salvage(ctx,piece),'do not put Meridian hazards in Cinder Rail');
 });
 
+test('Cinder Rail scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[1];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/cinder/'+name+'-v316.webp';
+  const first = paint(0,2);
+  for(const name of ['viaduct','rolling-stock'])assert.ok(first.includes(art(name)),name);
+  paint(1,18);
+  const join = paint(1,20);
+  assert.ok(join.includes(art('foundry')) && join.includes(art('cathedral')));
+  assert.ok(!paint(1,24).includes(art('rolling-stock')));
+  assert.ok(paint(1,25,true).includes(art('cathedral')));
+  paint(2,56);
+  assert.ok(paint(2,62).includes(art('heart')));
+  const ram={variant:'metal',width:52,phase:0},car={type:'runner',warn:0,x:650,y:210,r:25,phase:1};
+  for(const length of [42,369])assert.ok(bio.crusher(ctx,ram,length,false));
+  assert.ok(!bio.crusher(ctx,{...ram,variant:'jelly'},42,false));
+  assert.ok(bio.ladle(ctx,car,false,false));
+  assert.ok(!bio.ladle(ctx,{...car,warn:1.3},true,true),'keep the original warning');
+  bio.prepare(sandbox.STARFIGHTER_STAGES[0]);
+  assert.ok(!bio.crusher(ctx,ram,100,false) && !bio.ladle(ctx,car,false,false));
+});
+
+test('Pelagic Trench scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[2];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/pelagic/'+name+'-v317.webp';
+  const first = paint(0,3);
+  for(const name of ['shelf','reef'])assert.ok(first.includes(art(name)),name);
+  paint(1,18);
+  const crossing = paint(1,20);
+  assert.ok(crossing.includes(art('shelf')) && crossing.includes(art('drop')));
+  const deep=paint(1,25.5);
+  assert.ok(deep.includes(art('drop')) && !deep.includes(art('shelf')));
+  assert.ok(ctx.trace.some(e=>e.op==='arc'&&e.args[0]>500&&e.args[0]<960&&e.args[2]>100),'sonar originates at the beacon');
+  assert.ok(!paint(1,26,true).includes(art('reef')));
+  paint(2,56);
+  const bridge=paint(2,62);
+  for(const name of ['bridge','pressure'])assert.ok(bridge.includes(art(name)),name);
+  assert.ok(!paint(2,63,true).includes(art('pressure')));
+  const door={variant:'bulkhead',width:52,phase:1},mine={x:630,y:182,r:17,rot:1,phase:1,mine:true,color:'#82ff72'};
+  for(const size of [48,312])assert.ok(bio.seaDoor(ctx,door,size,false));
+  assert.ok(!bio.seaDoor(ctx,{...door,variant:'metal'},100,true));
+  for(const h of [mine,{...mine,mine:false,variant:'jelly'}]){
+    const before={...h};
+    assert.ok(bio.seaDebris(ctx,h,false,false));
+    assert.ok(bio.seaDebris(ctx,h,true,true));
+    assert.deepEqual(h,before);
+  }
+  assert.ok(!bio.seaDebris(ctx,{...mine,mine:false},false,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[1]);
+  assert.ok(!bio.seaDoor(ctx,door,100,false) && !bio.seaDebris(ctx,mine,false,false));
+});
+
+test('Crystal Vesper scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[3];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/vesper/'+name+'-v318.webp';
+  const start=paint(0,3);
+  for(const name of ['cathedral','relics'])assert.ok(start.includes(art(name)),name);
+  assert.ok(!paint(0,4,true).includes(art('relics')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['cathedral','lightless','hazards'])assert.ok(crossing.includes(art(name)),name);
+  const cave=paint(1,26);
+  assert.ok(cave.includes(art('lightless'))&&!cave.includes(art('cathedral')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('geode'))&&!last.includes(art('lightless')));
+  const gate={variant:'cavern',x:550,gapY:210,width:52,phase:.3};
+  for(const len of [38,288])assert.ok(bio.caveTooth(ctx,gate,len,null,false,false));
+  assert.ok(!bio.caveTooth(ctx,{...gate,variant:'vine'},120,null,true,true));
+  const spear={variant:'crystal',reach:245,width:43,lean:-16,grow:.85,phase:1,warn:0};
+  assert.ok(!bio.vesperSpear(ctx,{...spear,warn:.5},false,false),'keep the original warning');
+  for(const grow of [0,.08,.86,1])assert.ok(bio.vesperSpear(ctx,{...spear,grow},false,false));
+  for(const variant of ['rock','crystal'])assert.ok(bio.vesperFall(ctx,{...spear,variant,r:17,rot:.5},true,true));
+  const line={variant:'prism',x:240,y:180,angle:.23,warn:1},saved={...line};
+  for(const warning of [true,false]){
+    ctx.trace=[];
+    assert.ok(bio.prismLine(ctx,line,warning,false,false,1.35));
+    assert.deepEqual(ctx.trace.find(e=>e.op==='translate').args,[line.x,line.y]);
+    assert.equal(ctx.trace.find(e=>e.op==='rotate').args[0],line.angle);
+    if(warning)for(const y of [-13,13])assert.ok(ctx.trace.some(e=>e.op==='lineTo'&&e.args[1]===y));
+    assert.deepEqual(line,saved);
+  }
+  bio.prepare(sandbox.STARFIGHTER_STAGES[2]);
+  assert.ok(!bio.caveTooth(ctx,gate,120,null,false,false)&&!bio.vesperSpear(ctx,spear,false,false));
+});
+
+test('Iron Orchard scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[4];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/orchard/'+name+'-v319.webp';
+  const start=paint(0,3);
+  for(const name of ['canopy','bloom'])assert.ok(start.includes(art(name)),name);
+  assert.ok(!paint(0,4,true).includes(art('bloom')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['canopy','harvest','bloom'])assert.ok(crossing.includes(art(name)),name);
+  const factory=paint(1,26);
+  assert.ok(factory.includes(art('harvest'))&&!factory.includes(art('canopy')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('clearing'))&&!last.includes(art('harvest')));
+  const gate={variant:'vine',width:58,phase:1};
+  for(const len of [38,288])assert.ok(bio.cableBloom(ctx,gate,len,false,false));
+  assert.ok(!bio.cableBloom(ctx,{...gate,variant:'cavern'},120,true,true));
+  for(const foot of [168,286,528]){
+    const leg={x:516,foot,width:66},saved={...leg};
+    ctx.trace=[];
+    assert.ok(bio.millLeg(ctx,leg,false));
+    const shoe=ctx.trace.find(e=>e.op==='drawImage'&&e.args[0]===art('gear')&&e.args[1]===164);
+    assert.equal(shoe.args[6]+shoe.args[8],foot);
+    assert.equal(shoe.args[7],leg.width*1.1);
+    assert.deepEqual(leg,saved);
+  }
+  assert.ok(bio.millCarriage(ctx,0,0,2,true,false));
+  assert.ok(bio.millBlade(ctx,{r:28},true,true));
+  assert.ok(bio.seedCase(ctx,{way:1},.3,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[3]);
+  assert.ok(!bio.cableBloom(ctx,gate,100,false,false)&&!bio.millLeg(ctx,{},false)&&!bio.seedCase(ctx,{},0,true));
+});
+
+test('Hollow Engine scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[5];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, alarm = -1) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,alarm,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/hollow/'+name+'-v320.webp';
+  const start=paint(0,1);
+  assert.ok(start.includes(art('orbit'))&&!start.includes(art('leviathan')));
+  assert.ok(paint(0,12).includes(art('leviathan')));
+  assert.ok(!paint(0,13,true).includes(art('relics')));
+  paint(1,18);
+  const bite=paint(1,20);
+  for(const name of ['orbit','throat','jaws'])assert.ok(bite.includes(art(name)),name);
+  const inside=paint(1,26);
+  assert.ok(inside.includes(art('throat'))&&!inside.includes(art('orbit')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('chamber'))&&!last.includes(art('throat')));
+  // Only the living heart draws the first rectangle in this atlas.
+  const lit=alarm=>{
+    paint(2,65,false,alarm);
+    return ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('relics')&&e.args[1]===0&&e.args[2]===0)
+  };
+  assert.ok(lit(-1)&&!lit(0)&&!lit(1.89)&&lit(1.91));
+  const gate={variant:'organic',width:68,phase:1};
+  for(const len of [38,288])assert.ok(bio.bite(ctx,gate,len,false,false));
+  assert.ok(!bio.bite(ctx,{...gate,variant:'vine'},110,true,true));
+  const h={x:40,y:24,phase:3,seed:4,r:16,hp:2,rot:.77},saved={...h};
+  assert.ok(bio.orbitalWreck(ctx,h,false)&&!bio.orbitalWreck(ctx,{...h,mine:true},false));
+  assert.ok(bio.engineEgg(ctx,h,.85,.4)&&bio.antibody(ctx,h,false,false));
+  const feeler={variant:"feeler",reach:244,width:51,lean:-22,grow:.8,phase:2,seed:4,warn:.1};
+  assert.ok(!bio.senseSpine(ctx,feeler,false,false));
+  for(const grow of [0,.25,1])assert.ok(bio.senseSpine(ctx,{...feeler,warn:0,grow},true,true));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[4]);
+  assert.ok(!bio.bite(ctx,gate,100,false,false)&&!bio.engineEgg(ctx,h,0,0)&&!bio.antibody(ctx,h,false,false));
+});
+
+test('Necropolis Relay scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[6];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, relay = 0, hidden = 0) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,relay,hidden,t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/relay/'+name+'-v321.webp';
+  const start=paint(0,2);
+  assert.ok(start.includes(art('dead'))&&start.includes(art('array')));
+  assert.ok(!paint(0,5,true).includes(art('hardware')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['dead','calls','hardware'])assert.ok(crossing.includes(art(name)),name);
+  const calls=paint(1,28,false,.5);
+  assert.ok(calls.includes(art('calls'))&&calls.includes(art('cloudbank'))&&!calls.includes(art('dead')));
+  paint(2,56);
+  const last=paint(2,63,false,.8);
+  assert.ok(last.includes(art('shield'))&&!last.includes(art('calls')));
+  const station=hidden=>{
+    paint(2,65,false,1,hidden);
+    return ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('array')&&e.args[1]===312)
+  };
+  assert.ok(station(0)&&!station(1));
+  const h={x:351,y:211,r:34,phase:1,on:0,jolt:0,side:-1},saved={...h};
+  const off=bio.receiver(ctx,h,false,false),lit=bio.receiver(ctx,{...h,on:.45},false,false);
+  assert.ok(Number.isFinite(off.x)&&Number.isFinite(lit.y)&&lit.y<off.y);
+  assert.deepEqual(h,saved);
+  assert.ok(bio.arrayMast(ctx,h,312,true));
+  assert.ok(bio.relayIce(ctx,{...h,variant:'icicle',warn:.4},true,true));
+  assert.ok(!bio.relayIce(ctx,{...h,variant:'rock'},false,false));
+  const gate={variant:'emp',width:52,phase:.8};
+  for(const length of [42,316])assert.ok(bio.relayGate(ctx,gate,length,false,false));
+  assert.ok(!bio.relayGate(ctx,{...gate,variant:'collapse'},120,false,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[5]);
+  assert.ok(!bio.receiver(ctx,h,false,false)&&!bio.relayGate(ctx,gate,80,true,true));
+});
+
+test('Helios Scar scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[7];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, fight = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,fight,sun:{awake:.87,blaze:0,toll:.23,lit:.28},t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/helios/'+name+'-v324.webp';
+  const start=paint(0,2);
+  assert.ok(start.includes(art('mirrors'))&&start.includes(art('panels')));
+  assert.ok(!paint(0,5,true).includes(art('panels')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['mirrors','scar','panels'])assert.ok(crossing.includes(art(name)),name);
+  const scar=paint(1,28);
+  assert.ok(scar.includes(art('scar'))&&!scar.includes(art('mirrors')));
+  paint(2,56);
+  const last=paint(2,63);
+  assert.ok(last.includes(art('bell'))&&last.includes(art('chime'))&&!last.includes(art('scar')));
+  const bell=()=>ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===art('chime')&&e.args[1]===0&&e.args[2]===0);
+  assert.ok(bell());
+  paint(2,68,false,true);
+  paint(2,70,false,true);
+  assert.ok(!bell());
+  const h={x:351,y:211,r:34,phase:1,seed:14,rot:2,width:58,reach:216,grow:.95,lean:37},saved={...h};
+  assert.ok(bio.solarFoil(ctx,h,false)&&bio.solarShield(ctx,930,210,66,.5)&&bio.solarWeight(ctx,h));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[6]);
+  assert.ok(!bio.solarFoil(ctx,h,true)&&!bio.solarShield(ctx,930,210,66,1)&&!bio.solarWeight(ctx,h));
+});
+
+test('Helios Scar scenery shows the union of safe lanes in every display mode', () => {
+  const {api:a}=createGame({ruleset:'streamlined-v1'});a.startLevelLab(7);a.draw();
+  const ct=a.drawingContext,baseline=ct.getTransform();
+  for(const reducedMotion of [true,false])for(const clearCombat of [true,false])for(const warn of [.9,0])for(const variant of ['sun','toll'])for(const split of [true,false]){
+   Object.assign(a.settings,{reducedMotion,clearCombat});
+   a.stageHazards.length=0;
+   const rows=[{y:180,way:0,run:0},{y:split?385:245,way:0,run:0}];
+   a.stageHazards.push({type:'storm',variant,full:2.9,phase:2,warn,active:1.18,rows,half:66,seed:9},{type:'debris',variant:'foil',rot:.4,x:421,y:210,seed:34,r:38},{type:'spear',variant:'weight',top:true,x:678,width:53,grow:.96,reach:210,lean:-56,warn:0,phase:2});
+   const before=JSON.stringify(a.stageHazards);ct.trace=[];a.drawStageHazards();
+   assert.equal(before,JSON.stringify(a.stageHazards));
+   const after=ct.getTransform();for(const k of ['a','b','c','d','e','f'])assert.equal(after[k],baseline[k]);
+   for(const item of ['chime','panels'])assert.ok(ct.trace.some(e=>e.op==='drawImage'&&String(e.args[0]).includes('/'+item+'-v324')),item);
+   const guides=ct.trace.filter(e=>e.op==='lineTo'&&e.args[0]===(variant==='sun'?960-44:960)).map(e=>e.args[1]);
+   const r=66-a.player.r*.35;
+   assert.deepEqual(guides.map(y=>+y.toFixed(4)),split?[180-r,180+r,385-r,385+r]:[180-r,245+r]);
+   ct.trace=null
+  }
+});
+
+test('Last Signal scenery crosses both seams, lights only the called row and releases its art',()=>{
+  const {sandbox}=createGame(),ctx=context2d(),stage=sandbox.STARFIGHTER_STAGES[9];
+  const bio=sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const art=name=>'assets/field/signal/'+name+'-v328.webp',fleet='assets/story/tether/ships.webp';
+  assert.equal(stage.art,art('cover'));
+  bio.prepare(stage);
+  const paint=(zone,t,row=-1,clear=false,open=0)=>{
+    ctx.trace=[];
+    const view={ctx,stage,zone,t,scroll:90*t,post:t-56,heroX:144,heroY:230,calm:clear,clear,
+      score:{open,hush:0,wave:-1,row,level:row===-1?0:1},fight:!!open,out:0};
+    bio.far(view);bio.middle(view);if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args);
+  };
+  const contains=(calls,name)=>calls.some(a=>a[0]===art(name));
+  const first=paint(0,3);
+  assert.ok(contains(first,'turned')&&contains(first,'mechanism'));
+  assert.ok(first.some(a=>a[0]==='assets/story/tether/kite-v327.webp'));
+  const awake=calls=>calls.filter(a=>a[0]===fleet&&a[2]===126);
+  assert.equal(awake(first).length,0);
+  for(const row of [0,1,2])assert.equal(awake(paint(0,4+row,row)).length,18);
+  assert.ok(!contains(paint(0,9,-1,true),'mechanism'));
+  paint(1,19);const cross=paint(1,21);
+  assert.ok(contains(cross,'turned')&&contains(cross,'quiet'));
+  const vault=paint(1,31);assert.ok(!contains(vault,'turned')&&contains(vault,'quiet'));
+  paint(2,56);const second=paint(2,58);
+  assert.ok(contains(second,'quiet')&&contains(second,'inside'));
+  const last=paint(2,72);assert.ok(contains(last,'inside')&&!contains(last,'quiet'));
+  assert.equal(last.filter(a=>a[0]===art('mechanism')&&a[1]===504&&a[2]===0).length,9);
+  const debris=Object.freeze({x:340,y:112,r:27,phase:.3,seed:71,rot:.94});
+  assert.ok(bio.signalArc(ctx,debris,false));
+  bio.prepare(sandbox.STARFIGHTER_STAGES[8]);assert.ok(!bio.signalArc(ctx,debris,false));
+});
+
+test('Last Signal scenery opens the iris without moving its light or altering hazards in any display mode',()=>{
+  const {sandbox,api:a}=createGame({ruleset:'streamlined-v1'}),stage=sandbox.STARFIGHTER_STAGES[9];
+  const ctx=a.drawingContext,bio=sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  a.startLevelLab(9);a.draw();bio.prepare(stage);
+  const asset='assets/field/signal/mechanism-v328.webp',matrix=()=>{const {a,b,c,d,e,f}=ctx.getTransform();return [a,b,c,d,e,f]},before=matrix();
+  for(const calm of [false,true])for(const clear of [false,true]){
+    const gaps=[];
+    for(const open of [0,.5,1]){
+      ctx.trace=[];
+      const score=Object.freeze({open,hush:0,wave:-1,row:-1,level:0});
+      const view={ctx,stage,zone:2,heroX:190,heroY:270,post:34,t:95,scroll:8700,fight:true,calm,clear,score};
+      bio.far(view);bio.middle(view);if(!clear)bio.near(view);
+      const blades=ctx.trace.filter(e=>e.op==='drawImage'&&e.args[0]===asset&&e.args[1]===504&&e.args[2]===0);
+      assert.equal(blades.length,9);
+      gaps.push(Math.hypot(blades[0].origin.x-960*.72,blades[0].origin.y-540*.42));
+      assert.deepEqual(matrix(),before)
+    }
+    assert.ok(gaps[0]<gaps[1]&&gaps[1]<gaps[2],String(gaps));
+    Object.assign(a.settings,{reducedMotion:calm,clearCombat:clear});
+    a.stageHazards.length=0;
+    a.stageHazards.push({type:'debris',variant:'arc',x:310,y:237,r:27,rot:2,phase:1,seed:7,hp:3});
+    const saved=JSON.stringify(a.stageHazards);
+    ctx.trace=[];a.drawStageHazards();
+    assert.ok(ctx.trace.some(e=>e.op==='drawImage'&&e.args[0]===asset&&e.args[1]===0&&e.args[2]===504));
+    assert.equal(JSON.stringify(a.stageHazards),saved);assert.deepEqual(matrix(),before);
+    ctx.trace=null
+  }
+});
+
+test('Eventide scenery and hazards follow the zone, clear mode and mission lifetime', () => {
+  const {sandbox} = createGame(), ctx = context2d();
+  const bio = sandbox.StarfighterBiomes.create({W:960,H:540,image:()=>null});
+  const stage = sandbox.STARFIGHTER_STAGES[8];
+  bio.prepare(stage);
+  const paint = (zone, time, clear = false, fight = false) => {
+    ctx.trace = [];
+    const view = {ctx,stage,zone,fight,night:{parted:0,race:.4},t:time,scroll:90*time,post:time-56,heroX:142,heroY:238,calm:clear,clear};
+    bio.far(view); bio.middle(view); if(!clear)bio.near(view);
+    bio.light(view,{lights:[],lamps:null});
+    return ctx.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);
+  };
+  const art = name => 'assets/field/eventide/'+name+'-v325.webp';
+  const start=paint(0,2);
+  for(const item of ['clockwork','orrery','relics'])assert.ok(start.includes(art(item)),item);
+  assert.ok(!paint(0,5,true).includes(art('orrery')));
+  paint(1,18);
+  const crossing=paint(1,20);
+  for(const name of ['clockwork','slow','relics'])assert.ok(crossing.includes(art(name)),name);
+  const middle=paint(1,28);
+  assert.ok(middle.includes(art('slow'))&&!middle.includes(art('clockwork')));
+  paint(2,56);
+  const last=paint(2,85,false,true);
+  assert.ok(last.includes(art('edge'))&&last.includes(art('relics'))&&!last.includes(art('slow')));
+  const h={x:351,y:211,r:17,hp:4,phase:1,seed:14,rot:2},saved={...h};
+  assert.ok(bio.crackedMoon(ctx,h,false)&&bio.clockWheel(ctx,150)&&bio.watchGlass(ctx,h,true,true)&&bio.looseWreck(ctx,h));
+  assert.deepEqual(h,saved);
+  bio.prepare(sandbox.STARFIGHTER_STAGES[7]);
+  assert.ok(!bio.crackedMoon(ctx,h,true)&&!bio.clockWheel(ctx,150)&&!bio.watchGlass(ctx,h,true,false)&&!bio.looseWreck(ctx,h));
+});
+
+test('Eventide scenery marks the pull, contact, horizon and actual swarm clearance in every display mode',()=>{
+  const {api:a}=createGame({ruleset:'streamlined-v1'}),ctx=a.drawingContext;
+  a.startLevelLab(8);a.draw();
+  const ship=a.player,baseline=ctx.getTransform();
+  for(const reducedMotion of [false,true])for(const clearCombat of [false,true])for(const warn of [1,0]){
+    Object.assign(a.settings,{reducedMotion,clearCombat});
+    Object.assign(ship,{x:warn?622:183,y:270});
+    const ships=[{y:189,hp:2},{y:351,hp:2}];
+    a.stageHazards.length=0;
+    a.stageHazards.push({type:'herd',warn:1,phase:.6,active:4,gap:270,reach:372,x:-60,ships},
+      {type:'horizon',warn:.8,full:1.7,active:3.3,phase:.9,reach:500},
+      {type:'well',phase:.8,x:409,y:276,r:30},
+      {type:'horizon',warn,full:1.7,active:1.6,phase:2.1,reach:500});
+    const before=JSON.stringify(a.stageHazards);ctx.trace=[];a.drawStageHazards();
+    const log=ctx.trace;ctx.trace=null;
+    assert.equal(JSON.stringify(a.stageHazards),before);
+    const after=ctx.getTransform();for(const k of ['a','b','c','d','e','f'])assert.equal(after[k],baseline[k]);
+    assert.ok(log.some(e=>e.op==='fillRect'&&e.args[1]===237&&e.args[3]===66));
+    assert.ok(log.some(e=>e.op==='fillText'&&e.args[0]===(warn?'MOVE LEFT':'STAY LEFT')));
+    for(const r of [30,30+ship.r,290])assert.ok(log.some(e=>e.op==='arc'&&e.args[2]===r));
+  }
+});
+
 test('menu loads only the combat atlas and first environment plate', () => {
   const isolated = createGame(); isolated.api.draw();
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');

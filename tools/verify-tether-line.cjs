@@ -95,4 +95,35 @@ test('its inside number is never written, and its pictures and script are shippe
   for(const f of ['ships.webp','ball.webp','limb.webp','moon.webp','haze.webp','beacon.webp','chair.webp'])assert.ok(fs.statSync(path.join(root,'assets/story/tether',f)).size>1000,f);
   const html=read('index.html');assert.ok(html.indexOf('tether-line.js')>0&&html.indexOf('tether-line.js')<html.indexOf('"game.js'));assert.match(read('tools/build-windows-playtest.py'),/'tether-line\.js'/);
 });
+test('Tether Line loads its orbital artwork once and only requests the old planet on error',()=>{
+  const images=new Map(),box={Image:class{
+    set src(path){assert.ok(!images.has(path),path);images.set(path,this);this.complete=true;this.naturalWidth=512}
+  }};
+  vm.runInNewContext(read('tether-line.js'),{window:box});
+  const art=box.StarfighterTether.create({W:960,H:540}),base='assets/story/tether/';
+  art.prepare();art.prepare();
+  for(const name of ['dawn','choir','kite','fragments']){
+    const f=base+name+'-v327.webp';
+    assert.ok(images.has(f),f);
+    const bytes=fs.readFileSync(path.join(root,f));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
+  assert.ok(!images.has(base+'ball.webp')&&!images.has(base+'limb.webp'));
+  images.get(base+'kite-v327.webp').onerror();
+  assert.ok(images.has(base+'ball.webp')&&images.has(base+'limb.webp'));
+  for(const page of ['index.html','flight-school.html'])assert.match(read(page),/tether-line\.js\?v=331/);
+});
+test('satellite and ice variants use separate frames without changing debris geometry',()=>{
+  const calls=[],box={Image:class{set src(path){this.complete=true;this.naturalWidth=560;this.path=path}}};
+  const ctx=new Proxy({drawImage(img,...args){if(img.path?.includes('fragments-'))calls.push(args)}},{get:(o,k)=>o[k]??(()=>{})});
+  box.document={createElement:()=>({getContext:()=>null})};
+  vm.runInNewContext(read('tether-line.js'),{window:box});
+  const art=box.StarfighterTether.create({W:960,H:540});
+  for(const variant of ['satellite','cableice'])for(const seed of [0,1]){
+    const h=Object.freeze({variant,seed,r:variant==='satellite'?24:11,x:120,y:240,rot:.3,phase:.5});
+    art.hazard(ctx,h,{},null,{calm:!!seed});
+  }
+  assert.deepEqual(calls.map(a=>a.slice(0,4)),[[0,0,280,152],[280,0,280,152],[0,152,280,152],[280,152,280,152]]);
+  assert.ok(calls.every(a=>a.every(Number.isFinite)));
+});
 console.log(`${passed}/${passed+failed} Tether Line checks passed`);process.exitCode=failed?1:0;

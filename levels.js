@@ -51,7 +51,7 @@
     },
     {
       speaker:'visor',dispatch:'Kite used to buy glass here. The furnaces are still hot.',
-      id:2,name:'CINDER RAIL',sector:'MOBILE FOUNDRY',art:'assets/levels/level-02-cinder-rail.png',
+      id:2,name:'CINDER RAIL',sector:'MOBILE FOUNDRY',art:'assets/field/cinder/viaduct-v316.webp',
       lanes:[.50,.34,.66,.42,.63],formation:[-35,-12,12,35],
       briefing:'Follow the green markers through alternating openings in the piston line.',hazard:'piston',hazardLabel:'CRUSHER ARRAY',
       sky:['#0a0505','#4a130c','#e35b16'],accent:'#ffb13c',accent2:'#3ff3df',silhouette:'#090506',enemyStyle:'rail',scroll:1.12,
@@ -88,7 +88,7 @@
     },
     {
       speaker:'visor',dispatch:'A Federation beacon. Something’s calling from under the water.',
-      id:3,name:'PELAGIC TRENCH',sector:'ABYSSAL FACILITY',art:'assets/levels/level-03-pelagic-trench.png',
+      id:3,name:'PELAGIC TRENCH',sector:'ABYSSAL FACILITY',art:'assets/field/pelagic/shelf-v317.webp',
       lanes:[.51,.42,.6,.45],formation:[10,-39,-51,26],
       briefing:'Ride the current through gaps in the mines. Shoot a mine to open a path.',hazard:'current',hazardLabel:'PRESSURE SURGE',
       sky:['#01080e','#052d3c','#087b77'],accent:'#54fff0',accent2:'#82ff72',silhouette:'#010a0d',enemyStyle:'swim',scroll:.82,
@@ -127,7 +127,7 @@
     },
     {
       speaker:'sen',dispatch:'Fly between the crystals. I can trace her signal.',
-      id:4,name:'CRYSTAL VESPER',sector:'PRISM CATHEDRAL',art:'assets/levels/level-04-crystal-vesper.png',
+      id:4,name:'CRYSTAL VESPER',sector:'PRISM CATHEDRAL',art:'assets/field/vesper/cathedral-v318.webp',
       formation:[-46,46,-25,25],
       briefing:'Move clear of the two guide rails before the prism fires along them.',hazard:'prism',hazardLabel:'REFRACTION LANCE',
       sky:['#07051a','#222061','#56369a'],accent:'#c8f8ff',accent2:'#df78ff',silhouette:'#080717',enemyStyle:'mirror',scroll:.94,
@@ -160,7 +160,7 @@
     },
     {
       speaker:'visor',dispatch:'That’s Kite steel in their hulls. I know the mill stamp.',
-      id:5,name:'IRON ORCHARD',sector:'AUTONOMOUS COLONY',art:'assets/levels/level-05-iron-orchard.png',
+      id:5,name:'IRON ORCHARD',sector:'AUTONOMOUS COLONY',art:'assets/field/orchard/canopy-v319.webp',
       lanes:[.47,.65,.38,.56],formation:[-48,-12,46,12],
       briefing:'Follow the opening as the cables bend. Stay between the green markers.',hazard:'vine',hazardLabel:'CABLE BLOOM',
       sky:['#06100e','#174139','#805b1a'],accent:'#ffcc55',accent2:'#5fffd2',silhouette:'#06100c',enemyStyle:'seed',scroll:.9,
@@ -194,7 +194,7 @@
     },
     {
       speaker:'visor',dispatch:'The walls are breathing. I’m inside one of them.',
-      id:6,name:'HOLLOW ENGINE',sector:'LIVING DREADNOUGHT',art:'assets/levels/level-06-hollow-engine.png',
+      id:6,name:'HOLLOW ENGINE',sector:'LIVING DREADNOUGHT',art:'assets/field/hollow/orbit-v320.webp',
       lanes:[.5,.37,.63,.43],formation:[-32,16,50,-10],
       briefing:'Its claws light up their rows first. Inside, aim for the middle of the jaws.',hazard:'maw',hazardLabel:'CLAWS AND JAWS',
       sky:['#090307','#321019','#173d2a'],accent:'#69ff86',accent2:'#ff526e',silhouette:'#080306',enemyStyle:'pulse',scroll:.78,
@@ -229,7 +229,7 @@
     },
     {
       speaker:'mara',dispatch:'Kira… I can feel where all their ships are.',
-      id:7,name:'NECROPOLIS RELAY',sector:'DEAD SIGNAL ARRAY',art:'assets/levels/level-07-necropolis-relay.png',
+      id:7,name:'NECROPOLIS RELAY',sector:'DEAD SIGNAL ARRAY',art:'assets/field/relay/dead-v321.webp',
       lanes:[.32,.72,.39,.65],formation:[-56,0,56,0],
       briefing:'Shoot the dead dishes to light them. Each relay gate shifts once, so follow its markers.',hazard:'emp',hazardLabel:'RELAY GATE',
       sky:['#030711','#15223c','#342658'],accent:'#86efff',accent2:'#aa79ff',silhouette:'#03060d',enemyStyle:'ghost',scroll:.86,
@@ -270,7 +270,7 @@
     },
     {
       speaker:'mara',dispatch:'Keep talking to me. When I sleep, it uses my hands.',
-      id:8,name:'HELIOS SCAR',sector:'CORONAL HARVESTER',art:'assets/levels/level-08-helios-scar.png',
+      id:8,name:'HELIOS SCAR',sector:'CORONAL HARVESTER',art:'assets/field/helios/mirrors-v324.webp',
       lanes:[.30,.70,.35,.72],formation:[-57,-19,19,57],
       briefing:'Light fills the emitter. When the sun flares, get into a shadow. When the bell tolls, stay in the light.',hazard:'flare',hazardLabel:'CORONAL FRONT',
       sky:['#120805','#7e280d','#ffe07a'],accent:'#fff3ad',accent2:'#ff6638',silhouette:'#0e0807',enemyStyle:'solar',scroll:1.16,
@@ -312,7 +312,7 @@
     },
     {
       speaker:'mara',dispatch:'Kira, I can feel your ship. Why can I feel your ship?',
-      id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/levels/level-09-eventide-engine.png',
+      id:9,name:'EVENTIDE ENGINE',sector:'GRAVITY OBSERVATORY',art:'assets/field/eventide/clockwork-v325.webp',
       lanes:[.48,.73,.28,.61,.36],formation:[0,-52,52,0],
       briefing:'Steer against the pull and stay off the bright rim of each well. If the swarm pushes, look for the gap.',hazard:'gravity',hazardLabel:'GRAVITY WELL',
       sky:['#010208','#100d2d','#39226a'],accent:'#b8f6ff',accent2:'#9e68ff',silhouette:'#02030a',enemyStyle:'orbit',scroll:.72,
@@ -353,7 +353,7 @@
     },
     {
       speaker:'visor',dispatch:'One clear shot. Keep recording, Sen.',
-      id:10,name:'LAST SIGNAL',sector:'BEACON ZERO',art:'assets/levels/level-10-last-signal.png',
+      id:10,name:'LAST SIGNAL',sector:'BEACON ZERO',art:'assets/field/signal/cover-v328.webp',
       lanes:[.37,.58,.5,.65,.42,.5],formation:[-60,38,-22,59],
       briefing:'Slip through the gate, break the debris and dodge the locked beam.',hazard:'collapse',hazardLabel:'CORE COLLAPSE',
       sky:['#02040b','#10295a','#641d65'],accent:'#efffff',accent2:'#ff4fbd',silhouette:'#02040a',enemyStyle:'apex',scroll:1.04,
@@ -361,7 +361,7 @@
         {id:'turned',name:'THE TURNED SKY',note:'EVERY SHIP THERE IS HAS TURNED TO LOOK.',hazard:'collapse',wild:['cue','arcs'],conducted:true,
           space:{sky:['#030414','#0c1238','#2a1c5a'],stars:210},
           world:{x:.36,r:1150,rise:118,dawn:[.1,.3],over:18,colors:['#04060f','#0d1a34','#24406a'],air:'#5f8fe0',sun:'#ffb066'},
-          tether:{from:[.3,.93],to:[1.02,.2],line:'#7a6aa8',color:'#ff9ae0'},
+          tether:{from:[.24,1.04],to:[1.02,.2],line:'#a34883',color:'#ff9ae0'},
           watchers:{from:.4,count:54,size:.86,alpha:1,eye:'#fff0d8',colors:['#0a0718','#211a3e','#40356e','#8f7ccc']},motes:{count:26,color:'#cfd0ff'},
           beats:[{at:5.2,kind:'strings',count:5},{at:9.6,kind:'choir',count:4},{at:13.4,kind:'procession',y:0.46,count:7}],
           layers:[
@@ -380,7 +380,7 @@
         {id:'inside',name:'THE LIGHT INSIDE',note:'SOMEBODY IN THERE IS STILL AWAKE.',hazard:'collapse',wild:['cue','arcs','blackout'],conducted:true,night:'#03010b',
           space:{sky:['#05031a','#1a1244','#4a2352'],stars:170},
           world:{x:.4,r:1150,rise:112,dawn:[.2,.62],over:36,fight:.7,colors:['#05070f','#13223e','#2f4c74'],air:'#7fa6ea',sun:'#ffb066'},
-          tether:{from:[.3,.92],to:[.72,.44],line:'#8f7cbc',color:'#ffb87a'},
+          tether:{from:[.18,1.04],to:[.72,.42],line:'#b45188',color:'#ffb87a'},
           lantern:{x:.72,y:.42,size:[.62,.98],light:'#ffd08a',warm:'#ff8a34',halo:'#c04ab0',edge:'#e85fc0',colors:['#07050f','#151024','#2a2142','#54457c','#a890d8']},
           watchers:{from:.34,count:42,size:.78,eye:'#fff0d8',colors:['#0a0716','#1f1836','#3c2f60','#8a74b8']},
           beats:[{at:1.6,kind:'choir',count:4},{at:4.4,kind:'taps'},{at:7.2,kind:'strings',count:5},{at:18.4,kind:'cue'},{at:22.6,kind:'choir',count:4,flip:true},{at:25.4,kind:'taps'},{at:28.2,kind:'procession',y:0.5,count:7}],

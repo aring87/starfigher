@@ -21,7 +21,10 @@ test('the six parts come in order, in one piece, between the last joke and the s
   const from=shots.indexOf(flown[0]);assert.deepStrictEqual(shots.slice(from,from+6),flown);
   assert.strictEqual(shots[from+6].line,'Mara? Mara.');
   assert.deepStrictEqual(flown.map(s=>s.voice||''),['5.12','','5.13','','5.14','']);
-  const total=lengths.reduce((a,b)=>a+b);assert.ok(total>=45&&total<=65,'About a minute, not '+total);
+  const total=lengths.reduce((a,b)=>a+b);assert.strictEqual(total,32);
+  assert.deepStrictEqual(lengths,[8.6,3,3,1.6,4.8,11]);
+  const voice=JSON.parse(read('tools/story-voice-assets.json'));
+  for(const s of flown)if(s.voice)assert.ok((s.voiceAt??.25)+voice[s.voice].seconds<s.seconds,s.voice);
 });
 test('nothing can be lost: wild pilots, held keys and mouse flying all stay in the picture',()=>{
   fly(()=>({}),inTheAir);
@@ -41,12 +44,40 @@ test('one engine lights during its own shot, and the ship ends upright, high and
   const f=flight.create(canvas());
   flown.forEach((s,k)=>{f.enter(s.flight);const from=f.oneEngine;for(let i=0;i<s.seconds*60;i++)f.step(1/60,{});assert.strictEqual(f.oneEngine,k>=3,s.flight);if(k===3)assert.ok(!from,'It has to cough first')});
   assert.strictEqual(f.state.ship.roll,-1);assert.ok(f.state.lit>.98);
-  let y=0;fly(()=>({}),(s,t,k)=>{if(k===5&&s.age<9.4)y=s.ship.y});assert.ok(y<285,'With no hands on the stick it climbs above the gap by itself, not '+y.toFixed(0));
+  let y=0;fly(()=>({}),(s,t,k)=>{if(k===5&&s.age<4.48)y=s.ship.y});assert.ok(y<285,'With no hands on the stick it climbs above the gap by itself, not '+y.toFixed(0));
   let held=0;fly(()=>({y:1}),(s,t,k)=>{if(k===5)held=s.ship.y});assert.ok(held>390,'A player who wants to skim the clouds still can');
 });
 test('the five panes flash in the rhythm of the five taps',()=>{
   const taps=read('assets/story/score.js').match(/five:\[([^\]]+)\]/)[1],flashes=source.match(/flashes=\[([^\]]+)\]/)[1];
   assert.strictEqual(flashes,taps);assert.strictEqual(JSON.parse(source.match(/panes=(\[\[.+?\]\])/)[1]).length,5);
+});
+test('the recovery draws the full roll in order and can still fly with the original art',()=>{
+  for(const offline of [false,true]){
+    const poses=new Set(),drawn=new Set();
+    class Image{
+      set src(file){
+        if(offline&&file.includes('-v329'))return this.onerror();
+        this.file=path.basename(file);this.complete=true;this.naturalWidth=2688;this.naturalHeight=1344;
+      }
+    }
+    const window={Image};require('vm').runInNewContext(source,{window});
+    const ctx=new Proxy({
+      createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),
+      drawImage(im,x,y,w,h){
+        drawn.add(im.file);
+        if(im.file==='roll-v329.webp'){assert.strictEqual(w,336);assert.strictEqual(h,336);poses.add(x/w+8*y/h)}
+      }
+    },{get:(obj,key)=>obj[key]??(()=>{})});
+    const f=window.StarfighterLastFlight.create({...canvas(),getContext:()=>ctx});
+    f.enter('up');for(let i=0;i<180;i++){f.step(1/120);f.draw()}
+    if(offline)assert.ok(drawn.has('ship.webp')&&!poses.size);
+    else assert.deepStrictEqual([...poses],Array.from({length:32},(_,i)=>i));
+    f.enter('sun');
+    for(let i=0;i<110;i++){f.step(.1);f.draw()}
+    assert.ok(drawn.has(offline?'gap.webp':'gap-v329.webp'));
+    assert.ok(Math.abs(f.state.age-11)<1e-8);
+    assert.strictEqual(ctx.fillStyle,'rgba(255,243,218,1)');
+  }
 });
 test('its sound follows the game volume and stops when the film is paused, muted or closed',()=>{
   const made=[];const param=()=>({value:0,setValueAtTime(){},setTargetAtTime(v){this.value=v},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});

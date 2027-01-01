@@ -23,6 +23,69 @@ const safe=a=>()=>{a.player.inv=1};
 const still=a=>{const s=a.story;s.next=1e9;s.husks=[];s.strings=[];s.orders=9;s.order=null;a.stageHazards.length=a.enemies.length=a.enemyShots.length=a.shots.length=0;return s};
 const finish=a=>{for(let i=0;i<4000&&a.foe;i++){if(!a.foe.ritual)a.foe.hp=Math.min(a.foe.hp,1);a.player.inv=1;a.foe.hp-=a.foe.ritual?0:1;if(a.foe.hp<=0)a.defeatEnemy(a.foe);a.update(step)}};
 let passed=0,failed=0;const test=(name,fn)=>{try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.error('FAIL '+name+'\n'+e.stack)}};
+test('each court backdrop loads once and the original art covers failed plates',()=>{
+  const {a,pack,assetRequests,sandbox}=visit(),s=a.story,c=a.drawingContext;
+  const paint=(art,zone)=>{
+    c.trace=[];art.far({ctx:c,story:{...s,zone,now:[24,68,113][zone]},heroX:180,heroY:240},pack.stage.zones[zone]);
+    const images=c.trace.filter(e=>e.op==='drawImage').map(e=>e.args[0]);c.trace=null;return images
+  };
+  s.art.prepare();s.art.prepare();assert.ok(s.art.ready);
+  for(const [zone,name] of ['quiet','loom','court'].entries())
+    assert.ok(paint(s.art,zone).some(f=>f.endsWith('/'+name+'-v323.webp')));
+  assert.equal(assetRequests.filter(e=>e.endsWith('-v323.webp')).length,5);
+  const Original=sandbox.Image;
+  try{
+    sandbox.Image=class extends Original{
+      set src(file){if(file.endsWith('-v323.webp')){this.naturalWidth=0;this.onerror?.()}else super.src=file}
+      get src(){return super.src}
+    };
+    const backup=pack.create({W:960,H:540});backup.prepare();assert.ok(backup.ready);
+    for(const [zone,name] of ['fleet','strings','court'].entries())
+      assert.ok(paint(backup,zone).some(f=>f.endsWith('/'+name+'.jpg')))
+  }finally{sandbox.Image=Original}
+});
+test('Embassy relays, contact lights and the five warnings respect both display settings',()=>{
+  const {a}=lab(47),s=still(a),c=a.drawingContext;
+  const hazards=[
+    {type:'guardmine',r:11,seed:.2,reach:52,fuse:.24,full:.7},
+    {type:'reactor',r:19,fuse:1.2,full:5.4,burst:0,reach:122,flash:.04},
+    {type:'swing',tip:[507,251],wide:.69,long:272},
+    {type:'spark',side:1,wide:31,long:335,warn:.4,full:1.25},
+    {type:'spark',side:-1,wide:31,long:335,warn:0,active:.7},
+    {type:'derelict',kind:5,size:196,rot:.15}
+  ].map(h=>({x:441,y:270,phase:3,...h}));
+  a.hangHusk('top',736,210,3);s.strings.push({x:271,kind:'silent',y0:-10,y1:550,seed:.3,shake:.8});
+  const before=()=>JSON.stringify([hazards,s.husks,s.strings]),matrix=()=>Object.values(c.getTransform()).slice(0,6);
+  const baseline=matrix();
+  for(const calm of [false,true])for(const clear of [false,true]){
+    const initial=before();c.trace=[];
+    const view={ctx:c,story:s,heroX:188,heroY:270,calm,clear};
+    s.art.far(view,s.stage.zones[1]);s.art.glow(view);
+    for(const h of hazards)s.art.hazard(c,h,s,a.player,{calm,clear});
+    assert.deepEqual(matrix(),baseline);assert.equal(initial,before());
+    assert.ok(c.trace.filter(e=>e.op==='drawImage'&&e.args[0].endsWith('relics-v323.webp')).length>=17);
+    assert.equal(c.trace.filter(e=>e.op==='fillRect'&&e.args[2]===8&&e.args[3]===4).length,3);
+    // Local charge effects replace projected blast radii and swing paths.
+    for(const r of [52,122,272])assert.ok(!c.trace.some(e=>e.op==='arc'&&e.args[2]===r));
+    c.trace=[];
+    s.art.hazard(c,{...hazards[1],burst:.1},s,a.player,{calm,clear});
+    assert.ok(c.trace.some(e=>e.op==='arc'&&e.args[2]===122),'The live reactor burst still reaches its full radius');
+    c.trace=null
+  }
+});
+test('rear puppet brackets close only after rear docking, without altering the firing clock',()=>{
+  const {a,p,back}=guardianTrial(2,'blue',1,true),ctx=a.drawingContext;
+  const bracket=()=>{
+    const before=JSON.stringify(back);ctx.trace=[];a.drawEpicHeavy(back);
+    const row=ctx.trace.find(e=>e.op==='lineTo'&&e.args[0]===0&&e.args[1]>25&&e.args[1]<40);
+    assert.equal(before,JSON.stringify(back));
+    if(row)assert.ok(ctx.trace.indexOf(row)>ctx.trace.findLastIndex(e=>e.op==='drawImage'&&e.args[0].endsWith('/hulls.webp')));
+    ctx.trace=null;return row?.args[1]
+  };
+  assert.equal(bracket(),36);a.togglePodMount();assert.equal(bracket(),36);
+  run(a,()=>p.pod.mode==='docked',safe(a),1);assert.equal(bracket(),29);
+  back.rearForceOnly=false;assert.equal(bracket(),undefined)
+});
 
 test('it comes right after Long Vigil, before Mission 8, and changes no mission number',()=>{
   const {a,films,sandbox}=visit();assert.equal(a.story.stage.name,'SILENT EMBASSY');assert.equal(a.wave,8);assert.equal(a.clock,0);assert.equal(a.currentStage(),a.story.stage);assert.deepEqual(films,[]);
