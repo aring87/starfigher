@@ -84,7 +84,22 @@
 #open-wide.ow-vigil .ow-report b{color:#ccff95}
 #open-wide.ow-vigil .ow-primary{background:#caf995;border-color:#e8ffe0;color:#071329}
 #open-wide.ow-vigil .ow-progress{background:#caf995}
+/* Mara or the cities. Both answers look exactly the same. */
+.ow-choice:focus{outline:0}
+#open-wide .ow-choice{position:absolute;left:0;right:0;top:6cqw;height:40cqw;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center;gap:1.8cqw 2.2cqw;padding:0 9cqw;touch-action:none}
+#open-wide .ow-choice[hidden]{display:none}
+#open-wide .ow-choice p{grid-column:1/-1;margin:0;text-align:center;font:500 1.5cqw "Chakra Petch",sans-serif;color:#dfe8f2}
+#open-wide .ow-choice button{position:relative;overflow:hidden;display:block;min-height:15cqw;margin:0;padding:2cqw 2.2cqw;text-align:left;background:#0a1020f2;color:#fff;border:.16cqw solid #8b9ab0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#open-wide .ow-choice button:is(:hover,:focus-visible){border-color:#fff;background:#172036f7;outline:0}
+#open-wide .ow-choice strong,#open-wide .ow-choice span{display:block;position:relative;z-index:1;pointer-events:none}
+#open-wide .ow-choice strong{font:700 2.25cqw/1.15 "Oxanium",sans-serif;letter-spacing:0;text-transform:none}
+#open-wide .ow-choice span{margin-top:1.1cqw;font:500 1.55cqw/1.34 "Chakra Petch",sans-serif;letter-spacing:0;text-transform:none;color:#dfe8f2}
+#open-wide .ow-choice i{position:absolute;inset:0;background:#4b5f84;transform-origin:left;transform:scaleX(var(--held,0))}
 @media(max-width:900px),(pointer:coarse){
+  #open-wide .ow-choice{padding:0 4cqw}
+  #open-wide .ow-choice p{font-size:1.9cqw}
+  #open-wide .ow-choice strong{font-size:2.7cqw}
+  #open-wide .ow-choice span{font-size:2.05cqw}
   #open-wide .ow-top button{font-size:1.27cqw;min-height:4.15cqw}
   #open-wide .ow-name,#open-wide .ow-top strong{font-size:1.38cqw}
   #open-wide .ow-primary{min-height:5.6cqw;font-size:1.55cqw}

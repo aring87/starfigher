@@ -12,7 +12,7 @@ work=r/'artifacts'/f'windows-{version}-build';work.mkdir(parents=True,exist_ok=T
 # Spotify is optional and off the default build: Spotify's Developer Policy restricts games and commercial use (see SPOTIFY.md).
 with_spotify='--with-spotify' in sys.argv
 entry=['index.html','style.css','field-guide.js','field-guide.css','garage-build.css','core-exposure.js','beam-weapon.js','gun-parts.js','pod-parts.js','hull-parts.js','garage-parts.js','levels.js','biomes.js','kite-station.js','tether-line.js','long-vigil.js','silent-embassy.js','exodus-lane.js','systems.js','destruction.js','training.js','onboarding.js','input-bindings.js','gamepad.js','controls-ui.js','controls-ui.css','touch-controls.js','touch-controls.css','run-progression.js','run-rewards-ui.js','run-rewards-ui.css','encounter-tactics.js','stage-rhythm.js','combat-loss.js','flight-recorder.js','ui-text.js','ui-text.css','sfx-samples.js','diagnostics.js','studio-intro.js','game.js','flight-school.html','flight-school-boot.js']
-entry.append('exodus-bestias.js')
+entry.extend(['exodus-bestias.js','storyboards.html','ship-skins.css'])
 if with_spotify:entry+=['spotify.js','spotify-callback.html']
 files={p:(r/p).read_bytes() for p in entry}
 for folder in ['assets','music']:
@@ -29,9 +29,14 @@ for name in ['index.html','flight-school.html']:
  if not with_spotify:
   text,removed=strip_spotify(text);assert removed==2,'Spotify markers are missing from '+name
  if name=='index.html':
+  # The web report helper switches the diagnostics log on by itself. In the EXE the log stays off until the player ticks it.
+  text,removed=re.subn(r'\s*<script src="tablet-report-web\.js[^"]*"></script>','',text);assert removed==1,'The web report script tag moved.'
   lifecycle="""<script>(()=>{const key=new URLSearchParams(location.search).get('hostKey');if(!key)return;const root='/__playtest/'+encodeURIComponent(key)+'/';const ping=()=>fetch(root+'ping',{method:'POST',cache:'no-store'}).catch(()=>{});ping();setInterval(ping,2000);addEventListener('pagehide',()=>navigator.sendBeacon(root+'close',''));})();</script>"""
   text=text.replace('</head>',lifecycle+'</head>',1)
  files[name]=text.encode('utf-8')
+for name in ['index.html','flight-school.html','storyboards.html']:
+ linked={m for m in re.findall(r'<(?:script|link|img)[^>]*(?:src|href)="([^"?#:]+)',files[name].decode('utf-8'))}
+ assert not linked-files.keys(),f'{name} needs files that are not packaged: {sorted(linked-files.keys())}'
 hashes={name:hashlib.sha256(data).hexdigest() for name,data in sorted(files.items())}
 files['content-manifest.json']=json.dumps(hashes,indent=2).encode('utf-8')
 payload=work/'content.zip'

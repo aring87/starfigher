@@ -786,7 +786,7 @@ for (let index = 0; index < 10; index++) {
     assert.equal(api.wave, expectedApexOrder.indexOf(index)+1);
     api.boss.hp = api.boss.max * .49; simulate(.1);
     assert.equal(api.boss.phase, 2);
-    simulate(8); api.skipBossLabSegment(); simulate(1.5);
+    simulate(8); api.skipBossLabSegment(); simulate(index===0?1.8:1.5); // Redlash tears open before the blast.
     assert.equal(api.state, 'bosslab');
     assert.equal(api.boss, null);
   });
@@ -1877,8 +1877,10 @@ test('campaign preloads only the selected stage and encounter artwork', () => {
   const plates = isolated.assetRequests.filter(asset => asset.endsWith('.png') || asset === 'assets/field/meridian/fracture-v315.webp');
   const destruction=JSON.parse(fs.readFileSync(path.join(root,'assets/destruction/manifest.json'),'utf8')).sources['assets/minibosses/elite-01-shattered-meridian-atlas-alpha-v2.png'];
   const prepared=[destruction.core,...destruction.parts.map(part=>part.file),'assets/destruction/joint-caps.png'];
-  assert.equal(new Set(plates).size, 29+prepared.length);
-  assert.equal(plates.length, 29+prepared.length, 'Preload must be idempotent');
+  const machinery=['scrapper-auger','scrapper-collar','scrapper-damage','redlash-joint','redlash-reactor','redlash-grapple','redlash-sleeve'].map(name=>`assets/bosses/${name}.png`);
+  assert.equal(new Set(plates).size, 29+prepared.length+machinery.length);
+  assert.equal(plates.length, 29+prepared.length+machinery.length, 'Preload must be idempotent');
+  for(const file of machinery)assert.ok(plates.includes(file),'The first elite and boss must have their torn machinery ready');
   for(const file of prepared)assert.ok(plates.includes(file),'Selected first-stage prepared anatomy must be ready before combat');
   assert.ok(plates.some(asset => asset.includes('bloodstar-phase1-4frame')));
   assert.ok(!plates.some(asset => /bloodstar-phase\d-node\d-pixel/.test(asset)), 'Legacy floating core overlays should not be fetched');
@@ -2502,7 +2504,7 @@ test('combat polish: Reduced Motion keeps the invulnerable fighter steady and vi
 
 test('combat polish: victory destruction clears held charge and suppresses new fire while effects animate',()=>{
   const{api,sandbox}=createGame();api.startBossLab(0);api.boss.x=700;api.boss.y=270;api.player.charge=.5;api.keys.add('KeyZ');api.handleBossDefeat(api.boss);assert.equal(api.player.charge,0);assert.equal(api.keys.size,0);api.keys.add('KeyZ');api.player.podAuto=true;api.player.pod.owned=true;
-  api.player.dose=100;sandbox.dispatchEvent({type:'keydown',code:'KeyQ',target:null,repeat:false});assert.equal(api.player.dose,100,'Delta must not be consumed during the victory animation');assert.equal(api.player.deltaFlash,0);const before=api.debris[0].x;api.update(.05);api.releaseCharge();api.update(.2);assert.equal(api.player.charge,0);assert.equal(api.shots.length,0);assert.notEqual(api.debris[0].x,before,'The destruction animation must continue during weapon lockout');
+  api.player.dose=100;sandbox.dispatchEvent({type:'keydown',code:'KeyQ',target:null,repeat:false});assert.equal(api.player.dose,100,'Delta must not be consumed during the victory animation');assert.equal(api.player.deltaFlash,0);const piece=api.bossFragments[0],before=piece.x;api.update(.05);api.releaseCharge();api.update(.2);assert.equal(api.player.charge,0);assert.equal(api.shots.length,0);assert.notEqual(piece.x,before,'The destruction animation must continue during weapon lockout');
 });
 
 test('combat polish: cosmetic budgets preserve gameplay objects and reduce smoke in Clear Combat',()=>{

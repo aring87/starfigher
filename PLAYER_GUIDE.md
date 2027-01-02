@@ -10,12 +10,12 @@ After a main boss, the Garage opens first: **fit a part → choose a run perk �
 
 | Choice | What it does |
 | --- | --- |
-| Story Mode | Sixteen missions in story order. Ten of them have an approach, an elite/miniboss, a recovery choice and an apex encounter. The other six tell more of the story in their own way. Every apex before the last one offers a run perk. Beating the Conductor in Mission 15 leads to the ending, and Mission 16 is a short flight inside it. |
+| Story Mode | Twenty missions in story order. Ten of them have an approach, an elite/miniboss, a recovery choice and an apex encounter. The other six tell more of the story in their own way. Every apex before the last one offers a run perk. Beating the Conductor in Mission 15 leads to the ending, and Mission 16 is a short flight inside it. |
 | Rush Mode | Ten main bosses back to back, with run-perk choices between victories. Starts with red Level 3 Force, dual missiles, two Bits, a ready Delta Weapon, at least eight hull and three shields. No approach waves or minibosses. |
 | New Game | Opens the selected Story/Rush mode's first mission briefing. If your Garage holds parts or Alloy, DEPART asks whether to **Start Empty** or **Keep My Gear**. Your pilot, unlocked missions, records and bay style stay either way. |
 | Load Game | Resumes the active pilot's last safe checkpoint, including the recorded run build, skills, weapons, totals, and pending upgrade choice. |
 | Garage | See all fifteen parts, fit one gun, one pod and one hull, and customize your bay. Launch with Loadout opens the selected mode's briefing and keeps your parts. Changes made from the menu apply to new runs; a saved run keeps the parts it was flying with unless you fit others between rounds. |
-| Mission Select | Shows all sixteen missions. Choose one you have beaten to review its briefing, then DEPART to fly it again with the parts you have fitted. Each card shows which parts the mission can drop and the best color you have found. The replay ends with that mission and plays no story film. Mission 16 is the last flight from the ending and starts right away. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
+| Mission Select | Shows all twenty missions. Choose one you have beaten to review its briefing, then DEPART to fly it again with the parts you have fitted. Each card shows which parts the mission can drop and the best color you have found. The replay ends with that mission and plays no story film. Mission 16 is the last flight from the ending and starts right away. Each mission unlocks separately; clearing Rush bosses or developer tests does not clear a Story mission. |
 | Profiles | Three independent pilot slots, each with its own Garage, progress, checkpoint and history. New Pilot creates a separate profile. |
 | Story Theater | Replay all six cinematic scenes, step through 111 shots or open a single storyboard. Includes the ending. |
 | Encyclopedia | Read the five story chapters, identify a Dark Bestia, or look up a boss by mission, callsign or former name. |
@@ -44,7 +44,22 @@ You can also choose **Open Garage** after a loss. Fit other parts, then choose *
 
 In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or **Large**. Large increases menu copy, gear details and DOM HUD labels by 20%, with scrolling where needed; the fighter and gameplay space stay the same size. The preference is independent of pilot slots and also applies in isolated Flight School. A storage-status message tells you whether the preference was saved or is active only for this session.
 
-## Story Theater
+## The story: Last Signal
+
+Story Mode tells one story over twenty missions. Each mission opens with a film, and most close with one. The people in it also talk by radio while you fly. Every line is voiced and captioned.
+
+- **Your turn.** When a gold button appears in a film, the scene waits for you. Press **Fire**, **Enter** or the button itself.
+- **Pause and skip.** **PAUSE** holds the film and its voices. **SKIP SCENE** moves on.
+- **The choice.** At the end of Mission 19 you choose one of two endings. Hold the button for about a second. Use the arrow keys and **Enter**, a controller, a mouse or a finger. There is no timer. Skipping the scene stops at the choice and never chooses for you. Your pilot remembers the answer, and flying Mission 19 again lets you change it.
+- **Blood.** The story is dark and people die in it. **Options → Combat Blood** takes out the blood and the sounds of people dying. The pictures stay as they are.
+- **Old saves.** A run saved in the old story carries on in the old story. Choose **New Game** to play Last Signal.
+
+**STORYBOARDS** on the title screen shows every painting with its lines. It gives away both endings.
+
+## Original Story Theater
+
+These six scenes belong to the old story.
+
 
 [Open Story Theater](http://127.0.0.1:8765/?v=216&theater) from the title screen, or [jump to the first storyboard](http://127.0.0.1:8765/?v=216&storyboards). Select a scene and press **Play scene**. **Storyboard** shows every shot, its start time and dialogue. Select any panel to play from there. **Play all** includes the ending and runs for 9 minutes and 37 seconds. Every line is voiced.
 
@@ -54,7 +69,7 @@ In **Flight Manual → Display & Comfort → Text Size**, choose **Standard** or
 | Open Channel | After Mission 4, before the next approach |
 | The Greenhouse | After Mission 7, inside the dreadnought |
 | Keep Recording | At the end of Mission 10, Silent Embassy |
-| Borrowed Wings | After Mission 13, Kite Station, on approach to Beacon Zero |
+| Borrowed Wings | After Mission 13, Kite Station, on the way to the final signal |
 | Two Back | After the final signal, before the final Garage visit |
 
 Three campaign shots wait for you to act. Choose the gold prompt or press **Enter** to continue. Theater replays advance automatically. They leave your save untouched. Rush, Mission Select replays, Flight School and Dev Lab skip the cinematics. The one exception is Silent Embassy in Dev Lab, because the scene is the end of that level.

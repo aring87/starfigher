@@ -68,7 +68,9 @@ assert.ok(before.has('starfighterProfileSlot1'));
       assert.equal(resumed.api.chapter.route,id);
       assert.equal(resumed.api.state,'playing')
     }
+    // Missions 1 and 2 close with a film before the debrief.
     pilot.finishChapter();
+    if(run.film.dive){const done=run.film.dive;delete run.film.dive;done()}
     assert.ok(pilot.profile.progress.chapters[id]);
     const next=pilot.chapters[level.index+1];
     if(next){
@@ -250,12 +252,14 @@ assert.equal(a.story.reach, null);
 checkOriginalEffects();
 until(() => a.story.free, 35, 'Redlash retreats and Mercy Four gets away');
 assert.ok(a.story.mercy.away);
-assert.deepEqual(heard.map(call => call.voice), Array.from(a.radioCalls(), call => call.voice));
+assert.deepEqual(heard.map(call => call.voice), Array.from(a.radioCalls()).filter(call => !call.sound).map(call => call.voice));
 assert.deepEqual([...new Set(heard.map(call => call.on))], ['start','glass','pods','warning','behind','safe']);
 assert.ok(heard.some(call => call.on === 'safe' && !call.voice.startsWith('E.')), 'Preview radio replaces the old ending');
 a.player.x = 850;
 const pods = a.story.carried;
 until(() => !a.story, 6, 'Exodus hands off to preview results');
+// The mission ends on a film. The results come after it.
+assert.ok(preview.film.dive);{const done=preview.film.dive;delete preview.film.dive;done()}
 assert.equal(a.state, 'complete');
 assert.equal(a.runActive, false);
 const result = preview.film.result;
@@ -292,6 +296,13 @@ assert.ok(!a.story.pulse, 'No extra pulse for automatic pickups');
 assert.deepEqual(preview.storage, before);
 console.log('PASS a fresh run resets rescue counts and requires a cut even with heavy body damage');
 
+// Each mission tells the new story and only the new story. verify-last-signal.cjs checks every line.
+function told(voices,least,name) {
+  const old=[...voices].filter(id=>!/^LS\.\d{3}$/.test(id));
+  assert.deepEqual(old,[],name+' still plays old lines');
+  assert.ok(voices.size>=least,name+' told only '+voices.size+' lines');
+}
+
 const mission = game('?meridian', before), m = mission.api, lines = new Set();
 function flyTo(done, seconds) {
   for(let n=0;n<seconds*120&&!done()&&m.state==='playing';n++){
@@ -318,7 +329,7 @@ m.reloadPreview();
 assert.equal(m.zone,2);
 flyTo(()=>m.boss?.intro<=0,46);
 assert.equal(m.boss.type,0);
-for(const id of [1,2,3,4,5,6])assert.ok(lines.has('SM.'+id),'Missing radio line '+id);
+told(lines,7,'Shattered Meridian');
 console.log('PASS Shattered Meridian plays three decks, Scrapper, checkpoint recovery and Redlash');
 
 // A retry at the blast door restarts Redlash with both targets intact.
@@ -358,7 +369,9 @@ console.log('PASS door retries, Delta protection, timed lock, one storyboard and
 m.boss.hp=0;
 flyTo(()=>m.trap.lens,3);
 m.player.x=m.trap.lens.x;m.player.y=m.trap.lens.y;
-flyTo(()=>m.state==='complete',3);
+flyTo(()=>!!mission.film.dive,24);
+mission.film.dive();
+assert.equal(m.state,'complete');
 assert.ok(m.trap.lens.got);
 assert.equal(mission.film.result.locks,2);
 assert.ok(mission.film.result.score>3750);
@@ -387,7 +400,7 @@ chaseUntil(()=>r.miniBoss?.intro===0,36);
 assert.equal(r.miniBoss.type,1);
 assert.equal([...hazards].filter(h=>h.type==='gate').length,3);
 assert.equal([...hazards].filter(h=>h.type==='runner').length,5);
-for(const id of [1,2,3,4,5])assert.ok(dispatch.has('CR.'+id),'Missing Cinder call '+id);
+told(dispatch,5,'Cinder Rail');
 r.miniBoss.hp=0;
 chaseUntil(()=>r.train.active,3);
 r.player.y=132;
@@ -409,12 +422,12 @@ console.log('PASS Cinder Rail, Smelter, missed ladle, cyan shot, one press story
 chaseUntil(()=>r.boss?.intro<=0,46);
 assert.equal(r.boss.type,2);
 assert.equal([...hazards].filter(h=>h.type==='gate').length,5);
-for(const id of [6,7,8])assert.ok(dispatch.has('CR.'+id),'Missing Cinder call '+id);
+told(dispatch,7,'Cinder Rail');
 r.reloadPreview();
 chaseUntil(()=>r.boss?.intro<=0,11);
 assert.equal(r.boss.type,2);
 r.boss.hp=r.boss.max*.31;
-chaseUntil(()=>dispatch.has('CR.9'),6);
+chaseUntil(()=>dispatch.has('LS.059'),12);
 r.boss.hp=0;
 chaseUntil(()=>!!rail.film.dive,4);
 assert.ok(!rail.film.result);
@@ -458,7 +471,7 @@ assert.equal(p.zone,2);
 swimUntil(()=>p.boss?.intro<=0,46);
 assert.equal(p.boss.type,3);
 assert.equal([...seen].filter(h=>h.variant==='bulkhead').length,5);
-for(const id of [1,2,3,4,5,6,7,8])assert.ok(traffic.has('PT.'+id),'Missing Pelagic call '+id);
+told(traffic,8,'Pelagic Trench');
 console.log('PASS Pelagic minefields, Hound, bridge checkpoint, bulkheads and Razorgill');
 function clampCar(){
   p.boss.hp=p.boss.max*.5;
@@ -551,7 +564,7 @@ assert.equal(v.prism.lane,397);
 glideUntil(()=>v.boss?.intro<=0,46);
 assert.equal(v.boss.type,4);
 assert.equal([...prisms].filter(h=>h.variant==='prism').length,10);
-for(const id of [1,2,3,4,5,6,7,8,9])assert.ok(signals.has('CV.'+id),'Missing Crystal call '+id);
+told(signals,8,'Crystal Vesper');
 console.log('PASS cave gaps, Splinter, missed lamp, low rescue, ambush film and geode checkpoint');
 function ringStart(){
   v.boss.hp=v.boss.max*.5;
@@ -642,7 +655,7 @@ assert.equal(o.zone,2);
 console.log('PASS Iron Orchard, in-flight rescue, missed pods return, Briar and foreman checkpoint');
 millUntil(()=>o.boss?.intro<=0,46);
 assert.equal(o.boss.type,1);
-for(const id of [1,2,3,4,5,6,7,8])assert.ok(crewCalls.has('IO.'+id),'Missing Orchard call '+id);
+told(crewCalls,10,'Iron Orchard');
 function holdJaw(){
   o.boss.hp=o.boss.max*.5;
   millFor(.55);
@@ -716,7 +729,7 @@ assert.equal(h.boss.type,5);
 assert.ok([...insideHazards].some(x=>x.type==='claw'));
 assert.equal([...insideHazards].filter(x=>x.type==='tide').length,2);
 assert.equal([...insideHazards].filter(x=>x.variant==='organic').length,9);
-for(let i=1;i<=9;i++)assert.ok(insideCalls.has('HE.'+i),'Missing Hollow Engine call '+i);
+told(insideCalls,8,'Hollow Engine');
 console.log('PASS Hollow Engine, claws, teeth, both acid floods, Gullet and Undertow');
 function startClamps(){
   h.boss.hp=h.boss.max*.5;
@@ -793,7 +806,7 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
   assert.equal(a.array.lit,3);
   until(()=>a.boss?.intro<=0,11);
   assert.equal(a.boss.type,6);
-  for(let i=1;i<=10;i++)assert.ok(calls.has('NR.'+i),'Missing relay call '+i);
+  told(calls,14,'Necropolis Relay');
   a.reloadPreview();
   assert.equal(a.array.lit,3);
   until(()=>a.boss?.intro<=0,12);
@@ -875,13 +888,13 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
   fly(1.8);lure(317);a.player.y=124;
   until(()=>a.zone===3,4);
   for(const kind of ['watch','debris','bulkhead','pod'])assert.ok(hazards.has(kind),kind);
-  for(let i=1;i<=9;i++)assert.ok(heard.has('LV.'+i),'Missed Vigil call '+i);
+  told(heard,10,'Long Vigil');
   console.log('PASS Long Vigil, two sterilizers, guard lure, beam damage, checkpoints and no page stops');
   a.reloadPreview();
   assert.equal(a.zone,3);assert.equal(a.story.voices,2);
   until(()=>a.boss?.intro<=0,9);
   assert.equal(a.boss.epicId,1);
-  assert.ok(heard.has('LV.10'));
+  told(heard,11,'Long Vigil');
   for(const [phase,speaker,sac] of [[1,352,153],[2,143,334],[3,390,206]]){
     assert.equal(a.boss.phase,phase);
     a.boss.hp=a.boss.max*(1-phase*.25);
@@ -1019,7 +1032,7 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
   assert.ok(bank<1);
   a.reloadPreview();assert.equal(h.charge,bank);assert.equal(a.post,0);
   until(()=>h.collecting,38,'dark');
-  assert.ok(seen.has('toll'));assert.ok(seen.has('HS.2')&&seen.has('HS.8'));assert.ok(!a.boss&&h.charge<1);
+  assert.ok(seen.has('toll'));told(new Set([...seen].filter(id=>/\.\d+$/.test(id))),8,'Helios Scar');assert.ok(!a.boss&&h.charge<1);
   until(()=>a.stageApexIntro>=0,10,'light');
   assert.equal(h.charge,1);
   a.reloadPreview();
@@ -1113,7 +1126,7 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
   steer(655,247,.2);assert.equal(e.turn,0,'Cannot skip the turn');
   steer(322,284,.2);steer(490,113,.2);steer(655,247,.2);
   assert.equal(e.rescue,'reel');
-  until(()=>!!run.film.dive,4);
+  until(()=>!!run.film.dive,24);
   run.film.dive();assert.equal(run.film.result.throws,2);assert.equal(a.state,'complete');
   run.film.launch();assert.equal(e.rescue,'');assert.equal(e.throws,0);assert.ok(!e.severed);
   assert.deepEqual(run.storage,before);
@@ -1154,7 +1167,7 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
   a.player.hp=1;fly(37);
   assert.equal(a.player.hp,Math.min(a.player.maxHp,1+kept));
   assert.equal(a.story.phase,'film');run.film.dive();
-  assert.equal(a.story.phase,'flight');fly(10);assert.equal(a.state,'complete');
+  assert.equal(a.state,'complete');
   assert.equal(run.film.result.panes,kept+' / 5');
   run.film.launch();assert.equal(a.story.zone,0);assert.equal(a.story.defense.index,0);
   assert.deepEqual(run.storage,before);
@@ -1198,7 +1211,7 @@ console.log('PASS clamp order, checkpoint reset, failed lunge, dodge, blink, rep
 }
 
 // Fly the four approaches using the regular guns and a scripted pilot.
-for(const [id,total] of [['deadweight',10],['reef',7],['bite',9],['blind',5]]){
+for(const [id,total] of [['deadweight',14],['reef',9],['bite',9],['blind',5]]){
   const run=game('?'+id,before),a=run.api;run.film.launch();
   let retried=false;
   for(let i=0;i<120*120&&!run.film.resume&&a.state==='playing';i++){

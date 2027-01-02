@@ -2,7 +2,7 @@
 
 Every spoken line for all 20 missions and both endings, in the order you hear them. It follows the story you said yes to.
 
-Every line is recorded. Each recording has the same number as its line, in the voices folder, and voices.json lists who says what. None of it is in the game yet.
+Every line is recorded. Each recording has the same number as its line, in the voices folder, and voices.json lists who says what. Story Mode has played all of it since version 300 (January 1, 2027).
 
 ## Before you read
 

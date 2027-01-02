@@ -90,7 +90,7 @@ function lastBoss(options={}){
     // A line is either cut from a master here, or was finished elsewhere and says where it came from.
     assert.deepEqual(used.filter(id=>!record[id].from),Object.keys(cuts).sort());
     const folder=fs.readdirSync(path.join(root,'assets/audio/story/voices')).sort();
-    assert.deepEqual(folder,used.map(id=>path.basename(fileOf(id))).sort());
+    assert.deepEqual(folder.filter(name=>!name.startsWith('ls-')),used.map(id=>path.basename(fileOf(id))).sort());
     for(const id of used){
       const bytes=read(fileOf(id)),head=bytes.indexOf('OpusHead');
       assert.equal(bytes.length,record[id].bytes,id);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),record[id].sha256,id);

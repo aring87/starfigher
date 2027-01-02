@@ -68,7 +68,7 @@ for(const id of Object.keys(fly))check('flights',id+': briefing, flight, end, an
   assert.match(find('#briefing-card-label').textContent,new RegExp('MISSION '+String(STORY[id]+1).padStart(2,'0')));
   find('#briefing-depart-btn').onclick();assert.equal(a.state,'playing');assert.equal(a.runMode,'replay');assert.equal(a.visit,id);assert.equal(a.story.stage.name,name);assert.equal(a.currentStage(),a.story.stage);
   const time=()=>a.clock;fly[id](a);assert.equal(a.state,'complete','It ends here: '+a.state+' '+time());assert.equal(a.story,null);assert.equal(a.runActive,false);assert.equal(a.profile.checkpoint,null);
-  assert.equal(find('#complete-subtitle').textContent,name);assert.equal(a.profile.lifetime.runs,runs+1);assert.equal(a.profile.lastRun.mode,'replay');assert.equal(a.profile.lastRun.result,'complete');
+  {const line=find('#complete-subtitle').textContent;assert.ok(line===name||line.startsWith(name+'   /   '),'The level name, then its ship skin goal (v300.13): '+line)}assert.equal(a.profile.lifetime.runs,runs+1);assert.equal(a.profile.lastRun.mode,'replay');assert.equal(a.profile.lastRun.result,'complete');
   assert.deepEqual(plain(a.profile.progress.missionsCleared),before.missionsCleared);assert.equal(a.profile.progress.storyCleared[id],true);assert.deepEqual(g.films,[],'Replays show no films');
   find('#complete-retry-btn').onclick();assert.equal(a.state,'playing');assert.equal(a.visit,id);assert.equal(a.story.stage.name,name);assert.equal(a.clock,0);return Math.round(a.profile.lastRun.duration)+' seconds'
 });

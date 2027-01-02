@@ -12,7 +12,7 @@ Next playtest focus is whether pilots can identify a missed dodge in Helios Scar
 
 ## v215 · Flight and encounters
 
-The [five illustrated chapters](README.md#story-theater) now lead into a [clearer flight display](README.md#whats-new-in-v215). Players can see an incoming boss and its tactic, review it on Pause and compare the drop during their refit. The victory sequence uses the existing delay, and the sensor display follows the same charge thresholds as the controls.
+The [five illustrated chapters](README.md#original-story-theater) now lead into a [clearer flight display](README.md#whats-new-in-v215). Players can see an incoming boss and its tactic, review it on Pause and compare the drop during their refit. The victory sequence uses the existing delay, and the sensor display follows the same charge thresholds as the controls.
 
 ## Previous checkpoint — v187, November 27, 2026
 

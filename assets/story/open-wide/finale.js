@@ -3,7 +3,7 @@
   'use strict';
   const missions=[
     ['signal','Last Signal','ECHO HITS','performance','A hundred cities turned.','Mercy Four is doubling back. Catch the striped line.'],
-    ['flight','Both Engines Out','LOOPS','performance','Wrong way home.','Twenty missions. A hundred cities. One very large game of fetch.']
+    ['flight','Both Engines Out','LOOPS','performance','Peregrine. Turning back.','Both engines are out. Mercy Four is coming for you.']
   ];
   const tau=2*Math.PI,sat=x=>Math.max(0,Math.min(1,x));
   function plate(c,sheet,i,x,y,w,h){
@@ -42,7 +42,7 @@
     };
     function start(base,saved){
       const name=missions[index-4][1].toUpperCase();
-      const stage={...base,story:route,name,id:100+number,previewNumber:number,sector:'BEACON ZERO',
+      const stage={...base,story:route,name,id:100+number,previewNumber:number,sector:signal?'THE THRONE':'HOME SKY',
         accent:'#7ddeff',briefing:signal?'Draw Echo into lane one.':'Follow Mercy Four.',
         zones:[{...base.zones[0],name,wild:[]}]};
       return {stage,pack:{calls},art,zone:0,phase:saved?.phase||(signal?'lanes':'fall'),now:0,age:0,hush:1,
@@ -58,6 +58,7 @@
       s.trace.push([s.age,p.y]);while(s.trace.length>1&&s.trace[1][0]<=s.age-1.5)s.trace.shift();s.echo=s.trace[0][1];
       if(s.age>.8)s.marks.add('track');
       if(s.age>4)s.marks.add('dodge');
+      if(s.round)s.marks.add('order');
       if(s.count)s.marks.add('fake');
       if(s.age>=s.patrol){a.wave(s.round%3,s.round%2?.62:.35);s.patrol=s.age+4.3}
       if(!s.band&&s.age>=3+s.round*6){
@@ -137,7 +138,7 @@
         if(s.age>1)s.marks.add('joke');
         if(s.age>4.6)s.marks.add('engine');
         if(s.age>7)s.marks.add('tell');
-        if(s.age>17){s.phase='exit';a.finish()}
+        if(s.age>13&&(!a.talking?.()||s.age>24)){s.phase='exit';a.finish()}
       }
     }
     function sky(c,s,still,key){
@@ -200,7 +201,7 @@
       }
       return {art:{},duration:{entry:4.8,ending:31,catch:3.8,exit:6.4},sound,
         sheets:mode=>mode==='entry'&&signal?[bolts]:[sheet],draw:drawScene,
-        description:{entry:signal?'Five fasteners around Beacon Zero.':'Kira falls through the clouds.',ending:'Nine tears the lighthouse free. Echo flashes back across the fleet.',catch:'Mercy Four pulls the jaw off the canopy.',exit:'The calf offers Kira a tooth.'},
+        description:{entry:signal?'Five locks hold the Conductor.':'Kira falls through the clouds.',ending:'The cable tears the Conductor out of the Throne.',catch:'Mercy Four pulls the jaw off the canopy.',exit:'The calf offers Kira a tooth.'},
         verb:signal?'TAKE THE TOWER':'GLIDE',
         entry:signal?[[0,'MARA','The guns fire on your lane first.'],[2.3,'KIRA','Let’s put Echo in it.']]:[[0,'KIRA','Both engines out.'],[2,'MERCY FOUR','Peregrine, I’ve got eyes on you.']],
         ending:[[0,'CONDUCTOR','Carrier Nine, you are facing the wrong…'],[3.01,'MARA','Reverse!'],[5,'',''],[7,'DR. SEN','You get one flash.'],[9,'KIRA','I get two.'],[11.01,'',''],[23,'KIRA','Mercy Four?'],[26,'KIRA','I could use a hand.']],

@@ -399,7 +399,7 @@
     ['redshift','Redshift','#6927cd','#ff345e','slip',1,'Slip through the wall of ships behind you'],
     ['canopy','Glasshouse','#18af71','#fff0a4','panes',3,'Finish with 3 or more panes intact'],
     ['rime','Frostline','#80e7ff','#4169ff','answer',2,'Escape 2 holds by tapping fire twice'],
-    ['beacon','Beacon Zero','#ff3270','#00ebff','apex',1,'Defeat the final boss'],
+    ['beacon','The Throne','#ff3270','#00ebff','apex',1,'Defeat the final boss'],
     ['daybreak','Daybreak','#fff4d9','#ff9022','loop',1,'Complete a loop during the final flight']
   ].map(([id,name,paint,jet,event,target,task],i)=>({id,name,paint,jet,event,target,task,mission:i+1}));
   const liveries=[
@@ -640,7 +640,7 @@
   function freshProfile(slot=0){return{version:6,name:`PILOT ${String(slot+1).padStart(2,'0')}`,garage:freshGarage(),progress:{normalBossesDefeated:Array(10).fill(false),missionsCleared:Array(10).fill(false),storyCleared:freshStoryCleared(),chapters:{},epicUnlocked:false,epicBossesDefeated:[0,0],trainingComplete:false,trainingSkipped:false,introComplete:false,onboardingSeen:[]},lifetime:freshLifetime(),history:[],lastRun:null,checkpoint:null}}
   function normalizeProfile(saved,slot=0){
     if(!saved||typeof saved!=='object'||Array.isArray(saved))return null;const priorVersion=saved.version===undefined?0:saved.version;if(typeof priorVersion!=='number'||!Number.isInteger(priorVersion)||priorVersion<0||priorVersion>6)return null;saved.version=6;saved.name=textOr(saved.name,`PILOT ${String(slot+1).padStart(2,'0')}`).slice(0,20);const fallback=slot===0?loadLegacyGarage():freshGarage();const garageUsable=!!saved.garage&&Array.isArray(saved.garage.inventory);if(!garageUsable&&saved.garage!==undefined&&saved.garage!==null&&!fallback.inventory.length)return null;saved.garage=garageUsable?saved.garage:fallback;saved.garage.equipped=saved.garage.equipped&&typeof saved.garage.equipped==='object'&&!Array.isArray(saved.garage.equipped)?saved.garage.equipped:freshGarage().equipped;saved.garage.materials=Math.max(0,finiteOr(saved.garage.materials,0));if(saved.garage.focusSlot)saved.garage.materials+=6;delete saved.garage.focusSlot;saved.garage.capacity=GARAGE_CAPACITY;const cosmeticDefaults=freshGarage().cosmetics,cosmetics=saved.garage.cosmetics||{},ownedThemes=Array.from(new Set(['signal',...(Array.isArray(cosmetics.owned)?cosmetics.owned:[])])),ownedEmblems=Array.from(new Set(['signal',...(Array.isArray(cosmetics.ownedEmblems)?cosmetics.ownedEmblems:[])]));saved.garage.cosmetics={theme:ownedThemes.includes(cosmetics.theme)?cosmetics.theme:'signal',owned:ownedThemes,emblem:ownedEmblems.includes(cosmetics.emblem)?cosmetics.emblem:'signal',ownedEmblems,bayName:textOr(cosmetics.bayName,cosmeticDefaults.bayName).slice(0,22)};saved.garage.inventory=saved.garage.inventory.map(item=>normalizeGearItem(item,priorVersion<5));garageParts.read(saved.garage);
-    saved.progress=saved.progress||{};saved.progress.normalBossesDefeated=Array.from({length:10},(_,i)=>!!saved.progress.normalBossesDefeated?.[i]);const cleared=Array.isArray(saved.progress.missionsCleared)?saved.progress.missionsCleared:priorVersion<6?saved.progress.normalBossesDefeated:[];saved.progress.missionsCleared=Array.from({length:10},(_,i)=>!!cleared[i]);saved.progress.storyCleared=readStoryCleared(saved.progress,saved.checkpoint);if(!checkpointObject(saved.progress.chapters))saved.progress.chapters={};saved.progress.trainingComplete=!!saved.progress.trainingComplete;saved.progress.trainingSkipped=!!saved.progress.trainingSkipped;saved.progress.introComplete=!!saved.progress.introComplete;const learned=Array.isArray(saved.progress.onboardingSeen)?saved.progress.onboardingSeen:saved.progress.trainingComplete?ONBOARDING_IDS:[];saved.progress.onboardingSeen=Array.from(new Set(learned.filter(id=>ONBOARDING_IDS.includes(id))));saved.progress.epicUnlocked=!!saved.progress.epicUnlocked;saved.progress.epicBossesDefeated=Array.from({length:2},(_,i)=>Math.max(0,finiteOr(saved.progress.epicBossesDefeated?.[i],0)));const plainRecord=entry=>!!entry&&typeof entry==='object'&&!Array.isArray(entry),lifetimeDefaults=freshLifetime();saved.lifetime={...lifetimeDefaults,...(plainRecord(saved.lifetime)?saved.lifetime:{})};for(const key of Object.keys(lifetimeDefaults))saved.lifetime[key]=Math.max(0,finiteOr(saved.lifetime[key],0));saved.history=Array.isArray(saved.history)?saved.history.filter(plainRecord).slice(0,20):[];if(plainRecord(saved.lastRun)){for(const key of['wave','score','kills','normalBosses','epicBosses','miniBosses','shotsFired','chargedShots','damageDealt','damageTaken','shieldsLost','evades','weakspotsDestroyed','gearCollected'])saved.lastRun[key]=finiteOr(saved.lastRun[key],0);for(const key of['duration','commonDrops','uncommonDrops','rareDrops','superDrops','exoticDrops','ritualsWon','ritualsFailed','buffsEarned'])if(key in saved.lastRun)saved.lastRun[key]=finiteOr(saved.lastRun[key],0)}else saved.lastRun=null;saved.garage.cosmetics.paint=readPaint(cosmetics.paint,saved.progress);return saved
+    saved.progress=saved.progress||{};saved.progress.normalBossesDefeated=Array.from({length:10},(_,i)=>!!saved.progress.normalBossesDefeated?.[i]);const cleared=Array.isArray(saved.progress.missionsCleared)?saved.progress.missionsCleared:priorVersion<6?saved.progress.normalBossesDefeated:[];saved.progress.missionsCleared=Array.from({length:10},(_,i)=>!!cleared[i]);saved.progress.storyCleared=readStoryCleared(saved.progress,saved.checkpoint);if(!checkpointObject(saved.progress.chapters))saved.progress.chapters={};if(!['order','burn'].includes(saved.progress.ending))delete saved.progress.ending;saved.progress.trainingComplete=!!saved.progress.trainingComplete;saved.progress.trainingSkipped=!!saved.progress.trainingSkipped;saved.progress.introComplete=!!saved.progress.introComplete;const learned=Array.isArray(saved.progress.onboardingSeen)?saved.progress.onboardingSeen:saved.progress.trainingComplete?ONBOARDING_IDS:[];saved.progress.onboardingSeen=Array.from(new Set(learned.filter(id=>ONBOARDING_IDS.includes(id))));saved.progress.epicUnlocked=!!saved.progress.epicUnlocked;saved.progress.epicBossesDefeated=Array.from({length:2},(_,i)=>Math.max(0,finiteOr(saved.progress.epicBossesDefeated?.[i],0)));const plainRecord=entry=>!!entry&&typeof entry==='object'&&!Array.isArray(entry),lifetimeDefaults=freshLifetime();saved.lifetime={...lifetimeDefaults,...(plainRecord(saved.lifetime)?saved.lifetime:{})};for(const key of Object.keys(lifetimeDefaults))saved.lifetime[key]=Math.max(0,finiteOr(saved.lifetime[key],0));saved.history=Array.isArray(saved.history)?saved.history.filter(plainRecord).slice(0,20):[];if(plainRecord(saved.lastRun)){for(const key of['wave','score','kills','normalBosses','epicBosses','miniBosses','shotsFired','chargedShots','damageDealt','damageTaken','shieldsLost','evades','weakspotsDestroyed','gearCollected'])saved.lastRun[key]=finiteOr(saved.lastRun[key],0);for(const key of['duration','commonDrops','uncommonDrops','rareDrops','superDrops','exoticDrops','ritualsWon','ritualsFailed','buffsEarned'])if(key in saved.lastRun)saved.lastRun[key]=finiteOr(saved.lastRun[key],0)}else saved.lastRun=null;saved.garage.cosmetics.paint=readPaint(cosmetics.paint,saved.progress);return saved
   }
   function readProfileSlot(slot){let key=profileStorageKey(slot),raw=storage.getItem(key);if(!raw&&slot===0){key='starfighterProfile';raw=storage.getItem(key)}if(!raw)return null;try{const saved=normalizeProfile(JSON.parse(raw),slot);if(!saved)throw new Error('Unreadable profile');return saved}catch{storage.protectItem(key);storage.protectItem(profileStorageKey(slot));if(slot===0)for(const alias of['starfighterProfile','starfighterGarage','lastSignalBest'])storage.protectItem(alias);return null}}
   function damagedSlot(slot){const key=profileStorageKey(slot);return !!(storage.getItem(key)||(slot===0&&storage.getItem('starfighterProfile')))&&!readProfileSlot(slot)}
@@ -1051,7 +1051,7 @@
   const sweptLineHit=(x0,y0,x1,y1,r,target)=>{const dx=x1-x0,dy=y1-y0,lengthSq=dx*dx+dy*dy,along=lengthSq?clamp(((target.x-x0)*dx+(target.y-y0)*dy)/lengthSq,0,1):0,x=x0+dx*along,y=y0+dy*along;return Math.hypot(x-target.x,y-target.y)<r+target.r};
   const sweptHit=(shot,target)=>{const x0=shot.px??shot.x,y0=shot.py??shot.y,turn=shot.surfaceTurn;return turn?sweptLineHit(x0,y0,turn.x,turn.y,shot.r,target)||sweptLineHit(turn.x,turn.y,shot.x,shot.y,shot.r,target):sweptLineHit(x0,y0,shot.x,shot.y,shot.r,target)};
   function clearInput(){resetMenuNavigation();keys.clear();padFrame=gamepadController?.requireNeutral()||emptyPadFrame();mouse.firing=false;mouse.inside=false;const pointerId=mouse.pointerId;mouse.pointerId=null;if(pointerId!=null&&canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);if(player){player.charge=0;player.focus=false}sfx.stopCharge();stopBeamWeapon()}
-  function musicPlaybackAllowed(){return!trainingFrame&&!spotifyHeld&&!introActive&&!theater?.active&&(menuMusicStates.has(state)||state==='playing'||state==='upgrade')&&!document.hidden&&!$('#flight-deck')?.open&&!fieldGuide?.isOpen}
+  function musicPlaybackAllowed(){return!trainingFrame&&!spotifyHeld&&!introActive&&!theater?.active&&(menuMusicStates.has(state)||state==='playing'||state==='upgrade')&&!document.hidden&&!$('#flight-deck')?.open&&!$('#boards-dialog')?.open&&!fieldGuide?.isOpen}
   function show(id){
     if(openingPreview&&id==='menu'){openWide.exit();return}
     if(id)flushGoals();
@@ -1177,7 +1177,7 @@
   function renderRunMenu(){
     const saved=validateRunCheckpoint(profile.checkpoint),cleared=menuLevels.filter(levelCleared).length;
     for(const mode of['story','rush']){const button=$(`#${mode}-mode-btn`);if(button){button.setAttribute('aria-pressed',String(selectedMode===mode));button.classList.toggle('active',selectedMode===mode)}}
-    const summary=$('#mode-summary');if(summary)summary.textContent=selectedMode==='rush'?'Ten apex encounters. Ready Force arsenal. Earn gear and run perks; mission replays unlock in Story.':'Cut the convoy loose, steal a city and outrun Beacon Zero.';
+    const summary=$('#mode-summary');if(summary)summary.textContent=selectedMode==='rush'?'Ten apex encounters. Ready Force arsenal. Earn gear and run perks; mission replays unlock in Story.':'Everyone is running. Turn back, steal a monster and go after your sister.';
     const load=$('#load-game-btn');if(load)load.disabled=!saved;
     const hint=$('#continue-summary');if(hint)hint.textContent=saved?checkpointLabel(saved):profile.checkpoint?'CHECKPOINT UNAVAILABLE · SAVE KEPT':'NO RUN CHECKPOINT · START A NEW GAME';
     const missions=$('#missions-menu-btn');if(missions)missions.disabled=!anyLevelCleared();
@@ -1287,7 +1287,7 @@
     clearGarageIntro();
     const opening=mode==='story'?exodusPack?.stage:mode==='replay'&&storyPacks[storyId]?.stage,stage=opening||stageDefs[mission-1],rush=mode==='rush';
     pendingBriefing={mode,mission,story:mode==='replay'?storyId:null,origin,profile,introChoice:mode==='story'?null:'skip'};
-    $('#briefing-mode').textContent=rush?'BOSS RUSH // TEN APEX ENCOUNTERS':mode==='replay'?'MISSION REPLAY // CLEARED SECTOR':'WRONG WAY HOME // 01 OF 20';
+    $('#briefing-mode').textContent=rush?'BOSS RUSH // TEN APEX ENCOUNTERS':mode==='replay'?'MISSION REPLAY // CLEARED SECTOR':'LAST SIGNAL // 01 OF 20';
     $('#briefing-title').textContent=rush?bossTypes[bossTypeForWave(1)].name:stage.name;
     const number=rush?'APEX '+String(mission).padStart(2,'0'):'MISSION '+missionNumber(stage);
     $('#briefing-sector').textContent=`${number} // ${stage.sector}`;
@@ -1298,7 +1298,7 @@
     $('#briefing-film').hidden=mainStory||!story||!theater;
     $('#briefing-voice').textContent=story?'KIRA // PEREGRINE TEST PILOT':rush?'RUSH MODE':'FLIGHT RECORDER';
     $('#briefing-headline').textContent=story?'CUT THEM LOOSE.':rush?'TEN APEX FIGHTS':stage.name;
-    $('#briefing-record').textContent=story?'“Mercy Four, kill your engines. I’m going to shoot something very close to your windshield.”':
+    $('#briefing-record').textContent=story?'“Peregrine. Turning back.”':
       rush?'Attack the exposed cores. Break outer parts to thin the next volley.':stage.dispatch||stage.zones?.[1]?.note||'';
     $('#briefing-system').textContent=story?'CONVOY':rush?'ARSENAL':'SECTOR';
     $('#briefing-status').textContent=story?'UNDER ATTACK':rush?'READY':stage.sector;
@@ -3343,7 +3343,7 @@
       if(k.kind==='puller'&&k.mode==='grip'||k.kind==='climber'&&e.y>0){
         const r=k.kind==='climber'?29:23,hot=k.risk>.7,on=still||!hot||Math.sin(t*16)>-.3;
         ctx.lineWidth=5;ctx.strokeStyle='#07040caa';ctx.beginPath();ctx.arc(e.x,e.y,r,0,Math.PI*2);ctx.stroke();
-        ctx.lineWidth=3;ctx.globalAlpha=on?1:.35;ctx.strokeStyle=hot?'#ff4f6e':'#ffc98a';ctx.beginPath();ctx.arc(e.x,e.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*k.risk);ctx.stroke();ctx.globalAlpha=1
+        ctx.lineWidth=3;ctx.globalAlpha=on?1:.35;ctx.strokeStyle=hot?'#ff4f6e':'#ffc98a';ctx.beginPath();ctx.arc(e.x,e.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*(k.risk||0));ctx.stroke();ctx.globalAlpha=1
       }
       if(k.kind==='diver'&&k.age>0&&!s.panes[k.pane]){
         const x=PANE_X(k.pane),y=PANE_Y,close=k.mode==='dive'?1-k.age/1.75:1,half=30+26*close;
@@ -3515,7 +3515,7 @@
     s.lamps=zone===3?[{at:605,page:-1,since:-1,level:0}]:vigilArt.lampsOf(zone===2?3:0);s.waves=zone===3?[]:vigilWaves(zone===2?'garden':'ward');s.speakers=zone===2?vigilSpeakers():[];s.read=[0,0,3,6][zone];
     if(zone===3)s.step='arrive';
     if(voiceLab){
-      voiceLab.init(s);shots.length=0;endRadio();radio.queue.length=0;
+      voiceLab.init(s);shots.length=0;clearRadio();
       if(zone>1){player.hp=player.maxHp;player.shield=Math.max(1,player.shield)}
     }
     if(zone>1)saveRunCheckpoint('mission')
@@ -3677,7 +3677,7 @@
   function vigilBossDown(b){
     if(voiceLab){
       epicHeavies=[];score+=9200;runStats.epicBosses++;
-      storyLevel.wither=1;player.inv=4;endRadio();radio.queue.length=0;
+      storyLevel.wither=1;player.inv=4;clearRadio();
       victoryDelay=defeatMoment(b,1.7,()=>{clearInput();pauseMusic();theater.dive(finishPreviewChase)});
       return
     }
@@ -3761,7 +3761,7 @@
     const s=storyLevel,T=embassyPack.TIME;s.zone=zone;s.age=0;s.fade=1;s.open=false;s.husks=[];s.strings=[];s.order=null;s.next=1.2;s.bag=[];s.orders=zone;t=s.now=[0,T.strings,T.court][zone];
     stageHazards=[];enemies.length=enemyShots.length=0;stageCue=null;
     if(ambush){
-      s.raid=ambush.create(zone);s.row=0;shots.length=0;endRadio();radio.queue.length=0;
+      s.raid=ambush.create(zone);s.row=0;shots.length=0;clearRadio();
       player.inv=1.5;player.hp=Math.min(player.maxHp,player.hp+2);player.shield=Math.max(1,player.shield)
     }
     if(zone===2)s.step='arrive';saveRunCheckpoint('mission')
@@ -3868,7 +3868,7 @@
   function clearConvoy(){
     enemies.length=enemyShots.length=shots.length=stageHazards.length=0;
     storyLevel.husks=[];storyLevel.strings=[];storyLevel.order=null;stageCue=null;
-    endRadio();radio.queue.length=0
+    clearRadio()
   }
   function resumeConvoy(){
     last=0;clearInput();resumeMusic();canvas.focus?.({preventScroll:true})
@@ -3942,7 +3942,7 @@
     const s=storyLevel;player.lootSurge=0;const x=b.x,y=b.y;
     if(!bossLab){if(runStats)runStats.epicBosses++;score+=6000+wave*400;awardPart(b,'boss');saveProfile('PROGRESS AUTOSAVED')}
     epicHeavies=[];player.hp=Math.min(player.maxHp,player.hp+3);embassyPack.sounds.fall(sfx);
-    victoryDelay=defeatMoment(b,1.1,()=>{victoryDelay=null;if(storyLevel!==s)return;s.step='after';s.age=0;s.gesture=null;s.wreck={x,y};endRadio();radio.queue.length=0;playLevelMusic()})
+    victoryDelay=defeatMoment(b,1.1,()=>{victoryDelay=null;if(storyLevel!==s)return;s.step='after';s.age=0;s.gesture=null;s.wreck={x,y};clearRadio();playLevelMusic()})
   }
   function finishEmbassy(){
     const s=storyLevel,answers=s.answers;storyLevel=null;applyMusicVolume();clearInput();
@@ -4396,7 +4396,9 @@
   function finishExodus(){
     const s=storyLevel;storyLevel=null;applyMusicVolume();clearInput();
     if(actionRoute){
-      finishActionMission({ships:s.thanked,pods:s.carried,arms:s.severed||0,kills,score});return
+      const done=()=>finishActionMission({ships:s.thanked,pods:s.carried,arms:s.severed||0,kills,score});
+      if(lastSignal?.has(actionRoute,'ending')){pauseMusic();theater.dive(done)}else done();
+      return
     }
     if(bossLab){openBossLab(`EXODUS LANE COMPLETE / SHIPS SAVED ${s.thanked} / PODS YOU BROUGHT HOME ${s.carried} OF ${EXODUS_PODS}`);return}
     giftPart('exodus');
@@ -6072,7 +6074,7 @@
     b.ritual={phase:b.phase,timer:duration,max:duration,remaining:sides.length,finishing:0,result:null};
     if(voiceLab){
       b.ritual.timer=b.ritual.max=4.4;
-      voiceLab.beginGuard(storyLevel,b,epicHeavies[0]);endRadio();radio.queue.length=0
+      voiceLab.beginGuard(storyLevel,b,epicHeavies[0]);clearRadio()
     }
     b.hidden=true;b.weakOpen=false;b.x=W+220;enemyShots.length=0;shots.length=0;shake=20;sfx.phase()
   }
@@ -6971,7 +6973,8 @@
     if(paintedLash()){
       const [dx,dy]=bestias.root(node.bloodstarIndex??0);return {dx,dy}
     }
-    if(node.detached){
+    // The two sockets on the hull itself have no limb, so they keep their own place when broken.
+    if(node.detached&&node.tentacleIndex>=0){
       const [dx,dy]=bloodstarSeams[e.phase-1][node.tentacleIndex][redlashHullPose];
       return {dx,dy}
     }
@@ -7768,6 +7771,7 @@
       if(kind===2)towActions.ring()
     },
     cue(){kitePack.sounds.click(sfx)},
+    talking:()=>!!radio.current||radio.queue.length>0,
     hit(x,y,color){particlesAt(x,y,color,6,90);sfx.enemyBreak(false)},
     strike(kind){damage(1,{kind});return state==='playing'},
     reward(x,y,color){score+=350;particlesAt(x,y,color,20,185);sfx.enemyBreak(true)},
@@ -7845,7 +7849,7 @@
     send:sendWatch,threats:updatePaneThreats,duel:updatePair,finish:finishPreviewChase,
     clear(){
       enemies.length=enemyShots.length=shots.length=0;stageHazards=[];stageCue=null;
-      endRadio();radio.queue.length=0;player.inv=1.8
+      clearRadio();player.inv=1.8
     },
     garden(s){
       this.clear();s.marks.clear();s.zone=3;s.now=t=kitePack.TIME.garden;s.saved=true;
@@ -7859,10 +7863,12 @@
     launch(s){
       this.clear();s.marks.clear();const kept=wholePanes().length;
       player.hp=Math.min(player.maxHp,player.hp+kept);score+=1200+kept*350;
-      clearInput();pauseMusic();theater.dive(()=>{s.phase='flight';resumeConvoy()})
+      // Last Signal ends the mission at the kitchen table. The old victory lap is gone.
+      clearInput();pauseMusic();theater.dive(lastSignal?finishPreviewChase:()=>{s.phase='flight';resumeConvoy()})
     }
   };
   const eventideActions={
+    talking:()=>!!radio.current||radio.queue.length>0,
     patrol(y,count){spawnZoneBeat({kind:'procession',count,y,rise:94})},
     pocket(y,anchor=false){
       addPocket({y});const h=stageHazards[stageHazards.length-1];
@@ -7885,7 +7891,7 @@
     sever(b){
       const head=activeWeakNodes(b)[1];damageWeakNode(b,head,head.hp,'core','gun');
       b.laser=null;b.cool=1.7;b.weakTimer=.45;score+=650;
-      shots.length=enemyShots.length=0;endRadio();radio.queue.length=0;
+      shots.length=enemyShots.length=0;clearRadio();
       clearInput();pauseMusic();
       theater.pin(()=>{player.inv=1.35;resumeConvoy()})
     },
@@ -8018,7 +8024,8 @@
       score+=3750;runStats.normalBosses++;player.inv=22;
       stageHazards.length=pickups.length=0;endRadio();radio.queue.length=0;
       victoryDelay=defeatMoment(b,1.6,()=>{
-        meridian.dropLens(b.x,b.y);victoryDelay={time:16,run:finishPreviewChase}
+        meridian.dropLens(b.x,b.y);
+        victoryDelay={time:16,run:!lastSignal?finishPreviewChase:()=>{clearInput();pauseMusic();theater.dive(finishPreviewChase)}}
       });return
     }
     if(storyLevel?.art===vigilArt&&vigilArt){vigilBossDown(b);return}
@@ -8132,32 +8139,32 @@
     if(b.phase===1&&b.hp<=b.max*.5){diagnostics.finishTarget?.(b,'phase-clear');capturePhaseGhost(b);if(b.type===0)carryRedlashBreaks(b);b.phase=2;b.weakOpen=false;b.weakTelegraph=0;b.weakTimer=1;b.cool=1.3;b.phaseTransition=b.type===0?1.55:0;b.phaseFlash=2.2;b.attackAngle=0;b.attackCycle=0;b.queuedAttack=null;b.refractionLance=null;b.attackCue=0;b.mawRecoil=b.type===1?1.4:0;b.helixRecoil=b.type===2?1.5:0;b.riftRecoil=b.type===3?1.6:0;b.riftWarp=b.type===3?1:0;b.riftWarpDir=b.type===3?-1:b.riftWarpDir;b.ironRecoil=b.type===4?1.6:0;b.ironCycle=0;b.prismRecoil=b.type===6?1.6:0;b.gravebellRecoil=b.type===7?1.8:0;b.solarHydraRecoil=b.type===8?1.8:0;b.omegaHeartRecoil=b.type===9?2:0;b.laser=null;enemyShots.length=0;shake=24;ruptureSparks(b.x,b.y,-1,0,fragmentCarry(b),1.5);debrisAt(b.x,b.y,b.def.c2,11,1.15);sfx.phase()}
     if(eventide&&b.phase===2&&!eventide.severed){
       b.hp=b.max*.5;b.phaseGhost=null;b.phaseFlash=0;b.weakOpen=false;
-      endRadio();radio.queue.length=0;eventide.beginBeam(b,eventideActions);return
+      clearRadio();eventide.beginBeam(b,eventideActions);return
     }
     if(helios&&b.phase===2&&!helios.cut){
       b.hp=b.max*.5;b.phaseGhost=null;b.phaseFlash=0;b.weakOpen=false;
-      endRadio();radio.queue.length=0;helios.start(b,solarActions);return
+      clearRadio();helios.start(b,solarActions);return
     }
     if(hollow&&b.phase===2&&b.hp<=b.max*.32){
       shots.length=enemyShots.length=stageHazards.length=0;
-      endRadio();radio.queue.length=0;hollow.start(b);return
+      clearRadio();hollow.start(b);return
     }
     if(orchard&&b.phase===2&&b.hp<=b.max*.22){
       shots.length=enemyShots.length=stageHazards.length=0;
-      endRadio();radio.queue.length=0;orchard.startJaw(b);return
+      clearRadio();orchard.startJaw(b);return
     }
     if(vesper&&b.phase===2&&!vesper.broken){
       shots.length=enemyShots.length=stageHazards.length=0;
-      endRadio();radio.queue.length=0;vesper.startRing(b);return
+      clearRadio();vesper.startRing(b);return
     }
     if(pelagic&&b.phase===2&&!pelagic.method){
       shots.length=enemyShots.length=stageHazards.length=0;
-      endRadio();radio.queue.length=0;pelagic.start(b);return
+      clearRadio();pelagic.start(b);return
     }
     if(meridian&&b.phase===2&&b.phaseTransition>0&&!meridian.attempts){
       b.hp=b.max*.5;b.phaseFlash=0;b.phaseGhost=null;b.hitFlash=0;
       shots.length=enemyShots.length=stageHazards.length=0;
-      endRadio();radio.queue.length=0;meridian.start();return
+      clearRadio();meridian.start();return
     }
     if(b.hp<=0)handleBossDefeat(b)
   }
@@ -8475,7 +8482,7 @@
         shots.length=0;victoryDelay=defeatMoment(defeated,1.25,()=>{
           if(breach?.signal){breachActions.fight(storyLevel,'conductor');return}
           if(!cinder&&!vesper&&!orchard){beginPreviewChase();return}
-          clearEncounterEffects();endRadio();radio.queue.length=0;stageCue=null;
+          clearEncounterEffects();clearRadio();stageCue=null;
           enemies.length=stageHazards.length=enemyShots.length=shots.length=0;
           (orchard||vesper||cinder).begin()
         })
@@ -8565,7 +8572,11 @@
   // a spawn or the boss, so every encounter plays exactly as it does in silence.
   // Only the calm after a boss waits for them, and that can be skipped.
   const RADIO_LEVEL=.95,RADIO_PATIENCE=3,RADIO_HULL={worn:.82,half:.5,third:.35,dying:.12};
-  function radioCalls(){if(breach)return breach.calls;if(towRun)return towRun.calls;if(homefront)return window.StarfighterHomefront.calls;if(eventide)return window.StarfighterEventide.calls;if(helios)return window.StarfighterHelios.calls;if(ambush)return ambush.calls;if(voiceLab)return voiceLab.calls;if(necropolis)return window.StarfighterNecropolis.calls;if(hollow)return window.StarfighterHollow.calls;if(orchard)return window.StarfighterOrchard.calls;if(vesper)return window.StarfighterVesper.calls;if(pelagic)return window.StarfighterPelagic.calls;if(cinder)return window.StarfighterCinder.calls;if(meridian)return window.StarfighterMeridian.calls;if(storyLevel&&!trainingSession)return storyLevel.pack.calls;return(bossLab?bossLabLevel:runMode==='story')&&!trainingSession&&window.StarfighterStory?.radio?.[wave]||null}
+  // Last Signal swaps the words of every mission without touching how it plays.
+  const lastSignal=window.StarfighterLastSignal;
+  const storyEnding=()=>profile.progress.ending||null;
+  function radioCalls(){const calls=missionCalls();return lastSignal&&actionRoute&&!trainingSession?lastSignal.calls(actionRoute,calls,storyEnding()):calls}
+  function missionCalls(){if(breach)return breach.calls;if(towRun)return towRun.calls;if(homefront)return window.StarfighterHomefront.calls;if(eventide)return window.StarfighterEventide.calls;if(helios)return window.StarfighterHelios.calls;if(ambush)return ambush.calls;if(voiceLab)return voiceLab.calls;if(necropolis)return window.StarfighterNecropolis.calls;if(hollow)return window.StarfighterHollow.calls;if(orchard)return window.StarfighterOrchard.calls;if(vesper)return window.StarfighterVesper.calls;if(pelagic)return window.StarfighterPelagic.calls;if(cinder)return window.StarfighterCinder.calls;if(meridian)return window.StarfighterMeridian.calls;if(storyLevel&&!trainingSession)return storyLevel.pack.calls;return(bossLab?bossLabLevel:runMode==='story')&&!trainingSession&&window.StarfighterStory?.radio?.[wave]||null}
   // How long the ship has been in the place it is in now.
   function placeTime(){const i=stageZoneIndex();return i===0?t:i===1?t-(currentStage().turn||ZONE_TURN):Math.max(0,stagePostEliteClock)}
   function radioMoment(call){
@@ -8575,6 +8586,9 @@
     if(on==='arrival')return stageApexIntro>=0||!!boss;
     if(on==='after')return victoryDelay?.talk?.age>.9;
     if(on in RADIO_HULL)return !!boss&&boss.hp<=boss.max*RADIO_HULL[on];
+    if(on==='mini')return !!miniBoss;
+    // Story lines wait their turn, so they are still said when somebody is already talking.
+    if(call.keep)return !victoryDelay&&stageZone()?.id===on&&placeTime()>=call.after&&placeTime()<call.after+25;
     // Everything else is said on the way, and never over somebody who is still talking.
     if(miniBoss||boss||victoryDelay||stageApexIntro>=0||radio.current&&radio.current.on!==on||radio.queue.some(other=>other.on!==on))return false;
     if(on==='lit')return relay.lit>0&&radio.spoken.has(call.next);
@@ -8594,19 +8608,43 @@
     radio.current?.playing?.stop(.12);
     radio.current=null;radio.gap=.3
   }
+  // A change of scene drops a tip that is out of date. The story is still told to the end.
+  function clearRadio(){
+    if(!radio.current?.keep)endRadio();
+    radio.queue=radio.queue.filter(call=>call.keep)
+  }
   const radioJoins=call=>call.rest!==undefined&&radio.queue[0]?.on===call.on;
   function resetRadio(){holdRadio();radio.current=null;radio.queue.length=0;radio.sent.clear();radio.spoken.clear();radio.gap=0;radio.asked=radio.late=false}
   // Lines that are written but not recorded yet are only read on screen.
-  function prepareRadio(all,context){const calls=all.filter(call=>!call.text);if(!calls.length)return;window.StarfighterScore?.voice.prepare(context,calls.map(call=>call.voice)).catch(()=>{})}
+  function prepareRadio(all,context){
+    const calls=all.filter(call=>!call.text);if(!calls.length)return;
+    window.StarfighterScore?.voice.prepare(context,calls[0].keep||calls[0].sound?lastSignal.voices(actionRoute,storyEnding()):calls.map(call=>call.voice)).catch(()=>{})
+  }
+  // A death on the radio. COMBAT BLOOD off keeps it quiet.
+  function hearDeath(call){
+    const context=settings.combatBlood===false?null:sfx.init(),voice=window.StarfighterScore?.voice;
+    if(context&&voice?.play(context,sfx.master,call.voice,{gain:.76}))radio.gap=Math.max(radio.gap,.7)
+  }
+  function queueCall(call){
+    // Warnings go first, unless the people talking are nearly done.
+    const talk=radio.current?.on,rest=radio.queue.filter(waiting=>waiting.on===talk).length;
+    const first=call.urgent?radio.queue.findIndex(waiting=>!waiting.urgent&&(waiting.on!==talk||rest>3)):-1;
+    radio.queue.splice(first<0?radio.queue.length:first,0,call)
+  }
   function updateRadio(dt){
     const calls=radioCalls();
     if(!calls){if(radio.current)resetRadio();return}
+    const resumed=!radio.asked;
     if(!radio.asked){radio.asked=true;for(const call of calls)loadRadioPortrait(call.art);prepareRadio(calls,sfx.init())}
     const talk=victoryDelay?.talk;
     if(victoryDelay&&(!talk||!talk.open||talk.done)){if(radio.current)endRadio();radio.queue.length=0;setRadioDuck(0);return}
-    for(const call of calls){
-      if(radio.sent.has(call.voice)||!(storyLevel?storyMoment(call):radioMoment(call)))continue;
+    const due=calls.filter(call=>!radio.sent.has(call.voice)&&(storyLevel?storyMoment(call):radioMoment(call)));
+    for(const call of due){
       radio.sent.add(call.voice);
+      // Coming back half way through a mission starts at the newest line, not at everything said so far.
+      if(call.keep&&resumed&&call.on!==due[due.length-1].on)continue;
+      if(call.sound){hearDeath(call);continue}
+      if(call.keep){queueCall(call);continue}
       if(call.breaksIn&&radio.current)endRadio();
       // A call still waiting from an earlier moment is out of date by now.
       radio.queue=radio.queue.filter(waiting=>waiting.on===call.on);radio.queue.push(call)
@@ -13404,6 +13442,7 @@ const signalShutters=(()=>{
     return document.querySelector('.screen.active')||$('#menu');
   }
   function pollController(now=0){
+    if($('#boards-dialog')?.open)return;
     if(!gamepadController)return;if(trainingFrame||introActive||document.hidden||!inputFocused){resetMenuNavigation();padFrame=gamepadController.requireNeutral();return}
     const wasFiring=padFrame.fire,frame=gamepadController.poll();padFrame=frame;controlsUI?.setConnection(frame.pad||frame);
     const activity=frame.rawButtons.length||frame.moveX||frame.moveY;if(activity){const changed=inputDevice!=='controller';setInputDevice(frame.touch?'touch':'controller');mouse.inside=false;if(menuMusicStates.has(state)&&(changed||Object.values(frame.pressed).some(Boolean)))resumeMusic()}
@@ -13815,6 +13854,28 @@ const signalShutters=(()=>{
     if(raw.getItem('starfighterSpotifyOn')==='1')load().then(ctl=>ctl?.restore());
   }
   initSpotify();
+  // The storyboard player is isolated from campaign input, saves and audio.
+  const boardDialog=$('#boards-dialog');
+  if(boardDialog && $('#boards-btn')){
+    $('#boards-btn').onclick=()=>{
+      clearInput();pauseMusic();
+      const frame=document.createElement('iframe');
+      frame.title='Last Signal storyboards';
+      frame.src='storyboards.html';
+      boardDialog.replaceChildren(frame);
+      boardDialog.showModal();
+      const onMessage=e=>{
+        if(e.source===frame.contentWindow && e.data==='last-signal-close')boardDialog.close();
+      };
+      window.addEventListener('message',onMessage);
+      boardDialog.addEventListener('close',()=>window.removeEventListener('message',onMessage),{once:true});
+      frame.focus();
+    };
+    boardDialog.addEventListener('close',()=>{
+      boardDialog.replaceChildren();clearInput();resumeMusic();
+      $('#boards-btn').focus();
+    });
+  }
   // The studio card holds the menu music while it plays. A click or key can enable the sting if autoplay is blocked.
   // Flight School practice and ?nointro go straight to the game.
   const cinemaLink=!window.STARFIGHTER_TRAINING_SANDBOX&&window.location?.search?.match(/[?&](theater|cinema|storyboards)(?:&|$)/)?.[1];
@@ -13865,6 +13926,8 @@ const signalShutters=(()=>{
       mute:()=>$('#sound-btn').click(),keys:code=>bindingsAPI.actionsForKey(controlBindings,code),
       audio:()=>({context:sfx.init(),music:spotifyHeld?0:musicVolume,fx:sfxVolume*SFX.mixGain}),
       label:inputLabel,device:()=>inputDevice,paintFighter,meridian:!!meridian,cinder:!!cinder,pelagic:!!pelagic,vesper:!!vesper,orchard:!!orchard,hollow:!!hollow,necropolis:!!necropolis,vigil:!!voiceLab,embassy:!!ambush,helios:!!helios,eventide:!!eventide,kite:homefront,tether:!!towRun,approach:breach,
+      quiet:holdRadio,blood:()=>settings.combatBlood!==false,
+      ending:storyEnding,choose(id){profile.progress.ending=id;if(chapter)saveProfile('CHOICE SAVED')},
       ...callbacks
     });
   }

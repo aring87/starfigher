@@ -26,14 +26,12 @@ Controls and rebinding are in FLIGHT MANUAL / CONTROLS. ENCYCLOPEDIA is availabl
 from the main menu, pause, Garage and reward screens. Search DOSE for Delta
 charge, Force Weapons for the colors, and exposure for the weak-spot rule.
 
-NEW SINCE THE LAST PLAYTEST ZIP (v250)
-Story Mode is now sixteen missions, counted 1 to 16. The ten you know were
-rebuilt with new places and dangers, and six new story missions join them. A
-new story starts in Mission 1, Exodus Lane.
-Every spoken line is voiced and captioned, and Kira, Mara and Dr. Sen talk by
-radio in every level. A film plays at departure and after missions 4, 7, 10 and
-13, and at the end; use SKIP SCENE to move on. STORY THEATER, at the lower right
-of the title screen, replays the films and includes the ending.
+NEW SINCE THE LAST PLAYTEST ZIP (v294)
+Story Mode has a whole new story, Last Signal, told over twenty missions with
+new films, voices and paintings. It is dark and bloody. OPTIONS has a COMBAT
+BLOOD switch. Choose NEW GAME to start it; a run saved in the old story still
+opens in the old story. Use SKIP SCENE to move on from a film. Near the end you
+make one choice that decides the ending. Hold the button to choose.
 MISSION SELECT lets you fly any mission again once you have beaten it.
 WHAT CHANGED.txt lists everything.
 

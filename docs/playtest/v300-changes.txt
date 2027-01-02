@@ -1,0 +1,45 @@
+STARFIGHTER: LAST SIGNAL - v300 FRIEND PLAYTEST
+WHAT CHANGED SINCE YOUR v294 BUILD
+
+Close the previous playtest before opening this one. Unzip the entire folder,
+then double-click Starfighter-Playtest-v300.exe. The artwork, music, voices,
+fonts and game files are embedded in the EXE. No installer, account or internet
+is needed. Use the same Windows account on the same computer to retain your
+playtest saves. You can keep your existing pilot or create a separate one.
+
+THIS STORY IS DARK AND BLOODY. People die in it. In OPTIONS you can turn COMBAT
+BLOOD off, which also takes out the sounds of people dying.
+
+A WHOLE NEW STORY: LAST SIGNAL (no spoilers here)
+- Story Mode now has twenty missions. Start a NEW GAME to play it from the
+  beginning. A run you saved in the old story still opens in the old story.
+- Every mission opens with a film, and most end with one. All 559 lines are
+  voiced, with 34 new paintings.
+- Near the end you make one hard choice. Hold the button to choose. There is no
+  timer, and skipping the scene will not choose for you.
+- There are two endings. The game remembers the one you picked.
+- STORYBOARDS on the title screen shows the new paintings. It spoils the story,
+  so finish the game first.
+
+LEVELS
+- Every mission has new animated scenery, lighting and hazards.
+- Mirror Reef, The Bite, Blind Spot and Deadweight are new. Last Signal and Both
+  Engines Out are new versions of the finale.
+- Boss weak spots now sit in the hull and light up when you can hurt them.
+
+BLOOD AND SOUND
+- Enemies and bosses are half flesh, half machine, and now they sound like it
+  when they die.
+- New level and boss songs.
+
+SHIPS
+- Sixteen ship skins to earn from mission goals.
+
+TOUCH SCREENS
+- The picture fills a phone screen, and the screen no longer goes to sleep
+  during flights and story scenes.
+
+PLEASE TELL US
+- Is any voice too quiet or too loud against the music and the fighting?
+- Did the radio talk over something you needed to concentrate on?
+- Was the choice hard? Which one did you pick, and why?

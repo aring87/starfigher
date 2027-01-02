@@ -1,4 +1,4 @@
-/* Wrong Way Home. The opening uses a pauseable film clock with two player cues.
+/* The film screen. Last Signal films play through reel.js. The older ones below run on a pauseable clock with two player cues.
    Opening plates fill a 1400 x 560 frame. Impacts are drawn in camera space. */
 (function(root){
   'use strict';
@@ -237,7 +237,7 @@
       c.globalAlpha=a*.68;c.fillStyle='#050812';c.fillRect(0,0,W,H);
       c.globalAlpha=a;c.textAlign='center';c.shadowColor='#000d';c.shadowBlur=16;
       c.fillStyle='#ffb37c';c.font='700 25px Oxanium';c.fillText('S T A R F I G H T E R     /     L A S T   S I G N A L',700,210);
-      c.font='700 109px Oxanium';c.fillStyle='#fff9ed';c.fillText('WRONG WAY HOME',700,330);
+      c.font='700 109px Oxanium';c.fillStyle='#fff9ed';c.fillText('LAST SIGNAL',700,330);
       c.restore()
     }
     if(t>15.72){c.fillStyle='rgba(5,8,16,'+ease((t-15.72)/.28)+')';c.fillRect(0,0,W,H)}
@@ -332,11 +332,11 @@
   ];
   function create(o){
     const d=document.createElement('dialog'),sfx=o.sfx,score=root.StarfighterScore?.create();
-    d.id='open-wide';d.setAttribute('aria-label','Wrong Way Home · Open Wide');
+    d.id='open-wide';d.setAttribute('aria-label','Last Signal · Exodus Lane');
     d.innerHTML=`
       <div class="ow-frame">
         <div class="ow-top">
-          <div><strong>OPEN WIDE</strong><span>01 / WRONG WAY HOME</span></div>
+          <div><strong>EXODUS LANE</strong><span>01 / LAST SIGNAL</span></div>
           <div class="ow-actions">
             <button data-id="sound">SOUND</button><button data-id="pause">PAUSE</button>
             <button data-id="skip">SKIP TO FLIGHT ›</button><button data-id="exit">MENU</button>
@@ -392,12 +392,42 @@
     const mode=()=>diving?'ending':resumeFight?interlude:'entry';
 
     const mission=approach?14+o.approach.index:tether?13:kite?12:eventide?11:helios?10:embassy?9:vigil?8:necropolis?7:hollow?6:mill?5:crystal?4:trench?3:third?2:o.meridian?1:0;
-    const nextMission=missions[mission+1];
+    const nextMission=missions[mission+1],route=missions[mission][0],script=root.StarfighterLastSignal;
+    // A Last Signal film may borrow a few seconds from any older film until its own picture is painted.
+    const borrowed={};
+    function oldFilm(id){
+      return borrowed[id]||=id===route&&sequence?sequence:id===route&&trench?under(trench):makeFilm(id)
+    }
+    const under=film=>({sheets:mode=>film.sheets(mode==='ending'),draw:(c,mode,t,clock,calm,tools)=>film.draw(c,mode==='ending',t,clock,calm,tools)});
+    function makeFilm(id){
+      const fighter=o.paintFighter;
+      if(id==='opening'){
+        const set=chase?{attack:load('open-wide/Launch-Rail.webp'),payoff:load('open-wide/Clear-Deck.webp'),nine:load('open-wide/Carrier-Nine.webp'),
+          reverse:load('open-wide/Reverse.webp'),rupture:load('../enemies/exodus/Rupture.webp'),ferry:load('exodus/ferry-v314.webp'),
+          mara:load('open-wide/Big-Sis.webp'),fighter,drained:[]}:art,sacks=chase?sacs.map(rupture):holes;
+        const sheets=[set.attack,set.payoff,set.nine,set.mara,set.reverse];
+        return {sheets:()=>sheets,draw(c,mode,t,clock,calm){
+          if(!set.scraps)set.scraps=scraps.map((_,i)=>shard(set.attack,i));
+          scene(c,set,sacks,t,clock,calm,t>=BANK?-1:0)
+        }}
+      }
+      if(id==='meridian'){const panel=load('open-wide/meridian.png');return {sheets:()=>[panel],draw:(c,mode,t,clock,calm)=>meridianPanel(c,panel,mode==='pin',t,clock,calm)}}
+      if(id==='cinder'){
+        const set={panel:load('open-wide/cinder.png'),rail:load('../levels/level-02-cinder-rail.png'),fighter};
+        return {sheets:mode=>[mode==='train'?set.rail:set.panel],draw:(c,mode,t,clock,calm)=>railPanel(c,set,mode,t,clock,calm)}
+      }
+      if(id==='pelagic')return under(root.StarfighterPelagic.film(load,fighter));
+      if(id==='kite')return (o.kite||root.StarfighterHomefront.create()).film(load);
+      const owner={vesper:'Vesper',orchard:'Orchard',hollow:'Hollow',necropolis:'Necropolis',vigil:'VoiceLab',embassy:'Ambush',helios:'Helios',eventide:'Eventide',tether:'Tow'}[id];
+      return owner?root['Starfighter'+owner].film(load,fighter):(root.StarfighterApproach.create(id)||root.StarfighterFinale.create(id)).film(load,fighter)
+    }
+    const reel=script?root.StarfighterReel?.create(o,{c,load,ready,oldFilm,frame}):null;
+    const ending=()=>o.ending?.()||null;
     if(chase){
       const [id,title,label,,headline,summary]=missions[mission],number=String(mission+1).padStart(2,'0');
       d.classList.add('ow-'+id);
-      d.setAttribute('aria-label','Wrong Way Home · '+title);
-      el('.ow-top span').textContent=number+' / WRONG WAY HOME';
+      d.setAttribute('aria-label','Last Signal · '+title);
+      el('.ow-top span').textContent=number+' / LAST SIGNAL';
       btn('next').hidden=!nextMission;
       if(nextMission)btn('next').textContent=String(mission+2).padStart(2,'0')+' / '+nextMission[1].toUpperCase()+' ›';
       btn('replay').textContent='REPLAY MISSION';
@@ -457,7 +487,27 @@
       sequence&&diving?(!lit&&t>=triggerAt?kite?'hook':eventide?'flare':helios?'pulse':embassy?'intercept':vigil?'trace':necropolis?'canopy':mill?'rollers':'scan':''):
       diving?(!lit&&t>=lampAt?'light':!plunge&&t>=secondCue?(trench?'cut':'bank'):''):
       chase?(!resumeFight&&t>=duration()?'pursue':''):!fired&&t>=FIRE?'fire':!bank&&t>=BANK?'bank':'';
+    function reelCaption(){
+      const line=reel.caption(),at=reel.gate(),device=o.device(),key=['reel',paused,device,at?.at,line?.at,reel.choosing].join('/');
+      if(beat===key)return;
+      beat=key;
+      const prompt=paused?'RESUME':at&&!at.choice?(device==='touch'?'TAP':o.label('fire').toUpperCase())+'  /  '+at.label:'';
+      if(!prompt&&document.activeElement===go)canvas.focus({preventScroll:true});
+      go.hidden=!prompt;go.textContent=prompt;d.dataset.cue=at?at.choice?'choice':'go':'';
+      name.textContent=paused?'PAUSED  /  LAST SIGNAL':line?.name||'';
+      copy.textContent=paused?'Resume the scene or skip it.':line?.text||'';
+      d.style.setProperty('--who',line?.color||'#ff997e');
+      const portrait=line&&!paused&&script.portraits()[line.art];
+      face.hidden=!portrait;
+      if(portrait){
+        // The same crop as the radio in flight.
+        const [x,y]=line.face,place=(n,size,view)=>Math.max(0,Math.min(100,(n-view/2)/(size-view)*100))+'%';
+        face.style.backgroundImage='url("'+portrait.src+'")';face.style.backgroundSize='400% auto';
+        face.style.backgroundPosition=place(x,1402,350)+' '+place(y,1122,311)
+      }
+    }
     function subtitle(){
+      if(reel?.on){reelCaption();return}
       const captions=sequence?sequence[mode()]:trench?(diving?trench.ending:trench.entry):third?(diving?dive:resumeFight?press:train):chase?(resumeFight?impact:repair):opening;
       const waiting=gate(),device=o.device(),key=[paused,failed,waiting,device,captions.findLastIndex(line=>line[0]<=t)].join('/');
       if(beat===key)return;
@@ -480,7 +530,7 @@
         waiting==='bank'?(device==='touch'?'TAP':device==='controller'?'STICK':'↑ ↓')+(diving?'  /  DIVE':'  /  BANK INTO TRAFFIC'):'';
       if(!prompt&&document.activeElement===go)canvas.focus({preventScroll:true});
       go.hidden=!prompt;go.textContent=prompt;d.dataset.cue=waiting;
-      name.textContent=failed?'PICTURE OFFLINE':paused?'PAUSED  /  WRONG WAY HOME':waiting==='fire'?'PEREGRINE   /   CANNON READY':speaker;
+      name.textContent=failed?'PICTURE OFFLINE':paused?'PAUSED  /  LAST SIGNAL':waiting==='fire'?'PEREGRINE   /   CANNON READY':speaker;
       copy.textContent=failed?'Storyboard unavailable. Skip to continue.':paused?'Resume the scene or skip it.':
         waiting==='fire'?'Fire down its throat.':text;
       const mara=who==='mara';
@@ -494,12 +544,15 @@
     }
     function music(){
       score?.stop();
+      if(reel?.on)return;
       if(kite&&diving&&t>=2.5&&t<7.5)return;
       if(resumeFight&&!o.muted()&&!paused&&!gate())score?.play(o.audio(),{seconds:duration(),mood:'rise',cue:'hull'},t);
       if(!o.muted()&&fired&&!paused&&!gate())score?.play(o.audio(),{seconds:bank?END-BANK:BANK-FIRE,mood:'rise',cue:'hull'},t-(bank?BANK:FIRE))
     }
     function draw(){
-      subtitle();bar.style.transform='scaleX('+t/duration()+')';
+      subtitle();
+      if(reel?.on){bar.style.transform='scaleX('+reel.progress+')';reel.draw({glow,plate,sparks});return}
+      bar.style.transform='scaleX('+t/duration()+')';
       if(sequence){sequence.draw(c,mode(),t,clock,o.calm(),{glow,plate,sparks,lit,plunge,sent});return}
       if(trench){trench.draw(c,diving,t,clock,o.calm(),{glow,plate,sparks});return}
       if(third){railPanel(c,art,diving?'sea':resumeFight?'press':'train',t,clock,o.calm());return}
@@ -510,11 +563,15 @@
     function launch(){
       if(!d.open)return;
       const next=resumeFight||o.launch;resumeFight=null;diving=false;
-      cancelAnimationFrame(raf);score?.stop();d.close();next()
+      cancelAnimationFrame(raf);score?.stop();reel?.stop();d.close();next()
     }
     function step(now){
       if(!film()||paused||failed)return;
       const dt=last?Math.min(.085,(now-last)/1000):0;last=now;
+      if(reel?.on){
+        if(reel.step(dt)){launch();return}
+        draw();raf=requestAnimationFrame(step);return
+      }
       const sheets=sequence?sequence.sheets(mode()):trench?trench.sheets(diving):chase?[third&&!resumeFight?art.rail:art.panel]:[art.attack,art.payoff,art.nine,art.mara,art.reverse];
       if(!sheets.every(ready)){
         failed=sheets.some(im=>im.complete&&!ready(im));
@@ -561,8 +618,12 @@
       raf=requestAnimationFrame(step)
     }
     function play(){
-      cancelAnimationFrame(raf);score?.stop();
-      if(hollow){
+      cancelAnimationFrame(raf);score?.stop();o.quiet?.();
+      if(reel?.start(script?.film(route,mode(),ending()),script?.voices(route,ending())||[])){
+        el('.ow-top strong').textContent=missions[mission][1].toUpperCase();
+        btn('skip').textContent=mode()==='entry'?'SKIP TO FLIGHT ›':'SKIP SCENE ›';
+        canvas.setAttribute('aria-label','Story film. '+missions[mission][1])
+      }else if(hollow){
         el('.ow-top strong').textContent=diving?'THE NIGHT SHIFT KNOCK':'HOLLOW ENGINE';
         btn('skip').textContent=diving?'SKIP SCENE ›':'SKIP TO FLIGHT ›';
         canvas.setAttribute('aria-label',diving?'Nine blinks free. Other carriers signal from their windows.':'The Peregrine flies straight into Nine’s mouth')
@@ -624,18 +685,19 @@
       btn('pause').textContent='PAUSE';soundText();
       canvas.tabIndex=-1;
       if(!d.open)d.showModal();canvas.focus({preventScroll:true});
-      name.textContent=chase?missions[mission][1].toUpperCase():'KITE STATION';copy.textContent='Loading scene…';face.hidden=go.hidden=true;
+      name.textContent=missions[mission][1].toUpperCase();copy.textContent='Loading scene…';face.hidden=go.hidden=true;
       bar.style.transform='scaleX(0)';raf=requestAnimationFrame(step)
     }
     function pause(){
       if(!film()||failed)return;
       paused=!paused;d.dataset.paused=String(paused);btn('pause').textContent=paused?'RESUME':'PAUSE';
-      last=0;cancelAnimationFrame(raf);subtitle();music();
+      last=0;cancelAnimationFrame(raf);if(reel?.on)reel.pause(paused);subtitle();music();
       if(!paused)raf=requestAnimationFrame(step)
     }
     function act(direction=-1){
       if(failed){launch();return}
       if(paused){pause();return}
+      if(reel?.on){if(reel.act()){last=0;draw()}return}
       if(!gate())return;
       if(diving){
         if(o.approach?.signal){
@@ -669,13 +731,23 @@
     }
     btn('next').onclick=o.onNext||(()=>root.location.assign('?'+nextMission[0]));
     btn('exit').onclick=btn('menu').onclick=menu;btn('pause').onclick=pause;
-    btn('skip').onclick=btn('retry').onclick=launch;btn('replay').onclick=play;
-    btn('sound').onclick=()=>{o.mute();soundText();music();canvas.focus({preventScroll:true})};
+    btn('retry').onclick=launch;btn('replay').onclick=play;
+    btn('skip').onclick=()=>{
+      if(!reel?.on||!reel.skip()){launch();return}
+      if(paused)pause();
+      draw()
+    };
+    btn('sound').onclick=()=>{
+      o.mute();soundText();music();
+      if(reel?.on&&!paused)reel.mute(o.muted());
+      canvas.focus({preventScroll:true})
+    };
     go.onclick=()=>act();
     canvas.onclick=e=>act(e.offsetY>canvas.clientHeight/2?1:-1);
     d.addEventListener('cancel',e=>{e.preventDefault();back()});
     d.addEventListener('keydown',e=>{
       if(!film()||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(reel?.choosing&&!paused&&(!e.target.dataset?.id)&&reel.key(e,o.keys(e.code),true)){e.preventDefault();return}
       if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(e.code))return;
       const keys=o.keys(e.code),up=keys.includes('up'),down=keys.includes('down');
       const action=keys.includes('pause')||e.code==='Escape'?pause:
@@ -683,12 +755,13 @@
         e.code==='KeyR'?play:null;
       if(action){e.preventDefault();if(!e.repeat)action()}
     });
+    d.addEventListener('keyup',e=>{if(reel?.choosing&&reel.key(e,o.keys(e.code),false))e.preventDefault()});
     const suspend=()=>{if(film()&&!paused)pause()};
     root.addEventListener('blur',suspend);
     const hide=()=>{if(document.hidden)suspend()};
     document.addEventListener('visibilitychange',hide);
     function dispose(){
-      cancelAnimationFrame(raf);score?.stop();
+      cancelAnimationFrame(raf);score?.stop();reel?.stop();
       root.removeEventListener('blur',suspend);
       document.removeEventListener('visibilitychange',hide);
       if(d.open)d.close();
@@ -700,6 +773,10 @@
       if(!film())return false;
       if(f.pressed.menuPause||f.pressed.pause||f.pressed.back){back();return true}
       if(paused)return false;
+      if(reel?.on){
+        if(reel.choosing)reel.pad(f);else if(f.pressed.confirm||pressed)act();
+        return 'fly'
+      }
       if(f.pressed.confirm||(o.approach?.signal?pressed:f.fire)||gate()==='bank'&&Math.abs(f.moveY)>.55){act(f.moveY>0?1:-1);return true}
       return 'fly'
     }
@@ -713,6 +790,11 @@
           stats.pods===12?'You towed every pod home. Nine is still in reverse.':
           stats.pods===0?'The shuttles recovered all twelve pods. Nine is still in reverse.':
           'You towed '+stats.pods+'. The shuttles picked up the rest. Nine is still in reverse.'
+      }
+      const words=script?.debrief(route,ending());
+      if(words){
+        el('.ow-report h2').textContent=words[0];
+        el('.ow-report p').textContent=words[1]+(chase?'':stats.pods===12?' You towed every pod home.':stats.pods?' You towed '+stats.pods+' pods. The shuttles picked up the rest.':' The shuttles picked up all twelve pods.')
       }
       report.querySelectorAll('dd').forEach((field,i)=>{
         if(!chase&&i<2){field.textContent=stats[fields[i]]+(i?' / 12':' / 6');return}
@@ -752,7 +834,7 @@
     }
     return {get active(){return d.open},element:d,play,dispose,finish,back,controller,sky,
       dive(finish){resumeFight=finish;diving=true;play()},
-      pin(resume,scene='ambush'){interlude=scene;resumeFight=resume;play();music();if(!o.muted())mill?sfx.impact():sfx.tentacleBreak()}}
+      pin(resume,scene='ambush'){interlude=scene;resumeFight=resume;play();music();if(!reel?.on&&!o.muted())mill?sfx.impact():sfx.tentacleBreak()}}
   }
   root.StarfighterOpenWide={create,exit,radio,missions}
 })(window);

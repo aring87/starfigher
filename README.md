@@ -2,11 +2,15 @@
 
 The Coalition ordered a retreat. You turned around.
 
-In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through sixteen missions, turn their technology against them and get close enough to disrupt the command that drives the hive.
+In this side-scrolling arcade shooter, you’re a Federation test pilot flying the only **Peregrine** with a prototype signal emitter. The **Dark Bestias** have stripped entire colonies of their technology. Fight through twenty missions, turn their technology against them and go after your sister Mara, who was inside Kite Station when they swallowed it.
 
-[Cannon mix in v229](#cannon-mix-in-v229) · [Smoother bosses in v228](#smoother-bosses-in-v228) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](#garage-and-gear) · [Playtest feedback](#playtest-feedback)
+[Cannon mix in v229](#cannon-mix-in-v229) · [Smoother bosses in v228](#smoother-bosses-in-v228) · [Play on Windows](#play-on-windows) · [Update](#update-the-game) · [Sound and music](#sound-and-music) · [Story Theater](#original-story-theater) · [First flight](#first-flight) · [Controls](#controls) · [Flight paths](#flight-paths-and-boss-damage) · [Enemy encounters](#enemy-encounters) · [Garage](PLAYER_GUIDE.md#your-ships-parts) · [Playtest feedback](#playtest-feedback)
 
 ![Starfighter title screen with Story Mode, Rush Mode, Garage and Options](docs/screenshots/v216/title-screen.jpg)
+
+## Last Signal, the new story in v300
+
+Story Mode tells a new story over twenty missions. Every mission has a film and talk over the radio, with 559 voiced lines and 34 new paintings. Near the end you make one choice, and it decides which of two endings you see. The story is dark and bloody. **Options → Combat Blood** takes out the blood and the sounds of people dying. [How the story works](PLAYER_GUIDE.md#the-story-last-signal).
 
 ## Cannon mix in v229
 
@@ -152,7 +156,9 @@ The sound pack contains **56 ElevenLabs prompts and 36 Suno prompts**, including
 
 The title uses **Space Blaster**. The game shuffles 17 sector tracks, 14 Apex tracks and six epic tracks independently. Music continues through recovery. At an Apex arrival, the previous theme fades down for 4.2 seconds and the next fades in over 0.65 seconds.
 
-## Story Theater
+## Original Story Theater
+
+These scenes belong to the story told before v300.
 
 Three knocks meant “You awake?” When they were children, Kira’s sister Mara always answered with two. Five years have gone by since the last reply from Kite Station.
 
@@ -168,7 +174,7 @@ With the game server running, [open Story Theater](http://127.0.0.1:8765/?v=216&
 | --- | --- |
 | ![Five campaign scenes with Mara at Kite Station](docs/screenshots/v214/theater.jpg) | ![The sisters’ radio code and the night the station fell](docs/screenshots/v214/storyboards.jpg) |
 
-In **Story Mode**, the prologue plays at departure. Scenes follow Missions 4, 7, 10, 13 and 15. The game waits for the pilot at three moments. Press the gold button to act, or **Skip scene** to continue. [See the playback controls](PLAYER_GUIDE.md#story-theater).
+In a run saved before v300, the prologue plays at departure. Scenes follow Missions 4, 7, 10, 13 and 15. The game waits for the pilot at three moments. Press the gold button to act, or **Skip scene** to continue. [See the playback controls](PLAYER_GUIDE.md#original-story-theater).
 
 | [The retreat order](docs/screenshots/v214/pilot.jpg) | [Shattered Meridian transmission](docs/screenshots/v215/launch.jpg) |
 | --- | --- |
@@ -178,7 +184,7 @@ In **Story Mode**, the prologue plays at departure. Scenes follow Missions 4, 7,
 
 When the outer colonies of the Federation of Planets went dark, the first ships sent to reach them carried ambassadors. The Dark Bestias attacked every one. In the Triangulam galaxy, Coalition scientists found something in the interference that followed each attack. They could hear the hive giving orders.
 
-Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Each sector opens with a short radio message. In Missions 8, 11 and 12 you hear Mara herself, and the last boss fight has its own voiced lines. Pausing stops the voice and resuming picks it up again. The **SFX** slider sets how loud the voices are. The emitter fires automatically after the last Story fight.
+Choose **Story Mode → New Game → Read Story** for the five illustrated entries in the flight archive, or open **Encyclopedia → Story** at any time from the menu. Closing the story returns you to your briefing without committing to a new run. Kira, Mara and Dr. Sen talk by radio during every mission. Pausing stops the voice and resuming picks it up again. The **SFX** slider sets how loud the voices are. The emitter fires automatically after the last Story fight.
 
 | [Your briefing](docs/screenshots/v215/briefing.jpg) | [The war so far](PLAYER_GUIDE.md#the-war-so-far) |
 | --- | --- |
@@ -190,7 +196,7 @@ Choose **Story Mode → New Game → Fly First Flight** to learn the controls on
 
 | Mode | What you'll fly |
 | --- | --- |
-| **Story Mode** | Sixteen missions, counted in story order. In ten of them you fight through the approach, defeat an elite, choose a recovery option and face the sector's apex boss. The other six tell more of the story in their own way. Clear a mission to fly it again from **Mission Select**. |
+| **Story Mode** | Twenty missions, counted in story order. In ten of them you fight through the approach, defeat an elite, choose a recovery option and face the sector's apex boss. The other ten tell more of the story in their own way. Clear a mission to fly it again from **Mission Select**. |
 | **Rush Mode** | Fight the ten apex bosses back to back. Start with a powered-up fighter and pick a perk between victories. |
 
 | Shattered Meridian · Mission 2 | Redlash · First apex |

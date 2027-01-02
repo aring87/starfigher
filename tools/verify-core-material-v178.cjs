@@ -31,11 +31,14 @@ const frozen=value=>{if(value&&typeof value==='object'){Object.values(value).for
 check('native pixel selection, palette generation, cache limits and approved Bloodstar painter remain identical',()=>{
  // The one allowed difference: a tablet keeps the 96 px color sample in memory, so reading it does not wait for the graphics chip. Same pixels.
  const TABLET="touchAPI?.light?view.getContext('2d',{willReadFrequently:true}):view.getContext('2d')";assert.equal(source.split(TABLET).length,2);
+ // v300.10/11: weak spots set into a hull seam ask for their own inlay with `surface`. Without it the palette is unchanged.
+ const INLAY='    if(options.surface)return miniInlayPalette(data,width,height,weights,options);\n';assert.equal(source.replace(/\r\n/g,'\n').split(INLAY).length,2);
+ const INLAY_KEY="+(options.surface&&options.miniType<10?'/inlay/'+options.seed:'')";assert.equal(source.split(INLAY_KEY).length,2);
  for(const[start,end]of[
   ['  function buildNativeSocketPalette(','  const nativePaletteCache='],
   ['  const nativePaletteCache=','  const materialEmissionBuffer='],
   ['  const boundedMaterialSamples=','  // Physical violet claw organs']
- ])assert.equal(span(source,start,end).replace(/\r\n/g,'\n').replace(TABLET,"view.getContext('2d')"),span(baseline,start,end).replace(/\r\n/g,'\n'),start);
+ ])assert.equal(span(source,start,end).replace(/\r\n/g,'\n').replace(TABLET,"view.getContext('2d')").replace(INLAY,'').replace(INLAY_KEY,''),span(baseline,start,end).replace(/\r\n/g,'\n'),start);
  assert.equal(a.nativePaletteLimit,256);return{cacheLimit:256,additionalPaletteLayers:0};
 });
 check('closed, opening and exposed cores have distinct bounded light levels',()=>{
@@ -95,25 +98,27 @@ function cropPixels(sample){
  return{file,w,h,pixels,options:sample.options};
 }
 check('real source PNG crops retain every palette byte, selected-texel boundary and original alpha across states',()=>{
- let decoded=0,texels=0,selected=0;
+ let decoded=0,texels=0,selected=0,inlays=0;
  for(const row of crops){
   const patch=cropPixels(row.sample);assert.ok(patch,row.name+' source crop must resolve');const before=patch.pixels.slice(),layers=a.buildNativeSocketPalette(patch.pixels,patch.w,patch.h,patch.options),prior=oldPalette(patch.pixels,patch.w,patch.h,patch.options);
+  // A seam inlay is its own painting (v300.10/11). Take `surface` away and its palette must still match the frozen one; the alpha rules below apply to the real inlay.
+  const same=patch.options.surface?a.buildNativeSocketPalette(patch.pixels,patch.w,patch.h,{...patch.options,surface:undefined}):layers;if(patch.options.surface)inlays++;
   assert.deepEqual(patch.pixels,before,row.name+' source immutable');
-  for(const key of['weights','sealed','hot','emission'])assert.deepEqual(Buffer.from(layers[key].buffer,layers[key].byteOffset,layers[key].byteLength),Buffer.from(prior[key].buffer,prior[key].byteOffset,prior[key].byteLength),row.name+' '+key+' byte identical');
+  for(const key of['weights','sealed','hot','emission'])assert.deepEqual(Buffer.from(same[key].buffer,same[key].byteOffset,same[key].byteLength),Buffer.from(prior[key].buffer,prior[key].byteOffset,prior[key].byteLength),row.name+' '+key+' byte identical');
   for(let p=0;p<patch.w*patch.h;p++){
    const i=p*4;texels++;if(layers.weights[p])selected++;
-   for(const key of['sealed','hot','emission']){assert.ok(layers[key][i+3]<=patch.pixels[i+3]);if(!layers.weights[p])assert.equal(layers[key][i+3],0);}
+   for(const key of['sealed','hot','emission']){assert.ok(layers[key][i+3]<=patch.pixels[i+3]);if(!layers.weights[p]&&!patch.options.surface)assert.equal(layers[key][i+3],0);}
    // CSS brightness/saturation/hue/contrast do not alter alpha. The painter
    // finishes source-atop, so the existing body alpha remains the exact output
    // alpha even where several source-selected material layers overlap.
    for(const options of[{sealed:true,health:1},{sealed:true,health:.2,pressure:1},{health:.2,energy:.4},{health:.2,energy:.93,highlight:true}]){
     const material=state(options),sa=layers.sealed[i+3]/255*material.sealedAlpha,ha=layers.hot[i+3]/255*material.hotAlpha,ea=layers.emission[i+3]/255*material.emissionAlpha,overlay=1-(1-sa)*(1-ha)*(1-ea),da=patch.pixels[i+3]/255,out=overlay*da+(1-overlay)*da;
-    assert.ok(Math.abs(out-da)<1e-12);if(!layers.weights[p])assert.equal(overlay,0);
+    assert.ok(Math.abs(out-da)<1e-12);if(!layers.weights[p]&&!patch.options.surface)assert.equal(overlay,0);
    }
   }
   decoded++;game.harness.pngMaterialPixels.clear();
  }
- assert.equal(decoded,36);assert.ok(selected>0);return{realCrops:decoded,texels,selected};
+ assert.equal(decoded,36);assert.ok(selected>0);return{realCrops:decoded,seamInlays:inlays,texels,selected};
 });
 const passed=results.filter(row=>row.passed).length,failed=results.length-passed,report={source:path.relative(root,sourcePath),sourceSha256:crypto.createHash('sha256').update(source).digest('hex'),baselineSha256:crypto.createHash('sha256').update(baseline).digest('hex'),passed,failed,results,limits:'Actual helpers/call sites with mock Canvas traces, real independently decoded PNG texels and compositing algebra. Does not emulate GPU filters, antialiased raster boundaries, visual contrast or animation appeal. Approved Bloodstar painter unchanged; it already has persistent local damage cracks.'};
 fs.writeFileSync(path.join(root,'artifacts/core-material-v178-verification.json'),JSON.stringify(report,null,2)+'\n');console.log(`${passed} native core-material checks passed, ${failed} failed`);if(failed)process.exitCode=1;

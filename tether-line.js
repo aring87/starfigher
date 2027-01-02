@@ -28,7 +28,7 @@
   const labels={satellites:'DEAD SHIELD SATELLITES',cableice:'ICE OFF THE CABLE',squall:'THE LAST WIND',whip:'THE CABLE MOVES',static:'STATIC BETWEEN SHIPS',reach:'REACHING THREADS',heartring:'HEARTBEAT'};
   const stage={
     story:'tether',id:114,name:'TETHER LINE',sector:'THE WAY UP',art:'assets/story/hive.png',speaker:'visor',
-    lanes:[.5,.36,.64],formation:[-60,38,-22,59],briefing:'Follow her cable to Beacon Zero.',hazard:'none',hazardLabel:'HER CABLE',
+    lanes:[.5,.36,.64],formation:[-60,38,-22,59],briefing:'Ride the harpoon up to the Conductor.',hazard:'none',hazardLabel:'HER CABLE',
     sky:['#050b1f','#120f38','#3a1748'],accent:'#ff9ad0',accent2:'#8fc8ff',silhouette:'#05040d',enemyStyle:'ghost',scroll:1,
     zones:[
       {id:'sky',name:'ABOVE KITE',note:'HOME IS GETTING SMALL.',scene:'sky',wild:['satellites','cableice','squall'],labels,layers:[]},

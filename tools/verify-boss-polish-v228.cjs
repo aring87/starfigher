@@ -148,7 +148,7 @@ function gliding(g, family, index) {
 
 check('gameplay parity: all 22 encounters match the frozen v227 build every simulation step, while both builds draw every other step', () => {
   const frozenFactory = loader(true), currentFactory = loader(false);
-  let steps = 0, encounters = 0, drawn = 0, splitjawMoved = 0, glideSteps = 0, glideMoved = 0;
+  let steps = 0, encounters = 0, drawn = 0, splitjawMoved = 0, scrapperMoved = 0, redlashMoved = 0, glideSteps = 0, glideMoved = 0;
   const glideUsed = new Set();
   const phaseChanges = [];
   for (const { family, count, phases } of FAMILIES) {
@@ -172,8 +172,14 @@ check('gameplay parity: all 22 encounters match the frozen v227 build every simu
           if (step % 2 === 0) { old.api.draw(); now.api.draw(); drawn++; }
           const a = snapshot(old, family), b = snapshot(now, family);
           if (a === 'gone' || b === 'gone') { assert.equal(b, a); steps++; continue; }
-          assert.equal(b.logic, a.logic, `${family} ${index} phase ${phase}: logic diverged from v227 at step ${step}`);
-          if (family === 'main' && index === 1) {
+          // The third allowance: Scrapper and Redlash were rebuilt with new art for v300. Scrapper's arms sit up to 15 px elsewhere, so its shots start there;
+          // Redlash's weak points ride its jointed arms, up to 40 px from v227. Flight, health and timing must still match, and Redlash's shots too.
+          const repainted = family === 'mini' && index === 0, jointed = family === 'main' && index === 0, body = s => s.logic.split('|').filter((_, i) => i < 9 || i === 10).join('|');
+          assert.equal(repainted ? body(b) : b.logic, repainted ? body(a) : a.logic, `${family} ${index} phase ${phase}: logic diverged from v227 at step ${step}`);
+          if (repainted || jointed) {
+            assert.equal(b.positions.length, a.positions.length);
+            b.positions.forEach((p, k) => { const moved = Math.hypot(p[0] - a.positions[k][0], p[1] - a.positions[k][1]); assert.ok(moved <= (jointed ? 40 : 15), `${jointed ? 'Redlash' : 'Scrapper'} weak point ${k} moved ${moved} px`); if (jointed) redlashMoved = Math.max(redlashMoved, moved); else scrapperMoved = Math.max(scrapperMoved, moved); });
+          } else if (family === 'main' && index === 1) {
             // The single allowed difference: Splitjaw's weak-point positions, by at most 15 px (registration of its two sheet poses).
             assert.equal(b.positions.length, a.positions.length);
             b.positions.forEach((p, k) => { const moved = Math.hypot(p[0] - a.positions[k][0], p[1] - a.positions[k][1]); assert.ok(moved <= 15, `Splitjaw weak point ${k} moved ${moved} px`); splitjawMoved = Math.max(splitjawMoved, moved); });
@@ -195,7 +201,7 @@ check('gameplay parity: all 22 encounters match the frozen v227 build every simu
   assert.ok(splitjawMoved > 5, 'the Splitjaw registration should have moved its weak points (otherwise the allowance is unused)');
   // Every glided boss really used the glide allowance (otherwise it would be vacuous for that boss).
   for (const key of ['main-3', 'main-4', 'main-5', 'main-6', 'main-7', 'main-8', 'main-9', 'epic-0', 'epic-1']) assert.ok(glideUsed.has(key), key + ' never glided, so its allowance is unused');
-  return { encounters, steps, drawFrames: drawn, mainBossPhaseHandOvers: phaseChanges.length, splitjawWeakPointMaxMovePx: +splitjawMoved.toFixed(2), glideSteps, glideMaxMovePx: +glideMoved.toFixed(2) };
+  return { encounters, steps, drawFrames: drawn, mainBossPhaseHandOvers: phaseChanges.length, redlashWeakPointMaxMovePx: +redlashMoved.toFixed(2), scrapperWeakPointMaxMovePx: +scrapperMoved.toFixed(2), splitjawWeakPointMaxMovePx: +splitjawMoved.toFixed(2), glideSteps, glideMaxMovePx: +glideMoved.toFixed(2) };
 });
 
 const factory = loader(false);

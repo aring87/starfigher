@@ -2,7 +2,7 @@
 
 This is the whole story in plain words. The lighthouse is gone. It keeps Kira and Mara, the stolen monster, Mara turning into a machine, and the choice at the end. It uses the same 20 missions and bosses that are in the game now.
 
-The spoken lines here are samples, so you can hear the tone. The full script is in script.md, and every line of it is recorded in the voices folder. None of it is in the game yet.
+The spoken lines here are samples, so you can hear the tone. The full script is in script.md, and every line of it is recorded in the voices folder. Story Mode has played all of it since version 300 (January 1, 2027).
 
 ## The story in one minute
 

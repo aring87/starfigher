@@ -4,9 +4,11 @@
 // A reproducible, imperfect pilot. Real movement, weapons, collisions and hull.
 // Default runs are independent. Practice uses Delta, weak points and three retries.
 // Campaign uses one pilot and requires a valid checkpoint after each debrief.
+// --radio lists the calls a mission never had time to say. --burn flies the second ending.
 const {game}=require('./open-wide-fixture.cjs');
 const campaign=process.argv.includes('--campaign');
 const practice=campaign||process.argv.includes('--practice');
+const listen=process.argv.includes('--radio'),ending=process.argv.includes('--burn')?'burn':'order';
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function steer(a,level){
   const p=a.player,s=a.story,b=a.boss||a.miniBoss,o=s?.target;
@@ -134,7 +136,8 @@ function fly(level,seed,session){
   else run.film.onNext();
   if(a.chapter!==row)throw Error('Wrong chapter for '+row.route);
   run.film.launch();
-  const log=[],hits=[],hz=60;
+  const log=[],hits=[],said=new Map(),hz=60;
+  a.profile.progress.ending=ending;
   let fire=true,retries=0,seconds=0;
   for(let i=0;i<(practice?420:255)*hz;i++){
     if(a.state==='gameover'&&practice&&retries<(campaign?6:3)){
@@ -151,12 +154,18 @@ function fly(level,seed,session){
       if(level===20?s.age>8&&s.age<8.2:i%11<4)a.keys.add('KeyZ');else a.keys.delete('KeyZ')
     }else if(i%11===0){a.keys.delete('KeyZ');if(fire)a.releaseCharge()}
     a.update(1/hz);
+    if(a.line&&!said.has(a.line.voice))said.set(a.line.voice,Math.round(seconds));
     if(i%hz===0&&practice){a.draw();a.hud()}
     if(p.hp<life||p.shield<shield)hits.push(Math.round(i/hz)+(p.hp<life?':'+(a.cause?.label||'hull'):'s'));
     for(const k of ['resume','dive'])if(run.film[k]){const cb=run.film[k];delete run.film[k];cb()}
   }
   const result=a.state==='playing'?'timeout':a.state;
   console.log([level,row.route,result,Math.round(seconds),a.kills,a.story?.count??'-',log.slice(-6).map(x=>x.join(':')).join(','),hits.join(','),retries].join('\t'));
+  if(listen){
+    const late=a.radioCalls().filter(call=>!call.sound&&!said.has(call.voice));
+    console.log('  said '+said.size+(late.length?', not said: '+late.map(call=>call.voice.slice(3)+' '+call.on).join(', '):''));
+    if(process.argv.includes('--times'))console.log('  '+[...said].map(([voice,at])=>voice.slice(3)+'@'+at).join(' '))
+  }
   if(session){
     if(result!=='complete')throw Error('Campaign stopped at '+row.title);
     if(level<20&&(!a.checkpointValid()||a.profile.checkpoint.chapter!==a.chapters[level].route))throw Error('Bad checkpoint after '+row.title);

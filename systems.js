@@ -25,6 +25,7 @@
     ['collision-guide', 'collisionGuide', 'starfighterCollisionGuide']
   ]) {
     const input = document.getElementById(id);
+    if (!input) continue;
     input.checked = preferences[key];
     input.addEventListener('change', () => {
       preferences[key] = input.checked;

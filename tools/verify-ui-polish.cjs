@@ -66,7 +66,7 @@ test('the staggers cover every real child of their containers, and only `backwar
     const start = html.indexOf(openTag); assert.ok(start >= 0, openTag); let i = html.indexOf('>', start) + 1, depth = 0, count = 0; const tag = /<(\/?)([a-z][\w-]*)\b[^>]*?(\/?)>/gi; tag.lastIndex = i;
     for (let m; (m = tag.exec(html));) { if (m[1]) { if (depth === 0) break; depth--; } else if (!m[3] && !selfClosing.test(m[2])) { if (depth === 0) count++; depth++; } else if (depth === 0) count++; }
     return count; };
-  assert.equal(children('<div class="menu-identity">'), 8, 'The menu stagger lists 8 items'); assert.equal(children('<div class="briefing-content">'), 9, 'The briefing stagger lists 9 items');
+  assert.equal(children('<div class="menu-identity">'), 8, 'The menu stagger lists 8 items'); assert.equal(children('<div class="briefing-content">'), 10, 'The briefing stagger lists 10 items');
   assert.equal(children('<section id="gameover"'), 10, 'The loss screen stagger lists 10 items'); assert.equal(children('<section id="run-complete"'), 6, 'The flight report staggers subtitle, title, transmission, stats, parts and actions');
   assert.ok(!/animation:[^;}]*\b(both|forwards)\b/.test(polish), 'No forwards fill'); const declared = [...polish.matchAll(/animation:(ui\w+)([^;}]*)/g)]; assert.equal(declared.length, 6, 'Fade, two rise groups, slide, dialog and backdrop fade'); for (const [, name, rest] of declared) assert.ok(/\bbackwards$/.test(rest.trim()), `${name} uses a backwards fill`);
   assert.match(polish, /\.loot-guide-card \{ transition:transform \.18s ease,box-shadow \.18s ease; \}/); assert.match(polish, /\.loot-guide-card:hover \{ transform:translateY/);
@@ -89,12 +89,19 @@ test('press feedback exists for the primary buttons and mode cards and never fir
 test('the shipped page points at this stylesheet version', () => {
   const files=['style.css','levels.js','biomes.js','kite-station.js','tether-line.js','long-vigil.js','silent-embassy.js','exodus-lane.js','game.js','encounter-tactics.js','field-guide.js','field-guide.css','combat-loss.js',
     'flight-recorder.js','run-progression.js','run-rewards-ui.css','run-rewards-ui.js','assets/story/theater.css','assets/story/scenes.js','assets/story/score.js','assets/story/last-flight.js','assets/story/theater.js'];
-  const release=html.match(/src="game\.js\?v=(\d+)"/)?.[1];
+  const release=html.match(/src="game\.js\?v=(\d+)(?:\.\d+)?"/)?.[1];
   assert.ok(Number(release)>=216,'Use the release that includes the flight recorder');
-  for(const page of [html,fs.readFileSync(path.join(root,'flight-school.html'),'utf8')]){
-    const tags=new Map([...page.matchAll(/(?:src|href)="([^"?]+\.(?:js|css))\?v=(\d+)"/g)].map(m=>[m[1],m[2]]));
-    for(const file of files)assert.equal(tags.get(file),release,file+' must ship with the current release');
-  }
+  // Since v300 each file carries its own tag. A file both pages use must carry the same one, or Flight School would show an older copy.
+  const tagsOf=page=>new Map([...page.matchAll(/(?:src|href)="([^"?]+\.(?:js|css))(?:\?v=([\w.-]+))?"/g)].map(m=>[m[1],m[2]]));
+  const main=tagsOf(html),school=tagsOf(fs.readFileSync(path.join(root,'flight-school.html'),'utf8'));
+  for(const file of files)assert.ok(main.get(file),file+' needs a version tag');
+  for(const[file,tag]of school)if(main.has(file))assert.equal(tag,main.get(file),file+' must be the same version on both pages');
+});
+
+test('the game and Flight School both have every switch the options code looks for', () => {
+  const ids=[...fs.readFileSync(path.join(root,'systems.js'),'utf8').matchAll(/\['([\w-]+)', '\w+', 'starfighter\w+'\]/g)].map(m=>m[1]);
+  assert.ok(ids.length>=4&&ids.includes('combat-blood'));
+  for(const page of ['index.html','flight-school.html']){const text=fs.readFileSync(path.join(root,page),'utf8');for(const id of ids)assert.ok(text.includes(`id="${id}"`),page+' needs '+id)}
 });
 
 (async () => {

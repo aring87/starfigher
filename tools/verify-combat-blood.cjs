@@ -74,7 +74,7 @@ for(const mini of [true,false]){
 }
 {
   const g=game('?opening&redlash');g.film.launch();const a=g.api;
-  for(let i=0;i<1800&&a.story.reach?.mode!=='hold';i++)step(a,1);
+  for(let i=0;i<2700&&a.story.reach?.mode!=='hold';i++)step(a,1);
   const r=a.story.reach;assert.equal(r.mode,'hold');
   const [x,y]=a.story.art.armAt(r,.5);
   a.shots.push({x,y,vx:0,vy:0,r:5,d:12,life:1,pierce:0});

@@ -176,7 +176,7 @@
           if(turn===guides.length){enter('reel');act.clear()}
         }
       }else if(phase==='reel'){
-        if(age>=3.2){phase='done';return true}
+        if(age>=3.2&&(!act.talking?.()||age>17)){phase='done';return true}
       }
       return false
     }

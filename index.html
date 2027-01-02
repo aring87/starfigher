@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>Starfighter: Last Signal</title>
   <link rel="preload" as="image" href="assets/menu/menu-key-art.png" />
-  <link rel="stylesheet" href="style.css?v=301" />
+  <link rel="stylesheet" href="style.css?v=303" />
   <link rel="stylesheet" href="field-guide.css?v=300" />
   <link rel="stylesheet" href="controls-ui.css?v=187" />
   <link rel="stylesheet" href="run-rewards-ui.css?v=300" />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="touch-controls.css?v=306" />
   <link rel="stylesheet" href="garage-build.css?v=187" />
   <link rel="stylesheet" href="assets/story/theater.css?v=300" />
-  <link rel="stylesheet" href="assets/story/open-wide/open-wide.css?v=16" />
+  <link rel="stylesheet" href="assets/story/open-wide/open-wide.css?v=18" />
   <link rel="stylesheet" href="ship-skins.css?v=300.13" />
 </head>
 <body>
@@ -28,17 +28,17 @@
     <canvas id="game" width="960" height="540" tabindex="0" aria-label="Starfighter: Last Signal game canvas. WASD to move, Z to fire, Shift for precision flight, Escape to pause."></canvas>
 
     <section id="menu" class="panel screen active">
-      <div class="menu-topline"><span class="signal-status">SIGNAL ONLINE<span id="release-number"></span></span><div class="menu-top-actions"><span id="menu-progress">0 / 20 MISSIONS CLEARED</span><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
+      <div class="menu-topline"><span class="signal-status">SIGNAL ONLINE<span id="release-number"></span></span><div class="menu-top-actions"><span id="menu-progress">0 / 20 MISSIONS CLEARED</span><button id="boards-btn" class="secondary profile-menu-button" aria-haspopup="dialog">STORYBOARDS</button><button id="profiles-menu-btn" class="secondary profile-menu-button">PROFILES</button></div></div>
       <div class="menu-command">
         <div class="menu-identity">
           <p class="eyebrow">ONE FIGHTER. ONE LAST TRANSMISSION.</p>
           <h1>STARFIGHTER<br><span>LAST SIGNAL</span></h1>
           <p class="tagline">The order was to retreat. You turned around.</p>
           <div class="mode-picker" role="group" aria-label="Choose a game mode">
-            <button id="story-mode-btn" class="mode-card story-mode-card" aria-pressed="true"><span class="mode-number" aria-hidden="true">01</span><b>STORY MODE</b><small>WRONG WAY HOME · 20 MISSIONS</small></button>
+            <button id="story-mode-btn" class="mode-card story-mode-card" aria-pressed="true"><span class="mode-number" aria-hidden="true">01</span><b>STORY MODE</b><small>LAST SIGNAL · 20 MISSIONS</small></button>
             <button id="rush-mode-btn" class="mode-card rush-mode-card" aria-pressed="false"><span class="mode-number" aria-hidden="true">02</span><b>RUSH MODE</b><small>TEN APEX ENCOUNTERS</small></button>
           </div>
-          <p id="mode-summary" class="mode-summary">Cut the convoy loose, steal a city and outrun Beacon Zero.</p>
+          <p id="mode-summary" class="mode-summary">Everyone is running. Turn back, steal a monster and go after your sister.</p>
           <div class="menu-launch-actions"><button id="start-btn" class="primary launch-command">NEW GAME <span aria-hidden="true">↗</span></button><button id="load-game-btn" class="load-command" disabled>LOAD GAME</button></div>
           <p id="continue-summary" class="continue-summary" aria-live="polite">No checkpoint saved. Start a new run.</p>
           <div class="menu-navigation">
@@ -428,20 +428,20 @@
       </div>
     </dialog>
   </main>
-  <script src="levels.js?v=328"></script>
+  <script src="levels.js?v=329"></script>
   <script src="biomes.js?v=328"></script>
   <script src="kite-station.js?v=331"></script>
-  <script src="tether-line.js?v=331"></script>
+  <script src="tether-line.js?v=332"></script>
   <script src="long-vigil.js?v=331"></script>
   <script src="silent-embassy.js?v=331"></script>
-  <script src="assets/story/open-wide/finale.js?v=3"></script>
-  <script src="assets/story/open-wide/approach.js?v=3"></script>
+  <script src="assets/story/open-wide/finale.js?v=5"></script>
+  <script src="assets/story/open-wide/approach.js?v=5"></script>
   <script src="assets/story/open-wide/tether.js?v=2"></script>
   <script src="assets/story/open-wide/kite.js?v=2"></script>
-  <script src="assets/story/open-wide/eventide.js?v=3"></script>
+  <script src="assets/story/open-wide/eventide.js?v=4"></script>
   <script src="assets/story/open-wide/helios.js?v=2"></script>
   <script src="assets/story/open-wide/embassy.js?v=2"></script>
-  <script src="assets/story/open-wide/vigil.js?v=3"></script>
+  <script src="assets/story/open-wide/vigil.js?v=4"></script>
   <script src="assets/story/open-wide/necropolis.js?v=3"></script>
   <script src="assets/story/open-wide/hollow.js?v=3"></script>
   <script src="assets/story/open-wide/orchard.js?v=2"></script>
@@ -449,11 +449,14 @@
   <script src="assets/story/open-wide/pelagic.js?v=5"></script>
   <script src="assets/story/open-wide/cinder.js?v=5"></script>
   <script src="assets/story/open-wide/meridian.js?v=3"></script>
-  <script src="assets/story/open-wide/open-wide.js?v=19"></script>
+  <script src="assets/story/last-signal-lines.js?v=1"></script>
+  <script src="assets/story/last-signal.js?v=2"></script>
+  <script src="assets/story/open-wide/reel.js?v=7"></script>
+  <script src="assets/story/open-wide/open-wide.js?v=21"></script>
   <script src="assets/enemies/exodus/joints.js?v=2"></script>
   <script src="exodus-bestias.js?v=11"></script>
   <script src="exodus-lane.js?v=330"></script>
-  <script src="systems.js?v=3"></script>
+  <script src="systems.js?v=4"></script>
   <script src="assets/destruction/manifest.js?v=187"></script>
   <script src="assets/destruction/joint-caps.js?v=187"></script>
   <script src="destruction.js?v=300"></script>
@@ -477,7 +480,7 @@
   <script src="pod-parts.js?v=300"></script>
   <script src="hull-parts.js?v=300"></script>
   <script src="garage-parts.js?v=300"></script>
-  <script src="field-guide.js?v=302"></script>
+  <script src="field-guide.js?v=303"></script>
   <script src="core-exposure.js?v=187"></script>
   <script src="beam-weapon.js?v=187"></script>
   <script src="assets/story/scenes.js?v=329"></script>
@@ -485,6 +488,7 @@
   <script src="assets/story/last-flight.js?v=329"></script>
   <script src="assets/story/theater.js?v=313"></script>
   <script src="flight-recorder.js?v=300"></script>
-  <script src="game.js?v=300.67"></script>
+  <dialog id="boards-dialog" aria-label="Last Signal storyboards"></dialog>
+  <script src="game.js?v=300.70"></script>
 </body>
 </html>

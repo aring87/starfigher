@@ -111,7 +111,7 @@ test('Tether Line loads its orbital artwork once and only requests the old plane
   assert.ok(!images.has(base+'ball.webp')&&!images.has(base+'limb.webp'));
   images.get(base+'kite-v327.webp').onerror();
   assert.ok(images.has(base+'ball.webp')&&images.has(base+'limb.webp'));
-  for(const page of ['index.html','flight-school.html'])assert.match(read(page),/tether-line\.js\?v=331/);
+  for(const page of ['index.html','flight-school.html'])assert.match(read(page),/tether-line\.js\?v=33[1-9]/);
 });
 test('satellite and ice variants use separate frames without changing debris geometry',()=>{
   const calls=[],box={Image:class{set src(path){this.complete=true;this.naturalWidth=560;this.path=path}}};

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Last Signal · Storyboards</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/story/last-signal/player.css">
+  <script defer src="assets/story/last-signal/boards.js"></script>
+  <script defer src="assets/story/last-signal/player.js"></script>
+</head>
+<body>
+  <header>
+    <strong><svg viewBox="0 0 32 24" aria-hidden="true"><path d="m1 20 15-17 15 17-11-4-4 6-4-6z" fill="currentColor"/></svg> Last Signal <span> / Storyboards</span></strong>
+    <button id="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg> All boards</button>
+    <button id="exit" title="Return to game (Esc)" aria-label="Return to game"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </header>
+  <main>
+    <div id="heading"><span id="mission"></span><h1></h1><b id="count"></b></div>
+    <button id="stage" aria-label="Toggle artwork only" title="Tap to show just the painting"><img alt="" id="art"></button>
+    <div id="caption" aria-live="polite"><b id="speaker"></b><span id="words"></span></div>
+    <div id="decision" hidden><button id="first">Let Mara free the cities</button><button id="second">Burn out the machine</button></div>
+  </main>
+  <footer>
+    <div id="track"></div>
+    <nav>
+      <button id="previous" aria-label="Previous board"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="play">▶ Play</button>
+      <button id="next" aria-label="Next board"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="again" hidden>Other ending</button>
+      <button id="mute" aria-pressed="false">Sound on</button>
+      <button id="cc" aria-label="Captions" aria-pressed="true">CC</button>
+      <button id="expand" aria-label="Artwork only"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </nav>
+  </footer>
+  <dialog id="library" aria-label="All storyboards"><header><strong>All 34 boards</strong><button id="close">Close</button></header><section></section></dialog>
+</body>
+</html>

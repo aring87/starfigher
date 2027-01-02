@@ -471,6 +471,9 @@ canvas:focus { outline:0; }
 #menu { --menu-art:url('assets/menu/menu-key-art.png'); padding:7% 5.5% 10.5%; background-color:#050611; backdrop-filter:none; overflow:hidden; }
 #menu .menu-topline { left:5.5%; right:5.5%; top:4.5%; padding-bottom:.85cqw; font-size:clamp(.55rem,.72cqw,.9rem); text-shadow:0 1px 5px #000,0 0 12px #000; }
 .menu-top-actions { display:flex; align-items:center; gap:1.5cqw; min-width:0; }
+#menu #boards-btn { color:#ffbd7d; }
+#boards-dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#060914; }
+#boards-dialog iframe { display:block; width:100%; height:100%; border:0; }
 #menu-progress { color:#b6cad9; font-size:clamp(.5rem,.65cqw,.8rem); letter-spacing:.1em; white-space:nowrap; }
 #menu .menu-top-actions .profile-menu-button { margin:0; padding:.3cqw 0; font-size:clamp(.55rem,.7cqw,.85rem); color:#b2d9e2; max-width:25cqw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #menu .menu-command { display:block; }
@@ -1169,7 +1172,7 @@ html[data-ui-text="large"] .first-flight-copy { font-size:clamp(17px,1.65cqw,22p
 .mission-briefing-screen.active .briefing-content > :nth-child(6) { animation-delay:0.33s; }
 .mission-briefing-screen.active .briefing-content > :nth-child(7) { animation-delay:0.38s; }
 .mission-briefing-screen.active .briefing-content > :nth-child(8) { animation-delay:0.43s; }
-.mission-briefing-screen.active .briefing-content > :nth-child(9) { animation-delay:0.43s; }
+.mission-briefing-screen.active .briefing-content > :nth-child(9),.mission-briefing-screen.active .briefing-content > :nth-child(10) { animation-delay:0.43s; }
 .mission-briefing-screen.active .briefing-visual { animation:uiSlideIn .55s cubic-bezier(.2,.75,.25,1) .2s backwards; }
 .mission-select-screen.active .mission-card:nth-child(1) { animation-delay:0.10s; }
 .mission-select-screen.active .mission-card:nth-child(2) { animation-delay:0.14s; }

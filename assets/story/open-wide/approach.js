@@ -1,16 +1,16 @@
-/* Wrong Way Home / Four approaches to Beacon Zero. Only the exit films load breach.png. */
+/* Last Signal / Four missions on the way into the Throne. */
 (function(root){
   'use strict';
   const W=960,H=540,tau=2*Math.PI,sat=n=>Math.max(0,Math.min(1,n));
   const missions=[
     ['deadweight','Deadweight','CLAMPS','performance','Tow clear.','The crane pitched the last cutter into the furnace. Follow the flying glass.'],
     ['reef','Mirror Reef','MINES','performance','The reef is open.','Echo took the mines. Something behind the mirrors just opened its mouth.'],
-    ['bite','The Bite','CLEAN PASSES','performance','Through the teeth.','The last searchlight bank stands between Nine and the lighthouse.'],
+    ['bite','The Bite','CLEAN PASSES','performance','Through the teeth.','Mara never calls you Peregrine.'],
     ['blind','Blind Spot','SCANS','performance','All five in sight.','Mara has the bolt positions. Blackout is coming around the tower.']
   ];
   const colors=['#ffc063','#80e7ff','#e3afff','#76ffd1'];
-  const goals=[10,7,9,5];
-  const lanes=[274,174,378,238,130,324,412,163,289,218];
+  const goals=[14,9,9,5];
+  const lanes=[274,174,378,238,130,324,412,163,289,218,346,196,384,150];
   const scans=[[286,293],[496,183],[368,380],[640,272],[457,211]];
   const scripts=[
     {verb:'DEFEND THE TOW',entry:['They’re hanging scrap off our cable.','Shoot the clamps. I’ll get the crane.'],
@@ -42,7 +42,8 @@
       far({ctx:c,story:s,calm}){
         c.fillStyle='#060c18';c.fillRect(0,0,W,H);
         const slide=calm?.5:.5+.5*Math.sin(s.age*.105-1.5);
-        plate(c,backdrop,index,-322*slide,-14,1282,568);
+        // Mission 18 stops short of the white tower at the edge of its picture.
+        plate(c,backdrop,index,-(route==='blind'?126:322)*slide,-14,1282,568);
         c.fillStyle='#05071668';c.fillRect(0,0,W,H);
         if(!calm){
           c.save();c.fillStyle=color;
@@ -58,7 +59,7 @@
     const stageTitle=name.toUpperCase();
     function start(base,saved){
       const stage={...base,id:115+index,story:route,name:stageTitle,previewNumber:15+index,
-        sector:'BEACON ZERO',accent:color,briefing:script.entry[1],hazardLabel:script.verb,
+        sector:'THE THRONE',accent:color,briefing:script.entry[1],hazardLabel:script.verb,
         zones:[{...base.zones[0],name:stageTitle,note:script.verb,wild:[]}]};
       return {stage,pack:{calls},art,zone:0,phase:'run',now:0,age:0,hush:1,marks:new Set(),
         count:saved?.count||0,clean:saved?.clean||0,wave:0,patrol:1.1,rest:2.6,target:null,trail:[],echo:270,beam:null}
@@ -67,8 +68,8 @@
     function createTarget(s,p){
       const n=s.count,y=lanes[n];
       if(index===0){
-        const hp=5+n*.6+(n>=5?3:0);
-        return {x:940,y,age:0,hp,max:hp,limit:6.8-n*.15}
+        const step=Math.min(n,9),hp=5+step*.6+(n>=5?3:0);
+        return {x:940,y,age:0,hp,max:hp,limit:6.8-step*.15}
       }
       if(index===1)return {x:760,y,age:0,lock:0,arm:0,blast:0};
       if(index===2)return {x:1030,y,age:0,hp:4+n*.45,max:4+n*.45};
@@ -78,10 +79,15 @@
       const o=s.target;
       if(clean){a.reward(o.x,o.y,color);s.clean++}
       s.target=null;s.count++;s.rest=index===3?2.3:1.35;
-      if(s.count===goal){s.phase='exit';a.finish();return}
+      if(s.count===goal){s.phase='exit';s.wait=0;leave(s,a,0);return}
       if(s.count===Math.floor(goal/2)){
         s.beam=null;s.patrol=s.age+1.3;s.rest=2.6;a.midway()
       }
+    }
+    // The last words are finished before the scene cuts away.
+    function leave(s,a,dt){
+      s.wait+=dt;if(s.left||a.talking?.()&&s.wait<12)return;
+      s.left=true;a.finish()
     }
     function shoot(o,shots,a){
       for(const b of shots){
@@ -92,7 +98,8 @@
     }
     function update(s,p,shots,dt,a){
       s.age+=dt;
-      if(s.age>.7)s.marks.add('run0');
+      if(s.phase==='exit'){leave(s,a,dt);return}
+      if(s.age>.7&&s.count<2)s.marks.add('run0');
       if(s.count>=2)s.marks.add('run1');
       if(s.count>=Math.ceil(goal*.55))s.marks.add('run2');
       if(s.count===goal-1)s.marks.add('run3');
@@ -120,6 +127,8 @@
         }
       }
       if(!s.target){
+        // A quiet stretch of the reef, for as long as they have something to tell each other.
+        if(index===1&&s.count===2&&a.talking?.()&&(s.quiet=(s.quiet||0)+dt)<34){s.patrol=s.age+1.4;return}
         s.rest-=dt;if(s.rest>0)return;
         s.target=createTarget(s,p);a.cue()
       }
@@ -169,6 +178,7 @@
     }
     function objective(s){
       const o=s.target;
+      if(s.phase==='exit')return 'THE WAY IS CLEAR';
       if(!o)return ['NEXT CLAMP','NEXT MINE','NEXT ROOT','NEXT SCAN'][index]+'  /  '+(s.count+1)+' OF '+goal;
       const hint=['SHOOT THE CLAMPS',o.fired?(o.clean?'ECHO HIT':'MINE FIRED'):o.lock?'BREAK AWAY':'MATCH THE MINE LANE',
         o.passed?'CLEAR THE TEETH':o.hp<=0?'FLY THROUGH':'SHOOT THE ROOT',s.beam?.age>=1.8&&s.beam.age<3.36?'DODGE THE BEAM':o?.armor?.hp>0?'SHOOT THE COVER':'HOLD INSIDE THE RING'][index];

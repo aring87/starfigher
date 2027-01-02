@@ -29,6 +29,8 @@
   ];
   const sat=n=>Math.max(0,Math.min(1,n));
   function ease(n){const v=sat(n);return v*v*(3-2*v)}
+  // Moments on the clock that start a call. Anything else on it is a wave.
+  const spoken=new Set(['roof','call','ward','laugh','close','bait','garden','pods','guard']);
   function init(s){
     s.speakers=[];s.voice=null;s.open=false;s.hush=1;
     // Each bank requires exactly one playback, including on a room retry.
@@ -46,7 +48,7 @@
       for(const [time,action] of waves[s.zone]){
         if(s.age<time||s.age-dt>=time)continue;
         if(action.startsWith('!'))api.hazard(action.slice(1));
-        else if(calls.some(line=>line.on===action))s.marks.add(action);
+        else if(spoken.has(action))s.marks.add(action);
         else api.wave(action)
       }
       if(!s.zone){

@@ -1,4 +1,6 @@
-# Wrong Way Home · Missions 01–20
+# Missions 01–20: flight and film notes
+
+The films, radio and debriefs described below were replaced by [Last Signal](last-signal/story.md) in version 300. The flying, the bosses and the picture notes still apply.
 
 ## Story Mode
 

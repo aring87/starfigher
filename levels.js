@@ -353,7 +353,7 @@
     },
     {
       speaker:'visor',dispatch:'One clear shot. Keep recording, Sen.',
-      id:10,name:'LAST SIGNAL',sector:'BEACON ZERO',art:'assets/field/signal/cover-v328.webp',
+      id:10,name:'LAST SIGNAL',sector:'THE THRONE',art:'assets/field/signal/cover-v328.webp',
       lanes:[.37,.58,.5,.65,.42,.5],formation:[-60,38,-22,59],
       briefing:'Slip through the gate, break the debris and dodge the locked beam.',hazard:'collapse',hazardLabel:'CORE COLLAPSE',
       sky:['#02040b','#10295a','#641d65'],accent:'#efffff',accent2:'#ff4fbd',silhouette:'#02040a',enemyStyle:'apex',scroll:1.04,
